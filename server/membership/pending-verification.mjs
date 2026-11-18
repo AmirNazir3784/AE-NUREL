@@ -36,6 +36,7 @@
 //     enumerate accounts.
 
 import { maskEmail } from './email-otp.mjs';
+import { getOtpDeliveryStatus } from './otp-delivery.mjs';
 
 export const PENDING_VERIFICATION_COOKIE = 'aenural_pending_verification';
 export const PENDING_VERIFICATION_MAX_AGE_SECONDS = 600;
@@ -94,15 +95,27 @@ export function readPendingVerificationEmail(cookieHeader) {
 
 export function pendingVerificationStatus(cookieHeader) {
   const email = readPendingVerificationEmail(cookieHeader);
+  // Delivery status (Stage F): 'sent' | 'failed' | 'unknown', recorded
+  // by the app's own sendVerificationOTP callback (see otp-delivery.mjs)
+  // — the only place a send failure is observable, because Better Auth
+  // 1.7.14 swallows it and answers success. 'unknown' means no send
+  // was attempted for this address, or the entry expired (10 min). No
+  // error code, provider detail or OTP is ever returned here. Without a
+  // pending cookie there is no address, so delivery is 'unknown'.
   return email
-    ? { email, emailMasked: maskEmail(email) }
-    : { email: null, emailMasked: null };
+    ? { email, emailMasked: maskEmail(email), delivery: getOtpDeliveryStatus(email) }
+    : { email: null, emailMasked: null, delivery: 'unknown' };
 }
 
 // GET /api/membership/pending-verification — reads the cookie the server
 // set at sign-up and reports which email is awaiting verification.
 // Returns the full address (the page needs it to call verifyEmail after
-// a refresh) and a masked form for display.
+// a refresh), a masked form for display, and the delivery status of the
+// last OTP send for that address ('sent' | 'failed' | 'unknown') so the
+// verify page can show an honest error when the code never left the
+// server instead of leaving the user guessing. See the residual
+// enumeration note in otp-delivery.mjs: 'failed' is only ever shown for
+// the address in the caller's own pending cookie.
 export function handlePendingVerificationStatus(request) {
   const status = pendingVerificationStatus(request?.headers?.get('cookie') || '');
   return Response.json(status, { status: 200 });

@@ -19,6 +19,7 @@ import {
   clearPendingVerificationCookieHeader,
   pendingVerificationCookieHeader,
 } from './pending-verification.mjs';
+import { otpDelivery } from './otp-delivery.mjs';
 
 // Email OTP (Better Auth 1.7.14 `emailOTP` plugin) is used for EMAIL
 // VERIFICATION ONLY. There is no passwordless sign-in in this codebase:
@@ -97,17 +98,50 @@ export function authOptions(database, config) {
   // whenever it is configured, the local outbox only behind the explicit
   // AENURAL_EMAIL_TRANSPORT=local-outbox flag in local/SQLite mode.
   // A failed SMTP send throws — there is no fallback to the outbox.
-  // NOTE on Better Auth 1.7.14: every plugin/core caller invokes the
-  // send functions through runInBackgroundOrAwait(), which catches send
-  // errors and logs them server-side instead of failing the request
-  // (see better-auth/dist/context/create-context.mjs). The user-visible
-  // response therefore stays a generic success even when mail is down;
-  // the failure is visible in the server log as
+  // NOTE on Better Auth 1.7.14 (Stage F, investigated 2026-11-18 — see
+  // docs/authentication/otp-delivery-failure.md): every plugin/core
+  // caller invokes the send functions through runInBackgroundOrAwait(),
+  // which catches send errors and logs them server-side instead of
+  // failing the request (better-auth/dist/context/create-context.mjs
+  // lines 215-229; the same code is unchanged in 1.7.25). The
+  // user-visible response therefore stays a generic success even when
+  // mail is down; the failure is visible in the server log as
   // "[membership] Email send failed: <code>" (code only — never the
-  // recipient, the code, or any credential). Operators must watch that
-  // line. The one path that CAN answer the user about mail health is
-  // the pending-verification recovery route, which pre-checks the
-  // transport with checkEmailTransportHealth() below.
+  // recipient, the code, or any credential). There is NO supported
+  // option, hook, return value or event in 1.7.14 that surfaces the
+  // failure to the request, and `sendVerificationOTP` returns
+  // Promise<void>, so the response can never honestly say "sent".
+  //
+  // The supported mitigation implemented here (it does not fix the
+  // swallow — nothing inside the supported API can — it makes the
+  // failure visible anyway):
+  //   1. The app's own sendVerificationOTP callback below is the one
+  //      place a failure is observable before Better Auth swallows it,
+  //      so it records the outcome in otp-delivery.mjs (in-memory,
+  //      per-email, "sent" | "failed" | "unknown"). GET
+  //      /api/membership/pending-verification reports that status for
+  //      the cookie owner's address, and the verify page shows an
+  //      honest error + retry state when it is "failed".
+  //   2. The before-hook pre-checks the mail transport with
+  //      checkEmailTransportHealth() before any OTP send the app
+  //      controls (sign-up, the resend endpoint, the legacy resend
+  //      path) and fails fast with a generic 503 when mail is down —
+  //      so a broken transport blocks the send up front instead of
+  //      creating an account whose code never arrives. The check runs
+  //      AFTER the 60s resend-cooldown short-circuit (a cooled-down
+  //      request sends nothing, so there is nothing to pre-check).
+  //   3. AENural deliberately does NOT configure
+  //      advanced.backgroundTasks.handler: with a handler set, sends
+  //      are not even awaited, so the response would return before the
+  //      send finishes and even the callback recording above would
+  //      race the verify page. The default awaited path is what makes
+  //      the tracker accurate at response time.
+  // The one send path NOT pre-checked is sign-in of an unverified user
+  // (it also triggers an OTP via the override): blocking sign-in when
+  // mail is down would lock out verified users too, and the endpoint
+  // cannot tell verified from unverified before authentication without
+  // creating an enumeration oracle. A failure there is still recorded
+  // by (1) and shown on the verify page.
   async function sendMail({ to, subject, text, html, url }) {
     if (config.ownerOnly) throw new APIError('SERVICE_UNAVAILABLE', { message: 'Email recovery is unavailable for this private owner account.' });
     const mode = resolveEmailTransport(config.env, config);
@@ -143,6 +177,23 @@ export function authOptions(database, config) {
     );
     return isOtpResendCoolingDown(existing?.createdAt);
   }
+  // Fail fast when mail is down, before an OTP send the app controls.
+  // Throws a generic 503 (same message for every address — the check
+  // runs before any account lookup, so it cannot enumerate accounts).
+  // Used only where the endpoint exists solely to send a code; sign-in
+  // is deliberately excluded (see the NOTE above sendMail): blocking
+  // sign-in when mail is down would lock out verified users too.
+  async function requireHealthyEmailTransport() {
+    let healthy = true;
+    try {
+      healthy = await checkEmailTransportHealth(config);
+    } catch {
+      healthy = false;
+    }
+    if (!healthy) {
+      throw new APIError('SERVICE_UNAVAILABLE', { message: 'Account services are temporarily unavailable. Try again.' });
+    }
+  }
   return {
     appName: 'AENural', baseURL: config.origin, secret: config.secret, database,
     trustedOrigins: [config.origin],
@@ -172,7 +223,22 @@ export function authOptions(database, config) {
             console.error('[membership] Refused OTP send for disabled type:', type);
             throw new APIError('BAD_REQUEST', { message: 'This request could not be completed.' });
           }
-          await sendOtpMail(email, otp);
+          // Delivery tracking (Stage F): this callback is the ONLY place
+          // a send failure is observable — Better Auth's
+          // runInBackgroundOrAwait() swallows the throw below and
+          // answers success. Record the outcome first (in-memory only,
+          // see otp-delivery.mjs), then rethrow so the failure is still
+          // logged by sendMail and by Better Auth. The record calls are
+          // wrapped so tracking can never change the outcome of a send:
+          // a tracking bug must neither fail a delivery nor mask a
+          // real failure.
+          try {
+            await sendOtpMail(email, otp);
+          } catch (error) {
+            try { otpDelivery.recordFailed(email, error?.code || error?.name); } catch { /* tracking must never mask the send error */ }
+            throw error;
+          }
+          try { otpDelivery.recordSent(email); } catch { /* a sent code stays sent even if tracking fails */ }
         },
       }),
     ],
@@ -180,6 +246,16 @@ export function authOptions(database, config) {
       before: createAuthMiddleware(async (ctx) => {
         if (DISABLED_OTP_PATHS.includes(ctx.path)) {
           throw new APIError('NOT_FOUND', { message: 'This request could not be completed.' });
+        }
+        if (ctx.path === '/sign-up/email' && !config.ownerOnly) {
+          // Sign-up sends a code immediately (sendOnSignUp +
+          // overrideDefaultEmailVerification). Fail fast when mail is
+          // down instead of creating an account whose code never
+          // arrives: the user retries the same sign-up later and no
+          // duplicate account is created, because this attempt never
+          // created one. Local-outbox mode reports healthy, so local
+          // development and tests are unaffected.
+          await requireHealthyEmailTransport();
         }
         if (ctx.path === '/email-otp/send-verification-otp') {
           if (ctx.body?.type !== 'email-verification') {
@@ -199,6 +275,12 @@ export function authOptions(database, config) {
             await new Promise((resolve) => setTimeout(resolve, 500));
             return ctx.json({ success: true });
           }
+          // No cooldown applies, so a code is about to be sent: fail
+          // fast with a generic 503 when mail is down instead of
+          // letting Better Auth swallow the send failure and answer
+          // success. Same 503 for every address (no account lookup
+          // has happened), so this cannot enumerate accounts.
+          await requireHealthyEmailTransport();
         }
         if (ctx.path === '/send-verification-email') {
           // Same cooldown for the legacy resend path: with the
@@ -210,6 +292,8 @@ export function authOptions(database, config) {
             await new Promise((resolve) => setTimeout(resolve, 500));
             return ctx.json({ status: true });
           }
+          // As above: a code is about to be sent, so pre-check mail.
+          await requireHealthyEmailTransport();
         }
       }),
       after: createAuthMiddleware(async (ctx) => {

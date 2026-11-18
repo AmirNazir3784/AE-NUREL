@@ -1,6 +1,14 @@
 import type { CaptionAccess } from "./caption-policy";
 export type MemberStatus = { access: CaptionAccess; user: {id:string;name:string;email:string}|null;local:boolean };
-export type PendingVerification = { email: string | null; maskedEmail: string | null };
+export type PendingVerification = { email: string | null; maskedEmail: string | null; delivery: OtpDeliveryStatus };
+// Delivery status of the last OTP send for the pending address, recorded
+// server-side by the app's own sendVerificationOTP callback (Better Auth
+// 1.7.14 swallows send failures and answers success — see
+// server/membership/otp-delivery.mjs). 'sent' means the code left the
+// server, 'failed' means the send threw, 'unknown' means no send was
+// attempted for this address or the record expired. Never carries an
+// error code, provider detail or the OTP itself.
+export type OtpDeliveryStatus = "sent" | "failed" | "unknown";
 export class MemberRequestError extends Error { constructor(message:string,public status:number,public code?:string){super(message);} }
 export async function memberRequest<T = unknown>(path:string,options:RequestInit={}) : Promise<T> {
   const response=await fetch('/api/membership/'+path,{...options,credentials:'same-origin',cache:'no-store',headers:{...options.body?{'Content-Type':'application/json'}:{},...options.headers}});
@@ -10,7 +18,8 @@ export async function memberRequest<T = unknown>(path:string,options:RequestInit
 }
 export async function pendingVerification(): Promise<PendingVerification> {
   const result = await memberRequest<PendingVerification>("pending-verification");
-  return { email: result.email ?? null, maskedEmail: result.maskedEmail ?? null };
+  const delivery: OtpDeliveryStatus = result.delivery === "sent" || result.delivery === "failed" ? result.delivery : "unknown";
+  return { email: result.email ?? null, maskedEmail: result.maskedEmail ?? null, delivery };
 }
 export async function requestVerificationRecovery(email: string): Promise<{ success: boolean; message: string }> {
   // POST /api/membership/pending-verification/resend — server re-sends a code only

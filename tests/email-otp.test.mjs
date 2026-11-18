@@ -191,7 +191,7 @@ describe('pending-verification cookie', () => {
     assert.match(header, new RegExp(`^${PENDING_VERIFICATION_COOKIE}=alice%40example\\.test; Max-Age=${PENDING_VERIFICATION_MAX_AGE_SECONDS}; Path=/; HttpOnly; SameSite=Lax$`));
     assert.doesNotMatch(header, /Secure/);
     assert.equal(readPendingVerificationEmail(header), 'alice@example.test');
-    assert.deepEqual(pendingVerificationStatus(header), { email: 'alice@example.test', emailMasked: 'al***@example.test' });
+    assert.deepEqual(pendingVerificationStatus(header), { email: 'alice@example.test', emailMasked: 'al***@example.test', delivery: 'unknown' });
   });
   it('sets Secure outside local mode and clears with Max-Age=0', () => {
     assert.match(pendingVerificationCookieHeader('alice@example.test', { secure: true }), /; Secure$/);
@@ -215,9 +215,9 @@ describe('pending-verification cookie', () => {
       }),
     );
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { email: 'alice@example.test', emailMasked: 'al***@example.test' });
+    assert.deepEqual(await response.json(), { email: 'alice@example.test', emailMasked: 'al***@example.test', delivery: 'unknown' });
     const empty = handlePendingVerificationStatus(new Request('http://localhost:3000/api/membership/pending-verification'));
-    assert.deepEqual(await empty.json(), { email: null, emailMasked: null });
+    assert.deepEqual(await empty.json(), { email: null, emailMasked: null, delivery: 'unknown' });
   });
 });
 
@@ -301,6 +301,13 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
     assert.match(cookie, /SameSite=Lax/);
     assert.match(cookie, new RegExp(encodeURIComponent(email)));
     assert.doesNotMatch(cookie, /Secure/, 'local mode uses plain HTTP, so no Secure flag');
+    // Stage F: the send was recorded as delivered (the local-outbox
+    // write succeeded), so the verify page can trust the status instead
+    // of guessing whether a code is on its way.
+    const statusResponse = handlePendingVerificationStatus(new Request(origin + '/api/membership/pending-verification', {
+      headers: { cookie },
+    }));
+    assert.deepEqual(await statusResponse.json(), { email, emailMasked: maskEmail(email), delivery: 'sent' });
     const messages = await mailAll(email, 'verification code');
     assert.equal(messages.length, 1, 'exactly one OTP mail is sent at sign-up');
     assert.equal(messages[0].subject, OTP_EMAIL_SUBJECT);

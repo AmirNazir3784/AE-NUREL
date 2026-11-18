@@ -26,6 +26,13 @@ type Phase = "loading" | "code" | "recovery" | "done";
  * If no pending address exists (session expired, direct visit, stale tab)
  * the form shows a dedicated recovery step with its own email field instead
  * of silently re-asking inside the normal form.
+ *
+ * Delivery failures: Better Auth 1.7.14 swallows mail-send errors and
+ * answers success, so after every send the form re-checks the delivery
+ * status recorded server-side (GET /api/membership/pending-verification,
+ * `delivery: "sent" | "failed" | "unknown"`) and shows an honest error
+ * with retry guidance when the last send failed, instead of claiming a
+ * code was sent. See server/membership/otp-delivery.mjs.
  */
 export function EmailVerificationForm({ connected = true }: { connected?: boolean }) {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -35,6 +42,15 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  // True when the server recorded that the last OTP send for this address
+  // failed (see member-client.ts: Better Auth 1.7.14 swallows send
+  // failures and answers success, so the send endpoint cannot be trusted
+  // on this — the pending-verification status is the source of truth).
+  // The banner below tells the user honestly instead of leaving them
+  // waiting for a code that never left the server. Resend still obeys
+  // the 60s cooldown and the rate limits: a failed send created a code
+  // row, so the cooldown applies until it expires.
+  const [deliveryFailed, setDeliveryFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useState(RESEND_DELAY_SECONDS);
@@ -66,6 +82,7 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
         if (result.email) {
           setEmail(result.email);
           setMaskedEmail(result.maskedEmail || maskEmail(result.email));
+          setDeliveryFailed(result.delivery === "failed");
           setPhase("code");
           setCountdown(RESEND_DELAY_SECONDS);
         } else {
@@ -184,10 +201,21 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
     setNotice("");
     try {
       await sendVerificationOtp(email);
+      // The send endpoint answers success even when mail fails (Better
+      // Auth 1.7.14 swallows send errors), so re-check the recorded
+      // delivery status: if this resend failed, say so instead of
+      // claiming a new code was sent.
+      const status = await pendingVerification().catch(() => null);
+      if (status?.delivery === "failed") {
+        setDeliveryFailed(true);
+        setError("");
+      } else {
+        setDeliveryFailed(false);
+        setNotice(`A new code was sent to ${maskedEmail}. It expires in 5 minutes.`);
+      }
       setDigits(Array(CODE_LENGTH).fill(""));
       submittedCodeRef.current = "";
       setCountdown(RESEND_DELAY_SECONDS);
-      setNotice(`A new code was sent to ${maskedEmail}. It expires in 5 minutes.`);
       inputsRef.current[0]?.focus();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The code could not be sent. Please try again.");
@@ -211,6 +239,12 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
       await requestVerificationRecovery(address);
       setEmail(address);
       setMaskedEmail(maskEmail(address));
+      // The recovery route answers generically in every case (unknown /
+      // verified / unverified), and a transport failure there is a 503 —
+      // but a send can still fail after the pre-check. Re-check the
+      // recorded delivery status before claiming a code was sent.
+      const status = await pendingVerification().catch(() => null);
+      setDeliveryFailed(status?.delivery === "failed");
       setDigits(Array(CODE_LENGTH).fill(""));
       submittedCodeRef.current = "";
       setCountdown(RESEND_DELAY_SECONDS);
@@ -261,9 +295,9 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
         </span>
         <p className="cm-verify-text">We couldn&rsquo;t find an email to verify. Your verification may have expired — enter your email and we&rsquo;ll send a fresh code.</p>
         <label>Email address
-          <input type="email" autoComplete="email" maxLength={254} value={recoveryEmail} onChange={(event) => { setRecoveryEmail(event.target.value); setError(""); }} disabled={resending} aria-invalid={!!error} />
+          <input type="email" autoComplete="email" maxLength={254} value={recoveryEmail} onChange={(event) => { setRecoveryEmail(event.target.value); setError(""); }} disabled={resending} aria-invalid={!!error} aria-describedby={error ? "cm-verify-error" : undefined} />
         </label>
-        {error && <p className="cm-form-notice cm-form-notice--error" role="alert">{error}</p>}
+        {error && <p id="cm-verify-error" className="cm-form-notice cm-form-notice--error" role="alert">{error}</p>}
         <button type="submit" className="aen-btn aen-btn-primary" disabled={resending}>{resending ? "Please wait…" : "Send a new code"} <Icon name="arrow" size={16} /></button>
         <Link href="/sign-up" className="cm-text-link">← Back to sign up</Link>
       </form>
@@ -277,6 +311,11 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
       </span>
       <p className="cm-verify-text">Enter the 6-digit verification code sent to your email address.</p>
       <p className="cm-verify-email" aria-label={`Code sent to ${maskedEmail}`}>{maskedEmail}</p>
+      {deliveryFailed && (
+        <p className="cm-form-notice cm-form-notice--error" role="alert">
+          We couldn&rsquo;t send the verification code. Please try resending once the timer below ends — if it still doesn&rsquo;t arrive, check your spam folder or contact support@aenural.com.
+        </p>
+      )}
       <div className="cm-otp-group" role="group" aria-label="6-digit verification code" onPaste={handlePaste}>
         {digits.map((digit, index) => (
           <input
@@ -291,6 +330,7 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
             value={digit}
             aria-label={`Digit ${index + 1} of ${CODE_LENGTH}`}
             aria-invalid={!!error}
+            aria-describedby={error ? "cm-verify-error" : undefined}
             disabled={pending}
             onChange={(event) => setDigit(index, event.target.value)}
             onKeyDown={(event) => handleKeyDown(index, event)}
@@ -298,7 +338,7 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
           />
         ))}
       </div>
-      {error && <p className="cm-form-notice cm-form-notice--error" role="alert">{error}</p>}
+      {error && <p id="cm-verify-error" className="cm-form-notice cm-form-notice--error" role="alert">{error}</p>}
       {notice && <p className="cm-form-notice" role="status">{notice}</p>}
       <button type="submit" className="aen-btn aen-btn-primary" disabled={pending || code.length !== CODE_LENGTH}>
         {pending ? "Verifying…" : "Verify email"} <Icon name="arrow" size={16} />
