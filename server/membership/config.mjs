@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolveMysqlTls } from './mysql-tls.mjs';
+import { assertEmailTransportFlag } from './email-otp.mjs';
 
 export function membershipConfig(env = process.env) {
   const local = env.NODE_ENV !== 'production' && env.AENURAL_MEMBERSHIP_DATABASE !== 'mysql';
@@ -26,6 +27,18 @@ export function membershipConfig(env = process.env) {
   }
   if (!secret || secret.length < 32) throw new Error('Set a strong BETTER_AUTH_SECRET of at least 32 characters.');
   if (!local && !ownerOnly && !['DB_NAME', 'DB_USER', 'DB_PASSWORD', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM','AUTH_TRUSTED_IP_HEADER'].every(key => env[key])) throw new Error('Configure MySQL, email and the trusted proxy-IP header before enabling account services.');
+  // --- Email transport (AENURAL_EMAIL_TRANSPORT) ---
+  //   * unset (default): SMTP whenever SMTP_HOST/SMTP_USER/SMTP_PASSWORD/
+  //     MAIL_FROM are configured; in local mode with no SMTP, sending
+  //     fails loudly at send time instead of silently writing mail to
+  //     disk (see resolveEmailTransport in email-otp.mjs).
+  //   * "smtp": require the SMTP variables; a missing one is a send-time
+  //     configuration error, never a silent downgrade.
+  //   * "local-outbox": write account mail as mail-*.json into the local
+  //     data directory. Local/SQLite mode ONLY, for development and
+  //     tests — outbox files contain live verification codes. This
+  //     assertion rejects it (and any unknown value) at startup.
+  assertEmailTransportFlag(env, { local, sqlite });
   // MySQL TLS (fail-closed). Loopback (production on Hostinger, 127.0.0.1)
   // uses a plain connection; any remote host requires verified TLS — either
   // a readable CA bundle (DB_SSL_CA_FILE) or the explicit public-CA opt-in

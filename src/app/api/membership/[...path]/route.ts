@@ -21,6 +21,18 @@ async function handle(request: Request,context: Context) {
       const expected=process.env.BETTER_AUTH_URL || (process.env.NODE_ENV==='development'?'http://localhost:3000':'https://aenural.com');
       if(request.headers.get("origin")!==new URL(expected).origin)return json({message:"This request could not be verified."},403);
     }
+    if(request.method==='GET'&&route==='pending-verification'){
+      const { handlePendingVerificationStatus } = await import('../../../../../server/membership/pending-verification.mjs');
+      return handlePendingVerificationStatus(request);
+    }
+    if(request.method==='POST'&&route==='pending-verification/resend'){
+      const { handlePendingVerificationRecovery } = await import('../../../../../server/membership/pending-verification.mjs');
+      const { membershipAuth, checkEmailTransportHealth } = await import('../../../../../server/membership/auth.mjs');
+      const { membershipDatabase } = await import('../../../../../server/membership/database.mjs');
+      const auth = await membershipAuth();
+      const { db, config } = await membershipDatabase();
+      return handlePendingVerificationRecovery(request, { auth, db, config, checkEmailTransportHealth });
+    }
     const member=await memberFromHeaders(request.headers);
     if(!member&&ownerTestEnabled()&&request.method==='POST'&&(route==='jobs'||route==='exports'||path.length===3&&path[0]==='jobs'&&path[2]==='complete')){
       const service=await memberService();
@@ -66,3 +78,4 @@ async function handle(request: Request,context: Context) {
   }
 }
 export const GET=handle;export const POST=handle;export const PUT=handle;export const DELETE=handle;
+
