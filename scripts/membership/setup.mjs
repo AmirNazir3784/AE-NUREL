@@ -46,7 +46,7 @@ import {
   EXPECTED_DEV_DB_HOST, EXPECTED_DEV_DB_NAME, EXPECTED_DEV_DB_USER,
   DEV_DEFAULTS, ENV_SPEC, SMTP_PRESETS, resolveSmtpPreset, validateSmtpPair,
   generateSecret, isValidSecret, parseEnvFile, serializeEnvFile,
-  quoteEnvValue, maskEmail, isValidEmail, redactText, processHiddenChars,
+  quoteEnvValue, maskEmail, isValidEmail, redactText, processHiddenChunk,
   missingGitignorePatterns, validateDbTarget, splitSqlStatements,
   parseSqlTables, diffSchema, missingTables, parseGrants, missingPermissions,
   createState, markStage, nextPendingStage, allStagesPassed,
@@ -89,13 +89,14 @@ function info(line) { out(`[INFO] ${line}`); }
 // ---------------------------------------------------------------------------
 
 export function parseArgs(argv) {
-  const args = { stage: null, nonInteractive: false, dryRun: false, resume: true, resetState: false, help: false };
+  const args = { stage: null, nonInteractive: false, dryRun: false, resume: true, resetState: false, help: false, fromEnv: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') args.help = true;
     else if (a === '--non-interactive') args.nonInteractive = true;
     else if (a === '--dry-run') args.dryRun = true;
     else if (a === '--resume') args.resume = true;
+    else if (a === '--from-env' || a === '--use-env') args.fromEnv = true;
     else if (a === '--reset-state') args.resetState = true;
     else if (a === '--check') args.stage = 'i';
     else if (a === '--stage') {
@@ -130,6 +131,9 @@ const HELP_TEXT = [
   '  --stage <a|b|c|d|e|i> Run only one stage (a=preflight, b=env, c=mysql, d=schema, e=smtp, i=validation).',
   '  --check              Shortcut for --stage i (validation only).',
   '  --non-interactive    Never prompt. Fails clearly if input is needed.',
+  '  --from-env           Stage B reads secrets from .env.local instead of prompting.',
+  '                       Fails clearly, naming any required value that is missing.',
+  '                       Pre-fill .env.local first (see the guide, section 3).',
   '  --dry-run            Stages C and D only inspect and print the plan; no DB writes, no email.',
   '',
   'Safety: never prints passwords/secrets; remote MySQL TLS is fail-closed;',
@@ -220,62 +224,234 @@ export function ask(question, { defaultValue = '', allowEmpty = false } = {}) {
   });
 }
 
-// Hidden input (passwords): no echo on Windows CMD/PowerShell or POSIX.
-// TTY: raw mode, characters are collected without echo and processed with
-// processHiddenChars() (backspace / Ctrl-U / Ctrl-C). Non-TTY (piped input):
-// one line is read normally — hiding is impossible there, and the caller
-// is warned by the stage that uses it.
+// Hidden input (passwords) — Windows-first rewrite (Phase 3 fix).
+//
+// Why the old version failed on Windows (reported 2026-11-18: Stage B
+// ended with "[FAIL] SMTP_PASSWORD is required and was left empty" after
+// typing/pasting in VS Code CMD and standalone Command Prompt):
+//   * It gave NO visual feedback at all, so the user could not tell
+//     whether keystrokes were reaching the prompt.
+//   * `stdin.isTTY` is unreliable under the `npm run` wrapper (npm.cmd):
+//     stdin can report non-TTY even on a real console, and the piped
+//     line-reader path then returned '' on an ended stdin.
+//   * A `setRawMode` failure rejected the whole prompt instead of
+//     falling back, and a mode failure could resolve '' silently.
+//   * Bracketed-paste markers (ESC [ 200 ~ / ESC [ 201 ~) from Windows
+//     Terminal / VS Code paste were kept as password characters.
+//
+// New behaviour — one '*' per character typed or pasted (never the
+// character itself), Backspace erases one '*', Ctrl-U clears the line,
+// Ctrl-C cancels. Fallback chain, in order:
+//   1. TTY raw mode (all platforms).
+//   2. Windows only: PowerShell `Read-Host -AsSecureString` — it natively
+//      handles typing and pasting in CMD, PowerShell and VS Code terminals.
+//      The SecureString is converted to plain text in memory only
+//      (Marshal, zeroed afterwards) and is never printed or logged.
+//      Returns null on failure so the chain continues; '' means the user
+//      pressed Enter with an empty value (a legitimate empty answer).
+//   3. Clearly-labelled VISIBLE prompt (the password WILL be visible) —
+//      the user can still choose it over cancelling with Ctrl-C.
+// A failed mode switch NEVER resolves '' silently: it falls back, or
+// rejects loudly. `io` lets tests inject { stdin, stdout, platform,
+// powershellRunner }.
+export function runPowershellSecureString(question, runner = spawnSync) {
+  const prompt = String(question ?? 'Password').replace(/'/g, "''").replace(/[\r\n]+/g, ' ').trim() || 'Password';
+  const script = [
+    `$s = Read-Host -AsSecureString -Prompt '${prompt}'`,
+    'if ($null -eq $s) { exit 0 }',
+    '$p = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)',
+    'try { [Runtime.InteropServices.Marshal]::PtrToStringAuto($p) }',
+    'finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($p) }',
+  ].join('; ');
+  try {
+    const result = runner('powershell', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { encoding: 'utf8', stdio: ['inherit', 'pipe', 'pipe'], timeout: 300000 });
+    if (!result || result.error || result.status !== 0) return null;
+    return String(result.stdout ?? '').replace(/\r?\n$/, '');
+  } catch {
+    return null;
+  }
+}
+
 export async function promptHidden(question, io = {}) {
   const stdin = io.stdin || process.stdin;
   const stdout = io.stdout || process.stdout;
+  const platform = io.platform || process.platform;
+  const powershellRunner = io.powershellRunner || runPowershellSecureString;
   if (nonInteractive) {
     throw new NonInteractiveError(`Non-interactive mode: hidden input needed for "${question}". Provide the value in .env.local first, or run interactively.`);
   }
   stdout.write(question);
+
+  // Visible fallback (last resort): labelled clearly, never silent.
+  const readVisibleLine = async () => {
+    stdout.write('\n[WARN] Hidden password input is not available in this terminal, so the password WILL be visible as you type. Press Ctrl-C to cancel instead.\n');
+    stdout.write(question);
+    if (stdin === process.stdin) return stdinReader.readLine();
+    const reader = createLineReader(stdin);
+    const value = await reader.readLine();
+    reader.stop();
+    return value;
+  };
+  // PowerShell fallback (Windows only). Returns null when it cannot run,
+  // so the chain continues; '' is a real empty answer, not a failure.
+  const tryPowershell = async () => {
+    if (platform !== 'win32') return null;
+    try {
+      return await powershellRunner(question);
+    } catch {
+      return null;
+    }
+  };
+
   if (!stdin.isTTY) {
     // Piped input: read through the shared line reader when this is the
     // real stdin (buffered lines survive across prompts). A
     // caller-supplied stream (tests) gets its own short-lived reader.
+    // Under `npm run` on Windows, stdin can report non-TTY while the
+    // console itself is still reachable — if stdout IS a TTY, try the
+    // PowerShell prompt first; piped stdout (CI) skips straight to the
+    // line reader so nothing hangs waiting on a console that is not there.
+    if (platform === 'win32' && stdout.isTTY) {
+      const viaPowershell = await tryPowershell();
+      if (viaPowershell !== null) { stdout.write('\n'); return viaPowershell; }
+    }
     if (stdin === process.stdin) return stdinReader.readLine();
     const reader = createLineReader(stdin);
     const value = await reader.readLine();
     reader.stop();
     return value;
   }
+
   // TTY raw mode: the line reader must not be listening at the same time
   // or it would swallow keystrokes. Stop it first; it restarts on the
   // next visible prompt. Anything already buffered stays buffered.
   stdinReader.stop();
+  let rawModeOn = false;
+  try {
+    if (typeof stdin.setRawMode !== 'function') throw new Error('setRawMode is not available on this stdin');
+    stdin.setRawMode(true);
+    rawModeOn = true;
+  } catch {
+    // Raw mode failed (the common Windows-under-npm failure): fall back
+    // to PowerShell, then to a labelled visible prompt. Never reject and
+    // never resolve '' for a mode failure.
+    const viaPowershell = await tryPowershell();
+    if (viaPowershell !== null) { stdout.write('\n'); return viaPowershell; }
+    return readVisibleLine();
+  }
   return new Promise((resolve, reject) => {
-    let buffer = '';
+    let value = '';
+    let settled = false;
     const cleanup = () => {
-      try { stdin.setRawMode(false); } catch { /* not a TTY any more */ }
-      stdin.pause();
+      if (rawModeOn) { try { stdin.setRawMode(false); } catch { /* not a TTY any more */ } rawModeOn = false; }
+      try { stdin.pause(); } catch { /* ignore */ }
       stdin.removeListener('data', onData);
+      stdin.removeListener('error', onError);
+      stdin.removeListener('end', onEnd);
+    };
+    const onError = error => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      stdout.write('\n');
+      reject(new Error('Hidden input failed: ' + (error?.message || String(error))));
+    };
+    const onEnd = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      stdout.write('\n');
+      resolve(value);
     };
     const onData = chunk => {
-      buffer += chunk.toString('utf8');
-      const result = processHiddenChars(buffer);
+      const result = processHiddenChunk(chunk.toString('utf8'), value);
+      value = result.value;
+      if (result.added > 0) stdout.write('*'.repeat(result.added));
+      if (result.removed > 0) stdout.write('\b \b'.repeat(result.removed));
+      if (result.cleared > 0) stdout.write('\b \b'.repeat(result.cleared));
       if (result.cancelled) {
+        if (settled) return;
+        settled = true;
         cleanup();
         stdout.write('\n');
         reject(new Error('Input cancelled (Ctrl-C).'));
         return;
       }
-      if (/[\r\n]/.test(buffer)) {
+      if (result.submitted) {
+        if (settled) return;
+        settled = true;
         cleanup();
         stdout.write('\n');
-        resolve(result.value);
+        resolve(value);
       }
     };
-    try { stdin.setRawMode(true); } catch (error) {
-      cleanup();
-      reject(new Error('Could not switch the terminal to hidden-input mode: ' + error.message));
-      return;
-    }
     stdin.resume();
     stdin.on('data', onData);
+    stdin.on('error', onError);
+    stdin.on('end', onEnd);
   });
+}
+
+// Required-secret prompt with immediate re-prompt on empty input.
+// Returns { value, kept } on success, or { value: null, aborted: true }
+// if the user chooses to abort after 3 empty attempts. Never fails the
+// whole stage for one empty field — the caller keeps whatever was
+// already saved. `deps` lets tests inject { promptHidden, ask, reloadEnv }.
+export async function promptSecretValue(spec, current, deps = {}) {
+  const hidden = deps.promptHidden || promptHidden;
+  const askFn = deps.ask || ask;
+  const reloadEnv = deps.reloadEnv || (() => loadEnvFile().values);
+  const isSet = current !== undefined && current !== '';
+  let emptyAttempts = 0;
+  for (;;) {
+    const typed = await hidden(`  Type ${spec.label} (Enter keeps the current value): `);
+    if (typed !== '') return { value: typed, kept: false };
+    if (isSet) return { value: current, kept: true };
+    emptyAttempts++;
+    warn(`${spec.key} is required and was left empty. Type it again — the password stays hidden, but one * shows for every character you type or paste.`);
+    if (emptyAttempts < 3) continue;
+    out('  No password entered 3 times. You can:');
+    out('    (r)etry typing it now,');
+    out('    (l)oad it from .env.local instead (add the line first, then choose this), or');
+    out('    (a)bort Stage B — values already entered stay saved, and re-running resumes here.');
+    const choice = (await askFn('Choose (r)etry / (l)oad from .env.local / (a)bort Stage B', { defaultValue: 'r', allowEmpty: true })).trim().toLowerCase();
+    if (choice.startsWith('l')) {
+      const fresh = reloadEnv() || {};
+      if (fresh[spec.key]) {
+        ok(`${spec.key} loaded from .env.local (value not shown).`);
+        return { value: fresh[spec.key], kept: true };
+      }
+      warn(`${spec.key} is still not set in .env.local. Add it there first, or type it when prompted.`);
+      emptyAttempts = 0;
+      continue;
+    }
+    if (choice.startsWith('a')) return { value: null, aborted: true };
+    emptyAttempts = 0;
+  }
+}
+
+// Atomic .env.local write (temp file in the same directory + rename,
+// mode 0600). On failure the previous content is restored from memory
+// and the error is rethrown — no backup copy with credentials is ever
+// left on disk. Returns the new file text. Used for the incremental
+// per-field saves in Stage B as well as the final write.
+export function writeEnvFileAtomic(envFile, previousText, updates) {
+  const newText = serializeEnvFile(previousText, updates);
+  const tmpPath = envFile + `.tmp-${process.pid}`;
+  try {
+    fs.writeFileSync(tmpPath, newText, { mode: 0o600 });
+    fs.renameSync(tmpPath, envFile);
+    try { fs.chmodSync(envFile, 0o600); } catch { /* best effort on Windows */ }
+  } catch (error) {
+    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+    try {
+      if (previousText) fs.writeFileSync(envFile, previousText, { mode: 0o600 });
+      else if (fs.existsSync(envFile)) fs.unlinkSync(envFile);
+      warn('Write failed; previous .env.local content was restored from memory.');
+    } catch { /* restore best effort */ }
+    throw error;
+  }
+  return newText;
 }
 
 export async function confirm(question, defaultYes = false) {
@@ -353,6 +529,35 @@ function getPublicIp(timeoutMs = 5000) {
 
 function npmCommand() {
   return process.platform === 'win32' ? 'npm.cmd' : 'npm';
+}
+
+// Read the npm version, trying the most reliable source first.
+// Why not just `npm.cmd --version`? On Windows, running a .cmd file
+// through execFileSync WITHOUT a shell is unreliable (ENOENT/EINVAL
+// depending on Node/libuv), so the old probe returned null even though
+// npm demonstrably worked — the wizard itself was launched by npm.
+// Order: (1) process.env.npm_execpath — set whenever npm runs a script,
+// so `node <execpath> --version` is the most reliable probe of all;
+// (2) on win32, `npm.cmd --version` WITH shell: true; (3) plain `npm
+// --version` (shell on win32, direct exec elsewhere). Returns the
+// version string, or null when every source fails. `deps` lets tests
+// inject { execQuiet, env, platform }.
+export function readNpmVersion(deps = {}) {
+  const exec = deps.execQuiet || execQuiet;
+  const env = deps.env || process.env;
+  const platform = deps.platform || process.platform;
+  const execpath = env.npm_execpath;
+  if (execpath) {
+    const viaExecpath = exec(process.execPath, [execpath, '--version']);
+    if (viaExecpath) return viaExecpath;
+  }
+  if (platform === 'win32') {
+    const viaCmd = exec('npm.cmd', ['--version'], { shell: true });
+    if (viaCmd) return viaCmd;
+  }
+  const viaNpm = exec('npm', ['--version'], platform === 'win32' ? { shell: true } : {});
+  if (viaNpm) return viaNpm;
+  return null;
 }
 
 function runCommand(label, command, args, env) {
@@ -441,8 +646,10 @@ async function stageA(ctx) {
     ok(`Node.js ${process.versions.node}.`);
   }
 
-  const npmVersion = execQuiet(npmCommand(), ['--version']);
-  if (npmVersion) ok(`npm ${npmVersion}.`); else warn('Could not read the npm version; npm commands may fail.');
+  const npmVersion = readNpmVersion();
+  if (npmVersion) ok(`npm ${npmVersion}.`);
+  else if (process.env.npm_execpath || process.env.npm_lifecycle_event) info('npm is available (this wizard was started by npm); the version string could not be read, continuing.');
+  else warn('Could not read the npm version; npm commands may fail.');
 
   // Correct project directory.
   let pkg = null;
@@ -589,12 +796,21 @@ async function stageA(ctx) {
 // ---------------------------------------------------------------------------
 
 async function stageB(ctx) {
-  const { state, dryRun } = ctx;
+  const { state, dryRun, fromEnv } = ctx;
   out(STAGES.b.title);
   if (dryRun) {
     info('Dry run: Stage B only reports what it would ask. No file is written.');
     for (const spec of ENV_SPEC) out(`  - ${spec.key} (${spec.label})`);
     return { status: 'skip', notes: 'dry-run', report: {} };
+  }
+  if (fromEnv) info('--from-env: secrets are read from .env.local, no secret prompts. Missing required values fail clearly below.');
+  else {
+    info('Tip: you can pre-fill passwords in .env.local first and the wizard will use them without asking.');
+    info('  Example line (double quotes are needed when the value has $ # , ! spaces or backslashes):');
+    info('    SMTP_PASSWORD="p$a#s,s!w"');
+    info('  Or run: npm run membership:setup -- --from-env   (skips all secret prompts)');
+    info('  Passwords you type show one * per character (paste works too). If a prompt ever looks stuck,');
+    info('  press Ctrl-C, pre-fill the value in .env.local, and re-run — Stage A stays passed.');
   }
 
   // .gitignore must cover secrets before any secret is written.
@@ -627,7 +843,7 @@ async function stageB(ctx) {
   out('  3) Custom SMTP host');
   const currentHost = values.SMTP_HOST || DEV_DEFAULTS.SMTP_HOST;
   const defaultChoice = currentHost === 'smtp.titan.email' ? '2' : currentHost === 'smtp.hostinger.com' ? '1' : '3';
-  const choice = nonInteractive
+  const choice = (nonInteractive || fromEnv)
     ? defaultChoice
     : (await ask('Choose SMTP provider (1/2/3)', { defaultValue: defaultChoice })).trim();
   let smtpPreset;
@@ -635,10 +851,14 @@ async function stageB(ctx) {
     if (choice === '1') smtpPreset = resolveSmtpPreset('hostinger');
     else if (choice === '2') smtpPreset = resolveSmtpPreset('titan');
     else if (choice === '3') {
-      const host = await ask('Custom SMTP host', { defaultValue: values.SMTP_HOST || '' });
-      const port = await ask('Custom SMTP port', { defaultValue: values.SMTP_PORT || '465' });
-      const secure = await ask('Custom SMTP secure (true for 465, false for 587)', { defaultValue: values.SMTP_SECURE || 'true' });
-      smtpPreset = resolveSmtpPreset('custom', { host, port, secure });
+      if (fromEnv) {
+        smtpPreset = resolveSmtpPreset('custom', { host: values.SMTP_HOST || '', port: values.SMTP_PORT || '465', secure: values.SMTP_SECURE || 'true' });
+      } else {
+        const host = await ask('Custom SMTP host', { defaultValue: values.SMTP_HOST || '' });
+        const port = await ask('Custom SMTP port', { defaultValue: values.SMTP_PORT || '465' });
+        const secure = await ask('Custom SMTP secure (true for 465, false for 587)', { defaultValue: values.SMTP_SECURE || 'true' });
+        smtpPreset = resolveSmtpPreset('custom', { host, port, secure });
+      }
     } else throw new Error(`Choose 1, 2 or 3. Got "${choice}".`);
   } catch (error) {
     failLine(redact(error.message));
@@ -648,46 +868,80 @@ async function stageB(ctx) {
   values.SMTP_PORT = String(smtpPreset.port);
   values.SMTP_SECURE = String(smtpPreset.secure);
 
-  // Prompt for every var. Secrets are typed hidden and never echoed.
+  // Prompt for every var. Secrets are typed hidden (one * per character)
+  // and never echoed. Each resolved value is saved to .env.local
+  // IMMEDIATELY (atomic write, same temp+rename+0600 mechanism), so a
+  // later failure in this stage loses nothing already entered — the
+  // original bug saved nothing until the end of Stage B, so one empty
+  // SMTP_PASSWORD discarded the DB_PASSWORD typed just before it.
   const updates = {};
+  let currentText = previousText;
+  const saveProgress = () => {
+    try {
+      currentText = writeEnvFileAtomic(ENV_FILE, currentText, updates);
+    } catch (error) {
+      failLine(`Could not write .env.local: ${redact(error.message)}`);
+      throw new Error('env-write-failed');
+    }
+  };
+  const missingFromEnv = [];
   for (const spec of ENV_SPEC) {
-    if (['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE'].includes(spec.key)) { updates[spec.key] = values[spec.key]; continue; }
+    if (['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE'].includes(spec.key)) {
+      updates[spec.key] = values[spec.key];
+      try { saveProgress(); } catch { return { status: 'fail', notes: 'env write failed', report: {} }; }
+      continue;
+    }
     const current = values[spec.key];
     const isSet = current !== undefined && current !== '';
     if (spec.key === 'BETTER_AUTH_SECRET') {
       if (isSet && isValidSecret(current)) {
         info('BETTER_AUTH_SECRET is already set and valid (value not shown). Keeping it.');
         updates[spec.key] = current;
-        continue;
+      } else {
+        if (isSet) warn('BETTER_AUTH_SECRET is set but shorter than 32 characters. Generating a fresh one.');
+        else info('BETTER_AUTH_SECRET is not set. Generating a fresh one.');
+        const generated = generateSecret(48);
+        rememberSecret(generated);
+        updates[spec.key] = generated;
+        ok('BETTER_AUTH_SECRET generated (value not shown).');
       }
-      if (isSet) warn('BETTER_AUTH_SECRET is set but shorter than 32 characters. Generating a fresh one.');
-      else info('BETTER_AUTH_SECRET is not set. Generating a fresh one.');
-      const generated = generateSecret(48);
-      rememberSecret(generated);
-      updates[spec.key] = generated;
-      ok('BETTER_AUTH_SECRET generated (value not shown).');
+      try { saveProgress(); } catch { return { status: 'fail', notes: 'env write failed', report: {} }; }
       continue;
     }
     if (spec.secret) {
+      if (fromEnv) {
+        // --from-env: never prompt for secrets. Use the .env.local value,
+        // or record it as missing and fail clearly after the loop.
+        if (isSet) { updates[spec.key] = current; info(`${spec.key} taken from .env.local (value not shown).`); }
+        else missingFromEnv.push(spec.key);
+        continue;
+      }
       out(`${spec.label}: ${isSet ? 'already set (hidden, kept unless you type a new value)' : 'not set'}`);
       if (spec.note) info(`  ${spec.note}`);
-      const typed = await promptHidden(`  Type ${spec.label} (Enter keeps the current value): `);
-      if (typed === '') {
-        if (!isSet) {
-          failLine(`${spec.key} is required and was left empty.`);
-          return { status: 'fail', notes: `${spec.key} missing`, report: {} };
-        }
-        updates[spec.key] = current;
-      } else {
-        rememberSecret(typed);
-        updates[spec.key] = typed;
+      const result = await promptSecretValue(spec, current);
+      if (result.aborted) {
+        failLine(`Stage B aborted at ${spec.key}. Values already entered were saved to .env.local — re-run the wizard to resume here.`);
+        return { status: 'fail', notes: `${spec.key} aborted by user`, report: {} };
       }
+      if (!result.kept) rememberSecret(result.value);
+      updates[spec.key] = result.value;
+      try { saveProgress(); } catch { return { status: 'fail', notes: 'env write failed', report: {} }; }
+      continue;
+    }
+    if (fromEnv) {
+      updates[spec.key] = current !== undefined && current !== '' ? current : (DEV_DEFAULTS[spec.key] ?? '');
       continue;
     }
     const def = current !== undefined && current !== '' ? current : (DEV_DEFAULTS[spec.key] ?? '');
     const label = `${spec.label}${spec.note ? ` — ${spec.note}` : ''}`;
     const answer = await ask(label, { defaultValue: def, allowEmpty: true });
     updates[spec.key] = answer;
+    try { saveProgress(); } catch { return { status: 'fail', notes: 'env write failed', report: {} }; }
+  }
+  if (missingFromEnv.length) {
+    failLine(`--from-env: the following required values are missing from .env.local: ${missingFromEnv.join(', ')}.`);
+    failLine('Add them to .env.local first (see the guide, section 3 — quote values with $ # , ! spaces or backslashes in double quotes), or run the wizard without --from-env to be prompted.');
+    return { status: 'fail', notes: `--from-env missing: ${missingFromEnv.join(', ')}`, report: {} };
   }
 
   // Validate before writing.
@@ -732,27 +986,20 @@ async function stageB(ctx) {
   testRecipient = recipientAnswer;
   if (testRecipient) info(`Test email will go to ${maskEmail(testRecipient)} (masked here; full address is only in local state).`);
 
-  // Atomic write: temp file in the same directory + rename. The previous
-  // content is kept ONLY in memory and restored if the write fails — no
-  // backup copy with credentials is ever left on disk.
-  const newText = serializeEnvFile(previousText, updates);
-  const tmpPath = ENV_FILE + `.tmp-${process.pid}`;
+  // Final write (idempotent — every field was already saved incrementally
+  // above, so this only guarantees the file matches the resolved set
+  // exactly). The previous content is kept ONLY in memory and restored
+  // if the write fails — no backup copy with credentials is ever left
+  // on disk. If validation above failed, the stage already returned and
+  // the values entered so far stay saved for the next run.
   try {
-    fs.writeFileSync(tmpPath, newText, { mode: 0o600 });
-    fs.renameSync(tmpPath, ENV_FILE);
-    try { fs.chmodSync(ENV_FILE, 0o600); } catch { /* best effort on Windows */ }
+    currentText = writeEnvFileAtomic(ENV_FILE, currentText, updates);
   } catch (error) {
-    try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch { /* ignore */ }
-    try {
-      if (previousText) fs.writeFileSync(ENV_FILE, previousText, { mode: 0o600 });
-      else if (fs.existsSync(ENV_FILE)) fs.unlinkSync(ENV_FILE);
-      warn('Write failed; previous .env.local content was restored from memory.');
-    } catch { /* restore best effort */ }
     failLine(`Could not write .env.local: ${redact(error.message)}`);
     return { status: 'fail', notes: 'env write failed', report: {} };
   }
   for (const v of Object.values(updates)) if (typeof v === 'string' && v.length >= 4) rememberSecret(v);
-  ok('.env.local written atomically (previous settings preserved).');
+  ok('.env.local written atomically (previous settings preserved; each value was also saved as soon as it was entered).');
   state.config.dbHost = updates.DB_HOST;
   state.config.dbName = updates.DB_NAME;
   state.config.dbUser = updates.DB_USER;
@@ -1440,7 +1687,7 @@ export async function main(argv = process.argv.slice(2)) {
     out('');
     let result;
     try {
-      result = await STAGE_RUNNERS[stageId]({ state, dryRun: args.dryRun, nonInteractive });
+      result = await STAGE_RUNNERS[stageId]({ state, dryRun: args.dryRun, nonInteractive, fromEnv: args.fromEnv });
     } catch (error) {
       if (error instanceof NonInteractiveError) {
         failLine(`Stage ${stageId.toUpperCase()}: ${error.message}`);

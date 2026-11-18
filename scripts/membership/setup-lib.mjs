@@ -141,7 +141,29 @@ export function isValidSecret(value) {
 export function unquoteEnvValue(raw) {
   const value = String(raw ?? '').trim();
   if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
-    return value.slice(1, -1).replace(/\\n/g, '\n').replace(/\\r/g, '\r').replace(/\\t/g, '\t').replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    // Single-pass unescape: a backslash only ever escapes the ONE character
+    // that follows it. The old chained .replace() calls corrupted values
+    // containing a literal backslash followed by "n" (e.g. a password with
+    // "\n" in it became a real newline on reload, because `\\n` was turned
+    // into a newline before `\\` was unescaped). Unknown escapes keep
+    // their backslash so nothing is silently lost.
+    const inner = value.slice(1, -1);
+    let out = '';
+    for (let i = 0; i < inner.length; i++) {
+      const ch = inner[i];
+      if (ch === '\\' && i + 1 < inner.length) {
+        const next = inner[i + 1];
+        if (next === 'n') { out += '\n'; i++; }
+        else if (next === 'r') { out += '\r'; i++; }
+        else if (next === 't') { out += '\t'; i++; }
+        else if (next === '"') { out += '"'; i++; }
+        else if (next === '\\') { out += '\\'; i++; }
+        else out += ch;
+      } else {
+        out += ch;
+      }
+    }
+    return out;
   }
   if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1);
   return value;
@@ -149,13 +171,17 @@ export function unquoteEnvValue(raw) {
 
 export function needsQuoting(value) {
   const v = String(value ?? '');
-  return v === '' || /[\s#="']/.test(v) || v !== v.trim() || v.startsWith('#');
+  // Quote on whitespace, #, =, quotes (as before) AND on $, !, comma and
+  // backslash. Those four are safe bare in dotenv, but quoting them keeps
+  // passwords intact through every loader (dotenv, shells, editors) and
+  // makes the written file unambiguous about where the value ends.
+  return v === '' || /[\s#="'$!,\\]/.test(v) || v !== v.trim() || v.startsWith('#');
 }
 
 export function quoteEnvValue(value) {
   const v = String(value ?? '');
   if (!needsQuoting(v)) return v;
-  return '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r') + '"';
+  return '"' + v.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\t/g, '\\t') + '"';
 }
 
 // Returns { entries, values }.
@@ -234,21 +260,49 @@ export function redactText(text, secrets = []) {
 // ---------------------------------------------------------------------------
 // Hidden-input character processing (pure half of the hidden prompt).
 // The TTY raw-mode reader in setup.mjs feeds keystrokes through this so
-// backspace / Ctrl-C behaviour is unit-testable without a terminal.
-// Input: a string of characters as typed. Output: { value, cancelled }.
+// backspace / Ctrl-C / paste behaviour is unit-testable without a terminal.
 // ---------------------------------------------------------------------------
 
-export function processHiddenChars(input) {
-  let value = '';
-  for (const ch of String(input ?? '')) {
-    if (ch === '\u0003') return { value, cancelled: true }; // Ctrl-C
-    if (ch === '\r' || ch === '\n') break; // Enter ends input
-    if (ch === '\u007f' || ch === '\b') { value = value.slice(0, -1); continue; } // Backspace
-    if (ch === '\u0015') { value = ''; continue; } // Ctrl-U clears line
-    if (ch < ' ') continue; // ignore other control chars
-    value += ch;
+// Bracketed-paste markers (ESC [ 200 ~ ... ESC [ 201 ~) are injected by
+// Windows Terminal / VS Code when the user pastes. They are framing, not
+// part of the password: without stripping them, a pasted password gains
+// a literal "[200~" prefix and "[201~" suffix and authentication fails.
+const BRACKETED_PASTE_RE = /\u001b\[[0-9;?]*[A-Za-z~]/g;
+
+export function stripBracketedPasteMarkers(input) {
+  return String(input ?? '').replace(BRACKETED_PASTE_RE, '');
+}
+
+// Incremental step: apply one chunk of typed/pasted characters to the
+// value collected so far. Returns the new value plus display feedback
+// counts so the caller can echo one '*' per typed char and erase one
+// '*' per backspace/clear — without ever echoing the characters.
+//   { value, cancelled, submitted, added, removed, cleared }
+export function processHiddenChunk(chunk, value = '') {
+  let current = String(value ?? '');
+  let added = 0;
+  let removed = 0;
+  let cleared = 0;
+  for (const ch of stripBracketedPasteMarkers(chunk)) {
+    if (ch === '\u0003') return { value: current, cancelled: true, submitted: false, added, removed, cleared }; // Ctrl-C
+    if (ch === '\r' || ch === '\n') return { value: current, cancelled: false, submitted: true, added, removed, cleared }; // Enter ends input
+    if (ch === '\u007f' || ch === '\b') {
+      if (current.length > 0) { current = current.slice(0, -1); removed++; }
+      continue;
+    }
+    if (ch === '\u0015') { cleared += current.length; current = ''; continue; } // Ctrl-U clears line
+    if (ch < ' ') continue; // ignore other control chars (incl. lone ESC)
+    current += ch;
+    added++;
   }
-  return { value, cancelled: false };
+  return { value: current, cancelled: false, submitted: false, added, removed, cleared };
+}
+
+// Whole-input form (kept for compatibility). Input: a string of
+// characters as typed. Output: { value, cancelled }.
+export function processHiddenChars(input) {
+  const result = processHiddenChunk(input, '');
+  return { value: result.value, cancelled: result.cancelled };
 }
 
 // ---------------------------------------------------------------------------

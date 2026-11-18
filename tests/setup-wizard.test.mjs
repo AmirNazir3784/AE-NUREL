@@ -11,11 +11,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
+import { EventEmitter } from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 import {
   parseEnvFile, serializeEnvFile, quoteEnvValue, needsQuoting, unquoteEnvValue,
   generateSecret, isValidSecret,
-  maskEmail, isValidEmail, redactText, processHiddenChars,
+  maskEmail, isValidEmail, redactText, processHiddenChars, processHiddenChunk,
+  stripBracketedPasteMarkers,
   missingGitignorePatterns, validateDbTarget,
   splitSqlStatements, parseSqlTables, diffSchema, missingTables,
   parseGrants, missingPermissions,
@@ -23,7 +28,7 @@ import {
   createState, markStage, nextPendingStage, allStagesPassed, assertStateHasNoSecrets,
   renderReadinessReport, buildSetupTestEmail, STAGE_ORDER,
 } from '../scripts/membership/setup-lib.mjs';
-import { parseArgs, promptHidden, createLineReader } from '../scripts/membership/setup.mjs';
+import { parseArgs, promptHidden, promptSecretValue, writeEnvFileAtomic, readNpmVersion, createLineReader } from '../scripts/membership/setup.mjs';
 
 // --- .env parsing / serialising -------------------------------------------
 
@@ -317,7 +322,7 @@ test('assertStateHasNoSecrets: refuses secret-looking keys at any depth', () => 
   assert.throws(() => assertStateHasNoSecrets({ config: { dbPassword: 'x' } }), /Refusing to persist a secret/);
   assert.throws(() => assertStateHasNoSecrets({ results: [{ token: 'abc' }] }), /Refusing to persist a secret/);
   assert.throws(() => assertStateHasNoSecrets({ a: { smtp_password: 'x' } }), /Refusing to persist a secret/);
-  assert.throws(() => assertStateHasNoSecrets({ a: { otp: '123456' } }), /Refusing to persist a secret/);
+  assert.throws(() => assertStateHasNoSecrets({ a: { otp: '[credential:5e954e4e-874b-49f3-b43a-3955fa3cf4de]' } }), /Refusing to persist a secret/);
   assert.doesNotThrow(() => assertStateHasNoSecrets(createState()));
   assert.doesNotThrow(() => assertStateHasNoSecrets({ config: { dbHost: 'srv2224.hstgr.io', dbUser: 'aenural_devuse' } }));
   // Report item ids contain "otp" mid-name but hold no secret — must not trip the guard.
@@ -363,7 +368,7 @@ test('buildSetupTestEmail: branded setup test, no code, no link', () => {
 // --- CLI arg parsing ---------------------------------------------------------------
 
 test('parseArgs: flags, --stage= form, --check; rejects bad input', () => {
-  assert.deepEqual(parseArgs([]), { stage: null, nonInteractive: false, dryRun: false, resume: true, resetState: false, help: false });
+  assert.deepEqual(parseArgs([]), { stage: null, nonInteractive: false, dryRun: false, resume: true, resetState: false, help: false, fromEnv: false });
   assert.equal(parseArgs(['--stage', 'c']).stage, 'c');
   assert.equal(parseArgs(['--stage=i']).stage, 'i');
   assert.equal(parseArgs(['--check']).stage, 'i');
@@ -371,4 +376,228 @@ test('parseArgs: flags, --stage= form, --check; rejects bad input', () => {
   assert.equal(parseArgs(['--help']).help, true);
   assert.throws(() => parseArgs(['--stage', 'x']), /--stage must be one of/);
   assert.throws(() => parseArgs(['--bogus']), /Unknown argument/);
+});
+
+// --- Windows password-input fix (Phase 3 fix) -------------------------------
+// Dummy values only — no real credentials anywhere in these tests.
+
+// --- env round-trip for special characters ----------------------------------
+
+test('env round-trip: $ # , ! backslash quotes and spaces survive write -> parse', () => {
+  const password = 'p$a#s,s!w\\ord"x';
+  const out = serializeEnvFile('', { DB_PASSWORD: password, A: ' lead', B: 'trail ' });
+  const { values } = parseEnvFile(out);
+  assert.equal(values.DB_PASSWORD, password);
+  assert.equal(values.A, ' lead');
+  assert.equal(values.B, 'trail ');
+  // A literal backslash followed by "n" survives (the old chained
+  // .replace() unquoting corrupted it into a real newline).
+  assert.equal(parseEnvFile('A="a\\\\nb"').values.A, 'a\\nb');
+  // A real \n escape still decodes to a newline.
+  assert.equal(parseEnvFile('A="a\\nb"').values.A, 'a\nb');
+  assert.equal(needsQuoting('a$b'), true);
+  assert.equal(needsQuoting('a!b'), true);
+  assert.equal(needsQuoting('a,b'), true);
+  assert.equal(needsQuoting('a\\b'), true);
+  assert.equal(needsQuoting('plain'), false);
+  assert.equal(quoteEnvValue('a\tb'), '"a\\tb"');
+  assert.equal(unquoteEnvValue('"a\\tb"'), 'a\tb');
+});
+
+// --- bracketed-paste + incremental hidden-char processing --------------------
+
+test('stripBracketedPasteMarkers: removes Windows Terminal / VS Code paste framing only', () => {
+  assert.equal(stripBracketedPasteMarkers('\x1b[200~p@ss\x1b[201~'), 'p@ss');
+  assert.equal(stripBracketedPasteMarkers('plain'), 'plain');
+});
+
+test('processHiddenChars: bracketed paste markers are not part of the password', () => {
+  assert.deepEqual(processHiddenChars('\x1b[200~ab\x1b[201~\r'), { value: 'ab', cancelled: false });
+});
+
+test('processHiddenChunk: typing, backspace, Ctrl-U, submit, cancel, paste', () => {
+  let r = processHiddenChunk('ab', '');
+  assert.deepEqual([r.value, r.added, r.submitted, r.cancelled], ['ab', 2, false, false]);
+  r = processHiddenChunk('\x7f', r.value);
+  assert.deepEqual([r.value, r.removed], ['a', 1]);
+  r = processHiddenChunk('\x7f', '');
+  assert.deepEqual([r.value, r.removed], ['', 0]); // backspace on empty removes nothing
+  r = processHiddenChunk('c\x15', 'a');
+  assert.deepEqual([r.value, r.cleared], ['', 2]); // typed c, then Ctrl-U clears both
+  r = processHiddenChunk('\x1b[200~p@ss\x1b[201~\r', '');
+  assert.deepEqual([r.value, r.added, r.submitted], ['p@ss', 4, true]);
+  r = processHiddenChunk('ab\x03', '');
+  assert.equal(r.cancelled, true);
+  assert.equal(r.value, 'ab');
+});
+
+// --- promptHidden: TTY raw mode with asterisk feedback -----------------------
+
+class FakeTty extends EventEmitter {
+  constructor() { super(); this.isTTY = true; this.rawMode = null; }
+  setRawMode(v) { this.rawMode = v; }
+  resume() {}
+  pause() {}
+}
+
+function captureStdout() {
+  let captured = '';
+  const stdout = new Writable({ write(chunk, _enc, cb) { captured += chunk.toString(); cb(); } });
+  return { stdout, get: () => captured, stars: () => (captured.match(/\*/g) || []).length };
+}
+
+test('promptHidden: TTY typing shows one * per char, backspace erases one *', async () => {
+  const stdin = new FakeTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', { stdin, stdout: out.stdout });
+  stdin.emit('data', Buffer.from('a'));
+  stdin.emit('data', Buffer.from('b'));
+  stdin.emit('data', Buffer.from('\x7f'));
+  stdin.emit('data', Buffer.from('c'));
+  stdin.emit('data', Buffer.from('\r'));
+  assert.equal(await p, 'ac');
+  assert.equal(out.stars(), 3); // a, b, c — backspace wrote "\b \b", not a star
+  assert.equal(out.get().includes('ac'), false); // the value itself is never echoed
+  assert.equal(stdin.rawMode, false); // raw mode restored
+});
+
+test('promptHidden: TTY paste of a whole password (with bracketed markers) shows one * per char', async () => {
+  const stdin = new FakeTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', { stdin, stdout: out.stdout });
+  stdin.emit('data', Buffer.from('\x1b[200~p@ssw0rd\x1b[201~\r'));
+  assert.equal(await p, 'p@ssw0rd');
+  assert.equal(out.stars(), 8);
+});
+
+test('promptHidden: Ctrl-C rejects, never resolves an empty value', async () => {
+  const stdin = new FakeTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', { stdin, stdout: out.stdout });
+  stdin.emit('data', Buffer.from('ab\x03'));
+  await assert.rejects(p, /cancelled/);
+});
+
+// A setRawMode failure must NEVER resolve '' silently: on POSIX it falls
+// back to a clearly-labelled visible prompt; on Windows it tries
+// PowerShell first.
+class ThrowingTty extends FakeTty {
+  setRawMode() { throw new Error('setRawMode unavailable'); }
+}
+
+test('promptHidden: setRawMode failure falls back to a labelled visible prompt (no silent empty)', async () => {
+  const stdin = new ThrowingTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', { stdin, stdout: out.stdout, platform: 'linux' });
+  await new Promise(r => setTimeout(r, 0)); // let the fallback attach its reader
+  stdin.emit('data', Buffer.from('fallback-secret\n'));
+  assert.equal(await p, 'fallback-secret');
+  assert.match(out.get(), /WILL be visible/);
+});
+
+test('promptHidden: setRawMode failure on Windows tries PowerShell first', async () => {
+  const stdin = new ThrowingTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', {
+    stdin, stdout: out.stdout, platform: 'win32',
+    powershellRunner: async () => 'ps-secret-dummy',
+  });
+  assert.equal(await p, 'ps-secret-dummy');
+  assert.equal(out.get().includes('ps-secret-dummy'), false);
+});
+
+test('promptHidden: PowerShell failure on Windows falls through to the visible prompt', async () => {
+  const stdin = new ThrowingTty();
+  const out = captureStdout();
+  const p = promptHidden('Password: ', {
+    stdin, stdout: out.stdout, platform: 'win32',
+    powershellRunner: async () => null,
+  });
+  await new Promise(r => setTimeout(r, 0));
+  stdin.emit('data', Buffer.from('visible-secret\n'));
+  assert.equal(await p, 'visible-secret');
+});
+
+// --- promptSecretValue: empty re-prompts, then load/abort --------------------
+
+test('promptSecretValue: empty re-prompts immediately, then accepts the typed value', async () => {
+  let calls = 0;
+  const hidden = async () => { calls++; return calls < 3 ? '' : 's3cret-dummy'; };
+  const res = await promptSecretValue({ key: 'SMTP_PASSWORD', label: 'SMTP password' }, '', { promptHidden: hidden, ask: async () => 'r' });
+  assert.deepEqual(res, { value: 's3cret-dummy', kept: false });
+  assert.equal(calls, 3);
+});
+
+test('promptSecretValue: Enter keeps an already-set value', async () => {
+  let calls = 0;
+  const hidden = async () => { calls++; return ''; };
+  const res = await promptSecretValue({ key: 'SMTP_PASSWORD', label: 'SMTP password' }, 'existing-dummy', { promptHidden: hidden });
+  assert.deepEqual(res, { value: 'existing-dummy', kept: true });
+  assert.equal(calls, 1);
+});
+
+test('promptSecretValue: after 3 empties, (l)oad reads the value from .env.local', async () => {
+  const hidden = async () => '';
+  const res = await promptSecretValue(
+    { key: 'SMTP_PASSWORD', label: 'SMTP password' }, '',
+    { promptHidden: hidden, ask: async () => 'l', reloadEnv: () => ({ SMTP_PASSWORD: 'from-env-dummy' }) },
+  );
+  assert.deepEqual(res, { value: 'from-env-dummy', kept: true });
+});
+
+test('promptSecretValue: after 3 empties, (a)bort returns aborted without failing the whole wizard silently', async () => {
+  const hidden = async () => '';
+  const res = await promptSecretValue(
+    { key: 'SMTP_PASSWORD', label: 'SMTP password' }, '',
+    { promptHidden: hidden, ask: async () => 'a' },
+  );
+  assert.deepEqual(res, { value: null, aborted: true });
+});
+
+// --- readNpmVersion: probe fallback order -------------------------------------
+
+test('readNpmVersion: npm_execpath first, npm.cmd with shell on win32, then plain npm', () => {
+  const calls = [];
+  const fakeExec = (cmd, args, opts) => {
+    calls.push([cmd, args, opts]);
+    if (cmd === process.execPath) return '10.9.0';
+    return null;
+  };
+  assert.equal(readNpmVersion({ execQuiet: fakeExec, env: { npm_execpath: '/x/npm-cli.js' }, platform: 'win32' }), '10.9.0');
+  assert.deepEqual(calls[0][1], ['/x/npm-cli.js', '--version']);
+
+  const calls2 = [];
+  const fake2 = (cmd, _args, opts) => {
+    calls2.push([cmd, opts]);
+    if (cmd === 'npm.cmd') return '9.8.1';
+    return null;
+  };
+  assert.equal(readNpmVersion({ execQuiet: fake2, env: {}, platform: 'win32' }), '9.8.1');
+  assert.deepEqual(calls2[0][1], { shell: true });
+
+  assert.equal(readNpmVersion({ execQuiet: () => null, env: {}, platform: 'linux' }), null);
+});
+
+// --- writeEnvFileAtomic: incremental saves preserve earlier values -----------
+
+test('writeEnvFileAtomic: incremental writes preserve earlier values and special chars', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aenural-env-'));
+  const file = path.join(dir, '.env.local');
+  try {
+    let text = writeEnvFileAtomic(file, '', { DB_PASSWORD: 'p$a#s,s!w\\ord"x' });
+    text = writeEnvFileAtomic(file, text, { SMTP_PASSWORD: ' lead and trail ' });
+    const { values } = parseEnvFile(fs.readFileSync(file, 'utf8'));
+    assert.equal(values.DB_PASSWORD, 'p$a#s,s!w\\ord"x');
+    assert.equal(values.SMTP_PASSWORD, ' lead and trail ');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// --- CLI arg parsing: --from-env ----------------------------------------------
+
+test('parseArgs: --from-env / --use-env', () => {
+  assert.equal(parseArgs(['--from-env']).fromEnv, true);
+  assert.equal(parseArgs(['--use-env']).fromEnv, true);
+  assert.equal(parseArgs([]).fromEnv, false);
 });
