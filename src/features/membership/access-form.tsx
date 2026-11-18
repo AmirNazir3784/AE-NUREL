@@ -17,12 +17,12 @@ export function AccessForm({ view, product, connected = false, ownerOnly=false }
       if(pending)return;setPending(true);
       try{
         if(view==='recovery'){await authRequest('request-password-reset',{email:fields.email.trim(),redirectTo:location.origin+'/reset-password'});setNotice('If an account matches that email, you will receive a password-reset link.');}
-        else if(view==='signup'){await authRequest('sign-up/email',{name:fields.name.trim(),email:fields.email.trim(),password:fields.password,callbackURL:location.origin+'/sign-in'+suffix});setFields({name:'',email:'',password:'',confirmation:''});location.assign(new URL('/verify-email'+suffix,location.origin).href);}
+        else if(view==='signup'){await authRequest('sign-up/email',{name:fields.name.trim(),email:fields.email.trim(),password:fields.password,callbackURL:location.origin+'/account'+suffix});setFields({name:'',email:'',password:'',confirmation:''});/* Sign-up itself sends the 6-digit code (Better Auth emailOTP plugin, overrideDefaultEmailVerification). No second send here: it would only hit the server-side 60s resend cooldown. The pending address is retained server-side in an httpOnly cookie — never in the URL or browser storage. If the code never arrives, resend it from /verify-email. */location.assign(new URL('/verify-email'+suffix,location.origin).href);}
         else{await authRequest('sign-in/email',{email:fields.email.trim(),password:fields.password});setFields({name:'',email:'',password:'',confirmation:''});location.assign(new URL(product?'/checkout?product='+product:'/account',location.origin).href);}
       }catch(failure){setNotice(failure instanceof Error?failure.message:'Please try again.');}
       finally{setPending(false);}return;
     }
-    setFields({ name: "", email: "", password: "", confirmation: "" }); setNotice("Account sign-in is currently unavailable. Nothing was sent or saved. You can continue using the caption tools without an account.");
+    setFields({ name: "", email: "", password: "", confirmation: "" }); setNotice("Account sign-in is unavailable right now. Nothing was sent or saved. You can continue using the caption tools without an account.");
   }
   // Preview fields have no names, so a pre-hydration native submission cannot
   // serialize sample credentials into a URL or request body.

@@ -22,10 +22,15 @@ Pages: `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`,
 `/verify-email`, `/account` (+ billing, history, projects, settings, subscription).
 
 **As-built verification flow — read this first:** after sign-up the user is sent to
-`/verify-email`, and the verification email links back to `/sign-in` as the
-callback. **There is no `/check-email` page and no `/email-verified` page** in the
-repo, even though an older architecture doc says there are. Do not look for them,
-and do not create them in this phase.
+`/verify-email`, where they enter a **6-digit code** sent to their email address
+(Better Auth Email OTP: 5-minute expiry, 5 attempts, 60-second resend cooldown).
+The code email comes from `support@aenural.com` with the subject "Your AENural
+verification code". On a correct code the account is verified, a session is
+created, and the user lands on `/account` — there is no separate sign-in step
+after verification. **There is no `/check-email` page and no `/email-verified`
+page** in the repo, even though an older architecture doc says there are. Do not
+look for them, and do not create them in this phase. Password reset still uses
+a link (unchanged).
 
 **What this guide does NOT claim:** no live MySQL connection, no SMTP delivery, and
 no end-to-end signup → verify → login against MySQL has been verified yet. The
@@ -73,8 +78,13 @@ This is the code in `server/membership/config.mjs` (verified). Read it once, the
 you will understand every failure below:
 
 - **Default dev run = SQLite** (a local file in `.aenural-local/`, git-ignored).
-  No MySQL, no real email — verification links are written to `mail-<uuid>.json`
-  files in that folder instead.
+  No MySQL, and no real email unless SMTP is configured: account mail is sent
+  over SMTP whenever `SMTP_HOST`/`SMTP_USER`/`SMTP_PASSWORD`/`MAIL_FROM` are
+  set (even in local mode). With no SMTP configured, sending fails loudly
+  instead of silently writing files — unless you explicitly set
+  `AENURAL_EMAIL_TRANSPORT=local-outbox`, which writes each account email as
+  a `mail-<uuid>.json` file (mode 0600) in that folder. The outbox is a
+  development/testing aid only; it contains live verification codes.
 - **MySQL mode in dev** requires `AENURAL_MEMBERSHIP_DATABASE=mysql`.
 - **MySQL mode in production** requires `NODE_ENV=production` +
   `AENURAL_MEMBERSHIP_ENABLED=1`.
@@ -263,6 +273,15 @@ SMTP_PASSWORD=<your-support-mailbox-password-from-hpanel>
 # Sender address (fixed). NOTE: the code uses MAIL_FROM, NOT SMTP_FROM —
 # any doc that says SMTP_FROM is wrong.
 MAIL_FROM=support@aenural.com
+# --- Email transport (new in this branch) ---
+# Leave unset (default): SMTP whenever the SMTP_* variables above are set.
+# AENURAL_EMAIL_TRANSPORT=smtp forces SMTP (missing SMTP vars = send error).
+# AENURAL_EMAIL_TRANSPORT=local-outbox writes mail-*.json to .aenural-local/
+# instead of sending — local/SQLite dev and tests ONLY, never production.
+# There is NO silent fallback: if SMTP is configured and a send fails, the
+# failure is logged server-side ([membership] Email send failed) and no
+# code is written to disk. Watch the dev-server terminal during §10.
+# AENURAL_EMAIL_TRANSPORT=
 
 # --- Proxy / IP header (UNCONFIRMED — see §3.3) ---
 # Required in MySQL mode; the app throws at startup if blank.
@@ -614,10 +633,14 @@ the values in §3.2 (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`,
       Auth mail is low-volume; the limit is unlikely to bind during testing,
       but repeated resend tests count against it — do not hammer resend.
 
-**Note:** in SQLite/dev mode the app sends **no real email** — it writes
-`mail-<uuid>.json` files into `.aenural-local/` instead. Real email only
-happens in MySQL mode. If you are testing in SQLite mode and no email arrives,
-that is by design, not a bug.
+**Note:** the app sends **real email whenever SMTP is configured** (local
+mode included) — there is no silent downgrade to disk. The local outbox
+(`mail-<uuid>.json` in `.aenural-local/`) is used **only** when you explicitly
+set `AENURAL_EMAIL_TRANSPORT=local-outbox` (local/SQLite mode, tests). If no
+code email arrives during §10, check the dev-server terminal for
+`[membership] Email send failed` — Better Auth logs mail failures
+server-side instead of failing the request, so the page can say "code sent"
+while nothing arrived. That log line is the source of truth.
 
 ---
 
@@ -667,33 +690,53 @@ window handy for the "fresh browser" reset test (§10.6). Use a real mailbox you
 control for the test account (not `support@aenural.com` — that is the sender).
 
 **Known limits while testing (code-verified):** passwords 12–128 characters;
-reset tokens expire after **30 minutes**; verification links expire after
-**1 hour**; sessions last **7 days** (rolling, refreshed daily). Rate limits
-(DB-backed): sign-up 4/min, sign-in 8/min, request-password-reset 3/min,
-send-verification-email 3/min, global 60/min. If you hit a 429, **wait a full
-minute** — do not keep retrying; the limit is per minute and retrying extends
-the appearance of being blocked.
+verification codes are **6 digits, expire after 5 minutes, allow 5 incorrect
+attempts**, and resends are limited to **one new code every 60 seconds**
+(the page shows a countdown; the server enforces it too). Password-reset
+tokens expire after **30 minutes**; sessions last **7 days** (rolling,
+refreshed daily). Rate limits (DB-backed): sign-up 4/min, sign-in 8/min,
+request-password-reset 3/min, OTP send 3/min, OTP verify 5/min, global
+60/min. If you hit a 429, **wait a full minute** — do not keep retrying.
+Verification links issued before this branch still verify for 1 hour;
+no new links are sent.
 
 ### 10.1 Register
 
 1. Go to `http://localhost:3000/sign-up`.
 2. Enter a name, your test email, and a password of at least 12 characters.
-3. Submit. Expected: you are sent to `/verify-email` (instruction + resend
-   page). You are **not** signed in yet (`autoSignIn: false`).
-4. Check the test mailbox (and spam folder) for the verification email from
-   `support@aenural.com`. Expected: one email, arriving within a minute or two.
-   If nothing arrives after 5 minutes, check §8 (SPF/DKIM, Titan vs Hostinger
-   Email, daily limit) and the dev-server terminal for a send error — Nodemailer
-   has no retry, so a send failure surfaces as an error, not a silent drop.
+3. Submit. Expected: you are sent to `/verify-email` (six code boxes + your
+   masked email, e.g. `jo••••@gmail.com`). You are **not** signed in yet
+   (`autoSignIn: false`). Sign-up itself sends the 6-digit code.
+4. Check the test mailbox (and spam folder) for the code email from
+   `support@aenural.com`, subject "Your AENural verification code". Expected:
+   one email, arriving within a minute or two. If nothing arrives after
+   5 minutes, check §8 (SPF/DKIM, Titan vs Hostinger Email, daily limit) and
+   the dev-server terminal for `[membership] Email send failed` — a failed
+   send is logged server-side, it does not fail the signup request, so the
+   page can look successful while no mail arrived. The log line is the
+   source of truth. Nodemailer has no retry.
 
-### 10.2 Verify, then log in
+### 10.2 Verify (enter the code) — then you are signed in
 
-1. Click the verification link in the email. Expected: you land on `/sign-in`
-   (the as-built callback — **not** an `/email-verified` page).
-2. Sign in at `/sign-in` with the same email/password. Expected: you land on
-   `/account` and the header shows your Account link.
+1. On `/verify-email`, enter the 6-digit code from the email (type it, or
+   paste the whole code — the boxes fill in order). The page keeps your
+   email across a refresh (server cookie, 10 minutes) — you do not type it
+   again. If the page instead asks for your email, your verification
+   session expired: enter the email, request a fresh code, and continue.
+2. Submit. Expected: "Email verified. Taking you to your account…" and you
+   land on `/account` **already signed in** — a session is created when the
+   code is verified. The header shows your Account link. No separate
+   sign-in step is needed after verification.
 3. Confirm the account page loads your (empty) dashboard — billing, history,
    projects, settings, subscription sub-pages should all render without errors.
+4. Negative checks (same page, fresh codes as needed): a wrong code is
+   rejected; after **5 wrong attempts** the code is invalidated and you must
+   request a new one; a code older than **5 minutes** is rejected as expired;
+   a used code cannot be reused; **Resend** inside the 60-second countdown
+   is disabled, and after resending, the **old code no longer works**.
+5. Log out (§10.5), then sign in at `/sign-in` with the same
+   email/password. Expected: you land on `/account` — password login is
+   unchanged.
 
 ### 10.3 Duplicate signup (must fail cleanly)
 
