@@ -1,15 +1,16 @@
 # AENural — Better Auth + Hostinger MySQL: Local Setup & Testing Guide
 
 > **Repo path (once committed):** `docs/authentication/hostinger-setup.md`
-> **Repo:** `faisalhere-afk/aenural-website` — base branch `main` (HEAD `9137c8ae`, verified 2026-11-18)
-> **Work branch:** `feature/hostinger-authentication`
+> **Repo:** `faisalhere-afk/aenural-website` — work branch `feature/hostinger-authentication` (HEAD `8efd3d2`, Phase 3, 2026-11-18; base `main` @ `9137c8ae`)
 > **Status: DRAFT — local testing guide only. Nothing in this guide is production-ready.**
+>
+> **Phase 3 changes to this guide:** local project path corrected to `D:\Work\online-tools-platform` (earlier versions said `D:\Work\Tools\online-tools-platform` — that folder is wrong; use the new path everywhere below). Free quota is now decided: **3 videos per day (UTC reset)**, not lifetime. Trusted-proxy header has a researched recommendation (`x-real-ip`, §3.3). A resumable setup wizard `npm run membership:setup` is added in Phase 3 (§2A) — run it first; the manual steps below remain the reference if any wizard stage fails.
 > **Do NOT touch the production repo `AmirNazir3784/AE-NUREL`. It is off-limits and must never be modified.**
 
 ## Who this guide is for
 
 You (Faisal) — working on your own Windows PC, in VS Code, in your local folder
-`D:\Work\Tools\online-tools-platform`. You do not need to know MySQL or Better Auth
+`D:\Work\online-tools-platform`. You do not need to know MySQL or Better Auth
 already. Follow the steps in order. Do not skip the TLS checks in §5–§6: they are the
 whole point of this phase.
 
@@ -106,15 +107,8 @@ you will understand every failure below:
 >    mention TLS. Whether `srv2224.hstgr.io` offers TLS, and whether its
 >    certificate chains to a public CA, is only probeable from your allowlisted
 >    PC (§5–§6). **Never set `rejectUnauthorized: false`.**
-> 2. **`AUTH_TRUSTED_IP_HEADER` — correct Hostinger value UNCONFIRMED.** The
->    env example says "Ask Hostinger which incoming header its trusted proxy
->    overwrites with the real IP." Ask Hostinger support (§3.3) and use exactly
->    what they say. Until then, rate limiting / IP logging rests on an
->    unconfirmed header.
-> 3. **Free quota conflict — owner decision needed.** The code enforces **3 free
->    videos per UTC day**; the README and roadmap still say **3 videos TOTAL per
->    free account (lifetime)**. Neither is settled. Do not present either as
->    final in any user-facing copy until Faisal decides.
+> 2. **`AUTH_TRUSTED_IP_HEADER` — recommended value `x-real-ip`, confirm before relying on it.** Hostinger's own CDN doc says Node.js apps should read `X-Real-IP` (or only the last entry of `X-Forwarded-For`), and never `CF-Connecting-IP`; Better Auth cannot safely use a multi-entry `X-Forwarded-For` without `trustedProxies`, which this code does not set. So `x-real-ip` is the recommended value — but only while Hostinger CDN is enabled for `aenural.com` and no Cloudflare/other proxy sits in front. Confirm both in hPanel (§3.3, `docs/authentication/trusted-proxy-ip.md`) before treating rate limiting as verified.
+> 3. **Free quota — DECIDED (owner, 2026-11-18, Phase 3): 3 videos per day per free account (UTC daily reset at 00:00 UTC).** No lifetime allowance. Code (`server/membership/service.mjs`, `src/features/membership/caption-policy.ts`), dashboard copy, README and roadmap now all agree. Use the per-day wording in any user-facing copy.
 > 4. **No MySQL test coverage yet.** The test suite (`npm test`) is SQLite-only.
 >    Passing tests do **not** prove the MySQL path works.
 
@@ -122,11 +116,13 @@ you will understand every failure below:
 
 ## 1. Pull the changes into your local VS Code project
 
+**Stop the dev server first.** If `npm run dev` is running, press `Ctrl+C` in its terminal and wait for it to exit before pulling or installing anything. On Windows a running dev server locks files (including native dependencies), so `git pull` / `npm ci` can fail or silently leave a half-updated tree while the server keeps serving old code.
+
 Work in the VS Code integrated terminal (Terminal → New Terminal), PowerShell.
 All commands assume you are in the project folder.
 
 ```powershell
-cd D:\Work\Tools\online-tools-platform
+cd D:\Work\online-tools-platform
 git status
 ```
 
@@ -162,26 +158,28 @@ git log --oneline -3
 ```
 
 You should see `feature/hostinger-authentication` and recent commits on top of
-`main` (`9137c8ae` or later). If `git checkout` says the branch does not exist
+`main` (`8efd3d2` or later — Phase 3). If the log stops at an earlier commit, pull again; the wizard (§2A) and the Phase 3 doc fixes are in the newer commits. If `git checkout` says the branch does not exist
 and you are not supposed to create it, stop and ask the coordinator — do not
 work on `main` directly, and do not work on the stale `dev/tools-completion`
 branch (it is fully merged into `main` and ~20 days behind it).
 
 > **cmd alternative:** the same commands work in `cmd.exe` (`cd /d
-> D:\Work\Tools\online-tools-platform` first). PowerShell is used below.
+> D:\Work\online-tools-platform` first). PowerShell is used below.
 
 ---
 
 ## 2. Install dependencies
 
+**Dev server still running? Stop it first (see §1).** `npm ci` replaces `node_modules` wholesale; on Windows a running `next dev` holds native dependency files open (notably `onnxruntime-node`) and the install can fail part-way.
+
 ```powershell
-cd D:\Work\Tools\online-tools-platform
+cd D:\Work\online-tools-platform
 npm ci
 ```
 
 Use `npm ci` (clean install from `package-lock.json`), not `npm install` — it
 guarantees the exact versions the audit verified (Next.js 16.4.6, Better Auth
-1.7.14, `mysql2` 3.24.6, Kysely 0.28.18, Nodemailer 10.2.1). If `npm ci` fails,
+1.7.14, `mysql2` 3.24.6, Kysely 0.28.18, Nodemailer 10.2.1). **Do you need it?** Yes if you just pulled, if `package-lock.json` changed, or if anything in `node_modules` looks stale. If nothing changed since your last successful `npm ci`, you may skip it — but if any later step fails oddly, re-run `npm ci` before debugging further. If `npm ci` fails,
 do not "fix" it by deleting `package-lock.json`; report the exact error.
 
 Optional sanity check (names only — it never contacts any service):
@@ -197,6 +195,26 @@ delivers.
 
 ---
 
+## 2A. Run the setup wizard (Phase 3 — recommended path)
+
+Phase 3 adds a resumable setup wizard that runs the checks in this guide for you, in order. Run it **after** §2 and **before** editing anything by hand:
+
+```powershell
+npm run membership:setup
+```
+
+What it does (stages A–I): **A** preflight (Node version, clean tree, branch); **B** secure `.env.local` (creates it from `config/membership.env.example` if missing, backs up the existing one first, never prints secrets); **C** MySQL TLS verify (the §5–§6 probes); **D** schema (imports `001-initial-mysql.sql` into the **dev** database — **only with your explicit approval** at the prompt; it never runs without it); **E** real SMTP test email (sends one test message and waits for you to confirm receipt); **F** OTP failure-handling check; **G** integration testing (the §10 sequence, automated where possible); **H** UI verification; **I** lint / typecheck / test / build / `release:check`, then a final readiness report (PASS / FAIL / PENDING / NOT RUN per item).
+
+**Credentials the wizard needs:** the dev DB password (hPanel → Databases), the `support@aenural.com` mailbox password (hPanel → Emails), and a `BETTER_AUTH_SECRET` if none exists yet (§4 — the wizard generates one rather than asking you to invent it). It asks for each value at the prompt and writes it only to `.env.local`; it never prints a secret, and never commits anything.
+
+**Resume after failure:** the wizard records which stages already passed and **does not repeat completed steps**. If it stops (for example the TLS probe fails), fix the reported cause using the matching section of this guide (§5–§6 for TLS, §8 for SMTP, §7 for schema), then run `npm run membership:setup` again — it resumes at the first unfinished stage. If a stage keeps failing, report the wizard's exact output and continue manually from that section; do not work around it by editing code.
+
+**If `npm run membership:setup` says the script is missing:** your checkout predates Phase 3 — go back to §1, `git pull origin feature/hostinger-authentication`, run `npm ci` again (§2), and retry. Do not hand-roll the wizard's steps from memory; the manual sections below are the fallback.
+
+**The wizard does not replace this guide.** If you want to understand a step, or the wizard cannot run, the manual sections (§3–§12) are the same procedure, step by step.
+
+---
+
 ## 3. Configure `.env.local`
 
 ### 3.1 Create the file (and back it up first if it already exists)
@@ -206,7 +224,7 @@ git-ignored — it will never be committed. **Never paste its contents into chat
 email, or a GitHub issue.**
 
 ```powershell
-cd D:\Work\Tools\online-tools-platform
+cd D:\Work\online-tools-platform
 # If .env.local already exists, back it up BEFORE editing:
 Copy-Item .env.local .env.local.bak-2026-11-18 -ErrorAction SilentlyContinue
 # If it does not exist, create it from the canonical example:
@@ -283,10 +301,14 @@ MAIL_FROM=support@aenural.com
 # code is written to disk. Watch the dev-server terminal during §10.
 # AENURAL_EMAIL_TRANSPORT=
 
-# --- Proxy / IP header (UNCONFIRMED — see §3.3) ---
+# --- Proxy / IP header (recommended: x-real-ip — see §3.3) ---
 # Required in MySQL mode; the app throws at startup if blank.
-# Put here EXACTLY the header Hostinger support confirms. Do not guess.
-AUTH_TRUSTED_IP_HEADER=<value-confirmed-by-hostinger-support>
+# Recommended value is x-real-ip (Hostinger CDN overwrites it with the
+# visitor's real IP; Better Auth cannot safely use multi-entry
+# X-Forwarded-For here). Set it as below, then confirm in hPanel that
+# Hostinger CDN is enabled for aenural.com and no other proxy sits in
+# front (§3.3). Do NOT substitute x-forwarded-for or cf-connecting-ip.
+AUTH_TRUSTED_IP_HEADER=x-real-ip
 ```
 
 **What `SMTP_SECURE` means:** `true` = port 465, implicit TLS from the first
@@ -304,18 +326,15 @@ case follow the payments docs, not this guide). `DB_SSL_CA_FILE` and
 
 Do these **before** running the app in MySQL mode:
 
-1. **`AUTH_TRUSTED_IP_HEADER` — ask Hostinger support** (live chat or ticket),
-   verbatim:
-   > "For a Node.js app on Hostinger, which incoming HTTP header does your
-   > trusted proxy overwrite with the visitor's real IP address — `x-real-ip`,
-   > `x-forwarded-for`, or `cf-connecting-ip`? My auth library uses this header
-   > for rate limiting, so I need the exact header your proxy sets and that a
-   > visitor cannot spoof."
+1. **`AUTH_TRUSTED_IP_HEADER` — recommended `x-real-ip`; confirm two things in hPanel, then ask support only if they fail.** Research (Phase 3, `docs/authentication/trusted-proxy-ip.md`) — Hostinger's own CDN doc, updated 2026-10-29: *"Node.js apps on Hostinger read the visitor IP address and protocol from the request headers themselves. Read `X-Real-IP` for the visitor IP address, or only the last entry of `X-Forwarded-For`"*; *"Do not rely on the `CF-Connecting-IP` header. Hostinger CDN removes it from incoming requests because any client could send it."* Better Auth reads the **first** listed header with a valid address and, without `trustedProxies` (this code sets none), cannot safely use a multi-entry `X-Forwarded-For` — a client can forge its leftmost entry. `X-Real-IP` is a single value overwritten by Hostinger CDN, so it is the safe choice. **Set `AUTH_TRUSTED_IP_HEADER=x-real-ip` in `.env.local`.**
+   Then confirm, in hPanel, before treating rate limiting as verified:
+   - **Hostinger CDN is enabled** for `aenural.com` (hPanel → Websites → Dashboard → CDN / Performance — the exact panel name varies; if you cannot find a CDN toggle, ask support). The Hostinger doc's `X-Real-IP` advice is written for traffic *through Hostinger CDN*, and it warns the setting *"is reliable only for requests that pass through Hostinger CDN. Requests sent directly to the hosting server's IP address skip the CDN and can carry any header value."*
+   - **No Cloudflare (or any other proxy) sits in front of Hostinger CDN.** If one does, `X-Real-IP` holds the Cloudflare address, not the visitor — the visitor is an earlier `X-Forwarded-For` entry that is trustworthy only when the request really came from a Cloudflare address. Do not guess; ask support.
    
-   Record the answer (date + ticket/chat reference) and put exactly that value
-   in `.env.local`. `npm run release:check` accepts only
-   `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip` — if Hostinger names
-   anything else, stop and report it; do not force one of the three.
+   **If either check fails, or you cannot find the CDN setting, ask Hostinger support** (live chat or ticket), verbatim:
+   > "For a Node.js app on Hostinger Cloud Startup (domain aenural.com), which incoming HTTP header does your trusted proxy overwrite with the visitor's real IP address — `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`? My auth library (Better Auth) uses this header for rate limiting, so I need the exact header your proxy sets and that a visitor cannot spoof. Is Hostinger CDN enabled for this domain, and is there any other proxy in front of it?"
+   
+   Record the answer (date + ticket/chat reference). If Hostinger names a different header, put exactly that value in `.env.local` and report it — `npm run release:check` accepts only `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`; if Hostinger names anything else, stop and report it; do not force one of the three. **Why blindly trusting a forwarded header is dangerous:** rate limiting, OTP-attempt limits and session IP logging all key on this value. If it is a header any visitor can set, an attacker can rotate a fake IP on every request and bypass every per-IP limit, or frame someone else's IP and get *them* rate-limited. The safe default is to trust **no** forwarded header (use the direct connection IP) — but this app always sits behind Hostinger's proxy in production, so the direct connection IP would be a CDN address shared by all visitors, and per-IP limits would collapse into one shared bucket. That is why the header must be the one the proxy itself overwrites, and why it must be confirmed rather than guessed.
 2. **`support@aenural.com` mailbox — confirm it is Hostinger Email, not Titan.**
    In hPanel go to Emails → Mailboxes → (the mailbox) → Connect Apps & Devices
    and copy the exact SMTP values shown there. Titan mailboxes use
@@ -438,7 +457,7 @@ was required but not established. It **never logs the password, the DSN, or
 certificate contents.**
 
 ```powershell
-cd D:\Work\Tools\online-tools-platform
+cd D:\Work\online-tools-platform
 node scripts\membership\check-mysql-tls.mjs
 ```
 
@@ -647,7 +666,7 @@ while nothing arrived. That log line is the source of truth.
 ## 9. Start the local site (MySQL mode)
 
 ```powershell
-cd D:\Work\Tools\online-tools-platform
+cd D:\Work\online-tools-platform
 # Make sure MySQL mode is on for this terminal session:
 $env:AENURAL_MEMBERSHIP_DATABASE = "mysql"
 npm run dev
@@ -684,6 +703,8 @@ for production. In dev, `AENURAL_MEMBERSHIP_DATABASE=mysql` is the switch.
 ---
 
 ## 10. Test registration, verification, login, logout, password recovery
+
+If you ran the wizard, Stage I already walked these checks with you; this section is the same list in full, for re-running by hand.
 
 Do these in order, in a normal browser window. Keep a second, private/incognito
 window handy for the "fresh browser" reset test (§10.6). Use a real mailbox you
@@ -860,9 +881,11 @@ Remove-Item Env:AENURAL_MEMBERSHIP_DATABASE
 npm run dev
 ```
 
-With the variable unset, the app uses SQLite in `.aenural-local/` again and
-writes verification links to `mail-*.json` files instead of sending email.
-Your MySQL dev database is untouched — the rows from §11 stay there for the
+With the variable unset, the app uses SQLite in `.aenural-local/` again.
+Verification mail then follows the normal transport rules: SMTP whenever
+SMTP is configured, and a loud failure if it is not — mail is written to
+`mail-*.json` files **only** if you explicitly set
+`AENURAL_EMAIL_TRANSPORT=local-outbox`. Your MySQL dev database is untouched — the rows from §11 stay there for the
 next MySQL test run. To re-enter MySQL mode later, set the variable again (§9)
 — the schema import (§7) does not need repeating.
 
@@ -918,7 +941,7 @@ is hPanel, generated, or fixed.
 | `SMTP_USER` | MySQL mode | — | `support@aenural.com` | hPanel → Emails → Mailboxes |
 | `SMTP_PASSWORD` | MySQL mode | — | *(private — mailbox password)* | hPanel → Emails → Mailboxes; not the hPanel password |
 | `MAIL_FROM` | MySQL mode | — | `support@aenural.com` | Fixed. **Not `SMTP_FROM`** — that name is wrong wherever it appears |
-| `AUTH_TRUSTED_IP_HEADER` | MySQL mode | `x-real-ip` (fallback when not enforced) | *(Hostinger-confirmed value — §3.3)* | Hostinger support — **UNCONFIRMED, do not guess** |
+| `AUTH_TRUSTED_IP_HEADER` | MySQL mode | `x-real-ip` (code fallback when not enforced) | `x-real-ip` (recommended — §3.3) | Hostinger CDN doc + hPanel CDN check; ask Hostinger support if either check fails |
 | `AENURAL_MEMBERSHIP_ENABLED` | Production MySQL mode (`=1` with `NODE_ENV=production`) | — | `1` (prod only; do not set for local dev) | Fixed |
 | `AENURAL_MEMBERSHIP_DATABASE` | Dev MySQL mode | — (dev default = SQLite) | `mysql` | Fixed for this guide; unset to return to SQLite (§12) |
 | `AENURAL_OWNER_TEST_MODE` | Owner-only testing only | — | `1` (only when testing owner-only mode) | Fixed; leave unset for normal testing |
@@ -936,7 +959,7 @@ is hPanel, generated, or fixed.
 
 ## Sources & verification status
 
-- **Verified from the repo at `main` HEAD (`9137c8ae`), 2026-11-18:**
+- **Verified from the repo at `feature/hostinger-authentication` HEAD (`8efd3d2`), Phase 3, 2026-11-18:**
   package versions/scripts; `server/membership/config.mjs` mode logic;
   `database.mjs` (no TLS in the pool); `auth.mjs` (limits, expiry times,
   verification flow); email transport (`MAIL_FROM`, port/secure mapping);
@@ -949,7 +972,8 @@ is hPanel, generated, or fixed.
   SPF/DKIM auto-published only with Hostinger nameservers, DMARC manual.
   Full detail: `~/workspace/aenural-website-audit/hostinger-research.md`.
 - **Must verify locally (not verifiable from public sources):** remote TLS
-  availability + CA (§5–§6); `AUTH_TRUSTED_IP_HEADER` value (§3.3); exact
+  availability + CA (§5–§6); that Hostinger CDN is enabled for `aenural.com`
+  and no other proxy sits in front (§3.3); exact
   engine/version on `srv2224.hstgr.io` (`SELECT VERSION();`); mailbox product
   (Hostinger Email vs Titan) + daily limit; `001-initial-mysql.sql` importing
   cleanly on the real Hostinger MySQL version; end-to-end signup → verify →
@@ -962,5 +986,18 @@ is hPanel, generated, or fixed.
   `/api/auth/sign-out`). Still open: (1) the `check-mysql-tls.mjs` /
   `verify-mysql-schema.mjs` scripts have not been run against the real dev
   DB (cloud cannot reach it) — Faisal must run them from his PC and report
-  the output. (2) Free-quota policy (3/day vs 3/lifetime) is an owner
-  decision, not a documentation question.
+  the output. (2) Free-quota policy is **decided** (Phase 3, owner):
+  **3 videos per day (UTC reset)** — README, roadmap, dashboard and code
+  now agree; there is no lifetime allowance.
+- **Trusted-proxy research (Phase 3, 2026-11-18):** Hostinger support doc
+  "Hostinger CDN: Visitor IP addresses in logs and analytics" (updated
+  2026-10-29, https://www.hostinger.com/support/hostinger-cdn-visitor-ip-addresses-in-logs-and-analytics/)
+  — Node.js apps read `X-Real-IP`, or only the last entry of
+  `X-Forwarded-For`; do not rely on `CF-Connecting-IP`; the advice holds
+  only for requests through Hostinger CDN. Better Auth docs
+  (https://better-auth.com/docs/concepts/rate-limit and
+  https://better-auth.com/docs/reference/options) — `ipAddressHeaders`
+  takes the first header with a valid address; a multi-entry
+  `X-Forwarded-For` without `trustedProxies` shares one rate-limit counter
+  and logs a warning; list only a header the proxy overwrites. Full note:
+  `docs/authentication/trusted-proxy-ip.md`.
