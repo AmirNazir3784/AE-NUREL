@@ -16,7 +16,7 @@ export function authOptions(database, config) {
       await writeFile(config.directory + '/mail-' + randomUUID() + '.json', JSON.stringify({ to, subject, url, createdAt: new Date().toISOString() }), { mode: 0o600 });
       return;
     }
-    transport ||= nodemailer.createTransport({ host: config.env.SMTP_HOST, port: Number(config.env.SMTP_PORT || 465), secure: config.env.SMTP_SECURE !== 'false', requireTLS:config.env.SMTP_SECURE==='false', connectionTimeout:10000,greetingTimeout:10000,socketTimeout:20000,auth: { user: config.env.SMTP_USER, pass: config.env.SMTP_PASSWORD } });
+    transport ||= nodemailer.createTransport({ host: config.env.SMTP_HOST, port: Number(config.env.SMTP_PORT || 465), secure: config.env.SMTP_SECURE !== 'false', requireTLS:config.env.SMTP_SECURE==='false', connectionTimeout:10000,greetingTimeout:10000,socketTimeout:20000, tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: config.env.SMTP_HOST }, auth: { user: config.env.SMTP_USER, pass: config.env.SMTP_PASSWORD } });
     await transport.sendMail({ from: config.env.MAIL_FROM, to, subject, text: subject + '\n\n' + url + '\n\nIf you did not request this, you can ignore this email.' });
   }
   return {
