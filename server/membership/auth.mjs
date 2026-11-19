@@ -17,9 +17,18 @@ import {
 } from './email-otp.mjs';
 import {
   clearPendingVerificationCookieHeader,
+  clearPendingVerificationSignatureCookieHeader,
   pendingVerificationCookieHeader,
+  pendingVerificationSignatureCookieHeader,
 } from './pending-verification.mjs';
 import { otpDelivery } from './otp-delivery.mjs';
+import {
+  createEmailDeliveryStore,
+  getActiveEmailDeliveryStore,
+  repopulateOtpDeliveryFromStore,
+  setActiveEmailDeliveryStore,
+} from './email-delivery.mjs';
+import { shouldSetPendingVerificationCookie } from './activation.mjs';
 
 // Email OTP (Better Auth 1.7.14 `emailOTP` plugin) is used for EMAIL
 // VERIFICATION ONLY. There is no passwordless sign-in in this codebase:
@@ -83,12 +92,67 @@ const DISABLED_OTP_PATHS = [
 
 // Cache infrastructure per module; development HMR must refresh auth options.
 let authPromise;
-// One SMTP verification per process (see checkEmailTransportHealth).
-// Only a successful verification is cached; a failure clears the cache
-// so the next check retries instead of permanently marking mail down.
-let smtpVerifyPromise;
+// Transport-health cache (see checkEmailTransportHealth). A successful
+// verification is trusted for SMTP_VERIFY_CACHE_TTL_MS; a failed one is
+// trusted only for SMTP_VERIFY_NEGATIVE_CACHE_TTL_MS, so a transient
+// outage recovers quickly and a blackholed server does not cost a
+// 10-second timeout on every sign-up attempt. Before Phase 4 the
+// successful result was cached forever per process, so once mail had
+// verified healthy the pre-check could never fail again — even after
+// the SMTP server died. That staleness is fixed by the TTLs below.
+// resetEmailTransportHealthCache() clears the cache (tests, and any
+// operator flow that must re-probe immediately).
+let smtpVerifyState = null; // { promise, ok, atMs } | null
+export const SMTP_VERIFY_CACHE_TTL_MS = 60_000;
+export const SMTP_VERIFY_NEGATIVE_CACHE_TTL_MS = 10_000;
+export function resetEmailTransportHealthCache() {
+  smtpVerifyState = null;
+}
 
-export function authOptions(database, config) {
+export function authOptions(database, config, db = null) {
+  // Durable delivery audit (Phase 4, server/membership/email-delivery.mjs).
+  // When a Kysely database is available (the normal membershipAuth()
+  // path), every OTP and password-reset send attempt is recorded in the
+  // `aenural_email_delivery_attempts` table as well as in the in-memory
+  // tracker. The store is best-effort by construction: a missing table
+  // (migration 002 not applied yet), a dead database, or a tracking bug
+  // can never fail a delivery. Offline callers (prepare-mysql) pass no
+  // database, so the store stays null and recording is a no-op.
+  const deliveryStore = db ? createEmailDeliveryStore(db) : null;
+  if (deliveryStore) setActiveEmailDeliveryStore(deliveryStore);
+  // Record one send outcome in both places: the in-memory OTP tracker
+  // (the verify page's synchronous status source — OTP kind only) and
+  // the durable audit table (OTP + password-reset). Never throws and
+  // never changes the outcome of the send it records.
+  //
+  // The durable write is deliberately NOT awaited. Better Auth 1.7.14
+  // runs every endpoint inside a Kysely transaction
+  // (@better-auth/core runWithTransaction) that holds one pool
+  // connection per in-flight request, and this callback runs inside
+  // that transaction. Awaiting a second query on the same pool here
+  // deadlocks as soon as concurrent sends reach the pool limit (5):
+  // every connection is held by a transaction waiting for an audit
+  // insert that can never get a connection. Reproduced 2026-11-19:
+  // 8 parallel sign-ups stall forever (5 mails sent, 5 pool
+  // connections idle in Sleep, 0 further progress; 4 parallel
+  // sign-ups complete in ~2s). The in-memory tracker above is still
+  // updated synchronously, so the verify page sees the outcome at
+  // response time; the audit row lands milliseconds later, once the
+  // transaction has committed and freed a connection. recordAttempt
+  // never throws (it catches everything internally) and the trailing
+  // .catch is a belt-and-braces guard against an unhandled rejection.
+  // Cost: a crash in that millisecond window loses the audit row —
+  // acceptable for a best-effort audit (see email-delivery.mjs).
+  function recordDelivery(email, kind, status, errorCode) {
+    try {
+      if (kind === 'otp') {
+        if (status === 'sent') otpDelivery.recordSent(email);
+        else otpDelivery.recordFailed(email, errorCode);
+      }
+    } catch { /* tracking must never affect the send */ }
+    if (!deliveryStore) return;
+    deliveryStore.recordAttempt({ email, kind, status, errorCode }).catch(() => {});
+  }
   let transport;
   function createSmtpTransport() {
     return nodemailer.createTransport({ host: config.env.SMTP_HOST, port: Number(config.env.SMTP_PORT || 465), secure: config.env.SMTP_SECURE !== 'false', requireTLS:config.env.SMTP_SECURE==='false', connectionTimeout:10000,greetingTimeout:10000,socketTimeout:20000, tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: config.env.SMTP_HOST }, auth: { user: config.env.SMTP_USER, pass: config.env.SMTP_PASSWORD } });
@@ -118,7 +182,10 @@ export function authOptions(database, config) {
   //   1. The app's own sendVerificationOTP callback below is the one
   //      place a failure is observable before Better Auth swallows it,
   //      so it records the outcome in otp-delivery.mjs (in-memory,
-  //      per-email, "sent" | "failed" | "unknown"). GET
+  //      per-email, "sent" | "failed" | "unknown") and in the durable
+//      `aenural_email_delivery_attempts` audit table (Phase 4, see
+//      email-delivery.mjs — OTP and password-reset attempts, with
+//      restart recovery at startup). GET
   //      /api/membership/pending-verification reports that status for
   //      the cookie owner's address, and the verify page shows an
   //      honest error + retry state when it is "failed".
@@ -159,7 +226,22 @@ export function authOptions(database, config) {
   }
   async function send(to, subject, url) {
     if (new URL(url).origin !== config.origin) throw new Error('Unexpected account email origin.');
-    await sendMail({ to, subject, text: subject + '\n\n' + url + '\n\nIf you did not request this, you can ignore this email.', url });
+    // Password-reset mail goes through the same sendMail() as OTP mail
+    // and is swallowed the same way by Better Auth 1.7.14 — but unlike
+    // OTP mail it was never recorded anywhere. Record the attempt
+    // (kind 'password-reset') in the durable audit table so operators
+    // can see whether reset mail is actually leaving the server. The
+    // reset URL (which carries the token) is never stored. There is no
+    // user-facing delivery signal for reset mail — the response must
+    // stay generic so it cannot enumerate accounts — so a failed reset
+    // send is visible only in the audit table and the server log.
+    try {
+      await sendMail({ to, subject, text: subject + '\n\n' + url + '\n\nIf you did not request this, you can ignore this email.', url });
+    } catch (error) {
+      await recordDelivery(to, 'password-reset', 'failed', error?.code || error?.name);
+      throw error;
+    }
+    await recordDelivery(to, 'password-reset', 'sent');
   }
   async function sendOtpMail(to, otp) {
     // buildOtpEmail throws on a malformed OTP instead of sending it.
@@ -223,22 +305,23 @@ export function authOptions(database, config) {
             console.error('[membership] Refused OTP send for disabled type:', type);
             throw new APIError('BAD_REQUEST', { message: 'This request could not be completed.' });
           }
-          // Delivery tracking (Stage F): this callback is the ONLY place
-          // a send failure is observable — Better Auth's
-          // runInBackgroundOrAwait() swallows the throw below and
-          // answers success. Record the outcome first (in-memory only,
-          // see otp-delivery.mjs), then rethrow so the failure is still
-          // logged by sendMail and by Better Auth. The record calls are
-          // wrapped so tracking can never change the outcome of a send:
-          // a tracking bug must neither fail a delivery nor mask a
-          // real failure.
+          // Delivery tracking (Stage F, durable audit added Phase 4):
+          // this callback is the ONLY place a send failure is
+          // observable — Better Auth's runInBackgroundOrAwait()
+          // swallows the throw below and answers success. Record the
+          // outcome first (in-memory tracker + durable audit table,
+          // see recordDelivery above), then rethrow so the failure is
+          // still logged by sendMail and by Better Auth. The record
+          // calls are wrapped so tracking can never change the outcome
+          // of a send: a tracking bug must neither fail a delivery
+          // nor mask a real failure.
           try {
             await sendOtpMail(email, otp);
           } catch (error) {
-            try { otpDelivery.recordFailed(email, error?.code || error?.name); } catch { /* tracking must never mask the send error */ }
+            await recordDelivery(email, 'otp', 'failed', error?.code || error?.name);
             throw error;
           }
-          try { otpDelivery.recordSent(email); } catch { /* a sent code stays sent even if tracking fails */ }
+          await recordDelivery(email, 'otp', 'sent');
         },
       }),
     ],
@@ -307,12 +390,47 @@ export function authOptions(database, config) {
           const returned = ctx.context.returned;
           const email = returned && typeof returned === 'object' && returned.user && typeof returned.user.email === 'string' ? returned.user.email : null;
           if (email) {
-            ctx.context.responseHeaders?.append('Set-Cookie', pendingVerificationCookieHeader(email, { secure: !config.local }));
+            const attrs = { secure: !config.local };
+            ctx.context.responseHeaders?.append('Set-Cookie', pendingVerificationCookieHeader(email, attrs));
+            // Signature cookie: proves this browser just signed up for
+            // this address, so GET /api/membership/pending-verification
+            // may report the OTP delivery status for it (see
+            // pending-verification.mjs — without the signature gate,
+            // the recovery route would turn delivery into an
+            // unverified-account existence oracle). Signing must never
+            // break sign-up: if it fails, the email cookie still works
+            // and delivery simply reports 'unknown'.
+            try {
+              ctx.context.responseHeaders?.append('Set-Cookie', pendingVerificationSignatureCookieHeader(email, config.secret, attrs));
+            } catch { /* unsigned cookie still works; delivery reports 'unknown' */ }
           }
         }
         if (ctx.path === '/email-otp/verify-email') {
           if (ctx.context.returned?.status === true) {
-            ctx.context.responseHeaders?.append('Set-Cookie', clearPendingVerificationCookieHeader({ secure: !config.local }));
+            const attrs = { secure: !config.local };
+            ctx.context.responseHeaders?.append('Set-Cookie', clearPendingVerificationCookieHeader(attrs));
+            ctx.context.responseHeaders?.append('Set-Cookie', clearPendingVerificationSignatureCookieHeader(attrs));
+          }
+        }
+        if (ctx.path === '/sign-in/email') {
+          // Unverified-sign-in resume (Phase 4): signing in with the
+          // correct password as an unverified user sends a fresh OTP
+          // first (sendOnSignIn + overrideDefaultEmailVerification) and
+          // then fails with EMAIL_NOT_VERIFIED (verified live against
+          // Better Auth 1.7.14: APIError, status FORBIDDEN,
+          // body.code EMAIL_NOT_VERIFIED). Remember the address in the
+          // pending-verification cookie so /verify-email opens on the
+          // code step without asking for the email again. The helper
+          // sets the cookie ONLY for that exact failure: a wrong
+          // password answers INVALID_EMAIL_OR_PASSWORD and sets
+          // nothing, and a verified sign-in succeeds (returned is the
+          // session object, not an error). If Better Auth ever changes
+          // the error shape, the helper returns null and the flow
+          // degrades to the recovery step on /verify-email (the user
+          // re-types the email once).
+          const email = shouldSetPendingVerificationCookie(ctx.context.returned, ctx.body?.email);
+          if (email) {
+            ctx.context.responseHeaders?.append('Set-Cookie', pendingVerificationCookieHeader(email, { secure: !config.local }));
           }
         }
       }),
@@ -343,9 +461,11 @@ export function authOptions(database, config) {
 // — never throws, never logs an address, a code or a credential.
 //   * Local-outbox mode: true (nothing remote to check; a disk failure
 //     surfaces separately as a thrown send error, logged by sendMail).
-//   * SMTP mode: runs nodemailer transport.verify() once per process
-//     (connect + authenticate, no mail sent). A failed verification is
-//     NOT cached, so a transient outage recovers on the next check.
+//   * SMTP mode: runs nodemailer transport.verify() (connect +
+//     authenticate, no mail sent), cached for SMTP_VERIFY_CACHE_TTL_MS
+//     on success and SMTP_VERIFY_NEGATIVE_CACHE_TTL_MS on failure.
+//     A failed verification is NOT cached forever, so a transient
+//     outage recovers on the next check.
 // Deliberately NOT called from membershipAuth(): a mail outage must not
 // take down sign-in and verified sessions, which do not need mail.
 export async function checkEmailTransportHealth(config) {
@@ -354,24 +474,32 @@ export async function checkEmailTransportHealth(config) {
   } catch {
     return false;
   }
-  if (!smtpVerifyPromise) {
-    smtpVerifyPromise = (async () => {
-      const probe = nodemailer.createTransport({ host: config.env.SMTP_HOST, port: Number(config.env.SMTP_PORT || 465), secure: config.env.SMTP_SECURE !== 'false', requireTLS: config.env.SMTP_SECURE === 'false', connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000, tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: config.env.SMTP_HOST }, auth: { user: config.env.SMTP_USER, pass: config.env.SMTP_PASSWORD } });
-      await probe.verify();
-      return true;
-    })().catch((error) => {
-      console.error('[membership] SMTP verification failed:', error?.code || error?.name || 'SMTP_UNAVAILABLE');
-      return false;
-    });
-    smtpVerifyPromise.then((ok) => { if (!ok) smtpVerifyPromise = undefined; });
+  const nowMs = Date.now();
+  if (smtpVerifyState) {
+    const ageMs = nowMs - smtpVerifyState.atMs;
+    const ttlMs = smtpVerifyState.ok ? SMTP_VERIFY_CACHE_TTL_MS : SMTP_VERIFY_NEGATIVE_CACHE_TTL_MS;
+    if (ageMs < ttlMs) return smtpVerifyState.promise;
   }
-  return smtpVerifyPromise;
+  const startedAtMs = nowMs;
+  const promise = (async () => {
+    const probe = nodemailer.createTransport({ host: config.env.SMTP_HOST, port: Number(config.env.SMTP_PORT || 465), secure: config.env.SMTP_SECURE !== 'false', requireTLS: config.env.SMTP_SECURE === 'false', connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 20000, tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: config.env.SMTP_HOST }, auth: { user: config.env.SMTP_USER, pass: config.env.SMTP_PASSWORD } });
+    await probe.verify();
+    return true;
+  })().catch((error) => {
+    console.error('[membership] SMTP verification failed:', error?.code || error?.name || 'SMTP_UNAVAILABLE');
+    return false;
+  });
+  smtpVerifyState = { promise, ok: true, atMs: startedAtMs };
+  promise.then((ok) => {
+    if (smtpVerifyState?.promise === promise) smtpVerifyState = { promise, ok, atMs: startedAtMs };
+  });
+  return promise;
 }
 
 export async function membershipAuth() {
   if (!authPromise) authPromise = (async () => {
     const { authDatabase, config, db, dialect } = await membershipDatabase();
-    const options = authOptions(authDatabase, config);
+    const options = authOptions(authDatabase, config, db);
     const auth = betterAuth(options);
     if (config.sqlite ?? config.local) {
       const { getMigrations } = await import('better-auth/db/migration');
@@ -379,6 +507,18 @@ export async function membershipAuth() {
       const { ensureMembershipSchema } = await import('./schema.mjs');
       await ensureMembershipSchema(db, dialect);
     }
+    // Restart recovery (Phase 4): restore recent OTP delivery statuses
+    // from the durable audit table into the in-memory tracker, so a
+    // restart does not reset every status to "unknown". Best-effort:
+    // when migration 002 has not been applied yet (or the table is
+    // otherwise unreadable) this is a silent no-op and the in-memory
+    // tracker simply starts empty, as before.
+    try {
+      await repopulateOtpDeliveryFromStore({
+        store: getActiveEmailDeliveryStore(),
+        tracker: otpDelivery,
+      });
+    } catch { /* restart recovery must never block startup */ }
     return auth;
   })();
   try { return await authPromise; } catch (error) { authPromise = undefined; throw error; }

@@ -40,10 +40,13 @@
 //   will open a remote MySQL connection (fail-closed rule). If it passes
 //   only WITH a CA file (outcome B), set DB_SSL_CA_FILE to that file's path.
 //
-// DEPENDENCIES: mysql2 only (already in package.json). Node >= 20.
+// // DEPENDENCIES: mysql2 only (already in package.json), plus the
+// dependency-free server/membership/mysql-tls.mjs (loopback definition).
+// Node >= 20.
 
 import { readFileSync, existsSync } from "node:fs";
 import { createConnection } from "mysql2/promise";
+import { isLoopbackHost } from "../../server/membership/mysql-tls.mjs";
 
 // --- Minimal .env.local parser (no extra dependency) -----------------------
 // Lines: KEY=VALUE, # comments, optional surrounding quotes. No expansion.
@@ -75,6 +78,7 @@ function fail(message, code = 1) {
 
 const env = loadEnvFile(".env.local");
 const host = env.DB_HOST || "127.0.0.1";
+if (env.DB_PORT && !/^\d+$/.test(env.DB_PORT)) fail("DB_PORT must be a number (3306).");
 const port = Number(env.DB_PORT || 3306);
 const database = env.DB_NAME;
 const user = env.DB_USER;
@@ -87,7 +91,7 @@ if (!database || !user || !password) {
   );
 }
 
-const isLoopback = host === "127.0.0.1" || host === "localhost" || host === "::1";
+const isLoopback = isLoopbackHost(host);
 const isRemote = !isLoopback;
 
 // Remote: TLS required. Loopback: plain (per Hostinger's Node.js guide).

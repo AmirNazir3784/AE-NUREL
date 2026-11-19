@@ -266,9 +266,15 @@ describe('OTP + account integration (live Better Auth, skipped without dependenc
     assert.ok(cookie, 'recovery sets the pending cookie');
     const status = await handlePendingVerificationStatus(
       new Request(origin + '/api/membership/pending-verification', { headers: { cookie } }),
+      { secret: config.secret },
     ).json();
     assert.equal(status.email, email);
-    assert.equal(status.delivery, 'sent');
+    // Phase 4 oracle guard: recovery sets the email cookie only — never
+    // the sign-up signature cookie — so delivery reads 'unknown' even
+    // though a fresh code was just sent. The email survives the refresh
+    // and the recovered code still verifies below; the honest
+    // sent/failed banner is a sign-up-flow feature, not a recovery oracle.
+    assert.equal(status.delivery, 'unknown');
     // The recovered code verifies (refresh survival: the cookie, not
     // browser memory, is what the page uses after a refresh).
     await verifyEmail(email, await otpCode(email));
@@ -336,7 +342,7 @@ describe('OTP + account integration (live Better Auth, skipped without dependenc
     // Remote host with the public-CA opt-in: TLS REQUIRED — an
     // unencrypted session must throw instead of connecting silently.
     const remoteTls = resolveMysqlTls({ DB_HOST: 'srv2224.hstgr.io', DB_TLS_ALLOW_PUBLIC_CA: '1' });
-    assert.deepEqual(remoteTls.ssl, { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: 'srv2224.hstgr.io' });
+    assert.deepEqual(remoteTls.ssl, { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: 'srv2224.hstgr.io', verifyIdentity: true });
     const remote = await verifyMysqlConnection(fakePool('TLSv1.2', 'ECDHE-RSA-AES256-GCM-SHA384'), remoteTls);
     assert.equal(remote.encrypted, true);
     assert.equal(remote.tlsVersion, 'TLSv1.2');

@@ -34,6 +34,7 @@ export const REQUIRED_MYSQL_TABLES = [
   'aenural_operation_limits', 'aenural_orders', 'aenural_checkouts',
   'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs',
   'aenural_projects', 'aenural_activity',
+  'aenural_email_delivery_attempts',
 ];
 
 export function isLoopbackHost(host) {
@@ -55,6 +56,10 @@ export function publicCaOptIn(env = process.env) {
 // Resolve the TLS settings for a MySQL host. Throws (fail-closed) for a
 // remote host with no verifiable TLS configuration. Never returns
 // rejectUnauthorized: false.
+// verifyIdentity: true is REQUIRED, not optional: mysql2 3.24.6 ignores
+// ssl.servername unless verifyIdentity is set, so without it a remote
+// host presenting a valid CA-signed certificate for a DIFFERENT hostname
+// would be accepted (proven by tests/membership-mysql.test.mjs, Phase 4).
 export function resolveMysqlTls(env = process.env, readFile = readFileSync) {
   const host = String(env.DB_HOST || '127.0.0.1').trim();
   if (isLoopbackHost(host)) return { profile: 'loopback', host, ssl: undefined };
@@ -70,10 +75,10 @@ export function resolveMysqlTls(env = process.env, readFile = readFileSync) {
       );
     }
     if (!ca || !ca.trim()) throw new Error(`DB_SSL_CA_FILE is empty (${caFile}). Provide a PEM CA bundle or remove the setting.`);
-    return { profile: 'remote', host, ssl: { ca, rejectUnauthorized: true, minVersion: MYSQL_TLS_MIN_VERSION, servername: host } };
+    return { profile: 'remote', host, ssl: { ca, rejectUnauthorized: true, minVersion: MYSQL_TLS_MIN_VERSION, servername: host, verifyIdentity: true } };
   }
   if (publicCaOptIn(env)) {
-    return { profile: 'remote-public-ca', host, ssl: { rejectUnauthorized: true, minVersion: MYSQL_TLS_MIN_VERSION, servername: host } };
+    return { profile: 'remote-public-ca', host, ssl: { rejectUnauthorized: true, minVersion: MYSQL_TLS_MIN_VERSION, servername: host, verifyIdentity: true } };
   }
   throw new Error(
     `Remote MySQL host (${host}) requires verified TLS. Set DB_SSL_CA_FILE to a readable PEM CA bundle, ` +

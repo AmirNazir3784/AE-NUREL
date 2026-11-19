@@ -131,11 +131,11 @@ describe('assertEncryptedSession / missingMysqlTables', () => {
     assert.throws(() => assertEncryptedSession(null, 'srv2224.hstgr.io'), /NOT encrypted/);
   });
   it('reports exactly the missing required tables', () => {
-    assert.deepEqual(REQUIRED_MYSQL_TABLES.length, 13);
+    assert.deepEqual(REQUIRED_MYSQL_TABLES.length, 14);
     assert.deepEqual(missingMysqlTables(REQUIRED_MYSQL_TABLES), []);
     assert.deepEqual(
       missingMysqlTables(['user', 'session', 'account', 'verification', 'rateLimit']),
-      ['aenural_operation_limits', 'aenural_orders', 'aenural_checkouts', 'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs', 'aenural_projects', 'aenural_activity'],
+      ['aenural_operation_limits', 'aenural_orders', 'aenural_checkouts', 'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs', 'aenural_projects', 'aenural_activity', 'aenural_email_delivery_attempts'],
     );
   });
 });
@@ -158,5 +158,47 @@ describe('membershipConfig — TLS validation', () => {
     const config = membershipConfig({ NODE_ENV: 'development', AENURAL_LOCAL_DATA_DIR: directory, BETTER_AUTH_URL: 'http://localhost:3000' });
     assert.equal(config.sqlite, true);
     assert.equal(config.mysqlTls, null);
+  });
+});
+
+describe('membershipConfig — development MySQL (Phase 4 audit)', () => {
+  // The documented dev setup the wizard writes: remote MySQL from the PC,
+  // http://localhost:3000, AUTH_TRUSTED_IP_HEADER left blank ("do not
+  // guess"). Before the Phase 4 fix this threw on EVERY auth call —
+  // membershipConfig keyed the HTTPS and trusted-header requirements on
+  // `!local` (the database engine) instead of on production.
+  const devMysqlEnv = (overrides = {}) => ({
+    NODE_ENV: 'development',
+    AENURAL_MEMBERSHIP_DATABASE: 'mysql',
+    BETTER_AUTH_URL: 'http://localhost:3000',
+    BETTER_AUTH_SECRET: 'x'.repeat(40),
+    DB_HOST: 'srv2224.hstgr.io',
+    DB_NAME: 'aenural_test', DB_USER: 'aenural_test', DB_PASSWORD: 'test-password',
+    DB_TLS_ALLOW_PUBLIC_CA: '1',
+    SMTP_HOST: 'smtp.hostinger.com', SMTP_USER: 'support@aenural.com',
+    SMTP_PASSWORD: 'test-password', MAIL_FROM: 'support@aenural.com',
+    ...overrides,
+  });
+  it('accepts http://localhost:3000 with remote MySQL in development and no trusted header', () => {
+    const config = membershipConfig(devMysqlEnv());
+    assert.equal(config.local, false);
+    assert.equal(config.sqlite, false);
+    assert.equal(config.origin, 'http://localhost:3000');
+    assert.equal(config.mysqlTls.profile, 'remote-public-ca');
+  });
+  it('still requires HTTPS in production', () => {
+    assert.throws(
+      () => membershipConfig(devMysqlEnv({ NODE_ENV: 'production', AENURAL_MEMBERSHIP_ENABLED: '1', BETTER_AUTH_URL: 'http://aenural.com', AUTH_TRUSTED_IP_HEADER: 'x-real-ip' })),
+      /require HTTPS/,
+    );
+  });
+  it('still requires the trusted header in production, but not in development', () => {
+    assert.throws(
+      () => membershipConfig(devMysqlEnv({ NODE_ENV: 'production', AENURAL_MEMBERSHIP_ENABLED: '1', BETTER_AUTH_URL: 'https://aenural.com' })),
+      /trusted proxy-IP header/,
+    );
+    const production = membershipConfig(devMysqlEnv({ NODE_ENV: 'production', AENURAL_MEMBERSHIP_ENABLED: '1', BETTER_AUTH_URL: 'https://aenural.com', AUTH_TRUSTED_IP_HEADER: 'x-real-ip' }));
+    assert.equal(production.sqlite, false);
+    assert.equal(production.origin, 'https://aenural.com');
   });
 });

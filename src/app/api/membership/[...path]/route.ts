@@ -23,7 +23,17 @@ async function handle(request: Request,context: Context) {
     }
     if(request.method==='GET'&&route==='pending-verification'){
       const { handlePendingVerificationStatus } = await import('../../../../../server/membership/pending-verification.mjs');
-      return handlePendingVerificationStatus(request);
+      // Delivery status is reported only for a sign-up-signed cookie
+      // (see pending-verification.mjs): the signature is verified with
+      // the auth secret, loaded best-effort so a config problem
+      // degrades to delivery 'unknown' instead of breaking the
+      // endpoint — the email itself is still returned.
+      let secret: string | undefined;
+      try {
+        const { membershipConfig } = await import('../../../../../server/membership/config.mjs');
+        secret = membershipConfig()?.secret ?? process.env.BETTER_AUTH_SECRET;
+      } catch { secret = process.env.BETTER_AUTH_SECRET; }
+      return handlePendingVerificationStatus(request, { secret });
     }
     if(request.method==='POST'&&route==='pending-verification/resend'){
       const { handlePendingVerificationRecovery } = await import('../../../../../server/membership/pending-verification.mjs');
@@ -74,6 +84,12 @@ async function handle(request: Request,context: Context) {
     const issue=error as {status?:number;message?:string;code?:string};
     if(issue.status&&issue.status>=400&&issue.status<500)return json({message:issue.message,code:issue.code},issue.status);
     if(error instanceof SyntaxError)return json({message:'The information could not be read. Try again.'},400);
+    // Unexpected (5xx) failures are logged server-side with the error
+    // name/code/message only — the client still gets a generic 503.
+    // Without this, configuration/startup failures (e.g. a bad
+    // BETTER_AUTH_URL or an unreachable database) were invisible in
+    // the server log and indistinguishable from a down service.
+    console.error('[membership] Membership API failed:', (error as Error)?.name || 'Error', issue?.code || (error as Error)?.message || 'UNKNOWN');
     return json({message:'Account services are temporarily unavailable. Your video is still on your device.'},503);
   }
 }

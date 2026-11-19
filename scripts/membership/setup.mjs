@@ -1237,12 +1237,13 @@ async function stageD(ctx) {
   const sqlText = fs.readFileSync(SQL_FILE, 'utf8');
   const expectedTables = parseSqlTables(sqlText);
   const expectedNames = Object.keys(expectedTables);
-  if (expectedNames.length !== 13) {
-    warn(`The migration file defines ${expectedNames.length} tables, expected 13. Continuing with what it defines — review the file before approving.`);
+  if (expectedNames.length !== 14) {
+    warn(`The migration file defines ${expectedNames.length} tables, expected 14. Continuing with what it defines — review the file before approving.`);
   }
-  info('Migration file note: the 5 Better Auth tables use plain CREATE TABLE (not IF NOT EXISTS);');
-  info('the 8 app tables use CREATE TABLE IF NOT EXISTS. The wizard only runs CREATE statements');
-  info('for tables that are MISSING, so re-running is safe — it never replays a table that exists.');
+  info('Migration file note: all 14 tables use CREATE TABLE IF NOT EXISTS');
+  info('(5 Better Auth + 9 application tables, Phase 4), and the wizard only');
+  info('runs CREATE statements for tables that are MISSING, so re-running is');
+  info('safe — it never replays a table that exists.');
 
   let tls;
   try {

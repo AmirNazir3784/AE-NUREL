@@ -4,6 +4,38 @@ import { captionAccess } from '../../src/features/membership/caption-policy.ts';
 export class MembershipError extends Error {
   constructor(message, status = 400, code = 'INVALID_REQUEST') { super(message); this.status = status; this.code = code; }
 }
+// Database timestamp for direct Kysely inserts into Better Auth tables
+// (`user.createdAt`, `account.createdAt` — `timestamp(3)` in MySQL).
+// Direct inserts bypass Better Auth's own date handling, so the value
+// must be storable by BOTH engines:
+//   * A millisecond epoch number works in SQLite but FAILS in MySQL
+//     strict mode: MySQL reads a number as YYYYMMDDHHMMSS, and a
+//     13-digit epoch is not a valid datetime (ERROR 1292). That broke
+//     guest-account creation and owner activation in MySQL mode.
+//   * A Date object is converted by mysql2 but node:sqlite REFUSES to
+//     bind it ("Provided value cannot be bound to SQLite parameter").
+//   * An ISO string ('...T...Z') is rejected by MySQL timestamp
+//     columns (the trailing Z is not accepted).
+// 'YYYY-MM-DD HH:MM:SS.mmm' (UTC) is the native format for MySQL
+// TIMESTAMP(3) and stores as plain text in SQLite. It is write-only
+// audit data for these rows (nothing parses it back into a Date), so
+// the UTC choice needs no timezone conversion on read.
+export function dbTimestamp(nowMs = Date.now()) {
+  const d = new Date(nowMs);
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(), 3)}`;
+}
+// True when a failed insert was rejected by a UNIQUE constraint (the
+// concurrent-reserve path in reserve()). MySQL reports ER_DUP_ENTRY
+// (1062); SQLite reports SQLITE_CONSTRAINT_UNIQUE / "UNIQUE constraint
+// failed". Kysely surfaces the driver error, so match on code + message.
+export function isUniqueViolation(error) {
+  if (!error) return false;
+  const code = String(error.code || '');
+  const message = String(error.message || '');
+  return code === 'ER_DUP_ENTRY' || code === 'SQLITE_CONSTRAINT_UNIQUE'
+    || /UNIQUE constraint failed/i.test(message) || /Duplicate entry/i.test(message);
+}
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 export function createMemberService(db, { local = false, sqlite = local, ownerEmail = '', testMode = local, now = () => new Date() } = {}) {
   async function limitOperation(ownerId,scope,maximum=30,windowMs=60000){
@@ -41,7 +73,22 @@ export function createMemberService(db, { local = false, sqlite = local, ownerEm
       }
       if (!Number(increment.numUpdatedRows)) throw new MembershipError('You have used your 3 free videos today. Return after the daily reset or choose the Source Window package.',429,'DAILY_LIMIT');
       const jobId=randomUUID();
-      await tx.insertInto('aenural_caption_jobs').values({id:jobId,owner_id:ownerId,video_id:input.videoId,day,duration_ms:Math.round(input.duration*1000),quality:input.quality,status:'started',created_at:now().toISOString()}).execute();
+      // Two concurrent reserves for the same video can both pass the
+      // `existing` check above and reach this insert; the
+      // (owner_id, video_id, day) unique constraint lets exactly one
+      // win. Turn the loser's constraint error into the same reuse
+      // result as a sequential retry (and refund its counter increment,
+      // mirroring the `existing` path) instead of a 500.
+      try {
+        await tx.insertInto('aenural_caption_jobs').values({id:jobId,owner_id:ownerId,video_id:input.videoId,day,duration_ms:Math.round(input.duration*1000),quality:input.quality,status:'started',created_at:now().toISOString()}).execute();
+      } catch (error) {
+        if (!isUniqueViolation(error)) throw error;
+        await tx.updateTable('aenural_daily_usage').set(eb=>({used:eb('used','-',1)})).where('id','=',dailyId).execute();
+        const raced = await tx.selectFrom('aenural_caption_jobs').selectAll().where('owner_id','=',ownerId).where('video_id','=',input.videoId).where('day','=',day).executeTakeFirst();
+        if (!raced) throw error;
+        if (Math.abs(raced.duration_ms-Math.round(input.duration*1000))>1) throw new MembershipError('Choose the same video to retry this generation.');
+        return {jobId:raced.id,reused:true};
+      }
       await activity(ownerId,'transcribe',null,tx);
       return {jobId,reused:false};
     });

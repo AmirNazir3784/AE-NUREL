@@ -41,6 +41,7 @@ import {
 } from '../server/membership/otp-delivery.mjs';
 import {
   PENDING_VERIFICATION_COOKIE,
+  PENDING_VERIFICATION_SIGNATURE_COOKIE,
   handlePendingVerificationRecovery,
   handlePendingVerificationStatus,
 } from '../server/membership/pending-verification.mjs';
@@ -158,6 +159,17 @@ describe('OTP delivery failure integration (live Better Auth, skipped without de
   const setCookies = (response) => response.headers.getSetCookie();
   const pendingCookieOf = (response) =>
     setCookies(response).find((value) => value.startsWith(PENDING_VERIFICATION_COOKIE + '='));
+  // Sign-up sets BOTH the pending cookie and the HMAC signature cookie
+  // (Phase 4 oracle guard); the status endpoint only reports delivery
+  // when the signature verifies, so tests must send both name=value
+  // pairs — exactly as a browser would after sign-up.
+  const signedCookiesOf = (response) =>
+    setCookies(response)
+      .filter((value) =>
+        value.startsWith(PENDING_VERIFICATION_COOKIE + '=') ||
+        value.startsWith(PENDING_VERIFICATION_SIGNATURE_COOKIE + '='))
+      .map((value) => value.split(';')[0])
+      .join('; ');
   async function mailAll(email) {
     let files = [];
     try {
@@ -182,6 +194,7 @@ describe('OTP delivery failure integration (live Better Auth, skipped without de
   async function deliveryStatusFor(cookie) {
     const response = handlePendingVerificationStatus(
       new Request(origin + '/api/membership/pending-verification', { headers: { cookie } }),
+      { secret: config.secret },
     );
     return response.json();
   }
@@ -270,7 +283,7 @@ describe('OTP delivery failure integration (live Better Auth, skipped without de
     const response = await call('sign-up/email', { name: 'QA Creator', email, password, callbackURL: origin + '/sign-in' });
     assert.equal(response.status, 200);
     assert.equal((await mailAll(email)).length, 1, 'exactly one code is sent after recovery');
-    const status = await deliveryStatusFor(pendingCookieOf(response));
+    const status = await deliveryStatusFor(signedCookiesOf(response));
     assert.deepEqual(status, { email, emailMasked: 're***@example.test', delivery: 'sent' });
     assert.equal(getOtpDeliveryStatus(email), 'sent');
   });
@@ -291,7 +304,7 @@ describe('OTP delivery failure integration (live Better Auth, skipped without de
       assert.equal(response.status, 200, 'Better Auth swallows the send failure and answers success (known 1.7.14 limitation)');
       assert.equal((await response.json()).user.emailVerified, false);
       assert.equal((await mailAll(email)).length, 0, 'no code was actually delivered');
-      const status = await deliveryStatusFor(pendingCookieOf(response));
+      const status = await deliveryStatusFor(signedCookiesOf(response));
       assert.equal(status.delivery, 'failed', 'the verify page can now see the send failed');
       assert.deepEqual(Object.keys(status).sort(), ['delivery', 'email', 'emailMasked'], 'the status leaks no error code or provider detail');
       assert.equal(getOtpDeliveryStatus(email), 'failed');

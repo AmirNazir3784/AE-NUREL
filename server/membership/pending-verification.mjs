@@ -37,8 +37,10 @@
 
 import { maskEmail } from './email-otp.mjs';
 import { getOtpDeliveryStatus } from './otp-delivery.mjs';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const PENDING_VERIFICATION_COOKIE = 'aenural_pending_verification';
+export const PENDING_VERIFICATION_SIGNATURE_COOKIE = 'aenural_pending_verification_sig';
 export const PENDING_VERIFICATION_MAX_AGE_SECONDS = 600;
 export const PENDING_VERIFICATION_RECOVERY_MESSAGE =
   'If an unverified AENural account exists for that email, a new verification code was sent.';
@@ -76,24 +78,81 @@ export function clearPendingVerificationCookieHeader({ secure = false } = {}) {
   );
 }
 
-export function readPendingVerificationEmail(cookieHeader) {
+// --- Signature cookie (delivery-status oracle guard) -----------------------
+// The email cookie alone cannot prove HOW the browser got the address:
+// the recovery route sets it for ANY well-formed address (that is what
+// keeps its response identical across cases). The OTP delivery status,
+// however, is only ever recorded when a send was actually attempted —
+// and a send is only attempted for an existing unverified account. So
+// reporting delivery for a recovery-set cookie would let anyone learn
+// whether an unverified account exists for an address, with no
+// password and no account access: POST resend for the victim's address,
+// then GET the status and read 'sent' vs 'unknown'.
+//
+// The sign-up after-hook therefore sets a SECOND cookie holding
+// HMAC-SHA256(secret, 'pending-verification:' + email). Delivery is
+// reported only when that signature verifies (see
+// pendingVerificationStatus). Recovery never sets it, so a
+// recovery-originated session keeps the email across refresh but its
+// delivery always reads 'unknown' — the honest-error banner is a
+// sign-up-flow feature, not a recovery oracle. A forged signature
+// cannot be produced without the server secret, and a missing or
+// invalid signature degrades gracefully to 'unknown' (never an error).
+function pendingVerificationSignature(email, secret) {
+  return createHmac('sha256', secret).update('pending-verification:' + email).digest('base64url');
+}
+
+export function pendingVerificationSignatureCookieHeader(email, secret, { secure = false } = {}) {
+  if (!isValidPendingEmail(email)) throw new Error('A valid email is required for the pending-verification signature cookie.');
+  if (typeof secret !== 'string' || !secret) throw new Error('A signing secret is required for the pending-verification signature cookie.');
+  return (
+    `${PENDING_VERIFICATION_SIGNATURE_COOKIE}=${pendingVerificationSignature(email, secret)}; ` +
+    `Max-Age=${PENDING_VERIFICATION_MAX_AGE_SECONDS}; ${cookieAttributes({ secure })}`
+  );
+}
+
+export function clearPendingVerificationSignatureCookieHeader({ secure = false } = {}) {
+  return (
+    `${PENDING_VERIFICATION_SIGNATURE_COOKIE}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
+    cookieAttributes({ secure })
+  );
+}
+
+function readCookieValue(cookieHeader, name) {
   if (typeof cookieHeader !== 'string' || !cookieHeader) return null;
   for (const part of cookieHeader.split(';')) {
-    const [name, ...rest] = part.trim().split('=');
-    if (name !== PENDING_VERIFICATION_COOKIE) continue;
-    let value;
+    const [key, ...rest] = part.trim().split('=');
+    if (key !== name) continue;
     try {
-      value = decodeURIComponent(rest.join('='));
+      return decodeURIComponent(rest.join('='));
     } catch {
       return null;
     }
-    const email = value.trim().toLowerCase();
-    return isValidPendingEmail(email) ? email : null;
   }
   return null;
 }
 
-export function pendingVerificationStatus(cookieHeader) {
+function hasValidPendingVerificationSignature(cookieHeader, secret) {
+  if (typeof secret !== 'string' || !secret) return false;
+  const email = readPendingVerificationEmail(cookieHeader);
+  const signature = readCookieValue(cookieHeader, PENDING_VERIFICATION_SIGNATURE_COOKIE);
+  if (!email || !signature) return false;
+  const expected = pendingVerificationSignature(email, secret);
+  try {
+    return timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  } catch {
+    return false;
+  }
+}
+
+export function readPendingVerificationEmail(cookieHeader) {
+  const value = readCookieValue(cookieHeader, PENDING_VERIFICATION_COOKIE);
+  if (value === null) return null;
+  const email = value.trim().toLowerCase();
+  return isValidPendingEmail(email) ? email : null;
+}
+
+export function pendingVerificationStatus(cookieHeader, { secret } = {}) {
   const email = readPendingVerificationEmail(cookieHeader);
   // Delivery status (Stage F): 'sent' | 'failed' | 'unknown', recorded
   // by the app's own sendVerificationOTP callback (see otp-delivery.mjs)
@@ -102,8 +161,15 @@ export function pendingVerificationStatus(cookieHeader) {
   // was attempted for this address, or the entry expired (10 min). No
   // error code, provider detail or OTP is ever returned here. Without a
   // pending cookie there is no address, so delivery is 'unknown'.
+  // Delivery is reported ONLY when the sign-up signature cookie
+  // verifies (see above): without that gate the recovery route — which
+  // sets the email cookie for any well-formed address — would turn
+  // this endpoint into an unverified-account existence oracle.
+  const delivery = email && hasValidPendingVerificationSignature(cookieHeader, secret)
+    ? getOtpDeliveryStatus(email)
+    : 'unknown';
   return email
-    ? { email, emailMasked: maskEmail(email), delivery: getOtpDeliveryStatus(email) }
+    ? { email, emailMasked: maskEmail(email), delivery }
     : { email: null, emailMasked: null, delivery: 'unknown' };
 }
 
@@ -116,8 +182,8 @@ export function pendingVerificationStatus(cookieHeader) {
 // server instead of leaving the user guessing. See the residual
 // enumeration note in otp-delivery.mjs: 'failed' is only ever shown for
 // the address in the caller's own pending cookie.
-export function handlePendingVerificationStatus(request) {
-  const status = pendingVerificationStatus(request?.headers?.get('cookie') || '');
+export function handlePendingVerificationStatus(request, { secret } = {}) {
+  const status = pendingVerificationStatus(request?.headers?.get('cookie') || '', { secret });
   return Response.json(status, { status: 200 });
 }
 
@@ -159,6 +225,9 @@ export async function handlePendingVerificationRecovery(
   // The cookie is set for every well-formed address, whether or not an
   // account exists: the caller supplied the value, so setting it leaks
   // nothing, and it keeps the response identical across cases.
+  // Deliberately the EMAIL cookie only — never the signature cookie
+  // (see the oracle guard above): a recovery-set signature would let
+  // anyone read the delivery status for an arbitrary address.
   genericHeaders.set(
     'Set-Cookie',
     pendingVerificationCookieHeader(submitted, { secure: config ? !config.local : false }),

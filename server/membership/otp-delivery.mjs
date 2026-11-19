@@ -29,10 +29,14 @@
 // tested with plain `node --test`):
 //
 //   * In-memory only, per process. A failed send is a transient
-//     operational fact, not account state: it must never be written to
-//     the database, never survive a restart, and never be used to
-//     decide whether an account exists. Restarting the server resets
-//     every entry to "unknown", which is the safe default.
+//     operational fact, not account state: the TRACKER entries
+//     themselves are never written to the database, never survive a
+//     restart, and never be used to decide whether an account exists.
+//     Restarting the server resets every entry to "unknown", which is
+//     the safe default — unless the durable audit (Phase 4,
+//     email-delivery.mjs) repopulates them at startup from the
+//     `aenural_email_delivery_attempts` table, which records send
+//     attempts separately for operations and restart recovery.
 //   * Keyed by lower-cased email. The key is never returned to the
 //     client; the status endpoint only answers for the email in the
 //     caller's own pending-verification cookie (see
@@ -47,17 +51,24 @@
 //     auth.mjs wraps the record calls so a tracking bug can neither
 //     fail a delivery nor mask a real failure.
 //
-// RESIDUAL ENUMERATION NOTE: a "failed" status proves a send was
-// attempted for that address, and a send is only attempted for an
-// existing unverified account — so during a mail outage, someone who
-// can obtain the pending-verification cookie for a victim's address
-// (the recovery route sets it for any well-formed address) could learn
-// that an unverified account exists for it. That is accepted: the
-// oracle only fires while mail is already down, reveals only
-// unverified-account existence (not the code, not whether a later
-// send will succeed), and the alternative — never telling the real
-// user their code did not arrive — is the bug being fixed. Entries
-// expire after 10 minutes, which bounds the window.
+// RESIDUAL ENUMERATION NOTE (narrowed 2026-11-19, Phase 4): a "failed"
+// status proves a send was attempted for that address, and a send is
+// only attempted for an existing unverified account — so the status
+// endpoint only reports delivery when the caller holds the
+// sign-up signature cookie for that address (see
+// pending-verification.mjs). The recovery route sets the email cookie
+// for any well-formed address but NEVER the signature cookie, so
+// probing an address through recovery now always reads 'unknown'.
+// What remains: a duplicate sign-up returns a generic 200 whose
+// synthetic user carries the submitted email, so the sign-up
+// after-hook sets a signature cookie for it too — an attacker who
+// re-signs-up with a victim's address within 10 minutes of the
+// victim's own sign-up could read 'sent' for it. That window is
+// bounded by the 10-minute entry TTL, reveals only that an unverified
+// sign-up happened minutes ago, and needs the victim to have just
+// signed up; closing it would require distinguishing a real sign-up
+// from Better Auth's synthetic duplicate response inside the
+// after-hook, which the supported API does not expose.
 
 // 10 minutes: the same lifetime as the pending-verification cookie, so
 // a delivery status is never shown for a code that could not still be

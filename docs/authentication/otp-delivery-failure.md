@@ -234,16 +234,24 @@ API.** The mitigation makes failures visible and blocks sends up front, but:
    process tracks only its own sends. If AENural ever runs more than one
    Node process, the tracker must move to shared storage — not needed for
    the current single-process deployment.
-5. **Residual enumeration note.** A `"failed"` status proves a send was
-   attempted, and a send is only attempted for an existing unverified
-   account — so during a mail outage, someone who obtains the
-   pending-verification cookie for a victim's address (the recovery route
-   sets it for any well-formed address) could learn that an unverified
-   account exists for it. Accepted: the oracle only fires while mail is
-   already down, reveals only unverified-account existence (not the code,
-   not future send outcomes), and entries expire after 10 minutes. The
-   alternative — never telling the real user their code did not arrive —
-   is the bug being fixed.
+5. **Residual enumeration note (narrowed 2026-11-19, Phase 4).** A
+   `"failed"` (or `"sent"`) status proves a send was attempted, and a
+   send is only attempted for an existing unverified account — so the
+   status endpoint now reports delivery ONLY when the caller holds the
+   sign-up signature cookie for that address (HMAC of the auth secret,
+   set by the sign-up after-hook; see `pending-verification.mjs`). The
+   recovery route sets the email cookie for any well-formed address but
+   NEVER the signature cookie, so probing an address through recovery
+   always reads `"unknown"` now. What remains: a duplicate sign-up
+   returns a generic 200 whose synthetic user carries the submitted
+   email, so the after-hook sets a signature cookie for it too — an
+   attacker who re-signs-up with a victim's address within 10 minutes
+   of the victim's own sign-up could read `"sent"` for it. That window
+   is bounded by the 10-minute entry TTL and reveals only that an
+   unverified sign-up happened minutes ago. Recovery-originated
+   sessions no longer get the honest-error banner (their delivery
+   reads `"unknown"`); the sign-up flow — the common path — is
+   unaffected.
 
 ## 6. Operator notes
 

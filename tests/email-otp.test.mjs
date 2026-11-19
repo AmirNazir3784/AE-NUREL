@@ -41,14 +41,18 @@ import {
   PENDING_VERIFICATION_COOKIE,
   PENDING_VERIFICATION_MAX_AGE_SECONDS,
   PENDING_VERIFICATION_RECOVERY_MESSAGE,
+  PENDING_VERIFICATION_SIGNATURE_COOKIE,
   clearPendingVerificationCookieHeader,
+  clearPendingVerificationSignatureCookieHeader,
   handlePendingVerificationRecovery,
   handlePendingVerificationStatus,
   isValidPendingEmail,
   pendingVerificationCookieHeader,
+  pendingVerificationSignatureCookieHeader,
   pendingVerificationStatus,
   readPendingVerificationEmail,
 } from '../server/membership/pending-verification.mjs';
+import { recordOtpDeliverySent } from '../server/membership/otp-delivery.mjs';
 import { membershipConfig } from '../server/membership/config.mjs';
 
 describe('OTP policy constants', () => {
@@ -219,6 +223,43 @@ describe('pending-verification cookie', () => {
     const empty = handlePendingVerificationStatus(new Request('http://localhost:3000/api/membership/pending-verification'));
     assert.deepEqual(await empty.json(), { email: null, emailMasked: null, delivery: 'unknown' });
   });
+  it('reports delivery only with a valid sign-up signature cookie (Phase 4)', async () => {
+    // The recovery route sets the email cookie for ANY well-formed
+    // address, so reporting delivery for it would let anyone learn
+    // whether an unverified account exists for an address. Delivery
+    // is reported only when the HMAC signature cookie set at sign-up
+    // verifies for that address.
+    const secret = 'test-signing-secret-32-chars-minimum';
+    const email = 'sig-gate@example.test';
+    recordOtpDeliverySent(email);
+    const emailCookie = pendingVerificationCookieHeader(email, { secure: false });
+    const sigCookie = pendingVerificationSignatureCookieHeader(email, secret, { secure: false });
+    assert.match(sigCookie, new RegExp(`^${PENDING_VERIFICATION_SIGNATURE_COOKIE}=[A-Za-z0-9_-]+; Max-Age=${PENDING_VERIFICATION_MAX_AGE_SECONDS}; Path=/; HttpOnly; SameSite=Lax$`));
+    // Unsigned (recovery-set) cookie: email is shown, delivery is not.
+    assert.deepEqual(pendingVerificationStatus(emailCookie), { email, emailMasked: 'si***@example.test', delivery: 'unknown' });
+    // Signed cookie: delivery is reported.
+    assert.deepEqual(pendingVerificationStatus(`${emailCookie}; ${sigCookie.split(';')[0]}`, { secret }), { email, emailMasked: 'si***@example.test', delivery: 'sent' });
+    // Wrong secret, tampered signature, or a signature for another email: unknown.
+    assert.equal(pendingVerificationStatus(`${emailCookie}; ${sigCookie.split(';')[0]}`, { secret: 'a-different-secret-32-chars-min' }).delivery, 'unknown');
+    const sigValue = sigCookie.split(';')[0].split('=')[1];
+    const tamperedValue = sigValue.slice(0, -1) + (sigValue.endsWith('A') ? 'B' : 'A');
+    assert.equal(pendingVerificationStatus(`${emailCookie}; ${PENDING_VERIFICATION_SIGNATURE_COOKIE}=${tamperedValue}`, { secret }).delivery, 'unknown');
+    const otherSig = pendingVerificationSignatureCookieHeader('other@example.test', secret, { secure: false });
+    assert.equal(pendingVerificationStatus(`${emailCookie}; ${otherSig.split(';')[0]}`, { secret }).delivery, 'unknown');
+    // The status handler passes the secret through; the email is still
+    // returned without one, just without delivery.
+    const response = handlePendingVerificationStatus(
+      new Request('http://localhost:3000/api/membership/pending-verification', {
+        headers: { cookie: `${emailCookie}; ${sigCookie.split(';')[0]}` },
+      }),
+      { secret },
+    );
+    assert.deepEqual(await response.json(), { email, emailMasked: 'si***@example.test', delivery: 'sent' });
+    // Clearing removes the signature too.
+    assert.match(clearPendingVerificationSignatureCookieHeader({ secure: false }), new RegExp(`^${PENDING_VERIFICATION_SIGNATURE_COOKIE}=; Max-Age=0;`));
+    assert.throws(() => pendingVerificationSignatureCookieHeader(email, ''), /signing secret/);
+    assert.throws(() => pendingVerificationSignatureCookieHeader('not-an-email', secret), /valid email/);
+  });
 });
 
 // --- Integration: real Better Auth 1.7.14, temporary SQLite, local outbox ---
@@ -296,6 +337,8 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
     const { response } = await register(email, nextIp());
     assert.ok(hasCookie(response, PENDING_VERIFICATION_COOKIE), 'sign-up sets the pending-verification cookie');
     const cookie = setCookies(response).find((value) => value.startsWith(PENDING_VERIFICATION_COOKIE + '='));
+    const sigCookie = setCookies(response).find((value) => value.startsWith(PENDING_VERIFICATION_SIGNATURE_COOKIE + '='));
+    assert.ok(sigCookie, 'sign-up sets the delivery-signature cookie (Phase 4 oracle guard)');
     assert.match(cookie, /HttpOnly/);
     assert.match(cookie, /Max-Age=600/);
     assert.match(cookie, /SameSite=Lax/);
@@ -303,10 +346,13 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
     assert.doesNotMatch(cookie, /Secure/, 'local mode uses plain HTTP, so no Secure flag');
     // Stage F: the send was recorded as delivered (the local-outbox
     // write succeeded), so the verify page can trust the status instead
-    // of guessing whether a code is on its way.
+    // of guessing whether a code is on its way. Phase 4: delivery is
+    // reported only for the signed sign-up session, so the request must
+    // carry both cookies and the server secret — exactly as the app
+    // route does (see src/app/api/membership/[...path]/route.ts).
     const statusResponse = handlePendingVerificationStatus(new Request(origin + '/api/membership/pending-verification', {
-      headers: { cookie },
-    }));
+      headers: { cookie: `${cookie.split(';')[0]}; ${sigCookie.split(';')[0]}` },
+    }), { secret: config.secret });
     assert.deepEqual(await statusResponse.json(), { email, emailMasked: maskEmail(email), delivery: 'sent' });
     const messages = await mailAll(email, 'verification code');
     assert.equal(messages.length, 1, 'exactly one OTP mail is sent at sign-up');

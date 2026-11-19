@@ -6,6 +6,13 @@ import { isLoopbackHost } from '../../server/membership/mysql-tls.mjs';
 const problems=[],env=process.env;
 if(Number(process.versions.node.split('.')[0])<22)problems.push('Use Node.js 22 or 24; Node.js 24 is used for local acceptance.');
 if(env.AENURAL_MEMBERSHIP_ENABLED!=='1')problems.push('Set AENURAL_MEMBERSHIP_ENABLED=1 only after MySQL and email setup.');
+// Phase 4 fix (SEC-03): the membershipConfig() call below forces
+// NODE_ENV='production', so a real deployment with NODE_ENV unset/missing
+// used to pass this check while the app itself ran in local/SQLite mode
+// (config.mjs treats any NODE_ENV other than 'production' as local unless
+// AENURAL_MEMBERSHIP_DATABASE=mysql). Membership enabled means production
+// mode: check the real NODE_ENV here, before the forced call masks it.
+if(env.AENURAL_MEMBERSHIP_ENABLED==='1'&&env.NODE_ENV!=='production')problems.push('Set NODE_ENV=production in the production environment. With AENURAL_MEMBERSHIP_ENABLED=1 and NODE_ENV unset (or anything other than production), the app treats the run as local/SQLite mode instead of production MySQL mode.');
 if(env.NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE!=='1')problems.push('Enable NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE=1 only for the approved caption launch.');
 for(const key of ['SITE_URL','BETTER_AUTH_URL','BETTER_AUTH_SECRET','DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD','SMTP_HOST','SMTP_PORT','SMTP_SECURE','SMTP_USER','SMTP_PASSWORD','MAIL_FROM','AUTH_TRUSTED_IP_HEADER'])if(!env[key])problems.push('Configure '+key+'.');
 if(env.DB_HOST && env.DB_HOST.trim().toLowerCase()==='localhost')problems.push('Set DB_HOST=127.0.0.1, not localhost: Node resolves localhost to IPv6 ::1 and Hostinger MySQL rejects it. The remote hostname (srv*.hstgr.io) is for development from outside Hostinger only, never for the hosted app.');
