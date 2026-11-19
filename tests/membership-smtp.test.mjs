@@ -33,6 +33,11 @@
 //         --smtp-tls-key <ca-dir>/server-key.pem \
 //         --smtp-auth-accept-any
 //     (the certificate comes from tests/helpers/smtp-test-ca.mjs).
+//     A Mailpit that answers its API but offers no STARTTLS fails
+//     the describe's pre-flight (assertMailpitStartTls) with the
+//     cause named, instead of failing both tests below with a generic
+//     503 — that misconfiguration happened in CI runs #221/#220, when
+//     the workflow ran a bare Mailpit service with no TLS flags.
 //     Otherwise the Mailpit describe skips with a reason.
 //   * Disposable MySQL (migration 002 + store + full OTP flow) runs
 //     ONLY when AENURAL_TEST_MYSQL_HOST is set and a connection
@@ -69,6 +74,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { createFakeSmtpServer, smtpProbe } from './helpers/fake-smtp.mjs';
 import { ensureSmtpTestCa, trustedCaPath, isCaTrusted } from './helpers/smtp-test-ca.mjs';
@@ -112,10 +118,6 @@ if (smtpTestCa) {
     // Re-exec unavailable: fall through and let the TLS tests skip.
   }
 }
-const TLS_SKIP_REASON = smtpTestCa
-  ? 'test CA is not trusted by this process (run via npm run membership:test-smtp)'
-  : 'openssl is unavailable, so no test CA could be generated';
-
 const origin = 'http://localhost:3000';
 const password = 'QA-Sample-Creator-123456';
 const runId = Date.now().toString(36);
@@ -477,6 +479,60 @@ async function mailpitMessages() {
   const body = await response.json();
   return body.messages ?? [];
 }
+
+// Pre-flight: the app requires STARTTLS (see the file header), so a
+// Mailpit whose API answers but whose SMTP port offers no STARTTLS is
+// a configuration error, not an app failure. Without this check the
+// two tests below fail with a generic 503 from the transport
+// pre-check and the real cause is invisible — that is exactly what
+// happened in CI runs #221/#220, where the workflow ran a bare
+// Mailpit service (no TLS flags). Fail here with the cause named.
+// (GitHub Actions starts Mailpit with STARTTLS in
+// .github/workflows/ci.yml; see the MAILPIT note there.)
+async function assertMailpitStartTls() {
+  const lines = [];
+  await new Promise((resolve, reject) => {
+    const socket = net.connect({ host: '127.0.0.1', port: mailpitSmtpPort });
+    const timer = setTimeout(() => {
+      socket.destroy();
+      reject(new Error('timed out waiting for the Mailpit SMTP greeting'));
+    }, 5000);
+    let buffer = '';
+    let greeted = false;
+    socket.on('error', (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    socket.on('data', (chunk) => {
+      buffer += chunk.toString('utf8');
+      let index;
+      while ((index = buffer.indexOf('\n')) !== -1) {
+        const line = buffer.slice(0, index).replace(/\r$/, '');
+        buffer = buffer.slice(index + 1);
+        lines.push(line);
+        if (!greeted && /^220 /.test(line)) {
+          greeted = true;
+          socket.write('EHLO probe\r\n');
+        } else if (greeted && /^250 /.test(line)) {
+          clearTimeout(timer);
+          socket.end();
+          resolve();
+          return;
+        }
+      }
+    });
+  });
+  // Match the capability line itself (250-STARTTLS / 250 STARTTLS):
+  // a loose /STARTTLS/ match would also hit the EHLO hostname echo
+  // in the server's greeting line, and the probe would pass on a
+  // plaintext server — the exact bug this guard exists to catch.
+  if (!lines.some((line) => /^250[- ]STARTTLS\b/.test(line))) {
+    throw new Error(
+      `Mailpit at 127.0.0.1:${mailpitSmtpPort} does not advertise STARTTLS (EHLO: ${lines.join(' | ')}). ` +
+        'Start Mailpit with --smtp-tls-cert/--smtp-tls-key (see the file header): the app requires STARTTLS and refuses plaintext SMTP.',
+    );
+  }
+}
 async function mailpitMessage(id) {
   const response = await fetch(`${mailpitApi}/api/v1/message/${id}`);
   return response.json();
@@ -777,6 +833,7 @@ describe('SMTP happy path via Mailpit (live Better Auth)', { skip: !integration 
       // Skipped dynamically: the describe-level skip cannot probe.
       return;
     }
+    await assertMailpitStartTls();
     await mailpitDeleteAll();
     group = await loadGroup('mailpit', { SMTP_PORT: String(mailpitSmtpPort) });
   });
@@ -1158,7 +1215,6 @@ describe('no enumeration, no status leakage (live Better Auth)', { skip: !integr
     const email = testEmail('status-owner');
     const signup = await call('sign-up/email', { name: 'QA Creator', email, password, callbackURL: `${origin}/sign-in` });
     assert.equal(signup.status, 200);
-    const cookie = pendingCookieOf(signup);
     // No cookie: unknown, and no address is revealed.
     const noCookie = handlePendingVerificationStatus(new Request(`${origin}/api/membership/pending-verification`));
     assert.deepEqual(await noCookie.json(), { email: null, emailMasked: null, delivery: 'unknown' });

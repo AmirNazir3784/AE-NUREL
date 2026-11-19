@@ -117,32 +117,32 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
         location.assign(new URL("/account", location.origin).href);
       }, REDIRECT_DELAY_MS);
     } catch (failure) {
-      // Do NOT clear submittedCodeRef here: the auto-submit effect below
-      // re-runs when `pending` flips back to false, and the guard at the top
-      // of verify() must stop it re-submitting the same failed code. The ref
-      // is cleared when the user edits a digit, pastes, resends, or presses
-      // Verify again manually (see submit()).
+      // Do NOT clear submittedCodeRef here: auto-submit runs from the
+      // input handlers, and the guard at the top of verify() must stop a
+      // second submit of the same failed code while the boxes still hold
+      // it. The ref is cleared when the user edits a digit, pastes,
+      // resends, or presses Verify again manually (see submit()).
       setError(failure instanceof Error ? failure.message : "That code didn't match. Check the code and try again.");
     } finally {
       setPending(false);
     }
   }, [email, pending]);
 
-  // Auto-submit once all six boxes are filled.
-  useEffect(() => {
-    if (phase === "code" && code.length === CODE_LENGTH && !pending) void verify(code);
-  }, [code, phase, pending, verify]);
-
   function setDigit(index: number, value: string) {
     const digit = value.replace(/\D/g, "").slice(-1);
+    const next = [...digits];
+    next[index] = digit;
+    const nextCode = next.join("");
     submittedCodeRef.current = "";
-    setDigits((previous) => {
-      const next = [...previous];
-      next[index] = digit;
-      return next;
-    });
+    setDigits(next);
     setError("");
     if (digit && index < CODE_LENGTH - 1) inputsRef.current[index + 1]?.focus();
+    // Auto-submit once all six boxes are filled. This runs in the input
+    // handler — a direct result of the user's keystroke — instead of an
+    // effect, so no setState runs inside an effect
+    // (react-hooks/set-state-in-effect). The `pending` check and the
+    // submittedCodeRef guard in verify() stop double-submits.
+    if (nextCode.length === CODE_LENGTH && !pending) void verify(nextCode);
   }
 
   function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
@@ -181,6 +181,8 @@ export function EmailVerificationForm({ connected = true }: { connected?: boolea
     submittedCodeRef.current = "";
     setError("");
     inputsRef.current[Math.min(pasted.length, CODE_LENGTH - 1)]?.focus();
+    // A full pasted code auto-submits, same as typing the sixth digit.
+    if (pasted.length === CODE_LENGTH && !pending) void verify(pasted);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {

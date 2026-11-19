@@ -585,7 +585,7 @@ test('writeEnvFileAtomic: incremental writes preserve earlier values and special
   const file = path.join(dir, '.env.local');
   try {
     let text = writeEnvFileAtomic(file, '', { DB_PASSWORD: 'p$a#s,s!w\\ord"x' });
-    text = writeEnvFileAtomic(file, text, { SMTP_PASSWORD: ' lead and trail ' });
+    writeEnvFileAtomic(file, text, { SMTP_PASSWORD: ' lead and trail ' });
     const { values } = parseEnvFile(fs.readFileSync(file, 'utf8'));
     assert.equal(values.DB_PASSWORD, 'p$a#s,s!w\\ord"x');
     assert.equal(values.SMTP_PASSWORD, ' lead and trail ');

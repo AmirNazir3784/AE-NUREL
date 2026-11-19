@@ -13,7 +13,7 @@
 //
 // No credentials here: everything is passed in by the caller / environment.
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, writeFile, access } from 'node:fs/promises';
+import { mkdtemp, readFile, access } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';

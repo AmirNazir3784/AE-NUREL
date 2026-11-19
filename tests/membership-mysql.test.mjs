@@ -69,7 +69,6 @@ import { createPool } from 'mysql2';
 import {
   createSmtpSink,
   runMigration,
-  splitSql,
   dropAllTables,
 } from './helpers/mysql-test-kit.mjs';
 
@@ -127,8 +126,6 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
   let sink;
   let rawPool; // mysql2 promise pool for migration + direct SQL assertions
   let auth; // real Better Auth instance (membershipAuth)
-  let kyselyDb;
-  let authDatabase; // real mysql2 promise pool behind `auth`
   let migrationStatements = [];
   let emailCounter = 0;
   let ipCounter = 0;
@@ -287,8 +284,6 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
     migrationStatements = await runMigration(rawPool, MIGRATION_PATH);
 
     const membership = await databaseModule.membershipDatabase();
-    kyselyDb = membership.db;
-    authDatabase = membership.authDatabase;
     closables.push(membership);
     auth = await authModule.membershipAuth();
   });

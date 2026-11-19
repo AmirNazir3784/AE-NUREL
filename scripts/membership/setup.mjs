@@ -43,10 +43,9 @@ import { fileURLToPath } from 'node:url';
 
 import {
   STAGE_ORDER, STAGES, EXPECTED_BRANCH, EXPECTED_PACKAGE_NAME,
-  EXPECTED_DEV_DB_HOST, EXPECTED_DEV_DB_NAME, EXPECTED_DEV_DB_USER,
-  DEV_DEFAULTS, ENV_SPEC, SMTP_PRESETS, resolveSmtpPreset, validateSmtpPair,
+  DEV_DEFAULTS, ENV_SPEC, resolveSmtpPreset, validateSmtpPair,
   generateSecret, isValidSecret, parseEnvFile, serializeEnvFile,
-  quoteEnvValue, maskEmail, isValidEmail, redactText, processHiddenChunk,
+  maskEmail, isValidEmail, redactText, processHiddenChunk,
   missingGitignorePatterns, validateDbTarget, splitSqlStatements,
   parseSqlTables, diffSchema, missingTables, parseGrants, missingPermissions,
   createState, markStage, nextPendingStage, allStagesPassed,
@@ -630,7 +629,7 @@ function saveState(state) {
 // ---------------------------------------------------------------------------
 
 async function stageA(ctx) {
-  const { state, dryRun } = ctx;
+  const { dryRun } = ctx;
   out(STAGES.a.title);
   const problems = [];
   const notes = [];

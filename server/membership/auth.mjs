@@ -9,7 +9,6 @@ import {
   OTP_LENGTH,
   OTP_EXPIRES_IN_SECONDS,
   OTP_MAX_ATTEMPTS,
-  OTP_RESEND_COOLDOWN_SECONDS,
   buildOtpEmail,
   isOtpResendCoolingDown,
   otpIdentifier,
