@@ -2,12 +2,11 @@
 #
 # REPO-RELATIVE DESTINATION: .github/workflows/ci.yml
 # BRANCH: feature/hostinger-authentication (PR #21, targeting main)
-# STATUS (2026-11-19, Worker E, Phase 4): NOT INSTALLED, NOT RUN.
-#   The GitHub App lacks the `workflows` permission, so this file cannot be
-#   pushed by the automation. Faisal installs it with the commands in
-#   ~/workspace/aenural-website-audit/phase4/ci/CI-REPORT.md §5
-#   (or docs/ci-workflow.patch for the diff form). Until then, no CI run
-#   exists for this workflow — any CI status is NOT RUN, never "passing".
+# STATUS (2026-11-19): INSTALLED at e6bde29 (Faisal, via docs/ci-workflow.patch).
+#   First runs #220 (push) / #221 (PR #21 synchronize) on e6bde29 FAILED:
+#   checks lint error, mysql-integration verify-mysql refused
+#   (membership disabled), smtp-integration Mailpit 503s. Fixed in the
+#   commit that carries this header; see that commit message.
 #
 # WHAT IT REPLACES: the current .github/workflows/ci.yml on the branch,
 #   which triggers ONLY on the stale branch dev/aenural-hybrid and has no
@@ -48,6 +47,27 @@
 #   (local acceptance version, and the version the old workflow used);
 #   integration jobs run on Node 24 only.
 #
+# MAILPIT (why it is a binary, not a service container — read before
+#   changing it back): the app's SMTP transport requires STARTTLS and
+#   verifies the server certificate (server/membership/auth.mjs:
+#   requireTLS when SMTP_SECURE is false, rejectUnauthorized: true,
+#   TLS 1.2+). A bare `axllent/mailpit` service offers NO STARTTLS and
+#   no AUTH, so Nodemailer verify() fails with ETLS ("502 5.5.1
+#   Command not implemented") and the transport pre-check answers
+#   every sign-up with a generic 503. That is exactly what CI runs
+#   #221/#220 showed (smtp-integration: both Mailpit tests 503).
+#   The jobs below therefore download the pinned Mailpit v1.33.0
+#   binary (same version as the old service image — do not float
+#   `latest`), generate the test CA with the suite's own helper
+#   (tests/helpers/smtp-test-ca.mjs — one CA for Mailpit and the fake
+#   SMTP server alike), and start Mailpit with --smtp-tls-cert /
+#   --smtp-tls-key / --smtp-auth-accept-any on 127.0.0.1:1025/8025.
+#   A "Verify Mailpit SMTP" step then proves STARTTLS + auth with the
+#   app's own transport options before the suite runs, so a future
+#   misconfiguration fails there with its cause named, not as 503s.
+#   The suite itself also pre-flights STARTTLS (see
+#   assertMailpitStartTls in tests/membership-smtp.test.mjs).
+#
 # JOBS:
 #   checks            lint + typecheck + full test suite + production
 #                     build + release:check (see note in that step).
@@ -57,8 +77,8 @@
 #                     integration tests (tests/membership-mysql.test.mjs)
 #                     and the MySQL-backed part of the SMTP suite
 #                     (tests/membership-smtp.test.mjs, with a Mailpit
-#                     service in the same job).
-#   smtp-integration  Mailpit service, Nodemailer verify() + one
+#                     binary in the same job — STARTTLS, see MAILPIT note).
+#   smtp-integration  Mailpit binary (STARTTLS, test CA), Nodemailer verify() + one
 #                     captured send asserted via the Mailpit API, plus
 #                     the SMTP suite in Mailpit-only mode (its MySQL
 #                     parts skip there by design; they run in the
@@ -69,7 +89,10 @@
 # MySQL/SMTP env contract (reconciled 2026-11-19 with the Phase 4
 # test suites — if a suite changes its env names, change BOTH the
 # suite header and this file together, never one side only):
-#   App config:  DB_HOST=127.0.0.1  DB_PORT=3306  DB_NAME=aenural_ci_test
+#   App config:  AENURAL_MEMBERSHIP_ENABLED=1 (NODE_ENV=test disables
+#                membership by default — activation.mjs — so the flag
+#                is required here or verify-mysql refuses as disabled)
+#                DB_HOST=127.0.0.1  DB_PORT=3306  DB_NAME=aenural_ci_test
 #                DB_USER=aenural_ci  DB_PASSWORD=<ci-only, see below>
 #   MySQL suite: AENURAL_MYSQL_TEST_DB=aenural_mysql_test (+ _empty/_bad)
 #                AENURAL_MYSQL_TEST_USER=aenural_ci (granted on all three
@@ -80,7 +103,9 @@
 #                AENURAL_MAILPIT_API=http://127.0.0.1:8025
 #                AENURAL_MAILPIT_SMTP_PORT=1025
 #   SMTP_HOST=127.0.0.1 SMTP_PORT=1025 SMTP_SECURE=false
-#   (Mailpit, no auth)  MAILPIT_URL=http://127.0.0.1:8025
+#   (Mailpit with STARTTLS + --smtp-auth-accept-any; the suite's
+#    loadGroup overrides SMTP_USER/PASSWORD per group and Mailpit
+#    accepts any credentials)  MAILPIT_URL=http://127.0.0.1:8025
 #   BETTER_AUTH_URL / SITE_URL = https://localhost:3000 in the
 #   MySQL job (validation-only placeholder: membershipConfig()
 #   rejects http:// origins once MySQL mode is on, and nothing in
@@ -208,13 +233,6 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
-      mailpit:
-        # Same pinned image as the smtp-integration job: the SMTP suite
-        # runs its full MySQL-backed part in this job, against Mailpit.
-        image: axllent/mailpit:v1.33.0
-        ports:
-          - 1025:1025
-          - 8025:8025
     env:
       NODE_ENV: test
       # MySQL mode ON (this is what makes local=false in
@@ -222,6 +240,17 @@ jobs:
       # the fail-closed TLS rules apply). Loopback host => plain-TCP
       # profile, no TLS — the same profile production uses on Hostinger.
       AENURAL_MEMBERSHIP_DATABASE: mysql
+      # Membership ON for this job only (disposable CI database — never
+      # a real credential or host). NODE_ENV=test disables membership by
+      # default: server/membership/activation.mjs enables it by default
+      # only in development; test/production need the explicit flag
+      # (AENURAL_MEMBERSHIP_ENABLED=1). Without this line,
+      # membershipConfig() returns null and `npm run
+      # membership:verify-mysql` refuses with "membership is disabled"
+      # even though the MySQL service is up (CI runs #221/#220).
+      # This changes nothing outside this job: production still
+      # defaults off, and verify-mysql still refuses when disabled.
+      AENURAL_MEMBERSHIP_ENABLED: "1"
       # https placeholder: config rejects http:// once MySQL mode is
       # on. Nothing in this job serves HTTP, so this is validation
       # only — it is not a real endpoint and must never be copied
@@ -274,6 +303,91 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Install Mailpit binary + generate test TLS certificate
+        # Mailpit is started as a binary, NOT a service container (see
+        # the MAILPIT note in the file header): the app requires
+        # STARTTLS, so Mailpit must present a certificate chaining to
+        # the CA the test process trusts, and a service container
+        # cannot take the generated certificate or the TLS/auth flags.
+        # The certificate comes from the suite's own helper
+        # (tests/helpers/smtp-test-ca.mjs) so there is exactly one CA:
+        # the suite reuses these same files when it runs.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mailpit"
+          curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
+            https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz
+          tar -xzf "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" -C "$RUNNER_TEMP/mailpit"
+          "$RUNNER_TEMP/mailpit/mailpit" version | tee /dev/stderr | grep -q "v1.33.0"
+          node --input-type=module <<'NODE'
+          import { ensureSmtpTestCa } from './tests/helpers/smtp-test-ca.mjs';
+          import { appendFileSync } from 'node:fs';
+          const ca = ensureSmtpTestCa();
+          if (!ca) throw new Error('Could not generate the SMTP test CA (is openssl installed?).');
+          appendFileSync(process.env.GITHUB_ENV,
+            `AENURAL_SMTP_TEST_CA_PATH=${ca.caPath}\n` +
+            `MAILPIT_TLS_CERT=${ca.certPath}\n` +
+            `MAILPIT_TLS_KEY=${ca.keyPath}\n`);
+          console.log(`SMTP test CA ready in ${ca.dir}`);
+          NODE
+
+      - name: Start Mailpit (STARTTLS, test CA, any-auth)
+        # The app's SMTP transport requires STARTTLS
+        # (server/membership/auth.mjs: requireTLS when SMTP_SECURE is
+        # false) and verifies the server certificate, so Mailpit must
+        # offer STARTTLS with the test-CA certificate.
+        # --smtp-auth-accept-any makes Mailpit accept the SMTP
+        # credentials the app sends (as a real authenticated SMTP
+        # server would). Without the TLS flags here, every sign-up
+        # fails fast with a generic 503 (CI runs #221/#220: ETLS
+        # "502 5.5.1 Command not implemented" from a plain Mailpit).
+        run: |
+          "$RUNNER_TEMP/mailpit/mailpit" \
+            --listen 127.0.0.1:8025 \
+            --smtp 127.0.0.1:1025 \
+            --smtp-tls-cert "$MAILPIT_TLS_CERT" \
+            --smtp-tls-key "$MAILPIT_TLS_KEY" \
+            --smtp-auth-accept-any \
+            > "$RUNNER_TEMP/mailpit.log" 2>&1 &
+          echo "Mailpit started (PID $!). Log: $RUNNER_TEMP/mailpit.log"
+
+      - name: Wait for Mailpit API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8025/api/v1/info >/dev/null 2>&1; then
+              echo "Mailpit is up."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::Mailpit did not become ready."
+          cat "$RUNNER_TEMP/mailpit.log" || true
+          exit 1
+
+      - name: Verify Mailpit SMTP (STARTTLS + auth, app settings)
+        # Fails fast with a named error if Mailpit is not usable by
+        # the app (no STARTTLS, untrusted certificate, auth refused),
+        # instead of surfacing later as cryptic 503s in the suite.
+        # Uses the exact transport options from
+        # server/membership/auth.mjs (createSmtpTransport).
+        run: |
+          NODE_EXTRA_CA_CERTS="$AENURAL_SMTP_TEST_CA_PATH" node --input-type=module <<'NODE'
+          import nodemailer from 'nodemailer';
+          const transporter = nodemailer.createTransport({
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT),
+            secure: process.env.SMTP_SECURE === 'true',
+            requireTLS: process.env.SMTP_SECURE === 'false',
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 20000,
+            tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: process.env.SMTP_HOST },
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
+          });
+          await transporter.verify();
+          console.log('Mailpit SMTP verify() OK: STARTTLS + auth accepted.');
+          NODE
 
       - name: Install MySQL client (for the schema import step)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq default-mysql-client
@@ -341,7 +455,7 @@ jobs:
 
       - name: SMTP suite, MySQL-backed part (Mailpit + disposable MySQL)
         # Phase 4: tests/membership-smtp.test.mjs against Mailpit (this
-        # job's service) and the disposable MySQL service. Covers the
+        # job's binary, STARTTLS) and the disposable MySQL service. Covers the
         # durable delivery-audit migration 002, restart repopulation,
         # and the OTP/reset flows on MySQL. Mailpit-only parts of the
         # same suite also run in the smtp-integration job below.
@@ -351,14 +465,8 @@ jobs:
     name: SMTP integration via Mailpit (Node 24)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    services:
-      mailpit:
-        # Pinned. Mailpit v1.33.0 (2026-10-31) is the current release
-        # at the time of writing; do not float `latest` in CI.
-        image: axllent/mailpit:v1.33.0
-        ports:
-          - 1025:1025
-          - 8025:8025
+    # No services: Mailpit is started as a binary in a step below
+    # (see the MAILPIT note in the file header).
     env:
       SMTP_HOST: 127.0.0.1
       SMTP_PORT: "1025"
@@ -382,6 +490,54 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install Mailpit binary + generate test TLS certificate
+        # Mailpit is started as a binary, NOT a service container (see
+        # the MAILPIT note in the file header): the app requires
+        # STARTTLS, so Mailpit must present a certificate chaining to
+        # the CA the test process trusts, and a service container
+        # cannot take the generated certificate or the TLS/auth flags.
+        # The certificate comes from the suite's own helper
+        # (tests/helpers/smtp-test-ca.mjs) so there is exactly one CA:
+        # the suite reuses these same files when it runs.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mailpit"
+          curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
+            https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz
+          tar -xzf "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" -C "$RUNNER_TEMP/mailpit"
+          "$RUNNER_TEMP/mailpit/mailpit" version | tee /dev/stderr | grep -q "v1.33.0"
+          node --input-type=module <<'NODE'
+          import { ensureSmtpTestCa } from './tests/helpers/smtp-test-ca.mjs';
+          import { appendFileSync } from 'node:fs';
+          const ca = ensureSmtpTestCa();
+          if (!ca) throw new Error('Could not generate the SMTP test CA (is openssl installed?).');
+          appendFileSync(process.env.GITHUB_ENV,
+            `AENURAL_SMTP_TEST_CA_PATH=${ca.caPath}\n` +
+            `MAILPIT_TLS_CERT=${ca.certPath}\n` +
+            `MAILPIT_TLS_KEY=${ca.keyPath}\n`);
+          console.log(`SMTP test CA ready in ${ca.dir}`);
+          NODE
+
+      - name: Start Mailpit (STARTTLS, test CA, any-auth)
+        # The app's SMTP transport requires STARTTLS
+        # (server/membership/auth.mjs: requireTLS when SMTP_SECURE is
+        # false) and verifies the server certificate, so Mailpit must
+        # offer STARTTLS with the test-CA certificate.
+        # --smtp-auth-accept-any makes Mailpit accept the SMTP
+        # credentials the app sends (as a real authenticated SMTP
+        # server would). Without the TLS flags here, every sign-up
+        # fails fast with a generic 503 (CI runs #221/#220: ETLS
+        # "502 5.5.1 Command not implemented" from a plain Mailpit).
+        run: |
+          "$RUNNER_TEMP/mailpit/mailpit" \
+            --listen 127.0.0.1:8025 \
+            --smtp 127.0.0.1:1025 \
+            --smtp-tls-cert "$MAILPIT_TLS_CERT" \
+            --smtp-tls-key "$MAILPIT_TLS_KEY" \
+            --smtp-auth-accept-any \
+            > "$RUNNER_TEMP/mailpit.log" 2>&1 &
+          echo "Mailpit started (PID $!). Log: $RUNNER_TEMP/mailpit.log"
+
       - name: Wait for Mailpit API
         run: |
           for i in $(seq 1 30); do
@@ -392,7 +548,32 @@ jobs:
             sleep 2
           done
           echo "::error::Mailpit did not become ready."
+          cat "$RUNNER_TEMP/mailpit.log" || true
           exit 1
+
+      - name: Verify Mailpit SMTP (STARTTLS + auth, app settings)
+        # Fails fast with a named error if Mailpit is not usable by
+        # the app (no STARTTLS, untrusted certificate, auth refused),
+        # instead of surfacing later as cryptic 503s in the suite.
+        # Uses the exact transport options from
+        # server/membership/auth.mjs (createSmtpTransport).
+        run: |
+          NODE_EXTRA_CA_CERTS="$AENURAL_SMTP_TEST_CA_PATH" node --input-type=module <<'NODE'
+          import nodemailer from 'nodemailer';
+          const transporter = nodemailer.createTransport({
+            host: process.env.SMTP_HOST,
+            port: Number(process.env.SMTP_PORT),
+            secure: process.env.SMTP_SECURE === 'true',
+            requireTLS: process.env.SMTP_SECURE === 'false',
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 20000,
+            tls: { rejectUnauthorized: true, minVersion: 'TLSv1.2', servername: process.env.SMTP_HOST },
+            auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
+          });
+          await transporter.verify();
+          console.log('Mailpit SMTP verify() OK: STARTTLS + auth accepted.');
+          NODE
 
       - name: OTP email unit tests (no live SMTP needed)
         run: node --test tests/email-otp.test.mjs tests/otp-delivery.test.mjs tests/otp-integration.test.mjs
@@ -405,6 +586,12 @@ jobs:
         run: node --test tests/membership-smtp.test.mjs
 
       - name: SMTP send + capture via Mailpit (Nodemailer)
+        env:
+          # Mailpit now offers STARTTLS with the test-CA certificate
+          # and Nodemailer upgrades opportunistically: without this
+          # the certificate would fail verification against the
+          # system CAs (the test CA is self-signed).
+          NODE_EXTRA_CA_CERTS: ${{ env.AENURAL_SMTP_TEST_CA_PATH }}
         # Sends ONE message through the app's own mail stack
         # (Nodemailer, same SMTP env the app reads) to a .test
         # address Mailpit captures, then asserts via the Mailpit API
