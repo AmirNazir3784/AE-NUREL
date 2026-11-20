@@ -11,13 +11,13 @@
 **Do NOT execute any production step below until every step of
 `docs/authentication/hostinger-setup.md` §10 (local registration → verification
 → login → logout → password recovery, plus §11 MySQL confirmation) passes
-against the Hostinger *dev* database, and the TLS decision in that guide's §6
+against the Hostinger database, and the TLS decision in that guide's §6
 has a recorded outcome.**
 
 If local testing has not passed, this document is read-only: use it to prepare,
 not to deploy. In particular, do **not** enable `AENURAL_MEMBERSHIP_ENABLED=1`
-in production, do **not** point production at the dev database, and do **not**
-run the migration against any production database until the gate is met.
+in production, and do **not** run the migration against the live database
+until the gate is met.
 
 **What "passes" means:** §10.1–§10.7 all pass, §11 shows the test users/sessions
 in MySQL, the TLS probe (`check-mysql-tls.mjs`) exits 0 with a recorded
@@ -30,22 +30,33 @@ control located and verified.
 
 ---
 
-## 1. Separate production database (the dev DB must NOT become the prod DB)
+## 1. Production database — the live DB (its name ends in `_dev`)
 
-- [ ] Create a **new, separate** MySQL database in hPanel for production
-      (e.g. a `…_prod` database — use the exact name hPanel assigns/shows; do
-      not reuse `u853936014_aenural_dev`).
-- [ ] Create a **separate production database user** with its own password.
-      Never reuse the dev username/password in production.
-- [ ] Grant the production user rights **only** on the production database.
-- [ ] **Least privilege for the runtime user:** grant only what the app needs
-      at runtime — `SELECT, INSERT, UPDATE, DELETE` on the production
-      database. Do **not** grant `DROP`, `ALTER`, `CREATE`, `FILE`,
-      `GRANT OPTION`, or any server-wide privilege to the runtime user. The
-      one-time migration (§4) is run by you (or a separate migration user)
-      from phpMyAdmin, not by the app, so the runtime user never needs
-      schema-changing rights. If the app later needs a schema change, that is
-      a new reviewed migration, not a privilege escalation.
+> **Naming clarification (decided by Faisal, 2026-11-20):** the live
+> database is `u853936014_aenural_dev` on `srv2224.hstgr.io:3306`, user
+> `aenural_devuse`. It was created **for the live website** — the `_dev`
+> in the name is just a name. It **IS** the production database. There is
+> **no separate prod DB** to create and no dev/prod mixing concern.
+> Production connects to it via loopback (`127.0.0.1`, §3) from the
+> Hostinger web server; `srv2224.hstgr.io` is for PC-side access only and
+> must never appear in the production env vars.
+
+- [ ] Confirm in hPanel that the database `u853936014_aenural_dev` and the
+      user `aenural_devuse` exist (exact hPanel spelling; do not guess a
+      prefix). No new database and no new database user are needed.
+- [ ] **Schema import is still pending:** as of 2026-11-20 the database has
+      **zero tables** — the 14-table schema has never been imported. The
+      import is Step 10 work (checklist §4 / `production-mysql-init.md` §4).
+      Do not enable membership before the import is verified.
+- [ ] **Least privilege for the runtime user:** verify in hPanel that the
+      runtime user has only what the app needs at runtime — `SELECT,
+      INSERT, UPDATE, DELETE` on the production database. Do **not** grant
+      `DROP`, `ALTER`, `CREATE`, `FILE`, `GRANT OPTION`, or any server-wide
+      privilege to the runtime user. The one-time migration (§4) is run by
+      you (or a separate migration user) from phpMyAdmin, not by the app, so
+      the runtime user never needs schema-changing rights. If the app later
+      needs a schema change, that is a new reviewed migration, not a
+      privilege escalation.
 - [ ] **Remote MySQL for the production database: leave it OFF.** The
       production app connects via loopback (`127.0.0.1`, §3) and needs no
       remote access. Do not add your PC's IP to the production database's
@@ -54,11 +65,13 @@ control located and verified.
       and where the password is stored. The password lives **only** in
       Hostinger's hPanel env vars (§4) — never in git, never in a chat message.
 
-> Why separate: the dev database contains test accounts, test sessions, and
-> possibly failed/partial imports. Promoting it to production would ship test
-> users, their password hashes, and any junk rows straight to real users, and
-> would leave dev testing and production sharing one database (a test run could
-> then lock, fill, or corrupt production).
+> Why this matters: local/dev testing is done against this same database,
+> so test accounts, test sessions, and any junk rows from testing land in
+> the **live** database. Clean up every test account/session before real
+> users arrive — do not ship test users and their password hashes to real
+> users. The docs' older "never restore a dev backup into production"
+> warnings assume a separate dev DB; read them with this in mind — there
+> is only one database and it is the live one.
 
 ---
 
@@ -69,7 +82,9 @@ control located and verified.
       `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"`
       — generate it on a trusted machine, paste it **only** into hPanel env
       vars (§4), never into chat/email/git.
-- [ ] Generate a fresh production DB password in hPanel (do not reuse dev's).
+- [ ] Confirm the production DB password for `aenural_devuse` (the live DB
+      user, §1 — Faisal knows it; it is never shared, never written in git
+      or chat, and goes only into hPanel env vars, §3).
 - [ ] Confirm the production SMTP mailbox password (the `support@aenural.com`
       mailbox password — the mailbox itself can be shared with dev, but confirm
       its daily sending limit covers production verification/reset volume;
@@ -79,11 +94,18 @@ control located and verified.
       `AENURAL_SALES_ENABLED` unset/off. Payments are out of scope for the auth
       phase — do not enable sales as a side effect of enabling auth.
 - [ ] Rotate/revoke the owner activation token after owner activation —
-      follow `docs/authentication/owner-activation-rotation.md` exactly (the
-      token hash is committed in `server/membership/owner-bootstrap.json`, so
-      treat the token as single-use; also confirm the real owner email —
-      `owner@aenural.com` in the repo is a placeholder, not a real mailbox).
+      follow `docs/authentication/owner-activation-rotation.md` exactly.
+      The token hash is **not** in the repo: Step 5 (S5-04) removed it from
+      `server/membership/owner-bootstrap.json` (that file is now inert and
+      the code never reads it) — the hash lives only in the env var
+      `AENURAL_OWNER_ACTIVATION_TOKEN_HASH` (scrypt). Treat the token as
+      single-use anyway; also confirm the real owner email —
+      `owner@aenural.com` in the repo is a placeholder, not a real mailbox.
       Never reuse the dev activation token in production.
+      **Owner activation is PAUSED (Faisal, 2026-11-20) and is NOT a
+      pre-live gate for normal signup/login — skip this item for the normal
+      go-live; use the rotation doc only if/when owner activation is
+      resumed.**
 
 ---
 
@@ -97,14 +119,14 @@ take effect on restart** (Hostinger docs, verified).
 | Variable | Production value | Notes |
 |---|---|---|
 | `NODE_ENV` | `production` | Required for the production mode path in `server/membership/config.mjs` |
-| `AENURAL_MEMBERSHIP_ENABLED` | `1` | **Only set this after the gate above is met.** Without it, production runs in owner-only SQLite mode, not MySQL |
+| `AENURAL_MEMBERSHIP_ENABLED` | `1` | **Only set this after the gate above is met.** Without it, production is **FULLY DISABLED** — auth routes 404 and no auth is initialised. It does **not** fall back to owner-only SQLite mode; owner-only mode requires the explicit `AENURAL_OWNER_TEST_MODE=1` opt-in (see `docs/authentication/controlled-activation.md` §2) |
 | `BETTER_AUTH_URL` | `https://aenural.com` | Must be `https:` in production — the app throws otherwise |
 | `SITE_URL` | `https://aenural.com` | Must share an origin with `BETTER_AUTH_URL` (`release:check` enforces this) |
 | `BETTER_AUTH_SECRET` | *(fresh production secret, §2)* | ≥32 chars; never reuse dev's |
 | `DB_HOST` | `127.0.0.1` | **Never `localhost` (IPv6 `::1` access-denied error) and never `srv2224.hstgr.io` from inside Hostinger.** Verify in hPanel before deploy: Databases → your production database → details must show host `127.0.0.1` (see assumption note below the table) |
 | `DB_PORT` | `3306` | |
-| `DB_NAME` | *(production DB name, §1)* | Not the dev database |
-| `DB_USER` | *(production DB user, §1)* | Exact hPanel spelling |
+| `DB_NAME` | `u853936014_aenural_dev` | The live DB (see §1) — its name ends in `_dev`, but it **is** the production database |
+| `DB_USER` | `aenural_devuse` | Exact hPanel spelling |
 | `DB_PASSWORD` | *(production DB password, §1)* | hPanel env vars only |
 | `DB_SSL_CA_FILE` | *(leave unset in production)* | Loopback needs no TLS (setup guide §6). Only set if a test **on Hostinger** proves the local MariaDB accepts TLS — do not set it blindly |
 | `DB_TLS_ALLOW_PUBLIC_CA` | *(leave unset in production)* | Loopback needs no TLS; the opt-in is for remote dev only |
@@ -162,18 +184,19 @@ one, so verify §5 below before announcing anything.
       `account`, `verification`, `rateLimit`) + the 8 app tables
       (`aenural_activity`, `aenural_projects`, `aenural_caption_jobs`,
       `aenural_daily_usage`, `aenural_checkouts`, `aenural_orders`,
-      `aenural_operation_limits`, `aenural_webhooks`), `utf8mb4`, no `DROP`.
-      If it contains anything else, stop and ask.
+      `aenural_operation_limits`, `aenural_webhooks`) + the delivery-audit
+      table (`aenural_email_delivery_attempts`) — **14 tables in total**,
+      `utf8mb4`, no `DROP`. If it contains anything else, stop and ask.
 - [ ] Import it into the **production** database only — via phpMyAdmin
       (select the production database first, Import → choose the file) as in
       setup guide §7.1. Double-check the database name in the phpMyAdmin left
-      panel before clicking Import. Importing into the dev database a second
-      time, or into the wrong database, is the most likely serious mistake in
-      this phase.
+      panel before clicking Import. Importing into the wrong database is the
+      most likely serious mistake in this phase — the target is
+      `u853936014_aenural_dev` (§1).
 - [ ] Verify with the read-only checker (from a machine that can reach the
       production DB — **not** from the cloud if remote MySQL is off, §1;
       run it on Hostinger or via phpMyAdmin SQL):
-      `SHOW TABLES;` must list all 13 tables (§7.3 of the setup guide), or
+      `SHOW TABLES;` must list all 14 tables (§7.3 of the setup guide), or
       run `node scripts/membership/verify-mysql-schema.mjs` with production
       env vars **only if** you have a secure way to provide them (never paste
       production credentials into a shared terminal).
@@ -264,7 +287,7 @@ this database yourself).
 - [ ] **Test-restore (do this once before enablement, not "someday"):** in
       hPanel create a throwaway database (e.g. `…_restore_test`), import the
       §7 backup `.sql` into it via phpMyAdmin, then run `SHOW TABLES;`
-      (must list all 13 tables) and compare row counts against production
+      (must list all 14 tables) and compare row counts against production
       (`SELECT COUNT(*) FROM user;` etc. — counts must match the backup, not
       necessarily live production if users signed up since). If the import
       errors or any table/count is wrong, the backup is broken — fix the
@@ -284,10 +307,13 @@ matters less than not making it worse — read the app logs first.
 
 1. **Stop the bleeding — disable membership in production** (hPanel Node app
    env vars): remove / set `AENURAL_MEMBERSHIP_ENABLED` to `0` (or remove it),
-   restart the app. Without the flag, production falls back to owner-only
-   SQLite mode — the site stays up, auth-gated features stop, and no new
-   MySQL writes happen. (Confirm this fallback behaviour on the staging run
-   first — do not discover it during an incident.)
+   restart the app. Without the flag, production is **FULLY DISABLED** — auth
+   routes 404, no auth is initialised, auth-gated features stop, and no new
+   MySQL writes happen. The site itself stays up, but there is **no owner
+   login fallback**: owner-only mode is a separate, explicit opt-in
+   (`AENURAL_OWNER_TEST_MODE=1`, see `controlled-activation.md` §2) and
+   does **not** activate by disabling membership. Do not expect any login
+   — owner or otherwise — to work while membership is disabled.
 2. **Preserve evidence:** copy the app logs and the exact error text before
    restarting anything else. Do not delete the production database.
 3. **Diagnose from the checklist:** most likely causes in order — wrong
@@ -334,7 +360,9 @@ test mailbox you control, and a second account for isolation.
 - [ ] A/B isolation: second account sees only its own data.
 - [ ] MySQL confirmation (read-only queries from setup guide §11, run via
       phpMyAdmin against the **production** database): test users/sessions
-      present in `user`/`session`; no test rows from the dev database present.
+      present in `user`/`session`; test accounts/sessions from local testing
+      cleaned up before real users arrive (there is only one database — the
+      live DB, §1 — so local-test rows are live-DB rows).
 - [ ] One real Lemon Squeezy test-mode checkout + webhook + refund revocation
       **only if** sales are being enabled in the same release; otherwise
       leave payments disabled and record that as out of scope.
@@ -354,11 +382,12 @@ test mailbox you control, and a second account for isolation.
 - **Payments (Lemon Squeezy):** live merchant, webhook secret, `$20` variant
   verification, and refund handling are a separate workstream. Enabling auth
   does not require enabling sales.
-- **CI / branch hygiene:** CI triggers only on the stale
-  `dev/aenural-hybrid` branch and not on `main`. The retarget is staged in
-  Phase 3 — apply `.github/workflows/ci.yml` (or the patch in
-  `docs/ci-retarget-patch.md`) before relying on CI for the production
-  branch. The free-quota decision is made (3/day); the stale
+- **CI / branch hygiene:** the CI workflow is installed
+  (`.github/workflows/ci.yml`) and green on this branch — run **#232 ALL
+  PASSED** (4m27s, 2026-11-20) on commit `9abce77`: checks Node 22 +
+  Node 24, MySQL integration, SMTP integration. The Phase 3 retarget patch
+  (`docs/ci-retarget-patch.md`) is **superseded** — do not apply it. The
+  free-quota decision is made (3/day); the stale
   `/check-email`/`/email-verified` and `SMTP_FROM` doc references were
   corrected in Phase 1.
 - **MySQL TLS on the production loopback:** Hostinger's own guide shows no
@@ -368,9 +397,13 @@ test mailbox you control, and a second account for isolation.
 ## Sources & verification status
 
 - Verified from the repo at `feature/hostinger-authentication` HEAD
-  (`8efd3d2`), Phase 3, 2026-11-18: mode logic, required env vars,
-  secure-cookies rule, production header set, migration table list,
-  `release:check` scope. Full detail:
+  (`9abce77`), 2026-11-20: mode logic, required env vars,
+  secure-cookies rule, production header set, migration table list
+  (14 tables), `release:check` scope. Phase 4 (`1110f6ab`), Step 5
+  security-review fixes (`4085a87`), CI fixes (`465ff18`, `e0f117f`) and
+  the workflow install (`9abce77`) are all on the branch; CI run #232
+  passed all four jobs on `9abce77` (release state 2 — G1 closed; state 3
+  not reached, G4 open; state 4 needs live E2E). Full detail:
   `~/workspace/aenural-website-audit/audit-report.md`.
 - Verified from public Hostinger docs, 2026-11-18: Node.js app =
   `127.0.0.1:3306` (same host as MySQL; remote hostname only from outside

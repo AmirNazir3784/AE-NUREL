@@ -4,6 +4,10 @@
 (PR #21, unmerged). Ready for local integration testing only — **NOT
 production-ready**. Live MySQL / SMTP / end-to-end checks still need
 Faisal's PC (see §7).
+**Update 2026-11-20:** CI is green — run #232 passed all four jobs on
+`9abce77`, so release state 2 is closed. Still **NOT production-ready**:
+gate G4 (`AUTH_TRUSTED_IP_HEADER` unconfirmed) is open and the live
+checks are unverified.
 
 ## 1. The rule
 
@@ -212,8 +216,11 @@ backend.
       `npm run build`, `npm run release:check` pass on the full checkout.
 - [ ] Owner-activation token rotated after activation (see the rotation
       doc); placeholder `owner@aenural.com` replaced before activation.
-- [ ] CI retarget applied (`docs/ci-retarget-patch.md`) — the GitHub App
-      still lacks `workflows` permission as of Phase 3.
+      **Owner-only item — skip unless owner mode is being used.** Owner
+      login is PAUSED (2026-11-20); this is not a gate on the normal
+      signup/login go-live.
+- [ ] CI workflow installed and green — run #232 passed on `9abce77`.
+      (`docs/ci-retarget-patch.md` is superseded; do not apply it.)
 
 ## 7. What is still NOT verified (Faisal only, on his PC)
 

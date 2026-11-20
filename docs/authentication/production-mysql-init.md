@@ -20,8 +20,12 @@ Do not execute any step below until **all** of these are true:
 
 - [ ] Local testing passed against the Hostinger **dev** database
       (`docs/authentication/hostinger-setup.md` §10–§11, wizard Stages C–E).
-- [ ] The TLS decision for the dev database is recorded (§6 of the setup guide).
-- [ ] PR #21 is merged and the deployed code is the reviewed code.
+- [ ] The TLS decision for the Hostinger database is recorded (§6 of the setup guide).
+- [ ] The approved release commit (`9abce77`, or its successor) is
+      identified and will be deployed via the handover §D transfer
+      (`docs/authentication/production-handover.md` §D). PR #21 stays
+      **UNMERGED** through that transfer — do **not** wait for a merge;
+      "PR #21 is merged" is not the gate on this path.
 - [ ] `AENURAL_MEMBERSHIP_ENABLED` is **not** yet set in production
       (the app must not try to use MySQL before the schema exists).
 
@@ -75,16 +79,31 @@ Also confirm in the same hPanel view:
 - [ ] Whether the database's default charset/collation is `utf8mb4`
       (the migration relies on database defaults; verify with §4 step 5).
 
-## 2. Create the production database and users (hPanel — the primary path)
+## 2. Production database and users (hPanel — the primary path)
 
-Create these in hPanel → **Databases** → **MySQL Databases**. Never reuse
-the dev database (`u853936014_aenural_dev`), the dev username, or the dev
-password in production.
+> **Naming clarification (decided by Faisal, 2026-11-20):** the live
+> database is `u853936014_aenural_dev` on `srv2224.hstgr.io:3306`, user
+> `aenural_devuse`. It was created **for the live website** — the `_dev`
+> in the name is just a name. It **IS** the production database. There is
+> **no separate prod DB** to create and no dev/prod mixing concern.
+> Production connects to it via loopback (`127.0.0.1`, §1/§3) from the
+> Hostinger web server; `srv2224.hstgr.io` is for PC-side access only and
+> must never appear in the production env vars.
+>
+> **Schema status (confirmed 2026-11-20):** the database has **zero
+> tables** — the schema has never been imported. The 14-table import in §4
+> is pending Step 10 work into this (empty) database. Local/dev testing
+> against this same database writes test rows into the live DB — clean up
+> test accounts/sessions before real users arrive.
+
+Create/confirm these in hPanel → **Databases** → **MySQL Databases**.
+The database and runtime user already exist — confirm them, do not create
+a second set.
 
 | Item | Value | Notes |
 |---|---|---|
-| Production database | `<prod-db-name from hPanel>` | New, separate, empty. |
-| Runtime user | `<prod-runtime-user from hPanel>` | Used by the app, every request. Least privilege (§2.1). |
+| Production database | `u853936014_aenural_dev` (confirmed in hPanel) | Already created; the live DB. Empty — zero tables until §4. |
+| Runtime user | `aenural_devuse` (confirmed in hPanel) | Used by the app, every request. Least privilege (§2.1). |
 | Migration user | *(only if not using phpMyAdmin import)* | One-time schema import. Separate from the runtime user (§2.2). |
 
 ### 2.1 Runtime user — least privilege (exact GRANTs)
@@ -111,6 +130,14 @@ Explicitly **do NOT** grant the runtime user: `DROP`, `ALTER`, `CREATE`,
 privilege. The app never migrates at runtime — if it later needs a schema
 change, that is a new reviewed migration applied by a human, not a
 privilege escalation.
+
+> **Confirm the `GRANT … IDENTIFIED BY` form against Hostinger's MySQL
+> variant before the session.** The `GRANT … TO 'user'@'host' IDENTIFIED
+> BY '…'` form is valid on MariaDB, but `IDENTIFIED BY` inside `GRANT`
+> was removed in MySQL 8.0 (there it needs a separate `CREATE USER`
+> first). Hostinger's MySQL variant/version for this account is not
+> recorded anywhere — confirm in hPanel/phpMyAdmin which form it accepts
+> before running the statements above.
 
 Verify the grant (read-only, shows what the user can actually do):
 
@@ -174,18 +201,18 @@ hPanel, never into git, chat, email, or a screenshot.
 | Variable | Production value | Notes |
 |---|---|---|
 | `NODE_ENV` | `production` | Required for the production path in `server/membership/config.mjs`. |
-| `AENURAL_MEMBERSHIP_ENABLED` | `1` | **Only after §4–§5 pass.** Without it, production runs owner-only SQLite mode. |
+| `AENURAL_MEMBERSHIP_ENABLED` | `1` | **Only after §4–§5 pass.** Without it, production is **FULLY DISABLED** (auth routes 404, no auth initialised). It does **not** fall back to owner-only SQLite mode; owner-only mode requires the explicit `AENURAL_OWNER_TEST_MODE=1` opt-in (see `docs/authentication/controlled-activation.md` §2). |
 | `BETTER_AUTH_URL` | `https://aenural.com` | Must be `https:` — the app throws otherwise. |
 | `SITE_URL` | `https://aenural.com` | Must share an origin with `BETTER_AUTH_URL` (`release:check` enforces this). |
 | `BETTER_AUTH_SECRET` | `<fresh production secret>` | Fresh, different from dev. ≥32 chars. Generate with `node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"` on a trusted machine. |
 | `DB_HOST` | `<host shown in hPanel — expected 127.0.0.1, see §1>` | Never `localhost` (IPv6 `::1` access-denied), never `srv2224.hstgr.io` from inside Hostinger. |
 | `DB_PORT` | `3306` | |
-| `DB_NAME` | `<prod-db-name from hPanel>` | Not the dev database. |
-| `DB_USER` | `<prod-runtime-user from hPanel>` | Exact hPanel spelling. |
+| `DB_NAME` | `u853936014_aenural_dev` | The live DB (see §2) — its name ends in `_dev`, but it **is** the production database. |
+| `DB_USER` | `aenural_devuse` | Exact hPanel spelling. |
 | `DB_PASSWORD` | `<prod-runtime-password>` | hPanel env vars only. |
 | `DB_SSL_CA_FILE` | *(leave unset)* | Loopback needs no TLS. Only set if a test **on Hostinger** proves the local MySQL accepts TLS — do not set it blindly. |
 | `DB_TLS_ALLOW_PUBLIC_CA` | *(leave unset)* | Loopback needs no TLS; the opt-in is for remote dev only. |
-| `SMTP_HOST` | `smtp.hostinger.com` (or `smtp.titan.email` — see the SMTP doc) | Confirm which mailbox product `support@aenural.com` is; do not mix the two server families. |
+| `SMTP_HOST` | `smtp.hostinger.com` | Confirmed 2026-11-20: `support@aenural.com` is Hostinger Email, **not** Titan — `smtp.titan.email` does not apply. |
 | `SMTP_PORT` | `465` | Fallback `587` only if 465 is blocked on the host. |
 | `SMTP_SECURE` | `true` | `false` only with port 587 (STARTTLS). |
 | `SMTP_USER` | `support@aenural.com` | Full mailbox address. |
@@ -217,12 +244,18 @@ the schema is imported, or mail delivers — §4–§5 prove those.
 ```powershell
 cd D:\Work\online-tools-platform
 git fetch origin
-git checkout main
-git pull origin main
+git checkout feature/hostinger-authentication
+git pull origin feature/hostinger-authentication
+git rev-parse HEAD
 npm run membership:prepare-mysql
 git status
 git diff -- server/membership/migrations/001-initial-mysql.sql
 ```
+
+- `git rev-parse HEAD` must show the approved release commit (`9abce77`,
+  or its successor — see §0). **Never regenerate from `main`:** `main`
+  does not contain the auth work (PR #21 is unmerged), so a migration
+  regenerated from `main` would be missing the membership tables.
 
 - `membership:prepare-mysql` generates the file offline from the deployed
   auth options. It never connects to or changes any database.
@@ -241,30 +274,34 @@ contain:
 - The 8 app tables: `aenural_activity`, `aenural_projects`,
   `aenural_caption_jobs`, `aenural_daily_usage`, `aenural_checkouts`,
   `aenural_orders`, `aenural_operation_limits`, `aenural_webhooks`.
+- The delivery-audit table: `aenural_email_delivery_attempts`
+  (migration 002) — **14 tables in total**.
 - `SET NAMES utf8mb4;` at the top.
 - **No `DROP`, no `DELETE`, no `TRUNCATE`, no `ALTER` of an existing
   table.** If it contains any of those, stop and ask — do not import it.
 
-Know the idempotency split before you import (this is the most commonly
-misunderstood property of this file):
+Know the idempotency of this file before you import (this is the most
+commonly misunderstood property of it):
 
 | Tables | Statement | Re-import safe? |
 |---|---|---|
-| 5 Better Auth tables (`user`, `session`, `account`, `verification`, `rateLimit`) | Plain `CREATE TABLE` | **No.** A second import fails with "table already exists". That failure is *protective* — it stops an accidental overwrite. |
-| 8 app tables (`aenural_*`) | `CREATE TABLE IF NOT EXISTS` | Yes — a second import skips them. |
-| Indexes (`session_userId_idx`, etc.) | Plain `CREATE INDEX` | **No** — same as the Better Auth tables. |
+| All 14 tables (5 Better Auth + 8 app + `aenural_email_delivery_attempts`) | `CREATE TABLE IF NOT EXISTS` | **Yes — a second import is a no-op:** it skips every table that already exists. It is **not** a "protective failure". |
+| Indexes (`session_userId_idx`, etc.) | Guarded `CREATE INDEX` (created only when missing — MySQL has no `CREATE INDEX IF NOT EXISTS`) | **Yes** — a second import skips indexes that already exist. |
 
-Consequence: **import the file exactly once, into an empty production
-database.** A re-import is not a migration and not a repair step.
+Consequence: **import the file into an empty production database.**
+A re-import is a no-op, not a migration and not a repair step — and
+because it no longer fails, it no longer protects against an accidental
+re-run: always check `SHOW TABLES;` first (§4.4) instead of relying on
+an error to tell you the import already happened.
 
 ### 4.3 Import via phpMyAdmin (recommended path)
 
 1. hPanel → **Databases** → the production database → **phpMyAdmin**.
 2. In the phpMyAdmin left panel, click the **production database name**.
    Read it twice. The name must be the production database from §2 —
-   **not** the dev database, not `mysql`, not `information_schema`.
-   Importing into the wrong database is the most likely serious mistake
-   in this phase.
+   `u853936014_aenural_dev` — **not** `mysql`, not
+   `information_schema`. Importing into the wrong database is the most
+   likely serious mistake in this phase.
 3. **Import** → **Choose file** → select the regenerated
    `001-initial-mysql.sql` from §4.1 → **Go**.
 4. phpMyAdmin must report success with no errors. Record the exact
@@ -324,6 +361,12 @@ Alternatively, run the app's read-only checker (only if you have a secure
 way to provide production env vars — never paste production credentials
 into a shared terminal):
 
+> **Note:** `npm run membership:verify-mysql` run **from the PC cannot
+> reach a loopback-only production DB** — `DB_HOST=127.0.0.1` is the
+> Hostinger host, not the PC. Use the phpMyAdmin SQL checks above
+> instead, and do **not** treat a PC-side verify failure as an import
+> failure.
+
 ```powershell
 npm run membership:verify-mysql
 ```
@@ -342,7 +385,8 @@ exit 0. It never creates or alters tables.
    - File regenerated from the wrong branch/code? (`git status` / `git log`
      on the PC — the file must be the one from §4.1.)
    - Database not empty? (`SHOW TABLES;` — if tables already exist, the
-     import correctly refused to overwrite them. See below.)
+     import skips them (`IF NOT EXISTS`); it does not refuse and does not
+     overwrite them. See below.)
    - Charset not utf8mb4? (Fix the database default in hPanel/phpMyAdmin
      first, on an *empty* database, then import once.)
    - Privileges? (`SHOW GRANTS FOR '<user>'@'<host>';` — the importing
@@ -367,6 +411,11 @@ exit 0. It never creates or alters tables.
       recorded privately next to the backup (§6).
 
 ### 4.7 Pre-existing databases — add the missing foreign keys (only if the database was imported with the old 001)
+
+> **Not needed for a fresh import.** The current 001 declares all 9
+> foreign keys explicitly (see §4.2), so a database imported fresh from
+> it already has them — skip this section. It applies only to a database
+> imported with the old 001.
 
 **Background (Phase 4 finding, proven against disposable MySQL 8.0.46):**
 the 001 file shipped before Phase 4 declared the `session`/`account`/
@@ -549,8 +598,12 @@ first step is always to disable membership (remove
 If production auth fails after enablement, in order:
 
 1. Disable membership in production (hPanel env vars: remove / set
-   `AENURAL_MEMBERSHIP_ENABLED` to `0`, restart). The site falls back to
-   owner-only SQLite mode; no new MySQL writes happen.
+   `AENURAL_MEMBERSHIP_ENABLED` to `0`, restart). Production is then
+   **FULLY DISABLED** — auth routes 404, no auth is initialised, and no
+   new MySQL writes happen. The site itself stays up, but there is **no
+   owner login fallback**: owner-only mode is a separate, explicit opt-in
+   (`AENURAL_OWNER_TEST_MODE=1`) and does **not** activate by disabling
+   membership.
 2. Preserve evidence: copy the app logs and the exact error text before
    restarting anything else. Do not delete the production database.
 3. Diagnose from this document: wrong `DB_HOST` (§1), missing env var
@@ -571,7 +624,8 @@ If production auth fails after enablement, in order:
   loopback vs remote profiles), `server/membership/database.mjs`,
   `scripts/membership/verify-mysql.mjs`,
   `scripts/membership/prepare-mysql.mjs`,
-  `server/membership/migrations/001-initial-mysql.sql` (14 tables,
-  Better Auth plain `CREATE TABLE` vs app `IF NOT EXISTS`).
+  `server/membership/migrations/001-initial-mysql.sql` (14 tables, all
+  `CREATE TABLE IF NOT EXISTS`; indexes created only when missing, so a
+  re-import is a no-op).
 - `docs/authentication/production-checklist.md` (§1, §3, §4, §7, §8) —
   this document does not replace it; read both before executing.

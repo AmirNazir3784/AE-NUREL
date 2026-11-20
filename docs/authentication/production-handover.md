@@ -1,18 +1,18 @@
 # AENural — Production Handover: Better Auth + Hostinger MySQL
 
-> **Repo (development):** `faisalhere-afk/aenural-website`, branch `feature/hostinger-authentication`, HEAD `bca377b` (PR #21 targeting `main`, **do NOT merge automatically**).
+> **Repo (development):** `faisalhere-afk/aenural-website`, branch `feature/hostinger-authentication`, HEAD `9abce77` (PR #21 targeting `main`, **do NOT merge automatically**).
 > **Production repo:** `AmirNazir3784/AE-NUREL` — **do NOT touch it except through the controlled transfer in §D, and never by force-push or blind overwrite.**
-> **Status at handover:** **Release state 1 — code complete** (see "Release states" below). This document is a handover, not a deployment approval. Nothing in it authorises enabling membership in production.
+> **Status at handover:** **Release state 2 — automated validation passed** (state 1 code-complete; state 2 closed by CI run #232, green on `9abce77` — see §A.2). **State 3 is NOT reached** (gate G4 open) and this document is **NOT production-ready**. This document is a handover, not a deployment approval. Nothing in it authorises enabling membership in production.
 > **Audience:** Faisal (owner) and the Hostinger admin (one session, §B). If you are not one of those two people, stop — do not execute §B, §D, or §E.
-> **Companion documents (same branch):** `docs/authentication/hostinger-setup.md` (local setup + testing), `docs/authentication/production-checklist.md` (gated pre-production checklist), `docs/authentication/trusted-proxy-ip.md` (trusted proxy header), `docs/authentication/owner-activation-rotation.md` (owner token rotation), `docs/authentication/otp-delivery-failure.md` (mail-delivery limits), `docs/authentication/otp-test-checklist.md` (22-item test list), `docs/ci-retarget-patch.md` (CI retarget, not yet applied).
-> **Phase 4 audit:** `phase4/handover/SECURITY-REGRESSION-REPORT.md` (Worker F — regression + security audit, 2026-11-19). Read it before §A. Three small security fixes from that audit (F-1, F-2, F-3) are staged at `phase4/handover/files/` and must be applied to the branch before release — see §A.4.
+> **Companion documents (same branch):** `docs/authentication/hostinger-setup.md` (local setup + testing), `docs/authentication/production-checklist.md` (gated pre-production checklist), `docs/authentication/trusted-proxy-ip.md` (trusted proxy header), `docs/authentication/owner-activation-rotation.md` (owner token rotation — owner login PAUSED 2026-11-20, see §A.4 item 4), `docs/authentication/otp-delivery-failure.md` (mail-delivery limits), `docs/authentication/otp-test-checklist.md` (22-item test list), `docs/ci-workflow.yml` (CI workflow, installed — see §A.2; the old `docs/ci-retarget-patch.md` is superseded).
+> **Phase 4 audit:** `phase4/handover/SECURITY-REGRESSION-REPORT.md` (Worker F — regression + security audit, 2026-11-19). Read it before §A. The three small security fixes from that audit (F-1, F-2, F-3) **landed in the Phase 4 push (`1110f6ab`)** — see §A.4.
 
 ## Release states — read first
 
 | State | Meaning | Rule |
 |---|---|---|
-| **1 — Code complete** | The auth work is implemented, committed on the branch, and reviewed. | Current state. |
-| **2 — Automated validation passed** | Lint, typecheck, full test suite, and production build pass in CI and/or on a full local checkout. | Requires the actual results in §A.2 — all green, no waivers. |
+| **1 — Code complete** | The auth work is implemented, committed on the branch, and reviewed. | Reached. |
+| **2 — Automated validation passed** | Lint, typecheck, full test suite, and production build pass in CI and/or on a full local checkout. | **Current state — closed by CI run #232 on `9abce77` (see §A.2).** Requires the actual results in §A.2 — all green, no waivers. |
 | **3 — Ready for controlled deployment** | State 2 holds **and** every deployment gate in §A.3 passes (local integration against the dev database, live MySQL/SMTP verification, trusted-proxy confirmation, backups, and the security gates in the audit report). | **State 3 must NOT be claimed while any required validation or security gate fails.** A single FAIL in §A.3 keeps the release at state 1 or 2. |
 | **4 — Production authentication verified** | The release has been deployed through §E and the live checks in §E.6 pass on `https://aenural.com` against the production database and production mailbox. | **State 4 requires actual production verification.** A local pass, a staging pass, a code review, or a successful deploy with no live auth test does **not** reach state 4. Never report state 4 until §E.6 is signed off with dates and names. |
 
@@ -27,8 +27,10 @@ If anything in §A.3 is FAIL or PENDING, the release is **not** state 3, however
 - **Phase 1 — Fail-closed MySQL TLS** (commits `172462f`, `305db58`, `1032f47`): remote MySQL requires verified TLS (`rejectUnauthorized: true`, TLS 1.2+, SNI) via a CA file or the explicit public-CA opt-in; loopback (`127.0.0.1`) is plain by design; no silent fallback to SQLite in MySQL mode; eager encrypted-session probe; hardened `release:check`; setup guide + production checklist + MySQL verification scripts.
 - **Phase 2 — Email OTP verification** (commits `797af04`, `8efd3d2`): six-digit codes, 5-minute expiry, max 5 attempts, hashed storage, resend rotates (old code dies), 60s server cooldown, passwordless endpoints closed, pending-verification cookie (email only, httpOnly, 10 min), SMTP as the only transport when configured, no silent fallback to the local outbox, local-dev wording removed from customer pages.
 - **Phase 3 — Setup wizard + OTP failure handling + production prep** (commits `9173bd5`, `63d5e4a`, `0b2e9b3`): `npm run membership:setup` (stages A–I, resumable, Windows-compatible hidden password input); OTP delivery-failure detection (transport-health pre-check + in-memory delivery tracker + honest error/retry UI); free quota decided as **3 videos per day (UTC reset)**; trusted-proxy recommendation (`x-real-ip`) documented; CI retarget patch staged; owner-activation rotation procedure; production checklist extended.
-- **Phase 3 fix — Wizard password input** (commit `bca377b`, current HEAD): asterisk feedback, paste support, empty → immediate re-prompt, incremental `.env.local` save, `--from-env` flag, npm probe fix. Live Windows CMD/PowerShell/VS Code verification of typing/pasting is still owed by Faisal on his PC.
-- **Phase 4 — Regression + security audit (Worker F, 2026-11-19):** no regression found by code inspection + runnable checks; three small security fixes staged (see §A.4). Full detail: `phase4/handover/SECURITY-REGRESSION-REPORT.md`.
+- **Phase 3 fix — Wizard password input** (commit `bca377b`): asterisk feedback, paste support, empty → immediate re-prompt, incremental `.env.local` save, `--from-env` flag, npm probe fix. Live Windows CMD/PowerShell/VS Code verification of typing/pasting is still owed by Faisal on his PC.
+- **Phase 4 — Regression + security audit (Worker F, 2026-11-19), pushed as commit `1110f6ab`:** no regression found by code inspection + runnable checks; the three small security fixes (F-1, F-2, F-3) **landed in this push** (see §A.4), together with the pool-deadlock fix, the idempotent regenerated 001 (14 tables, 9 explicit FKs), and the `verifyIdentity` TLS fix (see §A.2.1). Full detail: `phase4/handover/SECURITY-REGRESSION-REPORT.md`. Merged test results in this push: pure suite 220 pass / 0 fail / 1 skipped (221 tests); MySQL integration 43 pass / 0 fail / 2 skipped (45 tests, disposable MySQL 8.0.46, two identical runs); SMTP integration 39 pass / 0 fail (Mailpit v1.34.0 + disposable MySQL).
+- **Step 5 — Security-review fixes (commit `4085a87`, 2026-11-20):** 44 of the 46 Step 5 review findings fixed, 2 partial (S5-01 trusted-proxy header still unconfirmed with Hostinger; S5-18 CSP `script-src` deliberately not added), 1 accepted residual (S5-24), 7 Info no-action. Includes the trusted-proxy gates (S5-01/02/03/06/07), owner-token hardening (scrypt hash in env only, hash removed from the repo — S5-04; attempt limits — S5-12), resend/OTP limits (S5-16, S5-30), and defence-in-depth. Full detail: `phase5/SECURITY-REVIEW.md` and `phase5-fix/MERGE-REPORT.md`. Owner-token rotation itself is PAUSED (Faisal, 2026-11-20) — see §A.4 item 4.
+- **CI fixes + green runs (commits `465ff18`, `e0f117f`, `9abce77`, 2026-11-20):** `465ff18` fixed the CI run #226 failures (rate-limit helper JSDoc type; deterministic S5-14 duplicate check); `e0f117f` fixed the CI run #228 failures (release-check dummy config now sets `NEXT_PUBLIC_AENURAL_SITE_PREVIEW=0`; robust Mailpit install with retry + `--no-release-check`); `9abce77` is the workflow install by Faisal (copy of `docs/ci-workflow.yml` to `.github/workflows/ci.yml`). CI results: run **#224 green, 4m17s** (on `464b9ce`); runs **#226 and #228 failed** on the two issues above, both fixed; run **#232 ALL PASSED, 4m27s** on `9abce77` — checks Node 22 (4m24s), checks Node 24 (2m53s), MySQL integration (1m57s), SMTP integration (1m29s); 12 non-blocking warnings only. See §A.2.
 
 ### A.2 Tests passed (only numbers actually observed — nothing invented)
 
@@ -54,15 +56,15 @@ Prior-phase results (reported by Phases 1–3, **not** re-verified by Worker F �
 VM, Node v24.22.1, real MySQL 8.0.46 + Mailpit v1.34.0, disposable
 databases only — the Hostinger dev database was never touched):
 
-- `npm run lint` (full checkout / CI): **NOT RUN** — no full repo checkout
+- `npm run lint` (full checkout / CI): **NOT RUN in this VM** — no full repo checkout
   exists in this VM (only the membership slice + test tree); lint runs in
   the new GitHub CI workflow once it is installed (see below), or on
-  Faisal's PC with `npm run lint`.
-- `npm run typecheck` (full checkout / CI): **NOT RUN** — same reason as
-  lint. Runs in the new CI workflow / on Faisal's PC (`npm run typecheck`).
-- Full `npm test` (full checkout / CI): **NOT RUN** as one command — the
+  Faisal's PC with `npm run lint`. **Superseded by CI run #232 (green, 2026-11-20) — lint now runs and passes in CI.**
+- `npm run typecheck` (full checkout / CI): **NOT RUN in this VM** — same reason as
+  lint. Runs in the new CI workflow / on Faisal's PC (`npm run typecheck`). **Superseded by CI run #232 (green) — typecheck now runs and passes in CI.**
+- Full `npm test` (full checkout / CI): **NOT RUN in this VM** as one command — the
   membership suites below were run individually in the merged test tree
-  and are all green. The full-suite run belongs to CI once installed.
+  and are all green. The full-suite run belongs to CI once installed. **Superseded by CI run #232 (green) — the full suite now runs and passes in CI; see the current figures above.**
   - Pure suite (11 files: email-otp, otp-delivery, mysql-tls-config,
     setup-wizard, service-helpers, membership-activation,
     membership-server, otp-integration, auth-preview, membership-preview,
@@ -86,23 +88,16 @@ databases only — the Hostinger dev database was never touched):
     Note: Stage D still asks for the interactive YES confirmation even in
     dry-run (it writes nothing, but the prompt blocks a non-interactive
     shell) — a minor wizard wart, not a production blocker.
-- `npm run build` (full checkout / CI): **NOT RUN** — no full repo checkout
+- `npm run build` (full checkout / CI): **NOT RUN in this VM** — no full repo checkout
   in this VM. Runs in the new CI workflow / on Faisal's PC
-  (`npm run build`). `npm install` with the workflow's
+  (`npm run build`). **Superseded by CI run #232 (green) — the production build now runs and passes in CI.** `npm install` with the workflow's
   `ONNXRUNTIME_NODE_INSTALL=skip` flag was verified to succeed in this VM
   (462 packages; the flag skips the onnxruntime-node CUDA-binary download
   that hangs a plain install — see §A.2.1); true `npm ci` still needs
   Actions or Faisal's PC.
-- CI status on the branch: **NOT RUN on GitHub — the workflow is not
-  installed.** The GitHub App still lacks the `workflows` permission, so
-  the complete workflow is delivered as `docs/ci-workflow.yml` +
-  `docs/ci-workflow.patch` (3 jobs: checks on Node 22+24, MySQL
-  integration, SMTP integration; triggers on `main` +
-  `feature/hostinger-authentication` + manual dispatch) with exact
-  install commands in the workflow header / CI report. The old
-  `docs/ci-retarget-patch.md` is superseded by this full-workflow patch
-  (it retargets the triggers as part of the replacement). **No CI run
-  exists yet; do not claim state 2 until one passes on the branch.**
+- CI status on the branch: **INSTALLED and GREEN.** The GitHub App still lacks the `workflows` permission, so Faisal installed the workflow himself by copying `docs/ci-workflow.yml` to `.github/workflows/ci.yml` — first at `464b9ce`, again at `9abce77`. The workflow has 3 jobs (checks on Node 22+24, MySQL integration, SMTP integration; triggers on `main` + `feature/hostinger-authentication` + manual dispatch). **CI run #232 ALL PASSED on `9abce77`, total 4m27s** — checks Node 22 (4m24s), checks Node 24 (2m53s), MySQL integration (1m57s), SMTP integration (1m29s); 12 non-blocking warnings only (Node 20 deprecation notices, unused-variable warnings). Earlier runs: #224 green (4m17s, on `464b9ce`); #226 failed (TS type error in the rate-limit helper + a timing-flaky S5-14 test) and #228 failed (release-check dummy config + a Mailpit download 403) — both fixed by commits `465ff18` and `e0f117f` (see §A.1). **State 2 is closed by run #232.** The old `docs/ci-retarget-patch.md` is superseded by the installed full workflow.
+
+**Current suite figures (2026-11-20, verified for the #226 fix — these supersede the Phase 4-era numbers in the merged-tree section below):** `tests/email-otp.test.mjs` **71/71 (twice)**; SMTP integration full suite **39/39**; MySQL integration **36/36**. The Phase 4 merged-tree numbers below (pure 220/221, MySQL 43/45, SMTP 39/39) are the results actually observed on 2026-11-19 at `1110f6ab` and are kept as that day's record.
 
 ### A.2.1 Phase 4 coordinator findings (2026-11-19, merged tree)
 
@@ -153,39 +148,38 @@ And proven by Worker C: mysql2 ignores `ssl.servername` unless
 
 | # | Gate | Status |
 |---|---|---|
-| G1 | State 2: lint, typecheck, full tests, build all green (§A.2 filled) | OPEN — membership suites green (pure 220/221, MySQL 43/45, SMTP 39/39; see §A.2), but full-repo lint/typecheck/full-test/build are NOT RUN in this VM and no CI run exists yet. G1 passes only when the §A.2 CI/PC runs are green. |
-| G2 | Local integration passes on Faisal's PC against the **dev** database: setup guide §10 (registration → OTP → login → logout → password recovery) and §11 (rows in MySQL), wizard Stages C–E | PENDING — only Faisal on his allowlisted PC can run this |
-| G3 | Remote MySQL TLS outcome for `srv2224.hstgr.io` recorded (probe exit 0 with `Ssl_version`, CA vs public-CA decision) | PENDING — unverified |
-| G4 | `AUTH_TRUSTED_IP_HEADER` confirmed with Hostinger (hPanel CDN check + support answer recorded, §B.8) | PENDING — unconfirmed; recommended `x-real-ip`, not verified |
-| G5 | Real SMTP delivery verified from the dev host (OTP arrives, SPF/DKIM pass) and mailbox product confirmed (Hostinger Email vs Titan) | PENDING — unverified |
+| G1 | State 2: lint, typecheck, full tests, build all green (§A.2 filled) | **CLOSED** — CI run #232 ALL PASSED on `9abce77` (4m27s: checks Node 22 4m24s, Node 24 2m53s, MySQL 1m57s, SMTP 1m29s; 12 non-blocking warnings only). Current suite figures: email-otp 71/71, SMTP 39/39, MySQL 36/36. |
+| G2 | Local integration passes on Faisal's PC against the **dev** database: setup guide §10 (registration → OTP → login → logout → password recovery) and §11 (rows in MySQL), wizard Stages C–E | PENDING — only Faisal on his allowlisted PC can run this. Note: the database used is the live database `u853936014_aenural_dev` (see §B.1) — test accounts created here must be cleaned up before real users arrive. |
+| G3 | Remote MySQL TLS outcome for `srv2224.hstgr.io` recorded (probe exit 0 with `Ssl_version`, CA vs public-CA decision) | PENDING — unverified (includes resolving the earlier `ER_ACCESS_DENIED_ERROR` for `aenural_devuse` from Faisal's PC at wizard Stage C) |
+| G4 | `AUTH_TRUSTED_IP_HEADER` confirmed with Hostinger (hPanel CDN check + support answer recorded, §B.8) | PENDING — unconfirmed; recommended `x-real-ip`, not verified. **Top blocker for state 3.** |
+| G5 | Real SMTP delivery verified from the dev host (OTP arrives, SPF/DKIM pass) and mailbox product confirmed (Hostinger Email vs Titan) | PENDING — live delivery unverified. Mailbox product **confirmed 2026-11-20 (Faisal): `support@aenural.com` is Hostinger Email (NOT Titan)**, `smtp.hostinger.com:465`. SPF/DKIM/DMARC status and the mailbox daily limit still to-confirm (§B.6–§B.7). |
 | G6 | Phase 4 fixes F-1, F-2, F-3 applied to the branch and re-verified (see §A.4) | APPLIED in the Phase 4 push (PR #21) and re-verified in the merged test tree 2026-11-19 (pure suite 220/221 green, incl. the F-1/F-2/F-3 cases); the coordinator's additional fixes (pool deadlock, idempotent 001, explicit FKs, `verifyIdentity`) are in the same push. |
 | G7 | Security audit gates: no High finding open (SEC-01 is the open High — it is G4; all Medium findings fixed or explicitly accepted in §A.4) | PENDING — blocked on G4 |
 | G8 | Production backup + test-restore procedure proven (§F, and production checklist §7) | PENDING — not yet done |
-| G9 | Owner-activation token rotated per environment + placeholder email replaced (see §A.4 / §F.3) | PENDING — token hash in repo is the pre-rotation value |
-| G10 | CI workflow installed so `main` + the feature branch get CI (full workflow incl. retarget: `docs/ci-workflow.yml` + `docs/ci-workflow.patch`) | PENDING — workflow + patch staged in this push; the GitHub App still lacks `workflows` permission, so Faisal must install it (file, patch, or web-UI route per the workflow header / CI report) and confirm the first run is green. The old `docs/ci-retarget-patch.md` is superseded by the full-workflow patch. |
+| G9 | Owner-activation token rotated per environment + placeholder email replaced (see §A.4 / §F.3) | **PAUSED — not a gate on normal login.** Owner login was paused by Faisal on 2026-11-20: the normal signup/login go-live does not need owner activation. The token hash is no longer in the repo at all (Step 5, S5-04 — scrypt hash in env only). Rotation applies only if/when owner activation resumes; see §A.4 item 4 and `docs/authentication/owner-activation-rotation.md`. |
+| G10 | CI workflow installed so `main` + the feature branch get CI (full workflow incl. retarget: `docs/ci-workflow.yml` + `docs/ci-workflow.patch`) | **DONE** — workflow installed by Faisal (copy of `docs/ci-workflow.yml` to `.github/workflows/ci.yml`, at `464b9ce` and again at `9abce77`); CI run #232 green on `9abce77`. The old `docs/ci-retarget-patch.md` is superseded. |
 
 ### A.4 Known failures / open issues
 
 1. **SEC-01 (High, open):** trusted proxy header unconfirmed — see §A.3 G4. This alone blocks state 3.
 2. **Better Auth 1.7.14 swallows mail-send errors** (OTP and reset-link mail). Mitigation is in place (pre-check + tracker + honest UI), but a send failing after the pre-check still answers 200. Operators must watch server logs for `[membership] Email send failed`. A durable fix needs a Better Auth change or an app-owned send path — separate workstream, not a release blocker for state 3, but it must be understood by whoever operates production (see §E.6).
 3. **OTP resend resets the attempt budget** (5 fresh attempts per new code, 60s cooldown). Accepted residual; bounded by per-IP rate limits. No action for this release.
-4. **Owner-activation token:** unsalted SHA-256 hash committed; placeholder email `owner@aenural.com`; no attempt limit on the endpoint; **no HTTP caller for `activateOwner()` exists in the branch tree** — the invocation path is unaudited. Confirm the invocation path and rotate per environment before any activation.
+4. **Owner-activation token — PAUSED, not a pre-live gate for normal login.** Owner login was paused by Faisal on 2026-11-20, so token rotation is **not** required before the normal signup/login go-live. The old facts in this item are all fixed: the unsalted SHA-256 hash was **removed from `owner-bootstrap.json` by Step 5 (S5-04)** — the hash now lives only in env (`AENURAL_OWNER_ACTIVATION_TOKEN_HASH`, scrypt), and the bootstrap file is inert (code never reads it); the attempt limit was **added by Step 5 (S5-12)** — per-IP 5/min, global 5/min, 10-minute lockout, one generic 403 for all failures; and the HTTP caller **now exists** — the route `src/app/api/membership/activate-owner/route.ts` is on the branch. The placeholder email `owner@aenural.com` still needs replacing **only if/when owner activation resumes**. If/when it resumes, rotate per environment per `docs/authentication/owner-activation-rotation.md` and treat the old token as compromised.
 5. **Wizard password fix (commit `bca377b`)** is unverified on a live Windows console — Faisal must verify typing/pasting in CMD/PowerShell/VS Code on his PC.
-6. **CI retarget not pushed** (GitHub App lacks `workflows` permission). Apply via `docs/ci-retarget-patch.md` (local `git apply` or web UI) or grant the permission.
+6. **CI retarget DONE.** The full workflow is installed (`docs/ci-workflow.yml` → `.github/workflows/ci.yml`, by Faisal at `464b9ce` and `9abce77`) and CI run #232 is green. `docs/ci-retarget-patch.md` is superseded.
+7. **R-04 — caption-gate conflict (OPEN decision for Faisal).** `release:check` requires `NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE=1`, but this handover (§C) says `0` unless the caption launch is separately approved. This is an open decision, not a bug to work around: **do NOT set it to `1` just to pass `release:check`.** Faisal decides whether the caption launch is approved; until then the release check and this handover disagree, and that disagreement must be resolved by his decision, not by flipping the value.
 
-**Phase 4 fixes to apply before release (staged at `phase4/handover/files/`, NOT on the branch, NOT pushed):**
+**Phase 4 fixes — APPLIED in the Phase 4 push (commit `1110f6ab`), re-verified in the merged test tree 2026-11-19.** They were staged at `phase4/handover/files/` during the audit and then applied to the branch; do **not** re-apply the staged copies.
 
-| Fix | File (repo-relative) | What it does | How to apply + verify |
+| Fix | File (repo-relative) | What it does | Verification (already applied in `1110f6ab`) |
 |---|---|---|---|
-| F-1 | `server/membership/owner-activation.mjs` | Malformed stored activation hash now returns 403 instead of `RangeError` 500. | Copy the file over the branch copy. `node --check server/membership/owner-activation.mjs`. |
-| F-2 | `server/membership/config.mjs` | `AUTH_TRUSTED_IP_HEADER` is now required in non-local owner-only mode too (previously only in MySQL mode). **Consequence (corrected, Step 5 S5-21):** the header is required in explicit owner-test mode (`AENURAL_OWNER_TEST_MODE=1`) and in enabled mode; a fully disabled deploy does not start auth at all and needs no header. | Copy the file over. `node --check server/membership/config.mjs`, then `node --test tests/mysql-tls-config.test.mjs` (expect 19 pass). |
-| F-3 | `scripts/membership/release-check.mjs` | Fails when `AENURAL_MEMBERSHIP_ENABLED=1` but the real `NODE_ENV !== 'production'` (previously masked — the app would have run SQLite instead of MySQL). | Copy the file over. `node --check scripts/membership/release-check.mjs`, then run `release:check` with the production env (expect exit 0) and once with `NODE_ENV` unset (expect exit 1 with the new message). |
-
-Apply the three files, commit them on `feature/hostinger-authentication` (same PR #21, no merge), and re-run the §A.2 checks. Do not edit the files by hand — use the staged copies as-is; any deviation must be re-verified.
+| F-1 | `server/membership/owner-activation.mjs` | Malformed stored activation hash now returns 403 instead of `RangeError` 500. | `node --check server/membership/owner-activation.mjs`. |
+| F-2 | `server/membership/config.mjs` | `AUTH_TRUSTED_IP_HEADER` is now required in non-local owner-only mode too (previously only in MySQL mode). **Consequence (corrected, Step 5 S5-21):** the header is required in explicit owner-test mode (`AENURAL_OWNER_TEST_MODE=1`) and in enabled mode; a fully disabled deploy does not start auth at all and needs no header. | `node --check server/membership/config.mjs`, then `node --test tests/mysql-tls-config.test.mjs` (expect 19 pass). |
+| F-3 | `scripts/membership/release-check.mjs` | Fails when `AENURAL_MEMBERSHIP_ENABLED=1` but the real `NODE_ENV !== 'production'` (previously masked — the app would have run SQLite instead of MySQL). | `node --check scripts/membership/release-check.mjs`, then run `release:check` with the production env (expect exit 0) and once with `NODE_ENV` unset (expect exit 1 with the new message). |
 
 ### A.5 What is unverified (do not mistake this document for verification)
 
-- Live MySQL/SMTP/end-to-end OTP against MySQL; live-browser rendering (mobile, light/dark); production build/lint/typecheck/full tests in CI (placeholders in §A.2); the production repository's state (not fetched in this task — see §D); Hostinger hPanel facts (§B).
+- Live MySQL/SMTP/end-to-end OTP against MySQL; live-browser rendering (mobile, light/dark); the production repository's state (not fetched in this task — see §D); Hostinger hPanel facts (§B). (Lint/typecheck/full tests/build in CI are now verified — CI run #232 green, see §A.2.)
 - `tests/email-otp.test.mjs` could not be re-run by Worker F: the GitHub fetch pipeline replaced the 6-digit OTP literals in the fetched copy with `[credential:<uuid>]` placeholders, corrupting it (`SyntaxError`). The file on the branch is unaffected; the Phase 2/3 numbers above are prior evidence only.
 
 ### A.6 What this release deliberately does NOT include
@@ -200,14 +194,16 @@ Do this in a single hPanel session so nothing is left half-configured. Work top 
 
 ### B.1 Production database
 
-- [ ] Create a **new, separate** production database in hPanel → Databases (e.g. a `…_prod` database — use the exact name hPanel assigns; **never reuse `u853936014_aenural_dev`**).
-- [ ] Record the exact production database name: ______________________
-- [ ] Confirm the database default charset is `utf8mb4` (phpMyAdmin → database → Operations, or run `SELECT DEFAULT_CHARACTER_SET_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = '<prod-db>';` — expect `utf8mb4`).
+**The live database already exists — do NOT create a second one.** It is `u853936014_aenural_dev` on `srv2224.hstgr.io:3306`, user `aenural_devuse` (confirmed by Faisal, 2026-11-20). **Naming clarification: the database name ends in `_dev`, but it was created FOR the live website — it IS the production database.** There is no separate prod DB and no dev/prod mixing concern. Production connects via `DB_HOST=127.0.0.1` from the Hostinger web server; `srv2224.hstgr.io` is for PC-side access only and must never appear in the production env vars (§C).
+
+- [ ] Record the exact production database name: **`u853936014_aenural_dev`** (confirmed 2026-11-20 — live DB despite the `_dev` name).
+- [ ] **Schema status: ZERO tables exist.** Faisal confirmed (2026-11-20) he never created the tables — the database has no schema yet. The 14-table import (§B.4) is pending Step 10 work.
+- [ ] Confirm the database default charset is `utf8mb4` (phpMyAdmin → database → Operations, or run `SELECT DEFAULT_CHARACTER_SET_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = 'u853936014_aenural_dev';` — expect `utf8mb4`).
 
 ### B.2 Production database user (least privilege)
 
-- [ ] Create a **separate production database user** with its own password. Never reuse the dev username/password.
-- [ ] Record the exact production username (copy it character for character from hPanel — confirm whether a `u853936014_…` prefix is part of it; do not invent one): ______________________
+- [ ] The live database user already exists: **`aenural_devuse`** (confirmed by Faisal, 2026-11-20). Do **not** create a second user. Its password is known to Faisal — never ask for it in chat and never write it in the repo.
+- [ ] Record the exact production username: **`aenural_devuse`** (copy it character for character from hPanel if there is any doubt about the spelling).
 - [ ] Grant the production user rights **only** on the production database.
 - [ ] Runtime privilege (least privilege): grant only `SELECT, INSERT, UPDATE, DELETE` on the production database. Do **not** grant `DROP`, `ALTER`, `CREATE`, `FILE`, `GRANT OPTION`, or any server-wide privilege to the runtime user. The one-time migration (§E.4) is run by you from phpMyAdmin (or a separate migration user), not by the app.
 - [ ] Store the production DB password only in the password manager and (later) hPanel env vars (§B.5). It lives nowhere else.
@@ -218,17 +214,18 @@ Do this in a single hPanel session so nothing is left half-configured. Work top 
 - [ ] Host confirmed: `127.0.0.1` ☐ / other (record exactly what hPanel shows): ______________________
 - [ ] If hPanel shows anything other than `127.0.0.1`, **stop** — do not guess a host. Ask Hostinger support for the correct host for a managed Node.js app on this plan, and record the answer before continuing.
 - [ ] **Remote MySQL for the production database: leave it OFF.** Do not add your PC's IP to the production database's Remote MySQL list, and never enable "Any Host".
+- [ ] Note: remote access from Faisal's PC previously failed with `ER_ACCESS_DENIED_ERROR` for `aenural_devuse` (wizard Stage C). Resolving that is part of gates G2/G3; it does not change the production loopback setup above — production access is proved from the Hostinger web server in Step 10, not from the PC.
 
 ### B.4 Schema (production)
 
 - [ ] Regenerate the migration from the exact code being deployed (offline, on the release commit): `npm run membership:prepare-mysql`. Confirm with `git status` / `git diff` that `server/membership/migrations/001-initial-mysql.sql` matches the deployed auth options. **Never hand-edit the SQL.**
-- [ ] Read the SQL once before running it: it must contain the 5 Better Auth tables (`user`, `session`, `account`, `verification`, `rateLimit`) + the 8 app tables (`aenural_activity`, `aenural_projects`, `aenural_caption_jobs`, `aenural_daily_usage`, `aenural_checkouts`, `aenural_orders`, `aenural_operation_limits`, `aenural_webhooks`), `utf8mb4`, and **no `DROP`**. If it contains anything else, stop.
-- [ ] Import it into the **production** database only (phpMyAdmin → select the production database first → Import). Double-check the database name in the phpMyAdmin left panel before clicking Import. Importing into the dev database a second time, or into the wrong database, is the most likely serious mistake in this phase.
+- [ ] Read the SQL once before running it: it must contain the 5 Better Auth tables (`user`, `session`, `account`, `verification`, `rateLimit`) + the 8 app tables (`aenural_activity`, `aenural_projects`, `aenural_caption_jobs`, `aenural_daily_usage`, `aenural_checkouts`, `aenural_orders`, `aenural_operation_limits`, `aenural_webhooks`) + the delivery-audit table (`aenural_email_delivery_attempts`, migration 002) — **14 tables in total**, `utf8mb4`, and **no `DROP`**. If it contains anything else, stop.
+- [ ] Import it into the **production** database only (phpMyAdmin → select the production database first → Import). Double-check the database name in the phpMyAdmin left panel before clicking Import. Importing into the wrong database is the most likely serious mistake in this phase.
 - [ ] Verify: `SHOW TABLES;` lists all 14 tables in the production database. (Detail and the read-only checker: production checklist §4; §E.4.)
 
 ### B.5 Environment variables (hPanel Node.js app)
 
-Set these in hPanel → Node.js app → Environment variables. Copy names character for character. Use the template in §C — **do not copy any dev value** (dev DB name/user/password, dev secret, `srv2224.hstgr.io`). Restart the app after saving (env changes only take effect on restart).
+Set these in hPanel → Node.js app → Environment variables. Copy names character for character. Use the template in §C — **do not copy any dev-only value** (dev secret, `srv2224.hstgr.io` as `DB_HOST`). The database name `u853936014_aenural_dev` and user `aenural_devuse` are the live values (§B.1–§B.2), not dev values to avoid. Restart the app after saving (env changes only take effect on restart).
 
 - [ ] `NODE_ENV=production` — required. (Without it the app treats the run as local/SQLite mode; fix F-3 makes `release:check` catch this, but the app itself still depends on the value being set.)
 - [ ] `BETTER_AUTH_URL=https://aenural.com` and `SITE_URL=https://aenural.com` (same origin, `https:`).
@@ -240,19 +237,19 @@ Set these in hPanel → Node.js app → Environment variables. Copy names charac
 - [ ] `AENURAL_MEMBERSHIP_ENABLED` — **leave unset / `0` for now.** It is flipped to `1` only in §E.5 (controlled activation), never during this session.
 - [ ] `AENURAL_MEMBERSHIP_DATABASE` — leave unset in production.
 - [ ] `NEXT_PUBLIC_AENURAL_SITE_PREVIEW=0` — preview is OFF unless explicitly set to `1` (opt-in only since Step 5, S5-19).
-- [ ] **Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`, any `AENURAL_*_QA` / hybrid switches, `AENURAL_EMAIL_TRANSPORT=local-outbox` (startup error in production — and must never be set there), dev database values, the dev secret.
+- [ ] **Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`, any `AENURAL_*_QA` / hybrid switches, `AENURAL_EMAIL_TRANSPORT=local-outbox` (startup error in production — and must never be set there), dev-only database values, the dev secret.
 - [ ] Restart the Node.js app in hPanel after saving, then check the app logs for a startup error before testing anything in a browser.
 
 ### B.6 Mailbox + SMTP
 
-- [ ] Confirm `support@aenural.com` is a **Hostinger Email** mailbox (hPanel → Emails → Mailboxes). If it is Titan instead, SMTP is `smtp.titan.email:465` — do not assume `smtp.hostinger.com:465`. Record the product: Hostinger Email ☐ / Titan ☐.
+- [ ] **Confirmed 2026-11-20 (Faisal): `support@aenural.com` is a Hostinger Email mailbox (NOT Titan).** SMTP is `smtp.hostinger.com:465`. Record the product: Hostinger Email ☑ / Titan ☐ (Titan does not apply — skip the Titan steps in the SMTP verification doc).
 - [ ] Confirm the mailbox password (the **mailbox** password, not the hPanel password) and that SMTP auth works for it.
-- [ ] Check the mailbox daily sending limit (hPanel → Emails → Mailboxes → View limits) and confirm it covers expected verification/reset volume. Limit found: ______________________
+- [ ] Check the mailbox daily sending limit (hPanel → Emails → Mailboxes → View limits) and confirm it covers expected verification/reset volume. Limit found: ______________________ (still to-confirm).
 - [ ] Send one real test verification email from the production host and confirm receipt (this happens in §E.6 — do not send test mail from the production host before §E.5).
 
 ### B.7 DNS email authentication
 
-- [ ] SPF record for `aenural.com` present: `v=spf1 include:_spf.mail.hostinger.com ~all` (or the Titan equivalent if §B.6 says Titan — record which one applies).
+- [ ] SPF record for `aenural.com` present: `v=spf1 include:_spf.mail.hostinger.com ~all` (Hostinger Email applies — confirmed §B.6; the Titan equivalent does not apply).
 - [ ] DKIM CNAMEs present for the mailbox provider.
 - [ ] `_dmarc` TXT record present, starting at `p=none`. **DMARC is not auto-added by Hostinger — add it by hand if missing.** If the domain does not use Hostinger nameservers, add all three records manually at the DNS provider.
 - [ ] After the first live test mail (§E.6), check the receiving mailbox's "show original" / authentication results: SPF **and** DKIM must both pass. "It arrived" alone is not a pass.
@@ -291,12 +288,12 @@ Copy this into hPanel → Node.js app → Environment variables (§B.5). **Safe 
 | `BETTER_AUTH_SECRET` | `<fresh-production-secret-32-plus-chars>` | **Required.** Fresh, different from dev. Generate locally; paste only into hPanel. |
 | `DB_HOST` | `127.0.0.1` | **Required.** Per §B.3. Never `localhost`, never `srv2224.hstgr.io` from inside Hostinger. |
 | `DB_PORT` | `3306` | **Required.** |
-| `DB_NAME` | `<production-database-name-from-B.1>` | **Required.** Never `u853936014_aenural_dev`. |
-| `DB_USER` | `<production-database-user-from-B.2>` | **Required.** Exact hPanel spelling. |
+| `DB_NAME` | `u853936014_aenural_dev` | **Required.** The live DB (name ends in `_dev`, confirmed 2026-11-20 — see §B.1). |
+| `DB_USER` | `aenural_devuse` | **Required.** Exact hPanel spelling. |
 | `DB_PASSWORD` | `<production-database-password-from-B.2>` | **Required.** hPanel env vars only. |
 | `DB_SSL_CA_FILE` | *(leave unset)* | Optional — loopback only. Set only if a Hostinger-side test proves TLS is needed. Never put PEM contents in an env var (file path only). |
 | `DB_TLS_ALLOW_PUBLIC_CA` | *(leave unset)* | Optional — remote-dev only. Never set in production. |
-| `SMTP_HOST` | `smtp.hostinger.com` | **Required.** Provider-specific: use `smtp.titan.email` instead if §B.6 confirms Titan. |
+| `SMTP_HOST` | `smtp.hostinger.com` | **Required.** Hostinger Email confirmed 2026-11-20 (§B.6); Titan does not apply. |
 | `SMTP_PORT` | `465` | **Required.** `587` only if 465 is blocked on the host (then `SMTP_SECURE=false`). |
 | `SMTP_SECURE` | `true` | **Required.** `false` only with port 587 (STARTTLS). Do not mix the pairs. |
 | `SMTP_USER` | `support@aenural.com` | **Required.** Full mailbox address. |
@@ -307,10 +304,10 @@ Copy this into hPanel → Node.js app → Environment variables (§B.5). **Safe 
 | `AENURAL_MEMBERSHIP_DATABASE` | *(leave unset)* | Optional — not needed in production. |
 | `AENURAL_EMAIL_TRANSPORT` | *(leave unset)* | Optional — unset means SMTP when configured. **Never `local-outbox` in production** (startup error; outbox files contain live codes). |
 | `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | **Required.** Preview is OFF unless explicitly set to `1` (opt-in only since Step 5, S5-19). |
-| `NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE` | `0` unless the caption launch is separately approved | Optional — do not enable as a side effect of enabling auth. |
+| `NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE` | `0` unless the caption launch is separately approved | Optional — do not enable as a side effect of enabling auth. **OPEN DECISION (R-04, 2026-11-20):** `release:check` requires this to be `1`, but this handover says `0` unless the caption launch is separately approved. Faisal decides; **do NOT set it to `1` just to pass `release:check`** (see §A.4 item 7). |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_VARIANT_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | `<live-values-only-if-sales-approved>` | Optional / provider-specific. Leave unset (or test-mode values) unless sales are being enabled in the same release. `AENURAL_SALES_ENABLED` stays `0` unless separately approved; live sales must never use `LEMONSQUEEZY_TEST_MODE=1`. |
 
-**Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`, any `AENURAL_*_QA` / hybrid switches, dev database values, the dev secret, `AENURAL_EMAIL_TRANSPORT=local-outbox`.
+**Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`, any `AENURAL_*_QA` / hybrid switches, dev-only database values, the dev secret, `AENURAL_EMAIL_TRANSPORT=local-outbox`.
 
 ```env
 # AENural production environment — hPanel Node.js app env vars.
@@ -322,8 +319,8 @@ SITE_URL=https://aenural.com
 BETTER_AUTH_SECRET=<fresh-production-secret-32-plus-chars>
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_NAME=<production-database-name-from-B.1>
-DB_USER=<production-database-user-from-B.2>
+DB_NAME=u853936014_aenural_dev
+DB_USER=aenural_devuse
 DB_PASSWORD=<production-database-password-from-B.2>
 # DB_SSL_CA_FILE= (leave unset — loopback only)
 # DB_TLS_ALLOW_PUBLIC_CA= (leave unset — remote-dev only)
@@ -373,7 +370,7 @@ git log --oneline -5   # record the production HEAD commit: ____________________
 
 ### D.3 Verify branch and tree — identify the approved release commit
 
-- [ ] In the dev repo, record the exact release commit (full SHA): ______________________ — this is the commit that passed §A.3. It must be the HEAD of `feature/hostinger-authentication` **after** fixes F-1/F-2/F-3 are applied and re-verified (a new commit on top of `bca377b`, or `bca377b` itself if the fixes are rejected — record whichever it is, and why).
+- [ ] In the dev repo, record the exact release commit (full SHA): ______________________ — this is the commit that passed §A.3. The release commit is **`9abce77`** (or its successor, if a further commit — e.g. this docs re-issue — lands on top of it; record whichever it is, and why). F-1/F-2/F-3 already landed in `1110f6ab`; there is no "fixes rejected" branch anymore.
 - [ ] Confirm the release commit is on the branch and in PR #21 (`git branch --contains <sha>`, and the PR's commit list).
 - [ ] In the production repo, record the current production HEAD (full SHA): ______________________ and the date of its last deploy to Hostinger: ______________________
 - [ ] Compare histories: `git log --oneline <prod-HEAD>.. <release-commit>` (in a repo that has both remotes — see D.4) and `git log --oneline <release-commit>.. <prod-HEAD>`. Record: commits only in dev: ______; commits only in prod: ______.
@@ -392,12 +389,12 @@ git log --oneline <prod-HEAD>...faisal/feature/hostinger-authentication
 
 - [ ] List every file that differs: ______________________
 - [ ] Identify **production-only changes** (anything in the production repo that is not in the dev branch): ______________________ — typically production config, deploy settings, or hotfixes. **These must be preserved.** If a file differs in both repos, that is a conflict to resolve by hand, file by file — never by taking one side wholesale.
-- [ ] Check specifically for divergence in: `.github/workflows/` (CI — the dev branch's CI still points at the stale branch until the retarget is applied), `package.json` / `package-lock.json`, `next.config.ts`, any `*.env*` or config file, and any file the production repo has that the dev branch does not.
+- [ ] Check specifically for divergence in: `.github/workflows/` (CI — the workflow is installed on the branch and green, run #232; confirm the production repo's workflow matches the installed one, and do not re-apply the superseded `docs/ci-retarget-patch.md`), `package.json` / `package-lock.json`, `next.config.ts`, any `*.env*` or config file, and any file the production repo has that the dev branch does not.
 - [ ] If the histories have diverged in a way you cannot explain file by file, **stop**. Do not proceed to D.5. Report the divergence (both SHAs + the diff stat) and get a review before any push.
 
 ### D.5 Review the diff, then the approved push
 
-- [ ] Review the full diff (`git diff <prod-HEAD>...faisal/feature/hostinger-authentication`) — read it, do not skim. Confirm it contains only the approved auth work (+ the Phase 4 fixes) and nothing unrelated (no tools/blog/pricing/payments changes beyond what §A.1 lists, no secrets, no dev credentials, no `.env.local`, no `owner-bootstrap.json` plaintext token — the file holds only a hash, and its rotation is §F.3).
+- [ ] Review the full diff (`git diff <prod-HEAD>...faisal/feature/hostinger-authentication`) — read it, do not skim. Confirm it contains only the approved auth work (+ the Phase 4 fixes) and nothing unrelated (no tools/blog/pricing/payments changes beyond what §A.1 lists, no secrets, no dev credentials, no `.env.local`, no `owner-bootstrap.json` hash — the file holds no hash at all since Step 5 S5-04, scrypt hash in env only — and its rotation is §F.3, owner-paused).
 - [ ] Merge the release into the production branch **as a merge commit or a reviewed PR inside the production repo** — whichever the production repo's normal flow is. Do **not** force-push, do **not** `push --force`, do **not** delete the production branch, do **not** push directly over production HEAD without review.
 - [ ] Push only the production branch you reviewed, from the production folder:
   ```powershell
@@ -461,9 +458,9 @@ Run the setup guide's §10 end-to-end test **again, live, against `https://aenur
 - [ ] Duplicate signup rejected cleanly; wrong password rejected; unverified account cannot sign in.
 - [ ] Logout works; anonymous visit to `/account` redirects to `/sign-in`.
 - [ ] Password reset in a fresh browser: neutral message, reset link works, new password signs in, old sessions revoked, reused token fails, expired token (>30 min) fails.
-- [ ] Rate limiting observed on rapid retries (429, then wait a minute); resend throttling (3 verification sends/min, then 429).
+- [ ] Rate limiting observed on rapid retries (429, then wait a minute); resend throttling — three separate limits, test each one separately: (a) OTP-send **3/min per IP** (setup guide §10); (b) `/api/membership` resend route **30/min per IP** (Step 5, S5-30); (c) per-email budget **10/hour, 20/day + 1-hour cooling-off** (Step 5, S5-16). Expect 429 when a limit is hit.
 - [ ] A/B isolation: the second account sees only its own projects, history, and orders.
-- [ ] MySQL confirmation (read-only queries via phpMyAdmin against the **production** database): test users/sessions present in `user`/`session`; **no test rows from the dev database present**.
+- [ ] MySQL confirmation (read-only queries via phpMyAdmin against the **production** database): test users/sessions present in `user`/`session`; **no test rows from local/dev testing present** — clean up any G2 test accounts before real users arrive (local testing used the same live database, §B.1).
 - [ ] Trusted-proxy verification: sign in from a known IP, then `SELECT ipAddress FROM session ORDER BY createdAt DESC LIMIT 5;` — the newest row must show **your real IP**, not a CDN/proxy address. If it shows a proxy address, disable membership (`AENURAL_MEMBERSHIP_ENABLED=0`, restart) and re-open §B.8 with support. Also check the logs for Better Auth's "could not determine a client IP" warning.
 - [ ] Secure cookies verified in the browser (DevTools → Application → Cookies): `better-auth.session_token` has the `Secure` flag.
 - [ ] Backups (§F.1) are current as of enablement day.
@@ -501,12 +498,12 @@ Read the app logs first. Speed matters less than not making it worse. Work in th
 
 - Env vars are changed only in hPanel (never in git). To roll back an env change, restore the previous value in hPanel and restart the app. Keep a private record of the previous values (password manager) before changing them in §E.5.
 - If a secret was ever pasted into the wrong place (chat, ticket, terminal history, a file): treat it as compromised — rotate it (new `BETTER_AUTH_SECRET` invalidates all existing sessions, which is the correct response to a secret leak; new DB/mailbox passwords likewise), and never reuse the leaked value.
-- **Owner activation token:** revocation is rotation (§A.4 item 4; `docs/authentication/owner-activation-rotation.md`). Rotate to a fresh random token (hash committed, plaintext discarded) — the old token then fails the hash check. If the owner account itself must go: **rotate first, delete second** (deleting the row without rotating re-arms the old token). Deleting the owner row: delete from `account` where `userId` = the owner id, then from `user` where `email` = the owner email — or use the app's own delete-account flow while signed in as the owner. After any activation (including a test one), rotate again before production use; dev and production tokens must never be the same.
+- **Owner activation token:** revocation is rotation (§A.4 item 4; `docs/authentication/owner-activation-rotation.md`). Rotate to a fresh random token (hash stored in env only as scrypt since Step 5, S5-04 — **never committed to the repo**, plaintext discarded) — the old token then fails the hash check. **Owner activation is PAUSED (2026-11-20); this step applies only if/when owner activation resumes — it is not a pre-live gate for normal login.** If the owner account itself must go: **rotate first, delete second** (deleting the row without rotating re-arms the old token). Deleting the owner row: delete from `account` where `userId` = the owner id, then from `user` where `email` = the owner email — or use the app's own delete-account flow while signed in as the owner. After any activation (including a test one), rotate again before production use; dev and production tokens must never be the same.
 
 ### F.4 Schema rollback
 
 - **There is no schema "undo" for this release** — the migration contains no `DROP`, and the app never auto-migrates MySQL. Rolling back the *code* does not roll back the *schema*, and that is by design: the 14 tables are additive and the previous code simply stops using them.
-- If a migration was applied to the **wrong database** (dev instead of prod, or vice versa): stop, record exactly which database received it, and assess before touching anything — do not "fix" it by importing again elsewhere. The wrong-database import is a data-hygiene problem (test rows in prod, or a missing schema), not a reason to drop tables.
+- If a migration was applied to the **wrong database**: stop, record exactly which database received it, and assess before touching anything — do not "fix" it by importing again elsewhere. The wrong-database import is a data-hygiene problem (test rows in prod, or a missing schema), not a reason to drop tables.
 - Never `DROP` a production table to "roll back" a migration. If data is damaged, restore from backup (§F.5) instead.
 
 ### F.5 Backup / restore and account-data protection
@@ -532,6 +529,7 @@ Read the app logs first. Speed matters less than not making it worse. Work in th
 ## Document control
 
 - **Drafted:** 2026-11-19, Worker F (Phase 4 regression + security audit), from branch `feature/hostinger-authentication` HEAD `bca377b` and the Phase 1–3 reports.
-- **Status:** draft handover, **not** a deployment approval. Release state 1.
-- **Next update:** the §A.2 placeholders were filled 2026-11-19 by the Phase 4 coordinator with the merged-tree results above; release state stays **1** (G1 open, G4/G5/G8/G9 pending, no CI run yet). Re-issue after the CI workflow is installed and green, and after Faisal's local integration results exist; then fill in the sign-off lines.
+- **Re-issued:** 2026-11-20, Worker A (Step 7 docs fix), from branch HEAD `9abce77` — state 2 closed by CI run #232; G1/G10 closed, G9 re-scoped to owner-paused; Step 5 fixes and CI-fix commits folded in; live-DB naming clarification and email confirmation recorded; §B.4 fixed to all 14 tables; R-04 caption-gate conflict added as an open decision.
+- **Status:** draft handover, **not** a deployment approval. Release state 2 (state 3 NOT reached — G4 open; **NOT production-ready**).
+- **Next update:** after Faisal's local integration results (G2) and the G4 Hostinger confirmation; then fill in the sign-off lines. Do not claim state 3 until §A.3 is fully green.
 - **Never edit this document to claim a state that has not been earned.** If a gate fails, record the failure here and stay at the lower state.

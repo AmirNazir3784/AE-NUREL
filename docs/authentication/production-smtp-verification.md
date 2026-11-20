@@ -26,6 +26,10 @@ it" alone is not delivery.
       **Mailboxes**, and you know which product it is: **Hostinger Email**
       or **Titan Email**. This is still unconfirmed at the time of writing
       (Phase 3 open item 5) — §1 settles it before any test is sent.
+      **Confirmed 2026-11-20: `support@aenural.com` is Hostinger Email
+      (NOT Titan), so `SMTP_HOST=smtp.hostinger.com:465` applies and §2.2
+      (Titan) can be skipped.** SPF/DKIM/DMARC status and the mailbox
+      daily sending limit are still to-confirm.
 - [ ] You have a test recipient address you control (not a customer's
       address, not a mailing list). One address, one test email.
 - [ ] You have **not** yet enabled `AENURAL_MEMBERSHIP_ENABLED=1` for

@@ -9,13 +9,13 @@
 
 ## 1. What the code does with this value
 
-`server/membership/auth.mjs` (branch `feature/hostinger-authentication`, HEAD `8efd3d2`):
+`server/membership/auth.mjs` (branch `feature/hostinger-authentication`, HEAD `9abce77`, updated 2026-11-20):
 
 ```js
-advanced: { useSecureCookies: !config.local, ipAddress: { ipAddressHeaders: [config.local ? 'x-forwarded-for' : config.env.AUTH_TRUSTED_IP_HEADER || 'x-real-ip'] } }
+advanced: { useSecureCookies: !config.local, ipAddress: { ipAddressHeaders: [config.local ? 'x-forwarded-for' : config.env.AUTH_TRUSTED_IP_HEADER] } }
 ```
 
-So in non-local mode Better Auth reads **one** header — the value of `AUTH_TRUSTED_IP_HEADER`, falling back to `x-real-ip` if blank. `server/membership/config.mjs` requires the variable to be non-blank in MySQL mode, so in practice the fallback is never reached there; the variable must be set explicitly.
+So in non-local mode Better Auth reads **one** header — the value of `AUTH_TRUSTED_IP_HEADER`. There is **no fallback**: Step 5 (S5-07) removed the `|| 'x-real-ip'` fallback, and Step 5 (S5-06) requires the variable to be non-blank **whenever the app is not in local mode** — not only in MySQL mode. Only `x-real-ip` is accepted (allowlist in `server/membership/config.mjs`); `release:check` likewise accepts only `x-real-ip`.
 
 Better Auth semantics (official docs, checked 2026-11-18):
 

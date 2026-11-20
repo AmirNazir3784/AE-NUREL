@@ -118,7 +118,7 @@ claiming a code was sent.
 
 ## 3. Mitigation implemented (supported APIs only)
 
-All changes are in the staged files listed in `MANIFEST.md`. Nothing in
+All changes are in the files named in this section (`server/membership/otp-delivery.mjs`, `server/membership/auth.mjs`, `server/membership/pending-verification.mjs`, `member-client.ts`, `email-verification-form.tsx`; tests in `tests/otp-delivery.test.mjs`, `tests/otp-integration.test.mjs`, `tests/email-otp.test.mjs`). There is no `MANIFEST.md` on the branch — that was a Phase 3 staging artifact, not a committed file. Nothing in
 Better Auth was modified, no internals are imported, no monkey patching.
 
 ### 3.1 Delivery tracking — `server/membership/otp-delivery.mjs` (new)
@@ -191,9 +191,11 @@ expired). No new route was needed and no new cookie was introduced.
 ## 4. What the tests prove
 
 `tests/otp-delivery.test.mjs` (13 tests) and `tests/otp-integration.test.mjs`
-(8 tests), plus the updated `tests/email-otp.test.mjs` (28 tests) — full
-suite 68 pass, 0 fail on Node v24.22.1 against real Better Auth 1.7.14 +
-temporary SQLite (see `MANIFEST.md` for the exact run). Notably:
+(8 tests), plus the updated `tests/email-otp.test.mjs` — **71/71 pass, twice**
+— and the full SMTP suite — **39/39 pass** (current figures, verified
+2026-11-20; the Phase 3-era figures of 28 email-otp tests / 68-pass full
+suite are superseded). Run on Node v24.22.1 against real Better Auth 1.7.14 +
+temporary SQLite. Notably:
 
 - Transport down at check time (SMTP pointed at closed loopback port
   127.0.0.1:15991): sign-up → generic 503, **no account created**;

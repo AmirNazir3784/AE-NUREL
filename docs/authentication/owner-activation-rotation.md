@@ -1,5 +1,11 @@
 # Owner activation — rotation & revocation procedure (Phase 3, 2026-11-18; rewritten Step 5/6, 2026-11-19)
 
+> **⏸️ PAUSED — owner login is PAUSED (2026-11-20).** Skip this document
+> for the normal signup/login go-live; **do not block Steps 8, 10, or 11
+> on it.** Use it only if/when owner activation is resumed. The procedure
+> itself is factually current. The old owner token is compromised and must
+> never be reused.
+
 > **Repo path (once committed):** `docs/authentication/owner-activation-rotation.md`
 > **Scope:** `server/membership/owner-bootstrap.json` + `server/membership/owner-activation.mjs` + `scripts/membership/generate-owner-token.mjs` on branch `feature/hostinger-authentication`. No token or hash value appears in this document — the values are described by name only. Never paste a token or a hash into chat, a ticket, a screenshot, or a commit message.
 

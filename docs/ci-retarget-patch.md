@@ -1,5 +1,12 @@
 # CI retarget patch — `dev/aenural-hybrid` → `main` (Phase 3, 2026-11-18)
 
+> **⚠️ SUPERSEDED — do not apply this patch.** The full CI workflow was
+> installed by Faisal (commits `464b9ce` and `9abce77`) and is green —
+> CI run **#232 passed all four jobs on `9abce77`** (4m27s). The retarget
+> this patch describes is done; applying it would be redundant. The live
+> workflow is `.github/workflows/ci.yml` on branch
+> `feature/hostinger-authentication`.
+
 > **Repo path (once committed):** `docs/ci-retarget-patch.md`
 > **Patch file:** `.github/workflows/ci.yml.patch` (staged alongside this doc; the corrected full file is staged at `.github/workflows/ci.yml`)
 

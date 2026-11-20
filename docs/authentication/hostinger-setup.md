@@ -311,7 +311,8 @@ MAIL_FROM=support@aenural.com
 # AENURAL_EMAIL_TRANSPORT=
 
 # --- Proxy / IP header (recommended: x-real-ip — see §3.3) ---
-# Required in MySQL mode; the app throws at startup if blank.
+# Required whenever the app is not in local mode (Step 5, S5-06 — not
+# only in MySQL mode); the app throws at startup if blank.
 # Recommended value is x-real-ip (Hostinger CDN overwrites it with the
 # visitor's real IP; Better Auth cannot safely use multi-entry
 # X-Forwarded-For here). Set it as below, then confirm in hPanel that
@@ -600,12 +601,13 @@ USE u853936014_aenural_dev;
 SHOW TABLES;
 ```
 
-You must see **all** of these (13 tables):
+You must see **all** of these (14 tables):
 
 - Better Auth: `user`, `session`, `account`, `verification`, `rateLimit`
 - App: `aenural_activity`, `aenural_projects`, `aenural_caption_jobs`,
   `aenural_daily_usage`, `aenural_checkouts`, `aenural_orders`,
-  `aenural_operation_limits`, `aenural_webhooks`
+  `aenural_operation_limits`, `aenural_webhooks`,
+  `aenural_email_delivery_attempts`
 
 A standalone read-only checker ships in this branch at
 `scripts/membership/verify-mysql-schema.mjs` (mysql2 only — it works before
