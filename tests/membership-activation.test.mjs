@@ -340,7 +340,7 @@ test('static guard: login form offers the verification-resume route on EMAIL_NOT
   }
   assert.ok(source.includes('EMAIL_NOT_VERIFIED'), 'login distinguishes the unverified error');
   assert.ok(source.includes('href="/verify-email"'), 'login links to /verify-email for unverified users');
-  assert.ok(source.includes('A new verification code was sent'), 'resume copy states a fresh code was sent');
+  assert.ok(source.includes('Continue to verification to enter your code'), 'resume copy is neutral (S5-15: never asserts a code was sent)');
 });
 
 test('static guard: no readiness/status endpoint exposes diagnostics', () => {
@@ -350,4 +350,212 @@ test('static guard: no readiness/status endpoint exposes diagnostics', () => {
   for (const candidate of ['src/app/api/readiness/route.ts', 'src/app/api/status/route.ts', 'src/app/api/health/route.ts', 'src/app/api/membership/readiness/route.ts']) {
     assert.ok(!existsSync(join(repoRoot, candidate)), `${candidate} must not exist as a public endpoint`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// 6. Owner activation — Step 5 fixes (S5-04, S5-11, S5-12, S5-13, S5-22,
+//     S5-23, S5-37, S5-38). The module is imported dynamically so this
+//     file still loads when its dependencies are absent (same pattern as
+//     the TS mirror above); the tests skip instead of failing the suite.
+// ---------------------------------------------------------------------------
+
+let ownerActivation = null;
+try {
+  ownerActivation = await import('../server/membership/owner-activation.mjs');
+} catch {
+  ownerActivation = null;
+}
+
+if (ownerActivation) {
+  const {
+    hashOwnerActivationToken,
+    verifyOwnerActivationToken,
+    isStrongOwnerPassword,
+    isUsableOwnerEmail,
+    resolveOwnerEmail,
+    createOwnerActivationAttemptTracker,
+    ownerActivationClientIp,
+    mapOwnerActivationError,
+    OWNER_ACTIVATION_GENERIC_ERROR,
+    OWNER_TOKEN_SCRYPT,
+  } = ownerActivation;
+
+  test('owner token: scrypt hash verifies the right token and rejects the wrong one (S5-04)', async () => {
+    const token = 'test-only-owner-token-for-scrypt-verify';
+    const hash = await hashOwnerActivationToken(token);
+    assert.match(hash, /^scrypt\$16384\$8\$1\$/);
+    assert.equal(OWNER_TOKEN_SCRYPT.N, 16384);
+    assert.equal(await verifyOwnerActivationToken(token, hash), true);
+    assert.equal(await verifyOwnerActivationToken('wrong-token', hash), false);
+    assert.equal(await verifyOwnerActivationToken(token, hash), true, 'verification is repeatable before any activation');
+  });
+
+  test('owner token: malformed stored hashes fail closed as false, never throw (S5-04)', async () => {
+    const token = 'test-only-owner-token-for-malformed-hash';
+    const hash = await hashOwnerActivationToken(token);
+    // Legacy unsalted SHA-256 hex (the old committed format) is NOT accepted.
+    const { createHash } = await import('node:crypto');
+    assert.equal(await verifyOwnerActivationToken(token, createHash('sha256').update(token).digest('hex')), false);
+    for (const bad of ['', 'not-a-hash', 'scrypt$16384$8$1$short$short', 'scrypt$3$8$1$AAAAAAAAAAAAAAAAAAAAAA==$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==', 'scrypt$16384$8$1', 'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==', null, undefined, 123]) {
+      assert.equal(await verifyOwnerActivationToken(token, bad), false, `malformed stored hash must verify false: ${String(bad)?.slice(0, 30)}`);
+    }
+    assert.equal(await verifyOwnerActivationToken('', hash), false);
+    assert.equal(await verifyOwnerActivationToken(token.repeat(10), hash), false, 'over-long token is rejected');
+  });
+
+  test('owner password: complexity floor needs 3 of 4 character classes (S5-22)', () => {
+    assert.equal(isStrongOwnerPassword('Test-Only-Owner-Password-123!'), true);
+    assert.equal(isStrongOwnerPassword('Passw0rd-password!'), true);
+    assert.equal(isStrongOwnerPassword('aaaaaaaaaaaaaaaa'), false, 'length alone is not enough');
+    assert.equal(isStrongOwnerPassword('Passwordpassword'), false, 'two classes are not enough');
+    assert.equal(isStrongOwnerPassword('1234567890123456'), false, 'digits alone are not enough');
+    assert.equal(isStrongOwnerPassword('short1!'), false, 'under 16 chars fails');
+    assert.equal(isStrongOwnerPassword('x'.repeat(129)), false, 'over 128 chars fails');
+    assert.equal(isStrongOwnerPassword(''), false);
+    assert.equal(isStrongOwnerPassword(null), false);
+  });
+
+  test('owner email: placeholder and unconfigured addresses are unusable (S5-13)', () => {
+    assert.equal(isUsableOwnerEmail('owner@aenural.com'), false);
+    assert.equal(isUsableOwnerEmail('Owner@Aenural.com'), false, 'placeholder check is case-insensitive');
+    assert.equal(isUsableOwnerEmail(''), false);
+    assert.equal(isUsableOwnerEmail('not-an-email'), false);
+    assert.equal(isUsableOwnerEmail('owner@example.test'), true);
+    assert.equal(resolveOwnerEmail({ AENURAL_OWNER_EMAIL: '  Owner@Example.test ' }), 'owner@example.test');
+    assert.equal(resolveOwnerEmail({}), '');
+    assert.equal(resolveOwnerEmail(undefined), '');
+  });
+
+  test('owner activation attempts: 5 failures lock the IP out, success clears it (S5-12)', () => {
+    let nowMs = 1_000_000;
+    const tracker = createOwnerActivationAttemptTracker({ now: () => nowMs });
+    assert.equal(tracker.isLockedOut('203.0.113.7'), false);
+    for (let i = 0; i < 4; i++) tracker.recordFailure('203.0.113.7');
+    assert.equal(tracker.isLockedOut('203.0.113.7'), false, '4 failures do not lock out yet');
+    tracker.recordFailure('203.0.113.7');
+    assert.equal(tracker.isLockedOut('203.0.113.7'), true);
+    assert.equal(tracker.isLockedOut('198.51.100.9'), false, 'lockout is per IP');
+    nowMs += 10 * 60 * 1000 + 1;
+    assert.equal(tracker.isLockedOut('203.0.113.7'), false, 'lockout expires after 10 minutes');
+    tracker.recordFailure('198.51.100.9');
+    tracker.recordSuccess('198.51.100.9');
+    assert.equal(tracker.failureCount('198.51.100.9'), 0, 'success clears the failure count');
+  });
+
+  test('owner activation client IP: trusted header, first entry, unknown fallback (S5-12)', () => {
+    const headers = (values) => new Headers(values);
+    assert.equal(ownerActivationClientIp(headers({ 'x-real-ip': '203.0.113.7' }), 'x-real-ip'), '203.0.113.7');
+    assert.equal(ownerActivationClientIp(headers({ 'x-real-ip': '203.0.113.7, 198.51.100.9' }), 'x-real-ip'), '203.0.113.7');
+    assert.equal(ownerActivationClientIp(headers({}), 'x-real-ip'), 'unknown');
+    assert.equal(ownerActivationClientIp(headers({ 'x-forwarded-for': '198.51.100.9' }), ''), 'unknown', 'no header name falls back to x-real-ip, not to x-forwarded-for');
+    assert.equal(ownerActivationClientIp(headers({ 'x-real-ip': 'not an ip with spaces' }), 'x-real-ip'), 'unknown');
+    assert.equal(OWNER_ACTIVATION_GENERIC_ERROR, 'This activation could not be verified.');
+  });
+
+  test('owner activation errors: unique violations map to the generic 403 (S5-37)', () => {
+    for (const raced of [{ code: 'ER_DUP_ENTRY', message: "Duplicate entry 'x' for key 'user.email'" }, { code: 'SQLITE_CONSTRAINT_UNIQUE', message: 'UNIQUE constraint failed: user.email' }]) {
+      const mapped = mapOwnerActivationError(raced);
+      assert.equal(mapped.status, 403);
+      assert.equal(mapped.message, OWNER_ACTIVATION_GENERIC_ERROR);
+    }
+    const other = new Error('boom');
+    assert.equal(mapOwnerActivationError(other), other, 'non-unique errors pass through unchanged');
+  });
+} else {
+  test('owner activation helpers (SKIPPED: server/membership/owner-activation.mjs cannot be imported here)', { skip: true }, () => {});
+}
+
+test('static guard: owner bootstrap holds no token hash and is marked inert (S5-04)', (t) => {
+  const source = readRepoFile('server/membership/owner-bootstrap.json');
+  if (source === null) {
+    t.skip('owner-bootstrap.json absent in this checkout');
+    return;
+  }
+  assert.ok(!source.includes('activationTokenHash'), 'no activationTokenHash field may remain in the file');
+  assert.ok(!source.includes('66b62422'), 'the old committed hash value must not appear');
+  assert.ok(source.includes('_note'), 'the file carries a note explaining it is inert');
+  assert.ok(source.includes('AENURAL_OWNER_ACTIVATION_TOKEN_HASH'), 'the note names the env var that holds the hash');
+});
+
+test('static guard: owner-activation.mjs reads the hash from env, never from the bootstrap file (S5-04)', (t) => {
+  const source = readRepoFile('server/membership/owner-activation.mjs');
+  if (source === null) {
+    t.skip('owner-activation.mjs absent in this checkout');
+    return;
+  }
+  assert.ok(source.includes('AENURAL_OWNER_ACTIVATION_TOKEN_HASH'), 'hash is read from the env var');
+  assert.ok(source.includes('AENURAL_OWNER_EMAIL'), 'owner email is read from the env var');
+  assert.ok(!source.includes("from './owner-bootstrap.json'"), 'the bootstrap file is never imported');
+  assert.ok(!source.includes('import bootstrap'), 'the bootstrap file is never imported');
+  assert.ok(!source.includes('createHash'), 'no unsalted SHA-256 token verification remains');
+  assert.ok(source.includes('scrypt'), 'token verification uses scrypt');
+  assert.ok(source.includes('OWNER_PLACEHOLDER_EMAIL') || source.includes('owner@aenural.com'), 'placeholder email is checked');
+  assert.ok(source.includes('consumedTokenHashes') || source.includes('consumed'), 'successful activation invalidates the token');
+});
+
+test('static guard: activate-owner route has per-IP limits, lockout and attempt logging (S5-12, S5-23)', (t) => {
+  const source = readRepoFile('src/app/api/membership/activate-owner/route.ts');
+  if (source === null) {
+    t.skip('activate-owner route absent in this checkout');
+    return;
+  }
+  assert.ok(source.includes("limitOperation('owner-activation', 'activate', 5)"), 'global 5/min backstop is kept');
+  assert.ok(source.includes("'activate:' + clientIp"), 'per-IP bucket is keyed by client IP');
+  assert.ok(source.includes('isLockedOut'), 'progressive lockout is checked');
+  assert.ok(source.includes('owner-activation-attempt'), 'attempts are logged server-side');
+  assert.ok(source.includes("{ event: 'owner-activation-attempt', at: new Date().toISOString(), ip, outcome, status }"), 'the log line carries timestamp, IP and outcome code only — never the token or password');
+  assert.ok(source.includes('CSRF-only') || source.includes('CSRF'), 'the Origin check is documented as CSRF-only');
+  assert.ok(source.includes('the ONLY credential') || source.includes('only credential'), 'the token is documented as the only authentication');
+});
+
+test('static guard: token generator prints once, never writes a file (S5-04)', (t) => {
+  const source = readRepoFile('scripts/membership/generate-owner-token.mjs');
+  if (source === null) {
+    t.skip('generate-owner-token.mjs absent in this checkout');
+    return;
+  }
+  assert.ok(source.includes('randomBytes(32)'), 'token is 32 random bytes');
+  assert.ok(source.includes('AENURAL_OWNER_ACTIVATION_TOKEN_HASH'), 'it prints the env var to set');
+  assert.ok(!source.includes('writeFile'), 'the script must never write the token to a file');
+  assert.ok(!source.includes('appendFile'), 'the script must never write the token to a file');
+});
+
+test('static guard: env example documents the owner vars as placeholders (S5-04, S5-13)', (t) => {
+  const source = readRepoFile('config/membership.env.example');
+  if (source === null) {
+    t.skip('membership.env.example absent in this checkout');
+    return;
+  }
+  assert.ok(source.includes('AENURAL_OWNER_EMAIL=<redacted>'), 'owner email placeholder is documented');
+  assert.ok(source.includes('AENURAL_OWNER_ACTIVATION_TOKEN_HASH=<redacted>'), 'owner token hash placeholder is documented');
+});
+
+test('static guard: verify-owner checks state before sending the password (S5-38)', (t) => {
+  const source = readRepoFile('scripts/membership/verify-owner.mjs');
+  if (source === null) {
+    t.skip('verify-owner.mjs absent in this checkout');
+    return;
+  }
+  assert.ok(!source.includes('410'), 'the script no longer treats 410 as already-activated');
+  assert.ok(!source.includes("new URL('../../server/membership/owner-bootstrap.json'"), 'the script no longer reads the inert bootstrap file');
+  assert.ok(!source.includes('const bootstrap'), 'the script no longer reads the inert bootstrap file');
+  assert.ok(!source.includes('activationTokenHash'), 'the script no longer compares a committed hash');
+  assert.ok(source.includes('skippedActivationPost'), 'an already-active owner skips the activation POST');
+  const probe = source.indexOf('signIn()');
+  const activationPost = source.indexOf("'/api/membership/activate-owner'");
+  assert.ok(probe !== -1 && activationPost !== -1 && probe < activationPost, 'sign-in probe runs before the activation POST');
+});
+
+test('static guard: rotation doc describes the env-var + scrypt procedure (S5-04)', (t) => {
+  const source = readRepoFile('docs/authentication/owner-activation-rotation.md');
+  if (source === null) {
+    t.skip('owner-activation-rotation.md absent in this checkout');
+    return;
+  }
+  assert.ok(source.includes('AENURAL_OWNER_ACTIVATION_TOKEN_HASH'), 'doc names the env var');
+  assert.ok(source.includes('AENURAL_OWNER_EMAIL'), 'doc names the owner email env var');
+  assert.ok(source.includes('scrypt'), 'doc describes scrypt verification');
+  assert.ok(source.includes('generate-owner-token.mjs'), 'doc points at the generator script');
+  assert.ok(source.includes('compromised'), 'doc treats the old committed hash as compromised');
+  assert.ok(!source.includes('66b62422'), 'doc contains no hash value');
 });

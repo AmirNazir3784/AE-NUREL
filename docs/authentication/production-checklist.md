@@ -114,9 +114,9 @@ take effect on restart** (Hostinger docs, verified).
 | `SMTP_USER` | `support@aenural.com` | Full mailbox address |
 | `SMTP_PASSWORD` | *(mailbox password, §2)* | Not the hPanel password |
 | `MAIL_FROM` | `support@aenural.com` | **Not `SMTP_FROM`** — that name is wrong wherever it appears |
-| `AUTH_TRUSTED_IP_HEADER` | `x-real-ip` | Recommended value (setup guide §3.3, `docs/authentication/trusted-proxy-ip.md`). Only valid while Hostinger CDN is enabled for `aenural.com` and no Cloudflare/other proxy sits in front — re-confirm both in hPanel at deploy time. `release:check` accepts only `x-real-ip`, `x-forwarded-for`, `cf-connecting-ip` — if Hostinger names anything else, stop and report it |
+| `AUTH_TRUSTED_IP_HEADER` | `x-real-ip` | Recommended value (setup guide §3.3, `docs/authentication/trusted-proxy-ip.md`). Only valid while Hostinger CDN is enabled for `aenural.com` and no Cloudflare/other proxy sits in front — re-confirm both in hPanel at deploy time. `release:check` accepts only `x-real-ip` (Step 5 security review, S5-02) — if Hostinger names anything else, stop and report it |
 | `AENURAL_MEMBERSHIP_DATABASE` | *(leave unset)* | Not needed in production (`NODE_ENV=production` + `AENURAL_MEMBERSHIP_ENABLED=1` selects MySQL) |
-| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | Preview defaults to **ON** in production unless this is `0`. Set it to `0` so account pages are not publicly visible without auth once membership is enabled |
+| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | Preview is **OFF** unless explicitly set to `1` (opt-in only since Step 5, S5-19). Keep it `0` so account pages are not publicly visible without auth once membership is enabled |
 
 **Do not set in production:** `AENURAL_OWNER_TEST_MODE=1` (owner-only test
 mode), any `AENURAL_*_QA` / hybrid switches ( `release:check` blocks them in

@@ -266,3 +266,31 @@ API.** The mitigation makes failures visible and blocks sends up front, but:
   generic 503 instead of silently creating an account with no code. That
   is intentional (fail fast). Set `AENURAL_EMAIL_TRANSPORT=local-outbox`
   for mail-free local development, as documented in Phase 2.
+
+## 6.1 Runbook — password-reset mail outage (S5-27)
+
+Password-reset mail has **no user-facing delivery signal by design**:
+the reset response is the same generic success for known and unknown
+addresses (anything else would let anyone probe whether an address has
+an account), so a user can never be told "your reset mail failed".
+When users report "I requested a reset link and nothing arrived",
+check in this order:
+
+1. **Server log** for `[membership] Email send failed: <code>` and
+   `[membership] SMTP verification failed: <code>` (code only — never
+   an address, a code, or a credential). A fresh 503 on
+   `/request-password-reset` means the transport pre-check is already
+   failing fast; the user sees "Account services are temporarily
+   unavailable. Try again." and no reset is attempted.
+2. **Durable audit table** — reset attempts are recorded with kind
+   `'password-reset'` (never the token or URL):
+   `SELECT email, status, error_code, created_at FROM aenural_email_delivery_attempts WHERE kind = 'password-reset' ORDER BY created_at DESC LIMIT 20;`
+   A `failed` row for the address proves the send was attempted and
+   failed; no row at all (and no 503 in the log) means the request
+   never reached a send — check the 60-second per-email reset cooldown
+   and the 3/min per-IP limit first.
+3. **SMTP health** — same checks as for OTP mail: `smtp.hostinger.com:465`,
+   `support@aenural.com` credentials, Hostinger sending limits,
+   SPF/DKIM/DMARC. Fix the transport, then tell the user to request a
+   fresh reset link (old reset tokens are single-use and expire after
+   30 minutes; there is nothing to re-send for a failed attempt).

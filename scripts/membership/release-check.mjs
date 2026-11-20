@@ -1,6 +1,6 @@
 // Read configuration names only. Never print credential values or contact a service.
 import { existsSync, readFileSync } from 'node:fs';
-import { membershipConfig } from '../../server/membership/config.mjs';
+import { membershipConfig, TRUSTED_IP_HEADERS } from '../../server/membership/config.mjs';
 import { paymentConfiguration } from '../../server/membership/payments.mjs';
 import { isLoopbackHost } from '../../server/membership/mysql-tls.mjs';
 const problems=[],env=process.env;
@@ -14,6 +14,10 @@ if(env.AENURAL_MEMBERSHIP_ENABLED!=='1')problems.push('Set AENURAL_MEMBERSHIP_EN
 // mode: check the real NODE_ENV here, before the forced call masks it.
 if(env.AENURAL_MEMBERSHIP_ENABLED==='1'&&env.NODE_ENV!=='production')problems.push('Set NODE_ENV=production in the production environment. With AENURAL_MEMBERSHIP_ENABLED=1 and NODE_ENV unset (or anything other than production), the app treats the run as local/SQLite mode instead of production MySQL mode.');
 if(env.NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE!=='1')problems.push('Enable NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE=1 only for the approved caption launch.');
+// Step 5 security review (S5-19, release-check part): site preview is
+// default-OPEN in production (src/lib/site-preview.ts) unless this is
+// '0', so a production release check must fail while it is anything else.
+if(env.NEXT_PUBLIC_AENURAL_SITE_PREVIEW!=='0')problems.push('Set NEXT_PUBLIC_AENURAL_SITE_PREVIEW=0 in a production release to keep the preview explicitly closed (preview is opt-in only since Step 5, S5-19: OFF unless explicitly set to 1).');
 for(const key of ['SITE_URL','BETTER_AUTH_URL','BETTER_AUTH_SECRET','DB_HOST','DB_PORT','DB_NAME','DB_USER','DB_PASSWORD','SMTP_HOST','SMTP_PORT','SMTP_SECURE','SMTP_USER','SMTP_PASSWORD','MAIL_FROM','AUTH_TRUSTED_IP_HEADER'])if(!env[key])problems.push('Configure '+key+'.');
 if(env.DB_HOST && env.DB_HOST.trim().toLowerCase()==='localhost')problems.push('Set DB_HOST=127.0.0.1, not localhost: Node resolves localhost to IPv6 ::1 and Hostinger MySQL rejects it. The remote hostname (srv*.hstgr.io) is for development from outside Hostinger only, never for the hosted app.');
 if(env.DB_PORT && !/^\d+$/.test(env.DB_PORT))problems.push('DB_PORT must be a number (3306).');
@@ -40,8 +44,15 @@ if(env.DB_HOST && !isLoopbackHost(env.DB_HOST)) {
 }
 // AUTH_TRUSTED_IP_HEADER value is still UNCONFIRMED with Hostinger —
 // confirm which header its trusted proxy overwrites before launch.
+// Step 5 security review (S5-02): accept ONLY the shared allowlist from
+// server/membership/config.mjs (currently just 'x-real-ip'). The two
+// other headers are rejected with a DISTINCT message explaining why each
+// is unsafe — never silently treated as acceptable.
+const trustedHeader = (env.AUTH_TRUSTED_IP_HEADER || '').trim().toLowerCase();
+if (trustedHeader === 'x-forwarded-for') problems.push("AUTH_TRUSTED_IP_HEADER=x-forwarded-for is not safe here: without trustedProxies (this code sets none), multi-entry x-forwarded-for collapses to one shared rate-limit counter and its leftmost entry is client-forgeable. Set x-real-ip only after the checks in docs/authentication/trusted-proxy-ip.md §4 pass.");
+else if (trustedHeader === 'cf-connecting-ip') problems.push("AUTH_TRUSTED_IP_HEADER=cf-connecting-ip is not safe here: Hostinger CDN strips cf-connecting-ip from incoming requests, so any visitor can forge it. Set x-real-ip only after the checks in docs/authentication/trusted-proxy-ip.md §4 pass.");
+else if (trustedHeader && !TRUSTED_IP_HEADERS.includes(trustedHeader)) problems.push('Confirm a trusted client-IP header with Hostinger before enabling authentication rate limits. Only the Hostinger-confirmed value is accepted (currently x-real-ip — see docs/authentication/trusted-proxy-ip.md).');
 try{if(env.SITE_URL&&env.BETTER_AUTH_URL&&new URL(env.SITE_URL).origin!==new URL(env.BETTER_AUTH_URL).origin)problems.push('SITE_URL and BETTER_AUTH_URL must use the same canonical HTTPS origin.');}catch{problems.push('Set valid canonical HTTPS origins for SITE_URL and BETTER_AUTH_URL.');}
-if(!['x-real-ip','x-forwarded-for','cf-connecting-ip'].includes(env.AUTH_TRUSTED_IP_HEADER||''))problems.push('Confirm a trusted client-IP header with Hostinger before enabling authentication rate limits.');
 try{membershipConfig({...env,NODE_ENV:'production',AENURAL_MEMBERSHIP_ENABLED:'1'});}catch(error){problems.push(error.message);}
 if(env.AENURAL_ACCOUNT_QA==='1'||env.AENURAL_AUTO_CAPTION_QA==='1'||env.AENURAL_HYBRID_ENABLED==='1')problems.push('Remove development and loopback QA switches from production.');
 if(env.AENURAL_SALES_ENABLED==='1'){

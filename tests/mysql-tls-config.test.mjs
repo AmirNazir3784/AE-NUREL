@@ -161,12 +161,15 @@ describe('membershipConfig — TLS validation', () => {
   });
 });
 
-describe('membershipConfig — development MySQL (Phase 4 audit)', () => {
+describe('membershipConfig — development MySQL (Phase 4 audit, tightened Step 5 S5-06)', () => {
   // The documented dev setup the wizard writes: remote MySQL from the PC,
-  // http://localhost:3000, AUTH_TRUSTED_IP_HEADER left blank ("do not
-  // guess"). Before the Phase 4 fix this threw on EVERY auth call —
-  // membershipConfig keyed the HTTPS and trusted-header requirements on
-  // `!local` (the database engine) instead of on production.
+  // http://localhost:3000, AUTH_TRUSTED_IP_HEADER=x-real-ip in .env.local
+  // (config/membership.env.example:95). Phase 4 deliberately left the
+  // header blank in non-production mode ("do not guess"); Step 5 (S5-06)
+  // removes that exemption — the header is now required whenever the app
+  // is not local (!local), regardless of NODE_ENV, so a non-local
+  // dev/staging deploy cannot start auth with no header requirement.
+  // Local SQLite mode (local === true) is unaffected and needs no header.
   const devMysqlEnv = (overrides = {}) => ({
     NODE_ENV: 'development',
     AENURAL_MEMBERSHIP_DATABASE: 'mysql',
@@ -179,8 +182,9 @@ describe('membershipConfig — development MySQL (Phase 4 audit)', () => {
     SMTP_PASSWORD: 'test-password', MAIL_FROM: 'support@aenural.com',
     ...overrides,
   });
-  it('accepts http://localhost:3000 with remote MySQL in development and no trusted header', () => {
-    const config = membershipConfig(devMysqlEnv());
+  it('requires the trusted header with remote MySQL in development too (Step 5, S5-06)', () => {
+    assert.throws(() => membershipConfig(devMysqlEnv()), /AUTH_TRUSTED_IP_HEADER/);
+    const config = membershipConfig(devMysqlEnv({ AUTH_TRUSTED_IP_HEADER: 'x-real-ip' }));
     assert.equal(config.local, false);
     assert.equal(config.sqlite, false);
     assert.equal(config.origin, 'http://localhost:3000');
@@ -192,10 +196,14 @@ describe('membershipConfig — development MySQL (Phase 4 audit)', () => {
       /require HTTPS/,
     );
   });
-  it('still requires the trusted header in production, but not in development', () => {
+  it('requires the trusted header in production and in development MySQL mode (Step 5, S5-06)', () => {
     assert.throws(
       () => membershipConfig(devMysqlEnv({ NODE_ENV: 'production', AENURAL_MEMBERSHIP_ENABLED: '1', BETTER_AUTH_URL: 'https://aenural.com' })),
       /trusted proxy-IP header/,
+    );
+    assert.throws(
+      () => membershipConfig(devMysqlEnv({ BETTER_AUTH_URL: 'https://aenural.com' })),
+      /AUTH_TRUSTED_IP_HEADER/,
     );
     const production = membershipConfig(devMysqlEnv({ NODE_ENV: 'production', AENURAL_MEMBERSHIP_ENABLED: '1', BETTER_AUTH_URL: 'https://aenural.com', AUTH_TRUSTED_IP_HEADER: 'x-real-ip' }));
     assert.equal(production.sqlite, false);

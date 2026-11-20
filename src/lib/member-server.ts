@@ -26,5 +26,5 @@ export async function memberService() {
   // 404) in MySQL dev, and test-mode orders never counted as premium.
   // Production (NODE_ENV !== 'development') is unchanged.
   const development = process.env.NODE_ENV === 'development';
-  return createMemberService(db, { local: config.local || development, sqlite: config.sqlite, ownerEmail:config.ownerOnly?(await import('../../server/membership/owner-activation.mjs')).ownerEmail:undefined, testMode: config.local || development || config.env.LEMONSQUEEZY_TEST_MODE === "1" });
+  return createMemberService(db, { local: config.local || development, sqlite: config.sqlite, ownerEmail:config.ownerOnly?(await import('../../server/membership/owner-activation.mjs')).resolveOwnerEmail():undefined, testMode: config.local || development || config.env.LEMONSQUEEZY_TEST_MODE === "1" });
 }

@@ -27,13 +27,24 @@ import {
   OTP_EXPIRES_IN_SECONDS,
   OTP_MAX_ATTEMPTS,
   OTP_RESEND_COOLDOWN_SECONDS,
+  OTP_RESEND_MAX_PER_HOUR,
+  OTP_RESEND_MAX_PER_DAY,
+  OTP_WRONG_GUESS_MAX_PER_HOUR,
   OTP_EMAIL_SUBJECT,
   SUPPORT_EMAIL,
   buildOtpEmail,
+  emailBudgetKey,
   escapeHtml,
   isOtpResendCoolingDown,
+  isOtpResendBudgetExhausted,
+  isOtpGuessBudgetExhausted,
+  isPasswordResetCoolingDown,
   maskEmail,
   otpIdentifier,
+  recordOtpResend,
+  recordOtpWrongGuess,
+  recordPasswordResetAttempt,
+  resetOtpBudgets,
   resolveEmailTransport,
   assertEmailTransportFlag,
 } from '../server/membership/email-otp.mjs';
@@ -42,6 +53,7 @@ import {
   PENDING_VERIFICATION_MAX_AGE_SECONDS,
   PENDING_VERIFICATION_RECOVERY_MESSAGE,
   PENDING_VERIFICATION_SIGNATURE_COOKIE,
+  checkAnonymousRouteLimit,
   clearPendingVerificationCookieHeader,
   clearPendingVerificationSignatureCookieHeader,
   handlePendingVerificationRecovery,
@@ -51,9 +63,14 @@ import {
   pendingVerificationSignatureCookieHeader,
   pendingVerificationStatus,
   readPendingVerificationEmail,
+  resetAnonymousRouteLimits,
+  secureCookiesForConfig,
 } from '../server/membership/pending-verification.mjs';
 import { recordOtpDeliverySent } from '../server/membership/otp-delivery.mjs';
 import { membershipConfig } from '../server/membership/config.mjs';
+import { randomUUID } from 'node:crypto';
+import { pruneStaleGuests } from '../server/membership/guest.mjs';
+import { createMemberService, dbTimestamp } from '../server/membership/service.mjs';
 
 describe('OTP policy constants', () => {
   it('is a 6-digit code, 5-minute expiry, 5 attempts, 60s resend cooldown', () => {
@@ -66,14 +83,14 @@ describe('OTP policy constants', () => {
 
 describe('buildOtpEmail', () => {
   it('sends the branded subject with plain-text + HTML bodies', () => {
-    const mail = buildOtpEmail({ email: 'alice@example.test', otp: '288968' });
+    const mail = buildOtpEmail({ email: 'alice@example.test', otp: '123456' });
     assert.equal(mail.subject, OTP_EMAIL_SUBJECT);
     assert.equal(mail.subject, 'Your AENural verification code');
-    assert.match(mail.text, /288968/);
+    assert.match(mail.text, /123456/);
     assert.match(mail.text, /5 minutes/);
     assert.match(mail.text, new RegExp(SUPPORT_EMAIL.replace('.', '\\.')));
     assert.match(mail.text, /Never share this code/);
-    assert.match(mail.html, /288968/);
+    assert.match(mail.html, /123456/);
     assert.match(mail.html, /5 minutes/);
     assert.match(mail.html, /Never share this code/);
     // No verification link anywhere in the OTP email.
@@ -81,18 +98,18 @@ describe('buildOtpEmail', () => {
     assert.doesNotMatch(mail.html, /verify-email\?token=/);
   });
   it('treats the code as a string (a leading zero is significant)', () => {
-    const mail = buildOtpEmail({ email: 'alice@example.test', otp: '042913' });
-    assert.match(mail.text, /042913/);
+    const mail = buildOtpEmail({ email: 'alice@example.test', otp: '012345' });
+    assert.match(mail.text, /012345/);
   });
   it('refuses to build mail for a malformed code or address', () => {
-    for (const otp of ['12345', '1234567', '12345a', 288968, '', null]) {
+    for (const otp of ['12345', '1234567', '12345a', 123456, '', null]) {
       assert.throws(() => buildOtpEmail({ email: 'alice@example.test', otp }), /6-digit/);
     }
-    assert.throws(() => buildOtpEmail({ email: 'not-an-email', otp: '288968' }), /email/);
+    assert.throws(() => buildOtpEmail({ email: 'not-an-email', otp: '123456' }), /email/);
   });
   it('escapes the recipient address in the HTML body', () => {
     assert.equal(escapeHtml('<a@b>&"'), '&lt;a@b&gt;&amp;&quot;');
-    const mail = buildOtpEmail({ email: 'a<b@example.test', otp: '288968' });
+    const mail = buildOtpEmail({ email: 'a<b@example.test', otp: '123456' });
     assert.doesNotMatch(mail.html, /a<b@example\.test/);
   });
 });
@@ -126,7 +143,129 @@ describe('isOtpResendCoolingDown', () => {
     assert.equal(isOtpResendCoolingDown(new Date(now - 120_000), now), false);
     assert.equal(isOtpResendCoolingDown(null, now), false);
     assert.equal(isOtpResendCoolingDown(undefined, now), false);
-    assert.equal(isOtpResendCoolingDown('not-a-date', now), false);
+  });
+  it('fails closed when a timestamp is present but unreadable (S5-25)', () => {
+    // "No row" (null/undefined) means no cooldown. A row that EXISTS
+    // but whose timestamp cannot be parsed must NOT be treated as "no
+    // cooldown" — its age is unproven, so the send is blocked.
+    assert.equal(isOtpResendCoolingDown('not-a-date', now), true);
+    assert.equal(isOtpResendCoolingDown({}, now), true);
+    assert.equal(isOtpResendCoolingDown(Number.NaN, now), true);
+  });
+});
+
+describe('per-email OTP budgets (S5-16, S5-09)', () => {
+  // Fixed wall-clock times so hour/day windows are deterministic.
+  // base is a UTC hour boundary (01:00), so +minutes stay in the
+  // intended hour/day windows.
+  const hour = 60 * 60 * 1000;
+  const base = Math.floor(1780000000000 / hour) * hour;
+  const at = (minutes) => base + minutes * 60_000;
+
+  it('caps resends at 10/hour, then enforces a 1-hour cooling-off', () => {
+    resetOtpBudgets();
+    const email = 'budget-hour@example.test';
+    assert.equal(OTP_RESEND_MAX_PER_HOUR, 10);
+    for (let i = 0; i < 9; i++) {
+      assert.equal(recordOtpResend(email, at(i * 2)), true);
+      assert.equal(isOtpResendBudgetExhausted(email, at(i * 2)), false, `after ${i + 1} resends`);
+    }
+    assert.equal(recordOtpResend(email, at(18)), true);
+    assert.equal(isOtpResendBudgetExhausted(email, at(18)), true, '10th resend exhausts the hour budget');
+    // Cooling-off: still exhausted 30 minutes later, free again once
+    // the hour window has rolled over and the cool-off has expired.
+    assert.equal(isOtpResendBudgetExhausted(email, at(48)), true);
+    assert.equal(isOtpResendBudgetExhausted(email, at(18) + 61 * 60_000), false);
+    // Budgets are per address: another email is unaffected.
+    assert.equal(isOtpResendBudgetExhausted('other@example.test', at(18)), false);
+  });
+  it('caps resends at 20/day across hour windows', () => {
+    resetOtpBudgets();
+    const email = 'budget-day@example.test';
+    assert.equal(OTP_RESEND_MAX_PER_DAY, 20);
+    for (let h = 0; h < 2; h++) {
+      for (let i = 0; i < 10; i++) recordOtpResend(email, at(h * 70 + i * 2));
+    }
+    assert.equal(isOtpResendBudgetExhausted(email, at(140)), true, '20 resends in one UTC day exhaust the day budget');
+    // The day cap persists past the 1-hour cooling-off: same UTC day,
+    // still 20 recorded. Only a new UTC day resets it.
+    assert.equal(isOtpResendBudgetExhausted(email, at(140) + hour), true, 'day budget still exhausted an hour later');
+    assert.equal(isOtpResendBudgetExhausted(email, at(1400)), false, 'a new UTC day resets the day budget');
+  });
+  it('caps cumulative wrong guesses at 15/hour across rotations', () => {
+    resetOtpBudgets();
+    const email = 'budget-guess@example.test';
+    assert.equal(OTP_WRONG_GUESS_MAX_PER_HOUR, 15);
+    for (let i = 0; i < 14; i++) {
+      recordOtpWrongGuess(email, at(i));
+      assert.equal(isOtpGuessBudgetExhausted(email, at(i)), false, `after ${i + 1} wrong guesses`);
+    }
+    recordOtpWrongGuess(email, at(14));
+    assert.equal(isOtpGuessBudgetExhausted(email, at(14)), true);
+    assert.equal(isOtpGuessBudgetExhausted(email, at(14) + hour), false, 'next hour window resets the guess budget');
+  });
+  it('applies a 60s per-email cooldown to password-reset mail', () => {
+    resetOtpBudgets();
+    const email = 'budget-reset@example.test';
+    assert.equal(isPasswordResetCoolingDown(email, at(0)), false);
+    recordPasswordResetAttempt(email, at(0));
+    assert.equal(isPasswordResetCoolingDown(email, at(0)), true);
+    assert.equal(isPasswordResetCoolingDown(email, at(0) + 59_000), true);
+    assert.equal(isPasswordResetCoolingDown(email, at(0) + 61_000), false);
+    assert.equal(isPasswordResetCoolingDown('other@example.test', at(0)), false);
+  });
+  it('keys budgets by SHA-256 of the lower-cased address, never the address', () => {
+    assert.match(emailBudgetKey('Alice@Example.test'), /^[a-f0-9]{64}$/);
+    assert.equal(emailBudgetKey('Alice@Example.test'), emailBudgetKey('alice@example.test'));
+    assert.notEqual(emailBudgetKey('alice@example.test'), emailBudgetKey('bob@example.test'));
+  });
+});
+
+describe('pending-verification cookies — __Host- prefix and secure derivation (S5-29, S5-32)', () => {
+  const secret = 'test-signing-secret-32-chars-minimum';
+  it('uses the __Host- prefix with Secure when secure cookies apply', () => {
+    const emailHeader = pendingVerificationCookieHeader('alice@example.test', { secure: true });
+    assert.match(emailHeader, /^__Host-aenural_pending_verification=alice%40example\.test; Max-Age=600; Path=\/; HttpOnly; SameSite=Lax; Secure$/);
+    const sigHeader = pendingVerificationSignatureCookieHeader('alice@example.test', secret, { secure: true });
+    assert.match(sigHeader, /^__Host-aenural_pending_verification_sig=[A-Za-z0-9_-]+; Max-Age=600; Path=\/; HttpOnly; SameSite=Lax; Secure$/);
+    // Readers accept the prefixed names, and delivery reports with them.
+    assert.equal(readPendingVerificationEmail(emailHeader), 'alice@example.test');
+    assert.match(clearPendingVerificationCookieHeader({ secure: true }), /^__Host-aenural_pending_verification=; Max-Age=0;/);
+    assert.match(clearPendingVerificationSignatureCookieHeader({ secure: true }), /^__Host-aenural_pending_verification_sig=; Max-Age=0;/);
+  });
+  it('keeps plain names without Secure in local mode', () => {
+    assert.match(pendingVerificationCookieHeader('alice@example.test', { secure: false }), /^aenural_pending_verification=alice%40example\.test;/);
+    assert.doesNotMatch(pendingVerificationCookieHeader('alice@example.test', { secure: false }), /__Host-/);
+  });
+  it('derives Secure from the origin protocol, not from local mode', () => {
+    assert.equal(secureCookiesForConfig({ origin: 'https://aenural.com', local: false }), true);
+    assert.equal(secureCookiesForConfig({ origin: 'http://localhost:3000', local: true }), false);
+    // A non-local deployment served over plain HTTP must NOT get
+    // Secure cookies it cannot use; an https: origin always does.
+    assert.equal(secureCookiesForConfig({ origin: 'http://192.0.2.10:3000', local: false }), false);
+    assert.equal(secureCookiesForConfig({ local: false }), true);
+    assert.equal(secureCookiesForConfig({ local: true }), false);
+  });
+});
+
+describe('anonymous route rate limiting (S5-30)', () => {
+  it('allows up to the max per key per window, then throttles', () => {
+    resetAnonymousRouteLimits();
+    for (let i = 0; i < 3; i++) assert.equal(checkAnonymousRouteLimit('status:10.0.0.1', { max: 3 }), true);
+    assert.equal(checkAnonymousRouteLimit('status:10.0.0.1', { max: 3 }), false);
+    assert.equal(checkAnonymousRouteLimit('status:10.0.0.2', { max: 3 }), true, 'a different IP has its own bucket');
+    assert.equal(checkAnonymousRouteLimit('resend:10.0.0.1', { max: 3 }), true, 'a different scope has its own bucket');
+  });
+  it('returns no-store + Vary: Cookie from the status handler (S5-28)', async () => {
+    const response = handlePendingVerificationStatus(
+      new Request('http://localhost:3000/api/membership/pending-verification', {
+        headers: { cookie: pendingVerificationCookieHeader('alice@example.test') },
+      }),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(response.headers.get('Vary'), 'Cookie');
+    assert.deepEqual(await response.json(), { email: 'alice@example.test', emailMasked: 'al***@example.test', delivery: 'unknown' });
   });
 });
 
@@ -199,8 +338,10 @@ describe('pending-verification cookie', () => {
   });
   it('sets Secure outside local mode and clears with Max-Age=0', () => {
     assert.match(pendingVerificationCookieHeader('alice@example.test', { secure: true }), /; Secure$/);
+    // S5-29: secure cookies use the __Host- prefix, so the clear
+    // header clears the prefixed name.
     const cleared = clearPendingVerificationCookieHeader({ secure: true });
-    assert.match(cleared, new RegExp(`^${PENDING_VERIFICATION_COOKIE}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly; SameSite=Lax; Secure$`));
+    assert.match(cleared, new RegExp(`^__Host-${PENDING_VERIFICATION_COOKIE}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; HttpOnly; SameSite=Lax; Secure$`));
     assert.equal(readPendingVerificationEmail(cleared), null);
   });
   it('rejects malformed cookie values instead of trusting them', () => {
@@ -306,6 +447,19 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
       .where('identifier', '=', otpIdentifier('email-verification', email))
       .execute();
   }
+  // Age a code past its 5-minute expiry (both columns: the plugin
+  // checks expiresAt, the cooldown reads createdAt).
+  async function ageVerificationRowExpired(email) {
+    const past = new Date(Date.now() - 600_000).toISOString();
+    await db.updateTable('verification')
+      .set({ createdAt: past, expiresAt: past })
+      .where('identifier', '=', otpIdentifier('email-verification', email))
+      .execute();
+  }
+  // A wrong code derived from the real one (no literal 6-digit
+  // strings in this file): flip the first digit so it can never
+  // equal the real code.
+  const wrongCode = (code) => (code[0] === '9' ? '0' : '9') + code.slice(1);
   async function register(email, ip) {
     const response = await call('sign-up/email', { name: 'QA Creator', email, password, callbackURL: origin + '/sign-in' }, ip);
     assert.equal(response.status, 200, `sign-up for ${email} should succeed`);
@@ -419,11 +573,11 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
     await register(email, nextIp());
     const code = codeFromMail((await mailAll(email, 'verification code'))[0]);
     for (let attempt = 1; attempt <= 5; attempt++) {
-      const wrong = await call('email-otp/verify-email', { email, otp: '111111' }, `10.20.40.${attempt}`);
+      const wrong = await call('email-otp/verify-email', { email, otp: '000000' }, `10.20.40.${attempt}`);
       assert.equal(wrong.status, 400, `wrong attempt ${attempt} is rejected`);
       assert.equal((await wrong.json()).code, 'INVALID_OTP');
     }
-    const sixth = await call('email-otp/verify-email', { email, otp: '111111' }, '10.20.40.6');
+    const sixth = await call('email-otp/verify-email', { email, otp: '000000' }, '10.20.40.6');
     assert.equal(sixth.status, 403);
     assert.equal((await sixth.json()).code, 'TOO_MANY_ATTEMPTS');
     // The code is gone after TOO_MANY_ATTEMPTS: even the right code fails.
@@ -452,13 +606,13 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
 
   it('closes passwordless sign-in, OTP password reset and the check-only endpoint', async () => {
     const cases = [
-      ['sign-in/email-otp', { email: 'otp-signup@example.test', otp: '000000' }],
+      ['sign-in/email-otp', { email: 'otp-signup@example.test', otp: '123456' }],
       ['email-otp/request-password-reset', { email: 'otp-signup@example.test' }],
-      ['email-otp/reset-password', { email: 'otp-signup@example.test', otp: '000000', password: 'QA-New-Sample-Password-123' }],
+      ['email-otp/reset-password', { email: 'otp-signup@example.test', otp: '123456', password: 'QA-New-Sample-Password-123' }],
       ['forget-password/email-otp', { email: 'otp-signup@example.test' }],
-      ['email-otp/check-verification-otp', { email: 'otp-signup@example.test', type: 'email-verification', otp: '000000' }],
+      ['email-otp/check-verification-otp', { email: 'otp-signup@example.test', type: 'email-verification', otp: '123456' }],
       ['email-otp/request-email-change', { newEmail: 'other@example.test' }],
-      ['email-otp/change-email', { newEmail: 'other@example.test', otp: '000000' }],
+      ['email-otp/change-email', { newEmail: 'other@example.test', otp: '123456' }],
       ['email-otp/send-verification-otp', { email: 'otp-signup@example.test', type: 'sign-in' }],
       ['email-otp/send-verification-otp', { email: 'otp-signup@example.test', type: 'forget-password' }],
     ];
@@ -526,6 +680,194 @@ describe('email OTP integration (live Better Auth, skipped without dependencies)
     assert.equal((await mailAll('nobody-here@example.test', 'verification code')).length, unknownBefore);
     assert.equal((await mailAll(verifiedEmail, 'verification code')).length, verifiedBefore);
     assert.equal((await mailAll(pendingEmail, 'verification code')).length, pendingBefore + 1);
+  });
+
+  it('S5-05: calling the resend route twice in a row sends only one code', async () => {
+    // Settles the S5-05 question with a live run: the per-email 60s
+    // resend cooldown in the before-hook DOES run for the server-side
+    // auth.api.sendVerificationOTP() call the recovery route makes —
+    // the second immediate call sends nothing. (The per-IP rate limit
+    // does not inherit: a server-side call carries no client IP. The
+    // route's own bounds are the per-email budget + the route-level
+    // per-IP throttle — see pending-verification.mjs.)
+    const recover = (email) => handlePendingVerificationRecovery(
+      new Request(origin + '/api/membership/pending-verification/resend', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email }),
+      }),
+      { auth, db, config, checkEmailTransportHealth: integration.checkEmailTransportHealth },
+    );
+    const email = 'otp-resend-route-twice@example.test';
+    await register(email, nextIp());
+    await ageVerificationRow(email);
+    assert.equal((await mailAll(email, 'verification code')).length, 1);
+    const first = await recover(email);
+    assert.equal(first.status, 200);
+    assert.deepEqual(await first.json(), { success: true, message: PENDING_VERIFICATION_RECOVERY_MESSAGE });
+    assert.equal((await mailAll(email, 'verification code')).length, 2, 'first recovery resend sends a fresh code');
+    const second = await recover(email);
+    assert.equal(second.status, 200);
+    assert.deepEqual(await second.json(), { success: true, message: PENDING_VERIFICATION_RECOVERY_MESSAGE });
+    assert.equal((await mailAll(email, 'verification code')).length, 2, 'second immediate recovery resend is suppressed');
+  });
+
+  it('S5-39(1): rotated code gets a fresh 5-guess budget after 4 wrong guesses', async () => {
+    const email = 'otp-fresh-budget@example.test';
+    await register(email, nextIp());
+    const firstCode = codeFromMail((await mailAll(email, 'verification code'))[0]);
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      const wrong = await call('email-otp/verify-email', { email, otp: wrongCode(firstCode) }, nextIp());
+      assert.equal(wrong.status, 400, `wrong attempt ${attempt} on first code is rejected`);
+      assert.equal((await wrong.json()).code, 'INVALID_OTP');
+    }
+    await ageVerificationRow(email);
+    const resend = await call('email-otp/send-verification-otp', { email, type: 'email-verification' }, nextIp());
+    assert.equal(resend.status, 200);
+    const secondCode = codeFromMail((await mailAll(email, 'verification code'))[0]);
+    assert.notEqual(secondCode, firstCode);
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const wrong = await call('email-otp/verify-email', { email, otp: wrongCode(secondCode) }, nextIp());
+      assert.equal(wrong.status, 400, `wrong attempt ${attempt} on rotated code is rejected`);
+      assert.equal((await wrong.json()).code, 'INVALID_OTP');
+    }
+    const sixth = await call('email-otp/verify-email', { email, otp: wrongCode(secondCode) }, nextIp());
+    assert.equal(sixth.status, 403);
+    assert.equal((await sixth.json()).code, 'TOO_MANY_ATTEMPTS');
+  });
+
+  it('S5-39(2): a code aged past 5 minutes fails as expired', async () => {
+    const email = 'otp-expired@example.test';
+    await register(email, nextIp());
+    const code = codeFromMail((await mailAll(email, 'verification code'))[0]);
+    await ageVerificationRowExpired(email);
+    const response = await call('email-otp/verify-email', { email, otp: code }, nextIp());
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).code, 'OTP_EXPIRED');
+  });
+
+  it('S5-39(3): verifying the same code twice fails the second time', async () => {
+    const email = 'otp-reuse@example.test';
+    await register(email, nextIp());
+    const code = codeFromMail((await mailAll(email, 'verification code'))[0]);
+    const first = await call('email-otp/verify-email', { email, otp: code }, nextIp());
+    assert.equal(first.status, 200);
+    const second = await call('email-otp/verify-email', { email, otp: code }, nextIp());
+    assert.equal(second.status, 400);
+    assert.equal((await second.json()).code, 'INVALID_OTP');
+  });
+
+  it('S5-14: duplicate sign-up sets no signature cookie (and creates no second account)', async () => {
+    const email = 'otp-duplicate@example.test';
+    const { response: first } = await register(email, nextIp());
+    assert.ok(hasCookie(first, PENDING_VERIFICATION_SIGNATURE_COOKIE), 'first sign-up sets the signature cookie');
+    const dup = await call('sign-up/email', { name: 'QA Creator', email, password: 'QA-Other-Password-123456', callbackURL: origin + '/sign-in' }, nextIp());
+    assert.equal(dup.status, 200, 'duplicate sign-up stays a generic success (no "already exists" error)');
+    assert.ok(hasCookie(dup, PENDING_VERIFICATION_COOKIE), 'duplicate sign-up still sets the email cookie');
+    assert.ok(!hasCookie(dup, PENDING_VERIFICATION_SIGNATURE_COOKIE), 'duplicate sign-up must NOT set the signature cookie');
+    const rows = await db.selectFrom('user').select('id').where('email', '=', email).execute();
+    assert.equal(rows.length, 1, 'no second user row is created');
+    assert.equal((await mailAll(email, 'verification code')).length, 1, 'no second code is sent');
+  });
+
+  it('S5-15: unverified sign-in sets the signature cookie, so delivery is readable', async () => {
+    const email = 'otp-signin-sig@example.test';
+    await register(email, nextIp());
+    const signin = await call('sign-in/email', { email, password }, nextIp());
+    assert.equal(signin.status, 403);
+    assert.equal((await signin.json()).code, 'EMAIL_NOT_VERIFIED');
+    assert.ok(hasCookie(signin, PENDING_VERIFICATION_COOKIE), 'sign-in sets the pending email cookie');
+    assert.ok(hasCookie(signin, PENDING_VERIFICATION_SIGNATURE_COOKIE), 'sign-in sets the signature cookie (S5-15)');
+    const cookies = setCookies(signin).map((value) => value.split(';')[0]).join('; ');
+    const statusResponse = handlePendingVerificationStatus(
+      new Request(origin + '/api/membership/pending-verification', { headers: { cookie: cookies } }),
+      { secret: config.secret },
+    );
+    assert.deepEqual(await statusResponse.json(), { email, emailMasked: maskEmail(email), delivery: 'sent' });
+  });
+
+  it('S5-16: after 10 resends in an hour the 11th is suppressed with generic success', async () => {
+    const email = 'otp-resend-budget@example.test';
+    await register(email, nextIp());
+    assert.equal((await mailAll(email, 'verification code')).length, 1);
+    for (let i = 1; i <= 10; i++) {
+      await ageVerificationRow(email);
+      const resend = await call('email-otp/send-verification-otp', { email, type: 'email-verification' }, nextIp());
+      assert.equal(resend.status, 200);
+      assert.deepEqual(await resend.json(), { success: true });
+      assert.equal((await mailAll(email, 'verification code')).length, 1 + i, `resend ${i} sends a code`);
+    }
+    await ageVerificationRow(email);
+    const blocked = await call('email-otp/send-verification-otp', { email, type: 'email-verification' }, nextIp());
+    assert.equal(blocked.status, 200);
+    assert.deepEqual(await blocked.json(), { success: true }, 'throttled resend answers the same generic success');
+    assert.equal((await mailAll(email, 'verification code')).length, 11, 'no 11th code is sent inside the budget');
+  });
+
+  it('S5-09: password-reset mail has a 60s per-email cooldown with generic responses', async () => {
+    const email = 'otp-reset-cooldown@example.test';
+    await register(email, nextIp());
+    const resetMailCount = async () => (await mailAll(email, 'Reset your AENural password')).length;
+    const first = await call('request-password-reset', { email, redirectTo: origin + '/reset-password' }, nextIp());
+    assert.equal(first.status, 200);
+    const firstBody = await first.json();
+    assert.equal(await resetMailCount(), 1, 'first reset request sends one reset mail');
+    const second = await call('request-password-reset', { email, redirectTo: origin + '/reset-password' }, nextIp());
+    assert.equal(second.status, 200);
+    assert.deepEqual(await second.json(), firstBody, 'cooled-down reset answers identically');
+    assert.equal(await resetMailCount(), 1, 'no second reset mail inside the 60s cooldown');
+  });
+
+  it('S5-34: guest prune deletes only old, unused guest rows', async () => {
+    const oldMs = Date.now() - 100 * 24 * 60 * 60 * 1000;
+    const oldCreatedAt = dbTimestamp(oldMs);
+    const nowCreatedAt = dbTimestamp();
+    const insertGuest = async (id, createdAt) => {
+      await db.insertInto('user').values({ id, email: `${id}@guest.invalid`, name: 'Guest', emailVerified: 0, createdAt, updatedAt: createdAt }).execute();
+    };
+    const oldUnused = 'prune-old-unused-1';
+    const oldUsed = 'prune-old-used-1';
+    const recent = 'prune-recent-1';
+    await insertGuest(oldUnused, oldCreatedAt);
+    await insertGuest(oldUsed, oldCreatedAt);
+    await insertGuest(recent, nowCreatedAt);
+    await db.insertInto('aenural_daily_usage').values({ id: `${oldUsed}:2026-01-01`, owner_id: oldUsed, day: '2026-01-01', used: 1 }).execute();
+    const oldMemberId = randomUUID();
+    await db.insertInto('user').values({ id: oldMemberId, email: 'prune-old-member@example.test', name: 'Member', emailVerified: 1, createdAt: oldCreatedAt, updatedAt: oldCreatedAt }).execute();
+    const deleted = await pruneStaleGuests(db, { olderThanDays: 90 });
+    assert.equal(deleted, 1, 'exactly the old unused guest row is pruned');
+    const remaining = async (id) => db.selectFrom('user').select('id').where('id', '=', id).executeTakeFirst();
+    assert.equal(await remaining(oldUnused), undefined);
+    assert.ok(await remaining(oldUsed), 'old guest WITH quota history is kept');
+    assert.ok(await remaining(recent), 'recent guest is kept');
+    assert.ok(await remaining(oldMemberId), 'old non-guest user is kept');
+  });
+
+  it('S5-33: project() never echoes unvalidated stored payload keys', async () => {
+    const email = 'otp-project-read@example.test';
+    const { body } = await register(email, nextIp());
+    const ownerId = body.user.id;
+    const service = createMemberService(db, { local: true });
+    const projectId = randomUUID();
+    const tampered = {
+      schemaVersion: 1, title: 'My project',
+      source: { filename: 'video.mp4', durationSeconds: 10, width: 640, height: 360 },
+      captions: { filename: 'c.srt', format: 'srt', cues: [{ id: '1', text: 'hi', start: 0, end: 1000 }] },
+      style: { preset: 'Clean' }, alignment: [],
+      admin: true, secretKey: 'do-not-echo', nested: { evil: 1 },
+    };
+    await db.insertInto('aenural_projects').values({
+      id: projectId, owner_id: ownerId, title: 'My project',
+      payload: JSON.stringify(tampered), revision: 1,
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    }).execute();
+    const got = await service.project(ownerId, projectId);
+    assert.equal(got.admin, undefined);
+    assert.equal(got.secretKey, undefined);
+    assert.equal(got.nested, undefined);
+    assert.equal(got.title, 'My project');
+    assert.equal(got.source.filename, 'video.mp4');
+    assert.equal(got.captions.cues[0].text, 'hi');
   });
 });
 

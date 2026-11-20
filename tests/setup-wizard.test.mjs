@@ -322,11 +322,32 @@ test('assertStateHasNoSecrets: refuses secret-looking keys at any depth', () => 
   assert.throws(() => assertStateHasNoSecrets({ config: { dbPassword: 'x' } }), /Refusing to persist a secret/);
   assert.throws(() => assertStateHasNoSecrets({ results: [{ token: 'abc' }] }), /Refusing to persist a secret/);
   assert.throws(() => assertStateHasNoSecrets({ a: { smtp_password: 'x' } }), /Refusing to persist a secret/);
-  assert.throws(() => assertStateHasNoSecrets({ a: { otp: '[credential:5e954e4e-874b-49f3-b43a-3955fa3cf4de]' } }), /Refusing to persist a secret/);
+  assert.throws(() => assertStateHasNoSecrets({ a: { otp: '123456' } }), /Refusing to persist a secret/);
   assert.doesNotThrow(() => assertStateHasNoSecrets(createState()));
   assert.doesNotThrow(() => assertStateHasNoSecrets({ config: { dbHost: 'srv2224.hstgr.io', dbUser: 'aenural_devuse' } }));
   // Report item ids contain "otp" mid-name but hold no secret — must not trip the guard.
   assert.doesNotThrow(() => assertStateHasNoSecrets({ results: { 'stage-i-report': { 'otp-signup': { status: 'NOT RUN' }, 'otp-resend': { status: 'PASS' } } } }));
+});
+
+test('assertStateHasNoSecrets (S5-35): also scans string values against the in-memory secret list', () => {
+  // A secret stored under an innocuous key is caught when the caller passes the run secrets.
+  assert.throws(() => assertStateHasNoSecrets({ config: { note: 'backup Hunter2Example!' } }, '$', ['Hunter2Example']), /contains a known secret/);
+  assert.throws(() => assertStateHasNoSecrets({ results: [{ detail: 'token was abcdefgh1234' }] }, '$', ['abcdefgh1234']), /contains a known secret/);
+  // Without the list, only the key-name check applies (backwards compatible).
+  assert.doesNotThrow(() => assertStateHasNoSecrets({ config: { note: 'backup Hunter2Example!' } }));
+  // Short secrets (< 8 chars) are not value-scanned: a 4-char fragment could
+  // appear inside a legitimate hostname, and the key-name check is the guard there.
+  assert.doesNotThrow(() => assertStateHasNoSecrets({ config: { dbHost: 'mail.example.com' } }, '$', ['mail']));
+  // Ordinary values never trip the scan, and the masked test recipient is fine.
+  assert.doesNotThrow(() => assertStateHasNoSecrets({ config: { dbHost: 'srv2224.hstgr.io', testRecipientMasked: 'fa***@example.com' } }, '$', ['correct-horse-battery-staple']));
+});
+
+test('wizard state (S5-35): the full test-recipient email is never a state field', () => {
+  const state = createState();
+  assert.equal('testRecipient' in state.config, false);
+  // Only the masked form belongs in state; the full address lives in memory only.
+  state.config.testRecipientMasked = 'fa***@example.com';
+  assert.doesNotThrow(() => assertStateHasNoSecrets(state));
 });
 
 // --- readiness report ----------------------------------------------------------

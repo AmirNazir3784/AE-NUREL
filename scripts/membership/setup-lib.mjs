@@ -85,7 +85,7 @@ export const ENV_SPEC = [
   { key: 'SMTP_PASSWORD', label: 'SMTP password', secret: true, note: 'Mailbox password from hPanel. Typed hidden, never shown.' },
   { key: 'MAIL_FROM', label: 'Mail From address', note: 'Must match the SMTP mailbox or an address authorised for it.' },
   { key: 'AENURAL_EMAIL_TRANSPORT', label: 'Email transport override (optional)', note: 'Leave BLANK for real SMTP (default). local-outbox is local-dev only and is never set by this wizard.' },
-  { key: 'AUTH_TRUSTED_IP_HEADER', label: 'Trusted proxy IP header (optional)', note: 'UNCONFIRMED with Hostinger — do not guess. Leave blank until Hostinger support confirms the value.' },
+  { key: 'AUTH_TRUSTED_IP_HEADER', label: 'Trusted proxy IP header', note: 'Local SQLite dev: leave blank. Remote-MySQL dev (AENURAL_MEMBERSHIP_DATABASE=mysql): REQUIRED at startup — set x-real-ip. Still UNCONFIRMED with Hostinger; confirm before production, and never substitute another header.' },
 ];
 
 // SMTP presets offered in Stage B. Titan's port/secure pair is the standard
@@ -554,9 +554,17 @@ export function allStagesPassed(state) {
 // Walk the state object and throw if any key looks like it could hold a
 // secret, or any string value is labelled as one. The state file is
 // git-ignored, but a secret must never be in it in the first place.
-export function assertStateHasNoSecrets(value, path = '$') {
+// Step 5 (S5-35): string VALUES are also scanned against the in-memory
+// secret list (`secrets`, same list redactText() uses), so a secret stored
+// under an innocuous key is caught too. Only secrets of 8+ characters
+// are value-scanned: shorter strings risk false positives against
+// legitimate values (a 4-character password fragment could appear inside
+// a hostname), and the key-name check above remains the primary guard.
+// Callers that hold secrets (the wizard's runSecrets) must pass them;
+// without the list, only the key-name check applies.
+export function assertStateHasNoSecrets(value, path = '$', secrets = []) {
   if (Array.isArray(value)) {
-    value.forEach((v, i) => assertStateHasNoSecrets(v, `${path}[${i}]`));
+    value.forEach((v, i) => assertStateHasNoSecrets(v, `${path}[${i}]`, secrets));
     return;
   }
   if (value && typeof value === 'object') {
@@ -564,9 +572,16 @@ export function assertStateHasNoSecrets(value, path = '$') {
       if (keyLooksSecret(key)) {
         throw new Error(`Refusing to persist a secret in wizard state: key "${key}" at ${path}.`);
       }
-      assertStateHasNoSecrets(v, `${path}.${key}`);
+      assertStateHasNoSecrets(v, `${path}.${key}`, secrets);
     }
     return;
+  }
+  if (typeof value === 'string') {
+    for (const secret of secrets || []) {
+      if (typeof secret === 'string' && secret.length >= 8 && value.includes(secret)) {
+        throw new Error(`Refusing to persist a secret in wizard state: value at ${path} contains a known secret.`);
+      }
+    }
   }
 }
 

@@ -8,9 +8,11 @@
 //     password. The code itself lives only in the user's inbox and, in
 //     hashed form, in the `verification` table.
 //   * httpOnly (JavaScript cannot read it), SameSite=Lax, explicit
-//     Path=/, Secure outside local mode, Max-Age 600 seconds (10 min —
-//     twice the 5-minute code lifetime, so a code that is still valid
-//     always has its cookie, and a stale cookie never lingers).
+//     Path=/, Secure when the configured origin is https: (plain HTTP
+//     in local development only), __Host- prefix outside local mode,
+//     Max-Age 600 seconds (10 min — twice the 5-minute code lifetime,
+//     so a code that is still valid always has its cookie, and a stale
+//     cookie never lingers).
 //   * Path is "/" rather than "/verify-email" on purpose: the cookie
 //     must be sent with the same-origin API calls that need it
 //     (GET /api/membership/pending-verification and the OTP resend),
@@ -35,7 +37,7 @@
 //     transport down at the generic level) so it cannot be used to
 //     enumerate accounts.
 
-import { maskEmail } from './email-otp.mjs';
+import { maskEmail, isOtpResendBudgetExhausted } from './email-otp.mjs';
 import { getOtpDeliveryStatus } from './otp-delivery.mjs';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
@@ -44,6 +46,40 @@ export const PENDING_VERIFICATION_SIGNATURE_COOKIE = 'aenural_pending_verificati
 export const PENDING_VERIFICATION_MAX_AGE_SECONDS = 600;
 export const PENDING_VERIFICATION_RECOVERY_MESSAGE =
   'If an unverified AENural account exists for that email, a new verification code was sent.';
+
+// --- Anonymous-route rate limiting (S5-05, S5-30) ---------------------------
+// The custom /api/membership/* routes sit outside Better Auth's rate
+// limiter, so the pending-verification GET/POST branches get their own
+// bound here: a bounded in-memory per-IP throttle (generous limits — the
+// per-email OTP budget below is the real bound for sends). It is keyed
+// on the client IP only when the route could read one from a header;
+// when no IP value is present the throttle is skipped rather than
+// collapsing every visitor into one shared bucket. Same single-process
+// constraint as the OTP delivery tracker. `service.limitOperation()`
+// was NOT reused: its `aenural_operation_limits.owner_id` column has a
+// MySQL foreign key to `user(id)`, so an anonymous IP/email-hash key
+// would violate it (see otp-REPORT.md).
+const ROUTE_LIMIT_MAX_ENTRIES = 5000;
+const routeLimits = new Map(); // key -> { windowStartMs, count }
+export function checkAnonymousRouteLimit(key, { max, windowMs = 60_000 } = {}) {
+  if (typeof key !== 'string' || !key || !Number.isFinite(max) || max <= 0) return true;
+  const nowMs = Date.now();
+  const windowStartMs = Math.floor(nowMs / windowMs) * windowMs;
+  let entry = routeLimits.get(key);
+  if (!entry || entry.windowStartMs !== windowStartMs) {
+    entry = { windowStartMs, count: 0 };
+    routeLimits.set(key, entry);
+    if (routeLimits.size > ROUTE_LIMIT_MAX_ENTRIES) {
+      const oldest = routeLimits.keys().next().value;
+      routeLimits.delete(oldest);
+    }
+  }
+  entry.count += 1;
+  return entry.count <= max;
+}
+export function resetAnonymousRouteLimits() {
+  routeLimits.clear();
+}
 
 export function isValidPendingEmail(email) {
   return (
@@ -54,26 +90,55 @@ export function isValidPendingEmail(email) {
   );
 }
 
+// Whether pending-verification cookies get the Secure flag (and the
+// __Host- prefix). Derived from the configured origin's protocol
+// (S5-32): https: origins get Secure, plain-http origins (local
+// development on http://localhost:3000) do not. Falls back to
+// !config.local only when no origin is configured (offline callers).
+export function secureCookiesForConfig(config) {
+  if (typeof config?.origin === 'string' && config.origin) return config.origin.startsWith('https:');
+  return config ? !config.local : false;
+}
+
 function cookieAttributes({ secure = false } = {}) {
-  // Secure mirrors Better Auth's useSecureCookies for this deployment:
-  // on in production (HTTPS), off in local development (plain HTTP).
+  // Secure mirrors the configured origin's protocol (S5-32): on when
+  // the origin is https:, off for plain-http local development
+  // (http://localhost:3000) — never keyed on config.local alone, so a
+  // non-local deployment served over plain HTTP does not get Secure
+  // cookies it cannot use, and an https: origin always does.
   return `Path=/; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+}
+
+// Cookie names (S5-29): in non-local mode (secure cookies) the
+// __Host- prefix applies — it binds the cookie to the host (no Domain
+// attribute, Path=/, Secure required), matching the guest cookie in
+// guest.mjs. Plain names are kept only in local mode, where Secure is
+// off and __Host- would be rejected by the browser. Readers accept
+// both names so a cookie set before a deploy still reads.
+function pendingVerificationCookieName({ secure = false } = {}) {
+  return secure ? `__Host-${PENDING_VERIFICATION_COOKIE}` : PENDING_VERIFICATION_COOKIE;
+}
+function pendingVerificationSignatureCookieName({ secure = false } = {}) {
+  return secure ? `__Host-${PENDING_VERIFICATION_SIGNATURE_COOKIE}` : PENDING_VERIFICATION_SIGNATURE_COOKIE;
 }
 
 // Set-Cookie value that stores ONLY the email address.
 export function pendingVerificationCookieHeader(email, { secure = false } = {}) {
   if (!isValidPendingEmail(email)) throw new Error('A valid email is required for the pending-verification cookie.');
   return (
-    `${PENDING_VERIFICATION_COOKIE}=${encodeURIComponent(email)}; ` +
+    `${pendingVerificationCookieName({ secure })}=${encodeURIComponent(email)}; ` +
     `Max-Age=${PENDING_VERIFICATION_MAX_AGE_SECONDS}; ${cookieAttributes({ secure })}`
   );
 }
 
 // Set-Cookie value that removes the cookie (sent after successful
 // verification; the 10-minute Max-Age is the backstop if it is missed).
+// Clears the name that matches the secure flag; a stale cookie under the
+// other name expires on its own 10-minute Max-Age and is never read in
+// preference to a current one (readers check __Host- first).
 export function clearPendingVerificationCookieHeader({ secure = false } = {}) {
   return (
-    `${PENDING_VERIFICATION_COOKIE}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
+    `${pendingVerificationCookieName({ secure })}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
     cookieAttributes({ secure })
   );
 }
@@ -106,14 +171,14 @@ export function pendingVerificationSignatureCookieHeader(email, secret, { secure
   if (!isValidPendingEmail(email)) throw new Error('A valid email is required for the pending-verification signature cookie.');
   if (typeof secret !== 'string' || !secret) throw new Error('A signing secret is required for the pending-verification signature cookie.');
   return (
-    `${PENDING_VERIFICATION_SIGNATURE_COOKIE}=${pendingVerificationSignature(email, secret)}; ` +
+    `${pendingVerificationSignatureCookieName({ secure })}=${pendingVerificationSignature(email, secret)}; ` +
     `Max-Age=${PENDING_VERIFICATION_MAX_AGE_SECONDS}; ${cookieAttributes({ secure })}`
   );
 }
 
 export function clearPendingVerificationSignatureCookieHeader({ secure = false } = {}) {
   return (
-    `${PENDING_VERIFICATION_SIGNATURE_COOKIE}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
+    `${pendingVerificationSignatureCookieName({ secure })}=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; ` +
     cookieAttributes({ secure })
   );
 }
@@ -132,10 +197,17 @@ function readCookieValue(cookieHeader, name) {
   return null;
 }
 
+// Readers accept both the __Host- name and the plain name (__Host-
+// first): a cookie set before a deploy, or in local mode, still reads.
+function readCookieValueEitherName(cookieHeader, plainName) {
+  return readCookieValue(cookieHeader, `__Host-${plainName}`)
+    ?? readCookieValue(cookieHeader, plainName);
+}
+
 function hasValidPendingVerificationSignature(cookieHeader, secret) {
   if (typeof secret !== 'string' || !secret) return false;
   const email = readPendingVerificationEmail(cookieHeader);
-  const signature = readCookieValue(cookieHeader, PENDING_VERIFICATION_SIGNATURE_COOKIE);
+  const signature = readCookieValueEitherName(cookieHeader, PENDING_VERIFICATION_SIGNATURE_COOKIE);
   if (!email || !signature) return false;
   const expected = pendingVerificationSignature(email, secret);
   try {
@@ -146,7 +218,7 @@ function hasValidPendingVerificationSignature(cookieHeader, secret) {
 }
 
 export function readPendingVerificationEmail(cookieHeader) {
-  const value = readCookieValue(cookieHeader, PENDING_VERIFICATION_COOKIE);
+  const value = readCookieValueEitherName(cookieHeader, PENDING_VERIFICATION_COOKIE);
   if (value === null) return null;
   const email = value.trim().toLowerCase();
   return isValidPendingEmail(email) ? email : null;
@@ -184,7 +256,15 @@ export function pendingVerificationStatus(cookieHeader, { secret } = {}) {
 // the address in the caller's own pending cookie.
 export function handlePendingVerificationStatus(request, { secret } = {}) {
   const status = pendingVerificationStatus(request?.headers?.get('cookie') || '', { secret });
-  return Response.json(status, { status: 200 });
+  // S5-28: the response carries the caller's own email + delivery
+  // status, so it must never sit in a shared cache and it varies by
+  // cookie — same headers as the route's json() wrapper for every
+  // other branch. (force-dynamic already prevents Next.js caching;
+  // this is the defence-in-depth half.)
+  return Response.json(status, {
+    status: 200,
+    headers: { 'Cache-Control': 'no-store', 'Vary': 'Cookie' },
+  });
 }
 
 // POST /api/membership/pending-verification/resend — body { email }.
@@ -203,7 +283,10 @@ export async function handlePendingVerificationRecovery(
   request,
   { auth, db, config, checkEmailTransportHealth } = {},
 ) {
-  const genericHeaders = new Headers();
+  const genericHeaders = new Headers({
+    'Cache-Control': 'no-store',
+    'Vary': 'Cookie',
+  });
   const generic = (status = 200, message = PENDING_VERIFICATION_RECOVERY_MESSAGE) =>
     Response.json({ success: true, message }, { status, headers: genericHeaders });
 
@@ -228,10 +311,22 @@ export async function handlePendingVerificationRecovery(
   // Deliberately the EMAIL cookie only — never the signature cookie
   // (see the oracle guard above): a recovery-set signature would let
   // anyone read the delivery status for an arbitrary address.
+  // Secure follows the configured origin's protocol (S5-32), not
+  // config.local alone — see secureCookiesForConfig below.
   genericHeaders.set(
     'Set-Cookie',
-    pendingVerificationCookieHeader(submitted, { secure: config ? !config.local : false }),
+    pendingVerificationCookieHeader(submitted, { secure: secureCookiesForConfig(config) }),
   );
+
+  // Per-email resend budget (S5-16): enforced here, before any account
+  // lookup, so an exhausted budget answers the same generic success
+  // without sending — it cannot enumerate accounts. The plugin
+  // before-hook enforces the same budget for browser resends; this
+  // layer covers the recovery route even if the internal call ever
+  // stopped running the hook.
+  if (isOtpResendBudgetExhausted(submitted)) {
+    return generic();
+  }
 
   if (typeof checkEmailTransportHealth === 'function' && config) {
     let healthy = true;
@@ -256,11 +351,24 @@ export async function handlePendingVerificationRecovery(
       .executeTakeFirst();
     const verified = user?.emailVerified === true || user?.emailVerified === 1;
     if (user && !verified) {
-      // Goes through the real plugin endpoint (server-side call), so the
-      // per-email 60s resend cooldown and the per-IP rate limit apply
-      // exactly as they do to a browser resend. The plugin itself
-      // returns success for unknown addresses; the existence check
-      // above is what stops codes going to already-verified accounts.
+      // Goes through the real plugin endpoint (server-side call).
+      // What is PROVEN about that call (S5-05, integration test in
+      // tests/email-otp.test.mjs — "resend route twice in a row"):
+      // the per-email 60s resend cooldown in the before-hook DOES run
+      // for server-side auth.api.sendVerificationOTP() calls — a second
+      // immediate call sends nothing — and the same before-hook records
+      // the send against the per-email resend budget (S5-16), so the
+      // budget is enforced here without this handler recording it a
+      // second time. What is NOT claimed: the per-IP rate limit.
+      // Better Auth documents that rate limits apply only to
+      // client-initiated requests, and a server-side call carries no
+      // client IP, so no per-IP protection is inherited here. This
+      // route is bounded instead by the per-email resend budget
+      // (checked above and in the before-hook) and the per-IP throttle
+      // in src/app/api/membership/[...path]/route.ts.
+      // The plugin itself returns success for unknown addresses; the
+      // existence check above is what stops codes going to
+      // already-verified accounts.
       await auth.api.sendVerificationOTP({
         body: { email: submitted, type: 'email-verification' },
       });

@@ -64,8 +64,15 @@ async function otpRequest(path: string, body: Record<string, unknown>): Promise<
         ? "Too many attempts. Please wait a minute and try again."
         : result.code === "TOO_MANY_ATTEMPTS"
           ? "Too many incorrect attempts. Request a new code."
-          : result.code === "OTP_EXPIRED" || result.code === "EXPIRED_OTP"
-            ? "This code has expired. Request a new code."
+          // S5-26: expired and invalid codes share ONE generic message.
+          // Better Auth distinguishes them (OTP_EXPIRED means a code
+          // was issued for this address and expired; INVALID_OTP means
+          // no live code matched), and surfacing the distinction would
+          // let anyone probe whether an unverified sign-up ever
+          // happened for an address. The raw code still differs in
+          // the API response; the client-visible message does not.
+          : result.code === "OTP_EXPIRED" || result.code === "EXPIRED_OTP" || result.code === "INVALID_OTP"
+            ? "That code didn't match or has expired. Check the code and try again."
             : result.message || "This request could not be completed.",
       response.status,
       result.code,

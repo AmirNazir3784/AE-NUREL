@@ -3,6 +3,7 @@
 // This module is deliberately dependency-free (no better-auth, nodemailer
 // or kysely import) so every export can be unit-tested with the plain
 // Node test runner and no node_modules installed.
+import { createHash } from 'node:crypto';
 //
 // Verified against Better Auth 1.7.14 (the version pinned in
 // package.json), by reading the published package source and by running
@@ -41,6 +42,142 @@ export const OTP_EXPIRES_IN_SECONDS = 300; // 5 minutes
 export const OTP_MAX_ATTEMPTS = 5;
 export const OTP_RESEND_COOLDOWN_SECONDS = 60;
 export const OTP_RESEND_COOLDOWN_MS = OTP_RESEND_COOLDOWN_SECONDS * 1000;
+
+// --- Per-email abuse budgets (S5-16, S5-09) ---------------------------------
+// A resend with resendStrategy "rotate" deletes the previous verification
+// row and stores a fresh one, so each resend used to grant a fresh
+// 5-attempt budget: unlimited resends meant unlimited fresh 5-guess
+// batches (5 guesses/min, 300/hour, 7,200/day per address) and unbounded
+// inbox flooding at 1 mail/minute. These budgets bound that server-side,
+// keyed by SHA-256 of the lower-cased address (never the address itself):
+//   * OTP resends: max 10/hour and 20/day per address. Hitting either cap
+//     starts a hard 1-hour cooling-off period during which every resend
+//     answers the same generic success without sending.
+//   * Wrong guesses: max 15/hour per address, counted across code
+//     rotations (the per-code counter in the verification row does not
+//     survive rotation; this one does). Past the cap, verify answers
+//     TOO_MANY_ATTEMPTS/429 until the hour window rolls over.
+//   * Password-reset mail: 60s per-email cooldown, mirroring the OTP
+//     cooldown (S5-09). The per-IP customRules limit (3/min) alone does
+//     not bound mail to one victim address.
+// All three are in-memory, per process — the same single-process
+// constraint as the OTP delivery tracker (otp-delivery.mjs) and the
+// accepted deployment shape (single-process Hostinger hosting). A restart
+// resets the counters to zero, which fails OPEN for at most one budget
+// window after a restart; the per-IP rate limits and the 60s cooldown
+// (which reads the durable verification row) still apply. Counters are
+// never returned to clients and never logged. There is exactly ONE
+// recorder: the plugin before-hook in auth.mjs (it runs for browser
+// resends AND for the recovery route's server-side auth.api call —
+// proven by test). The recovery handler only CHECKS the budget, so a
+// recovery send is never counted twice.
+export const OTP_RESEND_MAX_PER_HOUR = 10;
+export const OTP_RESEND_MAX_PER_DAY = 20;
+export const OTP_RESEND_COOL_OFF_MS = 60 * 60 * 1000; // 1 hour
+export const OTP_WRONG_GUESS_MAX_PER_HOUR = 15;
+export const OTP_WRONG_GUESS_WINDOW_MS = 60 * 60 * 1000;
+export const PASSWORD_RESET_COOLDOWN_SECONDS = 60;
+export const PASSWORD_RESET_COOLDOWN_MS = PASSWORD_RESET_COOLDOWN_SECONDS * 1000;
+const BUDGET_MAX_ENTRIES = 5000;
+
+export function emailBudgetKey(email) {
+  return createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
+}
+
+function pruneBudgetMap(map) {
+  if (map.size <= BUDGET_MAX_ENTRIES) return;
+  const overflow = map.size - BUDGET_MAX_ENTRIES;
+  let removed = 0;
+  for (const key of map.keys()) {
+    map.delete(key);
+    if (++removed >= overflow) break;
+  }
+}
+
+const resendBudgets = new Map(); // key -> { hourStart, hourCount, dayStart, dayCount, blockedUntilMs }
+const guessBudgets = new Map(); // key -> { windowStart, count }
+const resetCooldowns = new Map(); // key -> lastAttemptMs
+
+// Test/support hook: clear every in-memory budget (fresh auth instances in
+// tests share this module, so suites must reset between groups).
+export function resetOtpBudgets() {
+  resendBudgets.clear();
+  guessBudgets.clear();
+  resetCooldowns.clear();
+}
+
+function utcDayStartMs(nowMs) {
+  const d = new Date(nowMs);
+  d.setUTCHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+export function isOtpResendBudgetExhausted(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  const entry = resendBudgets.get(emailBudgetKey(email));
+  if (!entry) return false;
+  if (entry.blockedUntilMs && nowMs < entry.blockedUntilMs) return true;
+  const hourStart = Math.floor(nowMs / OTP_WRONG_GUESS_WINDOW_MS) * OTP_WRONG_GUESS_WINDOW_MS;
+  if (entry.hourStart === hourStart && entry.hourCount >= OTP_RESEND_MAX_PER_HOUR) return true;
+  if (entry.dayStart === utcDayStartMs(nowMs) && entry.dayCount >= OTP_RESEND_MAX_PER_DAY) return true;
+  return false;
+}
+
+export function recordOtpResend(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  const key = emailBudgetKey(email);
+  let entry = resendBudgets.get(key);
+  if (!entry) {
+    entry = { hourStart: 0, hourCount: 0, dayStart: 0, dayCount: 0, blockedUntilMs: 0 };
+    resendBudgets.set(key, entry);
+    pruneBudgetMap(resendBudgets);
+  }
+  const hourStart = Math.floor(nowMs / OTP_WRONG_GUESS_WINDOW_MS) * OTP_WRONG_GUESS_WINDOW_MS;
+  const dayStart = utcDayStartMs(nowMs);
+  if (entry.hourStart !== hourStart) { entry.hourStart = hourStart; entry.hourCount = 0; }
+  if (entry.dayStart !== dayStart) { entry.dayStart = dayStart; entry.dayCount = 0; }
+  entry.hourCount += 1;
+  entry.dayCount += 1;
+  if (entry.hourCount >= OTP_RESEND_MAX_PER_HOUR || entry.dayCount >= OTP_RESEND_MAX_PER_DAY) {
+    entry.blockedUntilMs = nowMs + OTP_RESEND_COOL_OFF_MS;
+  }
+  return true;
+}
+
+export function isOtpGuessBudgetExhausted(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  const entry = guessBudgets.get(emailBudgetKey(email));
+  if (!entry) return false;
+  const windowStart = Math.floor(nowMs / OTP_WRONG_GUESS_WINDOW_MS) * OTP_WRONG_GUESS_WINDOW_MS;
+  return entry.windowStart === windowStart && entry.count >= OTP_WRONG_GUESS_MAX_PER_HOUR;
+}
+
+export function recordOtpWrongGuess(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  const key = emailBudgetKey(email);
+  const windowStart = Math.floor(nowMs / OTP_WRONG_GUESS_WINDOW_MS) * OTP_WRONG_GUESS_WINDOW_MS;
+  let entry = guessBudgets.get(key);
+  if (!entry || entry.windowStart !== windowStart) {
+    entry = { windowStart, count: 0 };
+    guessBudgets.set(key, entry);
+    pruneBudgetMap(guessBudgets);
+  }
+  entry.count += 1;
+  return true;
+}
+
+export function isPasswordResetCoolingDown(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  const lastMs = resetCooldowns.get(emailBudgetKey(email));
+  return typeof lastMs === 'number' && nowMs - lastMs < PASSWORD_RESET_COOLDOWN_MS;
+}
+
+export function recordPasswordResetAttempt(email, nowMs = Date.now()) {
+  if (typeof email !== 'string' || !email) return false;
+  resetCooldowns.set(emailBudgetKey(email), nowMs);
+  pruneBudgetMap(resetCooldowns);
+  return true;
+}
 
 export const SUPPORT_EMAIL = 'support@aenural.com';
 export const OTP_EMAIL_SUBJECT = 'Your AENural verification code';
@@ -108,16 +245,20 @@ export function buildOtpEmail({ email, otp }) {
 // True when a code for this email was created less than the resend
 // cooldown ago. `createdAt` is the verification row's createdAt as
 // stored by Better Auth (Date, ISO string or millisecond number).
-// A missing or unparseable timestamp means "no previous send on record",
-// so there is no cooldown to enforce.
+// A missing timestamp (null/undefined — no previous send on record)
+// means there is no cooldown to enforce. A timestamp that IS present
+// but unreadable (unparseable string, wrong type, non-finite number)
+// fails CLOSED: it is treated as cooling down, because a row exists
+// but its age cannot be proven — assuming "no cooldown" would let a
+// send through that the cooldown was meant to block (S5-25).
 export function isOtpResendCoolingDown(createdAt, nowMs = Date.now()) {
   if (createdAt === null || createdAt === undefined) return false;
   let createdMs;
   if (createdAt instanceof Date) createdMs = createdAt.getTime();
   else if (typeof createdAt === 'number') createdMs = createdAt;
   else if (typeof createdAt === 'string') createdMs = Date.parse(createdAt);
-  else return false;
-  if (!Number.isFinite(createdMs)) return false;
+  else return true; // present but of an unknown type: fail closed
+  if (!Number.isFinite(createdMs)) return true; // present but unparseable: fail closed
   return nowMs - createdMs < OTP_RESEND_COOLDOWN_MS;
 }
 

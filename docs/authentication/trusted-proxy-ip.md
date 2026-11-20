@@ -1,7 +1,7 @@
 # Trusted proxy IP header (`AUTH_TRUSTED_IP_HEADER`) — research note (Phase 3, 2026-11-18)
 
 > **Repo path (once committed):** `docs/authentication/trusted-proxy-ip.md`
-> **Status:** recommendation with two hPanel confirmations still to do. Do not treat the recommendation as verified until §4 is done.
+> **Status: UNCONFIRMED — do not treat the recommendation as verified until §4 is done and §9 is fully ticked.** Step 5 security review (2026-11-19, finding S5-01, High): the header VALUE is still unconfirmed with Hostinger. `x-real-ip` remains a researched recommendation only. Membership must not be enabled in production until §9 is complete (gate G4 stays PENDING; see `docs/authentication/production-handover.md` §A.3).
 
 ## 0. Recommendation
 
@@ -66,7 +66,7 @@ Live chat or ticket, verbatim:
 
 > "For a Node.js app on Hostinger Cloud Startup (domain aenural.com), which incoming HTTP header does your trusted proxy overwrite with the visitor's real IP address — `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`? My auth library (Better Auth) uses this header for rate limiting, so I need the exact header your proxy sets and that a visitor cannot spoof. Is Hostinger CDN enabled for this domain, and is there any other proxy in front of it?"
 
-Record the answer with date + ticket/chat reference. If Hostinger names a different header, use exactly that value and report it — `npm run release:check` accepts only `x-real-ip`, `x-forwarded-for`, `cf-connecting-ip`; anything else means stop and report, do not force one of the three.
+Record the answer with date + ticket/chat reference. If Hostinger names a different header, use exactly that value and report it — `npm run release:check` accepts only `x-real-ip` (Step 5 security review, S5-02); anything else means stop and report, do not force one of the three.
 
 ## 6. Rule for when to set the header
 
@@ -86,3 +86,17 @@ Record the answer with date + ticket/chat reference. If Hostinger names a differ
 - **Confirmed from Hostinger's own docs:** Node.js apps behind Hostinger CDN should read `X-Real-IP` (or last entry of `X-Forwarded-For`); `CF-Connecting-IP` is stripped and untrusted; the advice holds only for traffic through Hostinger CDN; direct-to-server requests can carry any header value.
 - **Confirmed from Better Auth's own docs:** `ipAddressHeaders` takes the first valid header; only list a header the proxy overwrites; multi-entry `X-Forwarded-For` without `trustedProxies` shares one rate-limit counter.
 - **Could NOT be confirmed from public sources:** whether Hostinger CDN is enabled for `aenural.com` on this account; whether any other proxy (Cloudflare etc.) sits in front; the exact proxy software/headers of the managed Cloud Startup Node.js app (Hostinger publishes no per-header statement for it); whether the production app is directly reachable at its origin IP. All four need hPanel/support ( §4–§5 ) or a live deploy check (§7).
+
+## 9. Pending-confirmation checklist (S5-01 — still open, 2026-11-19)
+
+**Status: PENDING — nothing below is done.** Membership must NOT be enabled in production until every item is ticked and the answer is recorded. Gate G4 (`docs/authentication/production-handover.md` §A.3) stays PENDING until then.
+
+| # | What is needed | Who must confirm it | Done? / date + ticket or chat reference |
+|---|---|---|---|
+| 1 | hPanel check (§4.1): Hostinger CDN is enabled for `aenural.com` | Faisal (in hPanel) | ☐ Date: ________ |
+| 2 | hPanel/DNS check (§4.2): no Cloudflare or other proxy sits in front of Hostinger CDN | Faisal (hPanel + DNS check) | ☐ Date: ________ |
+| 3 | Hostinger support answers the exact §5 question: which header its trusted proxy overwrites with the visitor's real IP (`x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`), whether CDN is enabled for this domain, and whether any other proxy is in front | Hostinger support, asked by Faisal (live chat or ticket) | ☐ Date: ________ / Ticket or chat ref: ________ |
+| 4 | The confirmed header value is recorded here (§4/§5) and in the production checklist sign-off, with the date + ticket/chat reference from item 3 | Faisal | ☐ Date: ________ |
+| 5 | Live check after deploy (§7): sign in from a known IP and confirm `session.ipAddress` shows the real IP, not a CDN/proxy address | Faisal (after deploy) | ☐ Date: ________ |
+
+If Hostinger names a header other than `x-real-ip`, do not just change the value: update the shared allowlist in `server/membership/config.mjs` (`TRUSTED_IP_HEADERS`, also used by `scripts/membership/release-check.mjs`) to exactly that value at the same time, and re-run the trusted-proxy tests. If Hostinger names `x-forwarded-for`, `trustedProxies` must also be added from the exact proxy IPs/CIDRs Hostinger provides (see S5-08) — never just swap the variable.

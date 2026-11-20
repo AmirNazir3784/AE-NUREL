@@ -178,7 +178,7 @@ And proven by Worker C: mysql2 ignores `ssl.servername` unless
 | Fix | File (repo-relative) | What it does | How to apply + verify |
 |---|---|---|---|
 | F-1 | `server/membership/owner-activation.mjs` | Malformed stored activation hash now returns 403 instead of `RangeError` 500. | Copy the file over the branch copy. `node --check server/membership/owner-activation.mjs`. |
-| F-2 | `server/membership/config.mjs` | `AUTH_TRUSTED_IP_HEADER` is now required in non-local owner-only mode too (previously only in MySQL mode). **Consequence:** even a deploy with membership disabled now needs the header set in production, or owner-only auth refuses to start. | Copy the file over. `node --check server/membership/config.mjs`, then `node --test tests/mysql-tls-config.test.mjs` (expect 19 pass). |
+| F-2 | `server/membership/config.mjs` | `AUTH_TRUSTED_IP_HEADER` is now required in non-local owner-only mode too (previously only in MySQL mode). **Consequence (corrected, Step 5 S5-21):** the header is required in explicit owner-test mode (`AENURAL_OWNER_TEST_MODE=1`) and in enabled mode; a fully disabled deploy does not start auth at all and needs no header. | Copy the file over. `node --check server/membership/config.mjs`, then `node --test tests/mysql-tls-config.test.mjs` (expect 19 pass). |
 | F-3 | `scripts/membership/release-check.mjs` | Fails when `AENURAL_MEMBERSHIP_ENABLED=1` but the real `NODE_ENV !== 'production'` (previously masked — the app would have run SQLite instead of MySQL). | Copy the file over. `node --check scripts/membership/release-check.mjs`, then run `release:check` with the production env (expect exit 0) and once with `NODE_ENV` unset (expect exit 1 with the new message). |
 
 Apply the three files, commit them on `feature/hostinger-authentication` (same PR #21, no merge), and re-run the §A.2 checks. Do not edit the files by hand — use the staged copies as-is; any deviation must be re-verified.
@@ -236,10 +236,10 @@ Set these in hPanel → Node.js app → Environment variables. Copy names charac
 - [ ] `DB_HOST=127.0.0.1` (per §B.3), `DB_PORT=3306`, `DB_NAME` + `DB_USER` + `DB_PASSWORD` from §B.1–B.2.
 - [ ] `DB_SSL_CA_FILE` / `DB_TLS_ALLOW_PUBLIC_CA` — **leave unset** in production (loopback needs no TLS). Set only if a test on Hostinger proves otherwise — never blindly.
 - [ ] `SMTP_HOST`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER=support@aenural.com`, `SMTP_PASSWORD` (mailbox password), `MAIL_FROM=support@aenural.com` — see §B.6.
-- [ ] `AUTH_TRUSTED_IP_HEADER` — set only to the value confirmed in §B.8. **Required even when membership is disabled** (fix F-2): owner-only auth in production refuses to start without it.
+- [ ] `AUTH_TRUSTED_IP_HEADER` — set only to the value confirmed in §B.8. **Required in explicit owner-test mode (`AENURAL_OWNER_TEST_MODE=1`) and in enabled mode; a fully disabled deploy does not start auth at all and needs no header** (Step 5, S5-21 — corrects the old fix F-2 wording).
 - [ ] `AENURAL_MEMBERSHIP_ENABLED` — **leave unset / `0` for now.** It is flipped to `1` only in §E.5 (controlled activation), never during this session.
 - [ ] `AENURAL_MEMBERSHIP_DATABASE` — leave unset in production.
-- [ ] `NEXT_PUBLIC_AENURAL_SITE_PREVIEW=0` — preview defaults to ON unless this is `0`.
+- [ ] `NEXT_PUBLIC_AENURAL_SITE_PREVIEW=0` — preview is OFF unless explicitly set to `1` (opt-in only since Step 5, S5-19).
 - [ ] **Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`, any `AENURAL_*_QA` / hybrid switches, `AENURAL_EMAIL_TRANSPORT=local-outbox` (startup error in production — and must never be set there), dev database values, the dev secret.
 - [ ] Restart the Node.js app in hPanel after saving, then check the app logs for a startup error before testing anything in a browser.
 
@@ -264,7 +264,7 @@ Set these in hPanel → Node.js app → Environment variables. Copy names charac
 - [ ] If either check above fails or cannot be determined, ask Hostinger support — verbatim:
   > "For a Node.js app on Hostinger Cloud Startup (domain aenural.com), which incoming HTTP header does your trusted proxy overwrite with the visitor's real IP address — `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`? My auth library (Better Auth) uses this header for rate limiting, so I need the exact header your proxy sets and that a visitor cannot spoof. Is Hostinger CDN enabled for this domain, and is there any other proxy in front of it?"
 - [ ] Record the support answer with date + ticket/chat reference: ______________________
-- [ ] Set `AUTH_TRUSTED_IP_HEADER` to exactly the value Hostinger confirmed. Recommended value is `x-real-ip` (valid only while both checks above pass). If Hostinger names a different header, use exactly that value — `release:check` accepts only `x-real-ip`, `x-forwarded-for`, `cf-connecting-ip`; if Hostinger names anything else, **stop and report it**, do not force one of the three.
+- [ ] Set `AUTH_TRUSTED_IP_HEADER` to exactly the value Hostinger confirmed. Recommended value is `x-real-ip` (valid only while both checks above pass). If Hostinger names a different header, use exactly that value — but `release:check` accepts only `x-real-ip` (Step 5, S5-02); if Hostinger names anything else, **stop and report it** — the allowlist in `server/membership/config.mjs` must be updated to exactly that value at the same time, never widened speculatively.
 - [ ] **Do not enable membership in production until this section is complete.** A wrong header means rate limiting trusts a spoofable header (SEC-01).
 
 ### B.9 Hosting config
@@ -302,11 +302,11 @@ Copy this into hPanel → Node.js app → Environment variables (§B.5). **Safe 
 | `SMTP_USER` | `support@aenural.com` | **Required.** Full mailbox address. |
 | `SMTP_PASSWORD` | `<support-mailbox-password>` | **Required.** Mailbox password, not the hPanel password. |
 | `MAIL_FROM` | `support@aenural.com` | **Required.** Note the name is `MAIL_FROM`, not `SMTP_FROM` (that name is wrong wherever it appears). |
-| `AUTH_TRUSTED_IP_HEADER` | `<value-confirmed-by-Hostinger-in-B.8>` (recommended: `x-real-ip`) | **Required — even when membership is disabled** (fix F-2). Never guess. |
+| `AUTH_TRUSTED_IP_HEADER` | `<value-confirmed-by-Hostinger-in-B.8>` (recommended: `x-real-ip`) | **Required in explicit owner-test mode (`AENURAL_OWNER_TEST_MODE=1`) and in enabled mode; a fully disabled deploy does not start auth at all and needs no header** (Step 5, S5-21). Never guess. |
 | `AENURAL_MEMBERSHIP_ENABLED` | `0` until §E.5, then `1` | **Required (controlled).** Only set to `1` in the controlled activation step. |
 | `AENURAL_MEMBERSHIP_DATABASE` | *(leave unset)* | Optional — not needed in production. |
 | `AENURAL_EMAIL_TRANSPORT` | *(leave unset)* | Optional — unset means SMTP when configured. **Never `local-outbox` in production** (startup error; outbox files contain live codes). |
-| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | **Required.** Preview defaults to ON unless this is `0`. |
+| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | **Required.** Preview is OFF unless explicitly set to `1` (opt-in only since Step 5, S5-19). |
 | `NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE` | `0` unless the caption launch is separately approved | Optional — do not enable as a side effect of enabling auth. |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_VARIANT_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` | `<live-values-only-if-sales-approved>` | Optional / provider-specific. Leave unset (or test-mode values) unless sales are being enabled in the same release. `AENURAL_SALES_ENABLED` stays `0` unless separately approved; live sales must never use `LEMONSQUEEZY_TEST_MODE=1`. |
 
@@ -420,7 +420,7 @@ git log --oneline <prod-HEAD>...faisal/feature/hostinger-authentication
 
 ### E.1 Deploy with auth disabled
 
-- [ ] Deploy the release commit to Hostinger per §D.6, with `AENURAL_MEMBERSHIP_ENABLED=0` (or unset) in the hPanel env vars. The app runs in owner-only SQLite mode in this state — the site stays up, auth-gated features stop, and no MySQL writes happen.
+- [ ] Deploy the release commit to Hostinger per §D.6, with `AENURAL_MEMBERSHIP_ENABLED=0` (or unset) in the hPanel env vars. Membership is fully disabled in this state — the site stays up, auth-gated features stop, and no MySQL writes happen. (Owner-only mode is a separate explicit opt-in, `AENURAL_OWNER_TEST_MODE=1`, not the disabled state.)
 - [ ] Verify the public site (homepage, one tool page, `/pricing`, `/blog`, navigation) and confirm no startup error in the logs.
 
 ### E.2 Verify the public site
@@ -485,7 +485,7 @@ Read the app logs first. Speed matters less than not making it worse. Work in th
 
 ### F.1 App rollback (first — stop the bleeding)
 
-1. **Disable membership in production** (hPanel Node app env vars): set `AENURAL_MEMBERSHIP_ENABLED` to `0` (or remove it) and restart the app. Production falls back to owner-only SQLite mode — the site stays up, auth-gated features stop, and no new MySQL writes happen. (Confirm this fallback behaviour on the §E.1 deploy first — do not discover it during an incident.)
+1. **Disable membership in production** (hPanel Node app env vars): set `AENURAL_MEMBERSHIP_ENABLED` to `0` (or remove it) and restart the app. Membership is fully disabled — the site stays up, auth-gated features stop, and no new MySQL writes happen. (Owner-only mode is a separate explicit opt-in, `AENURAL_OWNER_TEST_MODE=1`, not the disabled state. Confirm this behaviour on the §E.1 deploy first — do not discover it during an incident.)
 2. **Preserve evidence:** copy the app logs and the exact error text before restarting anything else. Do not delete the production database.
 3. **Diagnose from the checklist:** most likely causes, in order — wrong `DB_HOST` (`localhost`/`srv*.hstgr.io` instead of `127.0.0.1`), missing required env var (including `NODE_ENV=production` — see fix F-3), schema not imported (§E.4), wrong `AUTH_TRUSTED_IP_HEADER`, SMTP failure (verified users can still sign in, but new signups stall).
 4. **Restore the previous code** (if the failure is a code regression): in the production repo, check out the last known-good commit/branch recorded in §D.3 and redeploy through the normal Hostinger Node app flow. Do not hot-edit files on the server. Never force-push the rollback.

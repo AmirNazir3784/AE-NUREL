@@ -193,7 +193,7 @@ hPanel, never into git, chat, email, or a screenshot.
 | `MAIL_FROM` | `support@aenural.com` | **Not `SMTP_FROM`** — that name is wrong wherever it appears. |
 | `AUTH_TRUSTED_IP_HEADER` | `x-real-ip` | Recommended value; only valid while Hostinger CDN is enabled for `aenural.com` and no Cloudflare/other proxy sits in front — re-confirm both in hPanel at deploy time. See `docs/authentication/trusted-proxy-ip.md`. |
 | `AENURAL_MEMBERSHIP_DATABASE` | *(leave unset)* | Not needed in production (`NODE_ENV=production` + `AENURAL_MEMBERSHIP_ENABLED=1` selects MySQL). |
-| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | Preview defaults to **ON** in production unless this is `0`. |
+| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | `0` | Preview is **OFF** unless explicitly set to `1` (opt-in only since Step 5, S5-19). |
 
 **Do not set in production:** `AENURAL_OWNER_TEST_MODE=1`,
 any `AENURAL_*_QA` / hybrid switches (`release:check` blocks them),

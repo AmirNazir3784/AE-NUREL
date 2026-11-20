@@ -6,7 +6,11 @@ import { membershipTables, membershipIndexes } from '../../server/membership/sch
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 const dialect={createDriver:()=>new DummyDriver(),createAdapter:()=>new MysqlAdapter(),createIntrospector:db=>new MysqlIntrospector(db),createQueryCompiler:()=>new MysqlQueryCompiler()};
 const db=new Kysely({dialect});
-const options=authOptions({db,type:'mysql'},{local:false,origin:'https://aenural.com',secret:'offline-schema-generation-placeholder-not-a-runtime-secret',env:{}});
+// Schema generation only: the header value below is never a runtime
+// trust decision — authOptions() throws in non-local mode when the
+// header is blank, so offline generation must pass one explicitly.
+// 'x-real-ip' here means "generate the schema", not "trust this header".
+const options=authOptions({db,type:'mysql'},{local:false,origin:'https://aenural.com',secret:'offline-schema-generation-placeholder-not-a-runtime-secret',env:{AUTH_TRUSTED_IP_HEADER:'x-real-ip'}});
 const migrations=await getMigrations(options);
 let authSQL=await migrations.compileMigrations();
 // Phase 4: make the generated Better Auth SQL safe to re-import.

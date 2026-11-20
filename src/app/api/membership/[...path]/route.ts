@@ -1,6 +1,5 @@
 import { membershipEnabled, ownerTestEnabled } from "@/lib/membership-config";
 import { memberFromHeaders, memberService } from "@/lib/member-server";
-import { captionAccess } from "@/features/membership/caption-policy";
 import { validateProject } from "@/features/membership/project-validation";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +21,15 @@ async function handle(request: Request,context: Context) {
       if(request.headers.get("origin")!==new URL(expected).origin)return json({message:"This request could not be verified."},403);
     }
     if(request.method==='GET'&&route==='pending-verification'){
-      const { handlePendingVerificationStatus } = await import('../../../../../server/membership/pending-verification.mjs');
+      const { handlePendingVerificationStatus, checkAnonymousRouteLimit } = await import('../../../../../server/membership/pending-verification.mjs');
+      // S5-30: this branch previously had no rate limit of its own.
+      // Best-effort per-IP throttle (60/min, only when an IP header
+      // is present — no header means no throttle rather than one
+      // shared bucket for everyone). The response only ever echoes
+      // the caller's own cookie, so the exposure is minor; the
+      // throttle is defence-in-depth.
+      const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+      if (clientIp && !checkAnonymousRouteLimit(`status:${clientIp}`, { max: 60 })) return json({message:"Too many requests. Please wait a minute and try again."},429);
       // Delivery status is reported only for a sign-up-signed cookie
       // (see pending-verification.mjs): the signature is verified with
       // the auth secret, loaded best-effort so a config problem
@@ -36,7 +43,17 @@ async function handle(request: Request,context: Context) {
       return handlePendingVerificationStatus(request, { secret });
     }
     if(request.method==='POST'&&route==='pending-verification/resend'){
-      const { handlePendingVerificationRecovery } = await import('../../../../../server/membership/pending-verification.mjs');
+      const { handlePendingVerificationRecovery, checkAnonymousRouteLimit, PENDING_VERIFICATION_RECOVERY_MESSAGE } = await import('../../../../../server/membership/pending-verification.mjs');
+      // S5-05/S5-30: the resend route has its own limits now. The
+      // per-IP throttle (30/min, only when an IP header is present)
+      // is defence-in-depth — the real bound is the per-email resend
+      // budget enforced in the recovery handler and the plugin
+      // before-hook, because a server-side auth.api call carries no
+      // client IP for Better Auth's per-IP limiter. A throttled
+      // resend answers the same generic success as a real one, so
+      // throttling reveals nothing about the address.
+      const clientIp = request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+      if (clientIp && !checkAnonymousRouteLimit(`resend:${clientIp}`, { max: 30 })) return json({ success: true, message: PENDING_VERIFICATION_RECOVERY_MESSAGE });
       const { membershipAuth, checkEmailTransportHealth } = await import('../../../../../server/membership/auth.mjs');
       const { membershipDatabase } = await import('../../../../../server/membership/database.mjs');
       const auth = await membershipAuth();
@@ -54,7 +71,12 @@ async function handle(request: Request,context: Context) {
       if(route==='exports'){await service.activity(guest.id,'export');return json({access:guestAccess(await service.access(guest.id))});}
       await service.complete(guest.id,path[1]);return json({ok:true});
     }
-    if(request.method==='GET'&&route==='access'&&!member)return json({access:captionAccess(false,false),user:null,local:process.env.NODE_ENV==='development'});
+    // The anonymous GET /api/membership/access branch that used to live
+    // here was deleted (S5-30): it is unreachable — Next.js serves
+    // /api/membership/access from the static route
+    // src/app/api/membership/access/route.ts, which takes precedence
+    // over this catch-all — and it had no rate limit. Anonymous access
+    // is served (and limited, in owner-test mode) by that static route.
     if(!member)return json({message:"Sign in and verify your email to continue.",code:"SIGN_IN_REQUIRED"},401);
     const service=await memberService();
     await service.limitOperation(member.id,request.method==='GET'?'api-read':'api-write',request.method==='GET'?120:30);

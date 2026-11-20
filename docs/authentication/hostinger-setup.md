@@ -252,6 +252,11 @@ Hostinger's hPanel; **generate** means you create the value yourself (§4);
 # App origin for local dev (fixed)
 BETTER_AUTH_URL=http://localhost:3000
 SITE_URL=http://localhost:3000
+# Local dev runs on http://localhost:3000 ONLY — never expose this dev
+# server beyond localhost (no tunnel, no public URL, no LAN share): in
+# local mode the app trusts X-Forwarded-For, which any visitor can
+# forge, so an exposed dev server would have no working per-IP rate
+# limits. Treat any non-localhost exposure as a security incident.
 
 # Auth secret (generate — see §4; at least 32 characters, no spaces)
 BETTER_AUTH_SECRET=<paste-the-generated-secret-here>
@@ -338,7 +343,7 @@ Do these **before** running the app in MySQL mode:
    **If either check fails, or you cannot find the CDN setting, ask Hostinger support** (live chat or ticket), verbatim:
    > "For a Node.js app on Hostinger Cloud Startup (domain aenural.com), which incoming HTTP header does your trusted proxy overwrite with the visitor's real IP address — `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`? My auth library (Better Auth) uses this header for rate limiting, so I need the exact header your proxy sets and that a visitor cannot spoof. Is Hostinger CDN enabled for this domain, and is there any other proxy in front of it?"
    
-   Record the answer (date + ticket/chat reference). If Hostinger names a different header, put exactly that value in `.env.local` and report it — `npm run release:check` accepts only `x-real-ip`, `x-forwarded-for`, or `cf-connecting-ip`; if Hostinger names anything else, stop and report it; do not force one of the three. **Why blindly trusting a forwarded header is dangerous:** rate limiting, OTP-attempt limits and session IP logging all key on this value. If it is a header any visitor can set, an attacker can rotate a fake IP on every request and bypass every per-IP limit, or frame someone else's IP and get *them* rate-limited. The safe default is to trust **no** forwarded header (use the direct connection IP) — but this app always sits behind Hostinger's proxy in production, so the direct connection IP would be a CDN address shared by all visitors, and per-IP limits would collapse into one shared bucket. That is why the header must be the one the proxy itself overwrites, and why it must be confirmed rather than guessed.
+   Record the answer (date + ticket/chat reference). If Hostinger names a different header, put exactly that value in `.env.local` and report it — `npm run release:check` accepts only `x-real-ip`; if Hostinger names anything else, stop and report it; do not just change the variable (a multi-entry header needs `trustedProxies` work first — see the comment at `server/membership/auth.mjs` on the trusted-IP header and `docs/authentication/trusted-proxy-ip.md` §7). **Why blindly trusting a forwarded header is dangerous:** rate limiting, OTP-attempt limits and session IP logging all key on this value. If it is a header any visitor can set, an attacker can rotate a fake IP on every request and bypass every per-IP limit, or frame someone else's IP and get *them* rate-limited. The safe default is to trust **no** forwarded header (use the direct connection IP) — but this app always sits behind Hostinger's proxy in production, so the direct connection IP would be a CDN address shared by all visitors, and per-IP limits would collapse into one shared bucket. That is why the header must be the one the proxy itself overwrites, and why it must be confirmed rather than guessed.
 2. **`support@aenural.com` mailbox — confirm it is Hostinger Email, not Titan.**
    In hPanel go to Emails → Mailboxes → (the mailbox) → Connect Apps & Devices
    and copy the exact SMTP values shown there. Titan mailboxes use
@@ -763,13 +768,22 @@ no new links are sent.
    email/password. Expected: you land on `/account` — password login is
    unchanged.
 
-### 10.3 Duplicate signup (must fail cleanly)
+### 10.3 Duplicate signup (must stay generic — no "already exists" error)
 
 1. Log out (§10.5), then go to `/sign-up` and register again with the **same**
    email and a different password.
-2. Expected: a clear "already exists / email already registered" style error,
-   and **no second verification email that would let the duplicate in**. No
-   second `user` row must appear in the database (§11).
+2. Expected: the **same generic success as a first sign-up** — the page moves
+   to `/verify-email` exactly as it does for a new account, with **no**
+   "already exists / email already registered" error and **no second
+   verification email**. No second `user` row must appear in the database
+   (§11). A clear "already exists" error would itself be an enumeration
+   oracle (anyone could probe whether an address has an account), so the
+   app deliberately does not return one — an earlier version of this
+   section that expected such an error was wrong, and was corrected in
+   the Step 5 security fix (S5-14, see
+   `docs/authentication/otp-delivery-failure.md` §4 for the live
+   Better Auth 1.7.14 behaviour). If you own the address, use the
+   recovery flow on `/verify-email` to get a fresh code.
 
 ### 10.4 Wrong password (must fail cleanly)
 
@@ -952,7 +966,7 @@ is hPanel, generated, or fixed.
 | `AENURAL_LOCAL_DATA_DIR` | Optional (SQLite/dev data location) | `.aenural-local` | `.aenural-local` | Fixed; dir must not be inside `public/` |
 | `NODE_ENV` | Always (implicit) | `development` (`npm run dev`) | `development` (dev); `production` (prod) | Set by the run command / Hostinger Node app |
 | `LEMONSQUEEZY_API_KEY` / `LEMONSQUEEZY_STORE_ID` / `LEMONSQUEEZY_VARIANT_ID` / `LEMONSQUEEZY_WEBHOOK_SECRET` / `LEMONSQUEEZY_TEST_MODE` / `AENURAL_SALES_ENABLED` | Payments only — **out of scope for auth testing** | — | — | Lemon Squeezy dashboard; see payments docs, not this guide |
-| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | Optional | **ON in production unless `0`** | `0` (to turn preview off) | Fixed; note the default is ON |
+| `NEXT_PUBLIC_AENURAL_SITE_PREVIEW` | Optional | **OFF unless explicitly set to `1`** (opt-in only since Step 5, S5-19) | `0` (preview stays off) | Fixed; note the default is OFF |
 
 **Variables that appear only in docs, not in code — do not use:** `DB_SSL_CA`
 (architecture doc only; not implemented — the new variable is

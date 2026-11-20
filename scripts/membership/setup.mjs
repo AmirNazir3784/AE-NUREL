@@ -607,6 +607,10 @@ function loadState() {
       if (parsed.stages[id] && typeof parsed.stages[id] === 'object') state.stages[id] = parsed.stages[id];
     }
     if (parsed.config && typeof parsed.config === 'object') state.config = parsed.config;
+    // Step 5 (S5-35): state files written by older wizard runs may still
+    // hold the full test-recipient email under `testRecipient`. Drop it on
+    // load — only the masked form is kept from now on.
+    if (state.config && 'testRecipient' in state.config) delete state.config.testRecipient;
     if (parsed.results && typeof parsed.results === 'object') state.results = parsed.results;
     return state;
   } catch {
@@ -616,7 +620,7 @@ function loadState() {
 }
 
 function saveState(state) {
-  assertStateHasNoSecrets(state);
+  assertStateHasNoSecrets(state, '$', runSecrets);
   fs.mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   const tmp = STATE_FILE + `.tmp-${process.pid}`;
   fs.writeFileSync(tmp, JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
@@ -735,6 +739,14 @@ async function stageA(ctx) {
     if (unsetNames.length) {
       warn(`Not yet set in .env.local: ${unsetNames.join(', ')}. Stage B will ask for these.`);
       notes.push(`unset: ${unsetNames.join(', ')}`);
+    }
+    // Step 5 (S5-06 reconciliation): an existing .env.local that pairs
+    // remote-MySQL dev with a blank header will now fail at auth startup
+    // — flag it here, before Stage B, instead of letting the operator
+    // discover it from a startup throw.
+    if (envFile.values.AENURAL_MEMBERSHIP_DATABASE === 'mysql' && !envFile.values.AUTH_TRUSTED_IP_HEADER) {
+      warn('Remote-MySQL dev is set (AENURAL_MEMBERSHIP_DATABASE=mysql) but AUTH_TRUSTED_IP_HEADER is blank — auth now refuses to start without it. Stage B will ask for it: use x-real-ip.');
+      notes.push('AUTH_TRUSTED_IP_HEADER missing for remote-MySQL dev');
     }
     for (const secretKey of ['DB_PASSWORD', 'SMTP_PASSWORD', 'BETTER_AUTH_SECRET']) {
       if (envFile.values[secretKey] !== undefined) rememberSecret(envFile.values[secretKey]);
@@ -931,7 +943,11 @@ async function stageB(ctx) {
       updates[spec.key] = current !== undefined && current !== '' ? current : (DEV_DEFAULTS[spec.key] ?? '');
       continue;
     }
-    const def = current !== undefined && current !== '' ? current : (DEV_DEFAULTS[spec.key] ?? '');
+    // Step 5 (S5-06): remote-MySQL dev is non-local, so auth now requires
+    // the header at startup. Default it to the documented x-real-ip value
+    // in that mode (still UNCONFIRMED with Hostinger — confirm before
+    // production); local SQLite dev keeps a blank default.
+    const def = current !== undefined && current !== '' ? current : (spec.key === 'AUTH_TRUSTED_IP_HEADER' && updates.AENURAL_MEMBERSHIP_DATABASE === 'mysql' ? 'x-real-ip' : (DEV_DEFAULTS[spec.key] ?? ''));
     const label = `${spec.label}${spec.note ? ` — ${spec.note}` : ''}`;
     const answer = await ask(label, { defaultValue: def, allowEmpty: true });
     updates[spec.key] = answer;
@@ -966,24 +982,37 @@ async function stageB(ctx) {
   if (updates.DB_TLS_ALLOW_PUBLIC_CA === '1' && updates.DB_SSL_CA_FILE) {
     warn('Both DB_SSL_CA_FILE and DB_TLS_ALLOW_PUBLIC_CA=1 are set. The CA file wins; the opt-in is ignored. That is safe, but remove one to avoid confusion.');
   }
+  // Step 5 (S5-06 reconciliation): the header is REQUIRED at startup for
+  // any non-local run, including remote-MySQL dev — blank is only OK for
+  // local SQLite dev. x-real-ip is the only value the startup check
+  // accepts until Hostinger confirms otherwise (S5-02/S5-03), so any
+  // other value fails Stage B fast instead of failing at auth startup.
   if (updates.AUTH_TRUSTED_IP_HEADER) {
-    warn('AUTH_TRUSTED_IP_HEADER is set, but its correct Hostinger value is still UNCONFIRMED. Only keep it if Hostinger support confirmed it.');
+    if (updates.AUTH_TRUSTED_IP_HEADER.trim().toLowerCase() !== 'x-real-ip') {
+      problems.push('AUTH_TRUSTED_IP_HEADER must be x-real-ip (the only value the startup check accepts until Hostinger confirms otherwise). Other headers are not safe here — see docs/authentication/trusted-proxy-ip.md.');
+    } else {
+      warn('AUTH_TRUSTED_IP_HEADER=x-real-ip is the documented value, but it is still UNCONFIRMED with Hostinger. It is required for remote-MySQL dev; confirm it with Hostinger support before any production use.');
+    }
+  } else if (updates.AENURAL_MEMBERSHIP_DATABASE === 'mysql') {
+    problems.push('AUTH_TRUSTED_IP_HEADER is required for remote-MySQL dev (auth refuses to start without it). Set it to x-real-ip — the value is still UNCONFIRMED with Hostinger, so confirm it before production.');
   }
   if (problems.length) {
     for (const p of problems) failLine(p);
     return { status: 'fail', notes: problems.join('; '), report: {} };
   }
 
-  // Test recipient for Stage E (kept in state, masked in the report — it is
-  // an email address, not a secret, but it is still only stored locally).
-  let testRecipient = state.config.testRecipient || '';
+  // Test recipient for Stage E. Step 5 (S5-35): only the MASKED form is
+  // ever stored in state (testRecipientMasked); the full address lives
+  // only in memory for this run, so it is NOT prefilled from a previous
+  // run — the operator re-types it each time.
+  let testRecipient = '';
   const recipientAnswer = await ask('Test recipient email for the Stage E test email (a mailbox you control)', { defaultValue: testRecipient, allowEmpty: true });
   if (recipientAnswer && !isValidEmail(recipientAnswer)) {
     failLine('That is not a valid email address.');
     return { status: 'fail', notes: 'invalid test recipient', report: {} };
   }
   testRecipient = recipientAnswer;
-  if (testRecipient) info(`Test email will go to ${maskEmail(testRecipient)} (masked here; full address is only in local state).`);
+  if (testRecipient) info(`Test email will go to ${maskEmail(testRecipient)} (masked here; the full address is held only in memory for this run, never stored).`);
 
   // Final write (idempotent — every field was already saved incrementally
   // above, so this only guarantees the file matches the resolved set
@@ -1006,7 +1035,6 @@ async function stageB(ctx) {
   state.config.smtpPort = Number(updates.SMTP_PORT);
   state.config.mailFrom = updates.MAIL_FROM;
   state.config.testRecipientMasked = testRecipient ? maskEmail(testRecipient) : '';
-  state.config.testRecipient = testRecipient;
   return {
     status: 'pass',
     notes: `.env.local written; DB ${updates.DB_HOST}/${updates.DB_NAME} as ${updates.DB_USER}; SMTP ${updates.SMTP_HOST}:${updates.SMTP_PORT}`,
@@ -1426,12 +1454,13 @@ async function stageE(ctx) {
     ok(`Sender OK: MAIL_FROM ${env.MAIL_FROM} matches the SMTP mailbox/domain.`);
   }
 
-  const recipient = state.config.testRecipient || (await ask('Test recipient email (a mailbox you control)', { allowEmpty: true }));
+  // Step 5 (S5-35): the full address is never stored in state, so Stage E
+  // always asks for it fresh (the masked form in state is display-only).
+  const recipient = await ask('Test recipient email (a mailbox you control)', { allowEmpty: true });
   if (!recipient || !isValidEmail(recipient)) {
     failLine('A valid test recipient email is required to send the test email.');
     return { status: 'fail', notes: 'no test recipient', report: {} };
   }
-  state.config.testRecipient = recipient;
   state.config.testRecipientMasked = maskEmail(recipient);
   out('');
   out(`The wizard will send ONE setup test email to ${maskEmail(recipient)} from ${env.MAIL_FROM}.`);
@@ -1624,7 +1653,7 @@ function writeReport(state) {
   if (state.stages.e?.status !== 'pass') blockers.push('SMTP test has not passed yet (Stage E).');
   if (items['inbox-delivery']?.status !== 'PASS') blockers.push('Inbox delivery of the test email is unconfirmed (Stage E).');
   blockers.push('Remote TLS for srv2224.hstgr.io is unverified until Stage C passes on the allowlisted PC.');
-  blockers.push('AUTH_TRUSTED_IP_HEADER value is UNCONFIRMED with Hostinger — do not guess.');
+  blockers.push('AUTH_TRUSTED_IP_HEADER=x-real-ip is UNCONFIRMED with Hostinger — confirm it before production (remote-MySQL dev requires the header at startup; local SQLite dev does not).');
   blockers.push('Free-quota policy DECIDED 2026-11-18: 3 videos per UTC day (docs corrected in Phase 3; code already enforced daily).');
   blockers.push('CI retarget patch ready (docs/ci-retarget-patch.md) but NOT pushed — GitHub App lacks workflows permission; apply locally or via web UI.');
   const notes = [];

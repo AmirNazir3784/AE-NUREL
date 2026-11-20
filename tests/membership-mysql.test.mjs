@@ -147,7 +147,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
     const headers = {
       origin: ORIGIN,
       'content-type': 'application/json',
-      'x-forwarded-for': ip,
+      'x-real-ip': ip,
     };
     if (cookie) headers.cookie = cookie;
     return auth.handler(
@@ -268,7 +268,10 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
     process.env.SMTP_USER = 'test@aenural.test';
     process.env.SMTP_PASSWORD = 'test-smtp-password';
     process.env.MAIL_FROM = 'test@aenural.test';
-    process.env.AUTH_TRUSTED_IP_HEADER = 'x-forwarded-for';
+    // 'x-real-ip' is the only header value that passes startup
+    // validation (S5-02/S5-03/S5-06): request IPs are sent in the same
+    // header (see call() above) so per-IP rate limits stay isolated.
+    process.env.AUTH_TRUSTED_IP_HEADER = 'x-real-ip';
     process.env.AENURAL_LOCAL_DATA_DIR = tmpdir;
 
     mysqlTls = await import('../server/membership/mysql-tls.mjs');
@@ -673,7 +676,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
             headers: {
               origin: ORIGIN,
               'content-type': 'application/json',
-              'x-forwarded-for': '10.20.30.99',
+              'x-real-ip': '10.20.30.99',
             },
             body: JSON.stringify({
               name: 'Nobody',
@@ -742,7 +745,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
             headers: {
               origin: ORIGIN,
               'content-type': 'application/json',
-              'x-forwarded-for': '10.20.30.98',
+              'x-real-ip': '10.20.30.98',
             },
             body: JSON.stringify({
               name: 'Nobody',
@@ -1076,7 +1079,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
           headers: {
             origin: ORIGIN,
             'content-type': 'application/json',
-            'x-forwarded-for': '10.20.30.77',
+            'x-real-ip': '10.20.30.77',
           },
           body: JSON.stringify({ email, password: PASSWORD }),
         }),
