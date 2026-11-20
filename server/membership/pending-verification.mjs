@@ -61,6 +61,11 @@ export const PENDING_VERIFICATION_RECOVERY_MESSAGE =
 // would violate it (see otp-REPORT.md).
 const ROUTE_LIMIT_MAX_ENTRIES = 5000;
 const routeLimits = new Map(); // key -> { windowStartMs, count }
+/**
+ * @param {string} key
+ * @param {{ max?: number, windowMs?: number }} [options]
+ * @returns {boolean}
+ */
 export function checkAnonymousRouteLimit(key, { max, windowMs = 60_000 } = {}) {
   if (typeof key !== 'string' || !key || !Number.isFinite(max) || max <= 0) return true;
   const nowMs = Date.now();

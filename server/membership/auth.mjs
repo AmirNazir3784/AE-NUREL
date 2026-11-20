@@ -328,26 +328,43 @@ export function authOptions(database, config, db = null) {
   // Recency alone ("row created within the last 60s") does NOT
   // separate them: an attacker re-signing-up seconds after the
   // victim's sign-up sees a row created seconds ago, exactly like a
-  // genuine sign-up. The discriminator is the REQUEST's start: the
-  // before-hook records Date.now() for this request (passed to the
-  // after-hook via the hook context — see the /sign-up/email branch
-  // below), and a genuinely new row was created at or after that
-  // moment, while a duplicate's row predates it. Tolerance is 5ms
-  // (timestamp rounding only). If no request-start timestamp is
-  // available, or the row is missing/unreadable, the answer is false
-  // (fail closed: no signature cookie). The email cookie is still set
-  // — only the signature is gated.
+  // genuine sign-up. The discriminator is the DATABASE, read before
+  // this request creates anything: the before-hook snapshots whether
+  // a user row for this email already exists (passed to the after-hook
+  // via the hook context — see the /sign-up/email branch below) and
+  // the after-hook trusts that snapshot. A row that existed before
+  // the request means this sign-up is a duplicate, however fast the
+  // machine is; a row that did not exist means this request created
+  // it. No wall-clock comparison is involved, so there is no race.
+  //
+  // The old request-start timing comparison (row createdAt at/after
+  // Date.now() recorded in the before-hook, 5ms tolerance) is kept
+  // ONLY as a fallback for when no existence snapshot is available:
+  // no database handle (offline callers never serve requests), or the
+  // snapshot query failed. It was the flaky path: on a fast runner a
+  // duplicate request can start within 5ms of the original row's
+  // creation and be misclassified as new (CI run #226, S5-14). If no
+  // request-start timestamp is available, or the row is
+  // missing/unreadable, the answer is false (fail closed: no
+  // signature cookie). The email cookie is still set — only the
+  // signature is gated.
   //
   // Why not databaseHooks.user.create.after (the cleaner-looking
   // option)? That hook receives the endpoint context, but it runs via
   // queueAfterTransactionHook — deferred until after the transaction
   // commits — so a Set-Cookie appended there races the response and
-  // cannot be relied on. The request-start comparison in the endpoint
-  // after-hook runs synchronously in the response path instead.
+  // cannot be relied on. The existence snapshot in the endpoint
+  // before-hook and the check in the endpoint after-hook both run
+  // synchronously in the request path instead.
   //
   // Duplicate sign-up deliberately still answers generic 200: returning
   // an "already exists" error would be a much worse enumeration oracle.
-  async function isNewlyCreatedUser(email, returnedCreatedAt, startedAtMs) {
+  async function isNewlyCreatedUser(email, returnedCreatedAt, startedAtMs, userExistedBefore) {
+    // Deterministic path: the before-hook already asked the database.
+    // A pre-existing row means duplicate (false); no row means this
+    // request created the account (true). Sequential duplicate
+    // sign-ups always see the committed row from the first sign-up.
+    if (typeof userExistedBefore === 'boolean') return !userExistedBefore;
     if (typeof startedAtMs !== 'number' || !Number.isFinite(startedAtMs)) return false;
     const createdAfterRequestStart = (ms) => ms !== null && ms >= startedAtMs - 5;
     if (db) {
@@ -453,16 +470,33 @@ export function authOptions(database, config, db = null) {
           // duplicate account is created, because this attempt never
           // created one. Local-outbox mode reports healthy, so local
           // development and tests are unaffected.
-          // S5-14: record this request's start time in the hook
-          // context so the after-hook can tell a genuine new account
-          // (row created at/after this moment) from a duplicate
-          // sign-up (row predates it). Returning { context: {...} }
-          // merges the field into the endpoint context the after-hook
-          // receives (Better Auth 1.7.14 dispatch); it does not end
-          // the request.
+          // S5-14: snapshot whether a user row for this email already
+          // exists, so the after-hook can tell a genuine new account
+          // from a duplicate sign-up without any wall-clock comparison
+          // (see isNewlyCreatedUser). The lookup runs on the same db
+          // handle the after-hook uses and sees committed rows only,
+          // so a sequential duplicate always finds the first sign-up's
+          // row. The submitted email is lowercased first: Better Auth
+          // stores emails lowercased, and the snapshot must match the
+          // stored row. If the lookup fails, the snapshot stays
+          // undefined and the after-hook falls back to the
+          // request-start timing comparison. The request-start
+          // timestamp is still recorded for that fallback path.
+          // Returning { context: {...} } merges the fields into the
+          // endpoint context the after-hook receives (Better Auth
+          // 1.7.14 dispatch); it does not end the request.
           const signUpStartedAtMs = Date.now();
           await requireHealthyEmailTransport();
-          return { context: { signUpStartedAtMs } };
+          let signUpUserExistedBefore;
+          if (db && typeof ctx.body?.email === 'string' && ctx.body.email) {
+            try {
+              const existing = await db.selectFrom('user').select('id').where('email', '=', ctx.body.email.toLowerCase()).executeTakeFirst();
+              signUpUserExistedBefore = !!existing;
+            } catch {
+              signUpUserExistedBefore = undefined; // timing fallback in the after-hook
+            }
+          }
+          return { context: { signUpStartedAtMs, signUpUserExistedBefore } };
         }
         if (ctx.path === '/email-otp/send-verification-otp') {
           if (ctx.body?.type !== 'email-verification') {
@@ -587,7 +621,7 @@ export function authOptions(database, config, db = null) {
             // the newness check fails, the email cookie still works
             // and delivery simply reports 'unknown'.
             try {
-              if (await isNewlyCreatedUser(email, returned.user.createdAt, ctx.signUpStartedAtMs)) {
+              if (await isNewlyCreatedUser(email, returned.user.createdAt, ctx.signUpStartedAtMs, ctx.signUpUserExistedBefore)) {
                 ctx.context.responseHeaders?.append('Set-Cookie', pendingVerificationSignatureCookieHeader(email, config.secret, attrs));
               }
             } catch { /* unsigned cookie still works; delivery reports 'unknown' */ }
