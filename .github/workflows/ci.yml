@@ -196,6 +196,7 @@ jobs:
           NODE_ENV: production
           AENURAL_MEMBERSHIP_ENABLED: "1"
           NEXT_PUBLIC_AENURAL_AUTO_CAPTION_RELEASE: "1"
+          NEXT_PUBLIC_AENURAL_SITE_PREVIEW: "0"
           BETTER_AUTH_URL: https://aenural.com
           SITE_URL: https://aenural.com
           BETTER_AUTH_SECRET: ci-only-dummy-secret-at-least-32-chars-long
@@ -316,10 +317,49 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mailpit"
-          curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
-            https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz
+          # Retry the download: a transient GitHub 403/5xx or network blip must
+          # not fail the job outright. The pin below stays v1.33.0 — retries
+          # never float to `latest`.
+          downloaded=0
+          for attempt in 1 2 3; do
+            if curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
+                https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz; then
+              downloaded=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Mailpit download attempt $attempt of 3 failed; retrying in 10s..." >&2
+              sleep 10
+            fi
+          done
+          if [ "$downloaded" -ne 1 ]; then
+            echo "::error::Failed to download Mailpit v1.33.0 after 3 attempts." >&2
+            exit 1
+          fi
           tar -xzf "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" -C "$RUNNER_TEMP/mailpit"
-          "$RUNNER_TEMP/mailpit/mailpit" version | tee /dev/stderr | grep -q "v1.33.0"
+          if [ ! -x "$RUNNER_TEMP/mailpit/mailpit" ]; then
+            echo "::error::Mailpit binary missing or not executable after extract." >&2
+            exit 1
+          fi
+          # `mailpit version` performs an online update check against the GitHub
+          # API (axllent/ghru) and exits 1 when that check fails (e.g.
+          # unauthenticated API rate limit -> HTTP 403), which under `pipefail`
+          # failed this step even though the binary was fine (CI #228).
+          # --no-release-check skips the check entirely; the version string is
+          # still asserted below, so the v1.33.0 pin is enforced. Capturing to a
+          # variable (no pipe, no `grep -q`) also avoids a SIGPIPE race: `grep -q`
+          # exits after the first line, so a delayed second output line kills
+          # `tee` with 141 under `pipefail`.
+          version_output="$("$RUNNER_TEMP/mailpit/mailpit" version --no-release-check)"
+          printf '%s\n' "$version_output"
+          case "$version_output" in
+            *"v1.33.0"*) ;;
+            *)
+              echo "::error::Mailpit version mismatch: expected v1.33.0, got: $version_output" >&2
+              exit 1
+              ;;
+          esac
+          echo "Mailpit v1.33.0 verified."
           node --input-type=module <<'NODE'
           import { ensureSmtpTestCa } from './tests/helpers/smtp-test-ca.mjs';
           import { appendFileSync } from 'node:fs';
@@ -502,10 +542,49 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mailpit"
-          curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
-            https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz
+          # Retry the download: a transient GitHub 403/5xx or network blip must
+          # not fail the job outright. The pin below stays v1.33.0 — retries
+          # never float to `latest`.
+          downloaded=0
+          for attempt in 1 2 3; do
+            if curl -fsSL -o "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" \
+                https://github.com/axllent/mailpit/releases/download/v1.33.0/mailpit-linux-amd64.tar.gz; then
+              downloaded=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Mailpit download attempt $attempt of 3 failed; retrying in 10s..." >&2
+              sleep 10
+            fi
+          done
+          if [ "$downloaded" -ne 1 ]; then
+            echo "::error::Failed to download Mailpit v1.33.0 after 3 attempts." >&2
+            exit 1
+          fi
           tar -xzf "$RUNNER_TEMP/mailpit/mailpit-linux-amd64.tar.gz" -C "$RUNNER_TEMP/mailpit"
-          "$RUNNER_TEMP/mailpit/mailpit" version | tee /dev/stderr | grep -q "v1.33.0"
+          if [ ! -x "$RUNNER_TEMP/mailpit/mailpit" ]; then
+            echo "::error::Mailpit binary missing or not executable after extract." >&2
+            exit 1
+          fi
+          # `mailpit version` performs an online update check against the GitHub
+          # API (axllent/ghru) and exits 1 when that check fails (e.g.
+          # unauthenticated API rate limit -> HTTP 403), which under `pipefail`
+          # failed this step even though the binary was fine (CI #228).
+          # --no-release-check skips the check entirely; the version string is
+          # still asserted below, so the v1.33.0 pin is enforced. Capturing to a
+          # variable (no pipe, no `grep -q`) also avoids a SIGPIPE race: `grep -q`
+          # exits after the first line, so a delayed second output line kills
+          # `tee` with 141 under `pipefail`.
+          version_output="$("$RUNNER_TEMP/mailpit/mailpit" version --no-release-check)"
+          printf '%s\n' "$version_output"
+          case "$version_output" in
+            *"v1.33.0"*) ;;
+            *)
+              echo "::error::Mailpit version mismatch: expected v1.33.0, got: $version_output" >&2
+              exit 1
+              ;;
+          esac
+          echo "Mailpit v1.33.0 verified."
           node --input-type=module <<'NODE'
           import { ensureSmtpTestCa } from './tests/helpers/smtp-test-ca.mjs';
           import { appendFileSync } from 'node:fs';
