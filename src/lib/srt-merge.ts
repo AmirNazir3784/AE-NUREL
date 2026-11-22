@@ -15,9 +15,9 @@ export function parseMergeGap(value: string): number {
   return milliseconds;
 }
 
-export function validateMergeSelection(existing: readonly Pick<File, "size">[], incoming: readonly Pick<File, "size">[]): void {
-  if (existing.length + incoming.length > MAX_MERGE_FILES) {
-    throw new Error("You can merge up to 10 files. No files were added. Choose fewer files or remove a file first.");
+export function validateMergeSelection(existing: readonly Pick<File, "size">[], incoming: readonly Pick<File, "size">[], maxFiles = MAX_MERGE_FILES): void {
+  if (existing.length + incoming.length > maxFiles) {
+    throw new Error("You can merge up to " + maxFiles + " files. No files were added. Choose fewer files or remove a file first.");
   }
   if ([...existing, ...incoming].reduce((sum, file) => sum + file.size, 0) > MAX_MERGE_BYTES) {
     throw new Error("Keep the combined file size under 50 MB. No files were added. Choose smaller files or remove a file first.");
