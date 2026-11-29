@@ -12,6 +12,8 @@ import type { TranslationClient } from "./translation-client";
 import styles from "./transcription.module.css";
 import type { CoverageEntry } from "./semantic-localization";
 import { processingReviewNotes } from "./caption-review-hints";
+import { usePlanTier } from "@/features/membership/plan-client";
+import { audioMinutesUsed, audioToTextLimits, localStorageQuotaStore, recordAudioMinutes } from "@/lib/plan-limits";
 
 type Source = { file: File; duration: number; url: string };
 type Review = { document: EditorDocument; key: number; coverage?: CoverageEntry[]; failed?: number };
@@ -24,6 +26,16 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
   const [busy, setBusy] = useState(false), [progress, setProgress] = useState<AsrProgress | null>(null), [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [warnings, setWarnings] = useState<string[]>([]);
   const [pending, setPending] = useState<File | "generate" | "reset" | null>(null);
+  const { tier, limitsApply } = usePlanTier();
+  const [minutesUsed, setMinutesUsed] = useState(() => audioMinutesUsed(localStorageQuotaStore()));
+  const [limitHit, setLimitHit] = useState(false);
+  // When the plan resolves to Free, drop the Premium-only Accurate quality
+  // and translation. (Render-phase adjustment, see VideoCompressor.)
+  const [prevPlan, setPrevPlan] = useState({ limitsApply, tier });
+  if (prevPlan.limitsApply !== limitsApply || prevPlan.tier !== tier) {
+    setPrevPlan({ limitsApply, tier });
+    if (limitsApply && tier === "free") { setQuality("fast"); setTarget("same"); }
+  }
   const request = useRef(0), working = useRef(false), abort = useRef<AbortController | null>(null);
   const asr = useRef<AsrClient | null>(null), translator = useRef<TranslationClient | null>(null), sourceUrl = useRef(""), started = useRef(0);
   useEffect(() => {
@@ -36,7 +48,7 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
   function stop() { ++request.current; abort.current?.abort(); asr.current?.cancel(); translator.current?.cancel(); working.current = false; }
   function begin() {
     stop(); working.current = true; const id = ++request.current, controller = new AbortController(); abort.current = controller;
-    started.current = performance.now(); setElapsed(0); setBusy(true); setError(""); setNotice(""); setWarnings([]); setProgress({ stage: "preparing" });
+    started.current = performance.now(); setElapsed(0); setBusy(true); setError(""); setNotice(""); setWarnings([]); setLimitHit(false); setProgress({ stage: "preparing" });
     return { id, controller };
   }
   function cancel() { stop(); setBusy(false); setProgress(null); setNotice("Cancelled. Generate again to resume."); }
@@ -65,10 +77,21 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
       const reason = accurateDeviceReason((navigator as Navigator & { deviceMemory?: number }).deviceMemory);
       if (reason) { setError(reason); return; }
     }
+    if (limitsApply && tier === "free") {
+      if (quality === "accurate") { setError("Accurate transcription is a Premium feature. Choose Fast, or upgrade to Premium."); setLimitHit(true); return; }
+      if (target !== "same") { setError("Translation is a Premium feature. Choose Same as spoken language, or upgrade to Premium."); setLimitHit(true); return; }
+      const minutesPerDay = audioToTextLimits(tier).minutesPerDay;
+      if (minutesPerDay !== null) {
+        const minutes = source.duration / 60;
+        const used = audioMinutesUsed(localStorageQuotaStore());
+        if (used + minutes > minutesPerDay) { setError(`This recording is ${minutes.toFixed(1)} minutes; you have ${Math.max(0, minutesPerDay - used).toFixed(1)} free minutes left today.`); setLimitHit(true); return; }
+      }
+    }
     if (spoken !== "auto" && needsTranslation(spoken, target)) {
       try { validateTranslationPair(spoken, target); } catch (error) { setError((error as Error).message); return; }
     }
     const { id, controller } = begin(); setPending(null);
+    if (limitsApply && tier === "free") setMinutesUsed(recordAudioMinutes(localStorageQuotaStore(), source.duration / 60));
     let lastDownload = 0;
     const report = (value: AsrProgress) => {
       if (request.current !== id) return;
@@ -114,17 +137,18 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
   const count = progress?.completed, total = progress?.sections;
   const notes = processingReviewNotes(warnings);
   return <div className={styles.workspace}>
-    <FileUpload accept={SUBTITLE_ACCEPT} title={transcript ? "Drop your audio file here" : "Choose audio for subtitles"} buttonLabel={source ? "Replace recording" : transcript ? "Upload Audio" : "Choose audio"} description="MP3, PCM WAV, M4A, AAC, FLAC or OGG · supported browser codecs" hint="Up to 5 hours · 4 GiB · mono/stereo at 8–48 kHz" filename={source?.file.name} detail={source ? `${(source.duration / 60).toFixed(1)} minutes` : undefined} validateFile={validateSubtitleFile} onFile={file => action(file)} onError={setError} />
+    <FileUpload accept={SUBTITLE_ACCEPT} title={transcript ? "Drop your audio file here" : "Choose audio for subtitles"} buttonLabel={source ? "Replace recording" : transcript ? "Upload Audio" : "Choose audio"} description="MP3, PCM WAV, M4A, AAC, FLAC or OGG · supported browser codecs" hint={limitsApply && tier === "free" ? `Up to 5 hours per recording · ${Math.max(0, 30 - minutesUsed).toFixed(1)} of 30 free minutes left today · Fast quality, no translation` : "Up to 5 hours · 4 GiB · mono/stereo at 8–48 kHz"} filename={source?.file.name} detail={source ? `${(source.duration / 60).toFixed(1)} minutes` : undefined} validateFile={validateSubtitleFile} onFile={file => action(file)} onError={setError} />
     <div className={styles.notes}><p>Review and edit your captions before downloading.</p><p className={styles.downloadNote}>First use downloads processing files, then reuses them. Translation adds about 650 MB and needs more free memory.</p></div>
     <div className={styles.actions}>
       <div className={styles.processing}><label htmlFor="subtitle-spoken">Spoken Language</label><select id="subtitle-spoken" value={spoken} disabled={busy} onChange={event => setSpoken(event.target.value)}><option value="auto">Auto Detect</option>{SPOKEN_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select></div>
-      <div className={styles.processing}><label htmlFor="subtitle-target">{transcript ? "Text Language" : "Subtitle Language"}</label><select id="subtitle-target" value={target} disabled={busy} aria-describedby={target !== "same" ? "subtitle-translation-note" : undefined} onChange={event => setTarget(event.target.value)}><option value="same">Same as spoken language</option>{SUBTITLE_LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}</select>{target !== "same" && <p id="subtitle-translation-note" className={styles.downloadNote}>Translation is a draft. Review its meaning against the source.</p>}</div>
-      <div className={styles.processing}><label htmlFor="subtitle-quality">Transcription Quality</label><select id="subtitle-quality" value={quality} disabled={busy} aria-describedby="subtitle-quality-note" onChange={event => setQuality(event.target.value as TranscriptionQuality)}><option value="fast">Fast</option><option value="accurate">Accurate</option></select><p id="subtitle-quality-note" className={styles.downloadNote}>{quality === "fast" ? "Faster, lower memory." : "Better recognition. About 250 MB on first use; slower and uses more memory."}</p></div>
+      <div className={styles.processing}><label htmlFor="subtitle-target">{transcript ? "Text Language" : "Subtitle Language"}</label><select id="subtitle-target" value={target} disabled={busy} aria-describedby={target !== "same" ? "subtitle-translation-note" : undefined} onChange={event => setTarget(event.target.value)}><option value="same">Same as spoken language</option>{SUBTITLE_LANGUAGES.map(item => <option key={item.code} value={item.code} disabled={limitsApply && tier === "free"}>{item.name}{limitsApply && tier === "free" ? " · Premium" : ""}</option>)}</select>{target !== "same" && <p id="subtitle-translation-note" className={styles.downloadNote}>Translation is a draft. Review its meaning against the source.</p>}</div>
+      <div className={styles.processing}><label htmlFor="subtitle-quality">Transcription Quality</label><select id="subtitle-quality" value={quality} disabled={busy} aria-describedby="subtitle-quality-note" onChange={event => setQuality(event.target.value as TranscriptionQuality)}><option value="fast">Fast</option><option value="accurate" disabled={limitsApply && tier === "free"}>Accurate{limitsApply && tier === "free" ? " · Premium" : ""}</option></select><p id="subtitle-quality-note" className={styles.downloadNote}>{quality === "fast" ? "Faster, lower memory." : "Better recognition. About 250 MB on first use; slower and uses more memory."}</p></div>
     </div>
     <div className={styles.actions}><button type="button" className="button button-primary" disabled={!source || busy} onClick={() => action("generate")}>{error ? "Retry / Resume Subtitles" : review?.failed ? "Retry Missing Sentences" : transcript ? "Convert to Text" : "Generate Subtitles"}</button>{busy && <button type="button" className="button button-secondary" onClick={cancel}>Cancel</button>}{(source || busy) && <button type="button" className="button button-secondary" onClick={() => action("reset")}>Reset</button>}</div>
     {pending && <div className={styles.progress} role="alert"><strong>Replace the current captions?</strong><p>Download any corrections you want to keep before continuing.</p><div className={styles.actions}><button className="button button-secondary" onClick={() => setPending(null)}>Keep reviewing</button><button className="button button-primary" onClick={() => { const next = pending; setPending(null); if (next === "generate") void generate(); else if (next === "reset") void reset(); else void choose(next); }}>Continue</button></div></div>}
     {busy && <div className={styles.progress} aria-busy="true"><p role="status" aria-atomic="true">{progress ? phaseNames[progress.stage] : "Preparing audio"} · {elapsed} seconds elapsed</p>{count !== undefined && !!total && <><span>{count} of {total} {progress?.unit === "sentences" ? "sentences processed" : progress?.unit === "thoughts" ? "thoughts localized" : progress?.stage === "translating" || progress?.unit === "captions" ? "captions translated" : "sections processed"} · {Math.floor(count / total * 100)}%</span><progress aria-label="Completed processing units" value={count} max={total} /></>}{progress?.loaded !== undefined && <><span>Current download: {(progress.loaded / 1e6).toFixed(2)} MB{progress.total ? " of " + (progress.total / 1e6).toFixed(2) + " MB" : " (total unavailable)"}</span>{!!progress.total && <progress aria-label="Current model file download" value={progress.loaded} max={progress.total} />}</>}<p>Keep this tab open and your device awake. Large recordings can take longer than their playback time.</p></div>}
     {error && <StatusMessage tone="error">{error}</StatusMessage>}
+    {limitHit && <p className={styles.ready} role="status"><a href="/checkout?product=source-window">Upgrade to Premium for Accurate transcription, translation and longer recordings</a></p>}
     {notes.length > 0 && <details className={styles.suggestions}><summary>Processing notes</summary><ul>{notes.map(note => <li key={note}>{note}</li>)}</ul></details>}
     {!busy && notice && <p className={styles.ready} role="status">{review?.failed ? "Review captions" : notice}</p>}
     {source && <audio className={styles.audio} controls preload="metadata" src={source.url} aria-label="Review original recording" />}

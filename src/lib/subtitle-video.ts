@@ -3,6 +3,9 @@ export const MAX_VIDEO_CUES = 500;
 // Conservative release policy, not a WebCodecs/MP4 format limit. Increase only
 // after end-to-end encoding, playback and resource checks on longer timelines.
 export const MAX_VIDEO_DURATION_MS = 120000;
+// Premium timeline (5 minutes). Chosen for the Free/Premium plan; verify with an
+// end-to-end render, playback and resource check on Faisal's PC before launch.
+export const MAX_VIDEO_DURATION_MS_PREMIUM = 300000;
 export function videoTimelineLabel(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000), fraction = ms % 1000;
   return Math.floor(totalSeconds / 60) + ":" + String(totalSeconds % 60).padStart(2, "0") + (fraction ? "." + String(fraction).padStart(3, "0") : "");
@@ -13,11 +16,11 @@ export function videoDimensions(settings: VideoSettings) {
   if (!["480", "720"].includes(settings.resolution) || !["black", "white"].includes(settings.background)) throw new Error("Choose a supported resolution and background.");
   return settings.resolution === "720" ? { width: 1280, height: 720 } : { width: 854, height: 480 };
 }
-export function prepareSubtitleVideo(text: string): VideoPlan {
+export function prepareSubtitleVideo(text: string, maxDurationMs = MAX_VIDEO_DURATION_MS): VideoPlan {
   const source = conversionSrt(text);
   if (source.cues.length > MAX_VIDEO_CUES) throw new Error("This SRT contains " + source.cues.length + " cues; the supported maximum is " + MAX_VIDEO_CUES + " cues. Split the SRT into smaller files.");
   const durationMs = Math.max(...source.cues.map(cue => cue.end));
-  if (durationMs > MAX_VIDEO_DURATION_MS) throw new Error("This SRT timeline ends at " + videoTimelineLabel(durationMs) + "; the supported maximum is " + videoTimelineLabel(MAX_VIDEO_DURATION_MS) + " (2 minutes), measured from zero to the last cue's end, including gaps. Its " + source.cues.length + (source.cues.length === 1 ? " cue is" : " cues are") + " within the " + MAX_VIDEO_CUES + "-cue limit. Split the file into shorter timelines; captions are never shortened or retimed automatically.");
+  if (durationMs > maxDurationMs) throw new Error("This SRT timeline ends at " + videoTimelineLabel(durationMs) + "; the supported maximum is " + videoTimelineLabel(maxDurationMs) + " (" + maxDurationMs / 60000 + " minutes), measured from zero to the last cue's end, including gaps. Its " + source.cues.length + (source.cues.length === 1 ? " cue is" : " cues are") + " within the " + MAX_VIDEO_CUES + "-cue limit. Split the file into shorter timelines; captions are never shortened or retimed automatically.");
   let formatting = false;
   const cues = source.cues.map((cue, index) => {
     const caption = plainCaption(cue.text).trim();
@@ -56,9 +59,9 @@ export function wrapCaption(text: string, maxWidth: number, measure: (text: stri
     return lines;
   });
 }
-export function openSrtForMp4(file: Pick<File, "name" | "size">, bytes: ArrayBuffer): ConversionResult {
+export function openSrtForMp4(file: Pick<File, "name" | "size">, bytes: ArrayBuffer, maxDurationMs = MAX_VIDEO_DURATION_MS): ConversionResult {
   return readConversionFile(file, bytes, ["srt"], text => {
-    const plan = prepareSubtitleVideo(text);
+    const plan = prepareSubtitleVideo(text, maxDurationMs);
     return { filename: conversionFilename(file.name, "mp4"), content: text, cueCount: plan.cues.length, warnings: plan.warnings };
   });
 }

@@ -15,6 +15,8 @@ import { LyricPreview } from "./lyric-preview";
 import { prepareRecording, transcribeRecording, recordingStage } from "./recording";
 import styles from "./audio-captions.module.css";
 import { alignProvidedLyrics, lyricLines, measuredWordDocument, untimedLyricDocument, LYRIC_TEXT_LIMIT } from "./lyric-alignment";
+import { usePlanTier } from "@/features/membership/plan-client";
+import { dailyRemaining, dailyUsed, lyricsLimits, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 
 type Recording = { file: File; url: string; duration: number; peaks: number[] };
 export function AudioCaptionWorkspace({ kind = "podcast" }: { kind?: "podcast" | "lyrics" }) {
@@ -24,6 +26,20 @@ export function AudioCaptionWorkspace({ kind = "podcast" }: { kind?: "podcast" |
   const [lyrics, setLyrics] = useState("");
   const [recognitionLimit, setRecognitionLimit] = useState<number | null>(null);
   const [language, setLanguage] = useState("en"), [segmentation, setSegmentation] = useState("phrase");
+  const { tier, limitsApply } = usePlanTier();
+  // The plan gates only the Lyrics tool (kind === "lyrics"); the podcast
+  // workspace is a dev-only route and stays ungated.
+  const planActive = limitsApply && kind === "lyrics";
+  const [songsUsed, setSongsUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "lyrics"));
+  const [limitHit, setLimitHit] = useState(false);
+  // When the plan resolves to Free, drop the Premium-only Words captions.
+  // (Render-phase adjustment: the documented way to respond to a value
+  // change without an effect.)
+  const [prevPlan, setPrevPlan] = useState({ limitsApply, tier });
+  if (prevPlan.limitsApply !== limitsApply || prevPlan.tier !== tier) {
+    setPrevPlan({ limitsApply, tier });
+    if (planActive && tier === "free") setSegmentation("phrase");
+  }
   const [previewDocument, setPreviewDocument] = useState<EditorDocument | null>(null);
   const [generatedSettings, setGeneratedSettings] = useState<{ language: string; segmentation: string } | null>(null);
   const [alignedLyrics, setAlignedLyrics] = useState<string | null>(null);
@@ -42,15 +58,21 @@ export function AudioCaptionWorkspace({ kind = "podcast" }: { kind?: "podcast" |
   function showResult(document: EditorDocument) { setResult(document); setPreviewDocument(document); setGeneratedSettings(null); setRecognized(null); setAlignedLyrics(null); setVersion(value => value + 1); setNotice("Captions ready. Review the words and timing."); }
   async function choose(file: File) {
     if (busy) return;
-    const controller = new AbortController(), id = ++run.current; job.current = controller; setBusy(true); setError(""); setNotice(""); setProgress(null);
+    const controller = new AbortController(), id = ++run.current; job.current = controller; setBusy(true); setError(""); setNotice(""); setProgress(null); setLimitHit(false);
     try { const prepared = await prepareRecording(file, controller.signal); if (id !== run.current) return; audio.current?.pause(); setSource({ ...prepared, file, url: URL.createObjectURL(file) }); setResult(null); setPreviewDocument(null); setRecognized(null); setAlignedLyrics(null); setTime(0); }
     catch (failure) { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "This recording could not be opened."); }
     finally { if (id === run.current) { job.current = null; setBusy(false); } }
   }
   async function generate() {
     if (!source || busy) return;
+    if (kind === "lyrics" && planActive && tier === "free") {
+      if (segmentation === "word") { setError("Word-level captions are a Premium feature. Choose Phrases, or upgrade to Premium."); setLimitHit(true); return; }
+      const perDay = lyricsLimits(tier).perDay;
+      if (perDay !== null && dailyUsed(localStorageQuotaStore(), "lyrics") >= perDay) { setError("You've used your 1 free song today."); setLimitHit(true); return; }
+    }
     if (kind === "lyrics") { try { if (lyrics.trim()) lyricLines(lyrics); if (quality !== "accurate") throw new Error("Lyric alignment requires Accurate word timestamps."); } catch (failure) { setError(failure instanceof Error ? failure.message : "Check your written lyrics."); return; } }
-    const controller = new AbortController(), id = ++run.current; job.current = controller; setBusy(true); setProgress(null); setError(""); setNotice(""); audio.current?.pause();
+    const controller = new AbortController(), id = ++run.current; job.current = controller; setBusy(true); setProgress(null); setError(""); setNotice(""); setLimitHit(false); audio.current?.pause();
+    if (kind === "lyrics" && planActive && tier === "free") setSongsUsed(recordDailyUse(localStorageQuotaStore(), "lyrics"));
     try {
       client.current ??= kind === "lyrics" ? new (await import("./lyrics-browser-client")).LyricsBrowserClient() : new (await import("../local-asr/asr-client")).AsrClient();
       const recognize = () => transcribeRecording(source.file, quality, client.current!, controller.signal, setProgress, (navigator as Navigator & { deviceMemory?: number }).deviceMemory, kind === "lyrics" ? "music" : "speech", kind === "lyrics" ? language : "en", kind === "lyrics" ? LYRIC_RECOGNIZER : undefined);
@@ -85,7 +107,7 @@ export function AudioCaptionWorkspace({ kind = "podcast" }: { kind?: "podcast" |
     {pending && <ReplaceWorkDialog message="Download any caption edits before replacing them." onCancel={() => setPending(null)} onConfirm={() => { const action = pending; setPending(null); action(); }} />}
     {kind !== "lyrics" && <header className={styles.intro}><span className={styles.icon}><Icon name="subtitle" size={25} /></span><div><h1>Podcast to Captions</h1><p>Turn English podcast recordings into timed captions. Review and download SRT or VTT.</p><div className={styles.actions}><span className={styles.chip}>Ready to transcribe</span><span className={styles.chip}>English · MP3 / WAV</span></div></div></header>}
     <section className={styles.card} aria-label="Your recording"><div className={styles.bar}><h2>{kind === "lyrics" ? "Your song" : "Your recording"}</h2><span className={styles.hint}>Up to 5 minutes · 30 MiB</span></div><div className={styles.body}>
-      {!source ? <FileUpload accept=".mp3,.wav,audio/mpeg,audio/wav" busy={busy} title={kind === "lyrics" ? "Add your song" : "Drop your audio here"} description="Choose an MP3 or WAV recording." buttonLabel="Choose audio" hint={kind === "lyrics" ? "MP3 / WAV · Up to 5 minutes · 30 MiB" : "Nothing is uploaded to AENural's servers."} onFile={file => replace(() => { void choose(file); })} onError={setError} /> : <>
+      {!source ? <FileUpload accept=".mp3,.wav,audio/mpeg,audio/wav" busy={busy} title={kind === "lyrics" ? "Add your song" : "Drop your audio here"} description="Choose an MP3 or WAV recording." buttonLabel="Choose audio" hint={kind === "lyrics" ? (planActive && tier === "free" ? `MP3 / WAV · Up to 5 minutes · 30 MiB · ${dailyRemaining(1, songsUsed)} of 1 free song left today` : "MP3 / WAV · Up to 5 minutes · 30 MiB") : "Nothing is uploaded to AENural's servers."} onFile={file => replace(() => { void choose(file); })} onError={setError} /> : <>
         <div className={styles.bar}><strong className={styles.filename}>{source.file.name}</strong><button type="button" className="text-button" disabled={busy} onClick={() => importInput.current?.ownerDocument.getElementById("podcast-change-file")?.click()}>Change file</button><input id="podcast-change-file" type="file" accept=".mp3,.wav" className="sr-only" disabled={busy} aria-label="Change recording" onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) replace(() => { void choose(file); }); }} /></div>
         <svg className={styles.waveform} viewBox="0 0 600 64" preserveAspectRatio="none" role="img" aria-label="Recording waveform"><path d={source.peaks.map((value, i) => `M${i},${32 - value * 30}v${Math.max(1, value * 60)}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1" /></svg>
         {kind !== "lyrics" && <label className={styles.seek}>Seek recording<input type="range" min={0} max={source.duration} step={.01} value={time} disabled={busy} onChange={event => seek(Number(event.target.value))} /></label>}
@@ -93,12 +115,12 @@ export function AudioCaptionWorkspace({ kind = "podcast" }: { kind?: "podcast" |
         {kind !== "lyrics" && <p className={styles.hint}>{time.toFixed(1)} / {source.duration.toFixed(1)} seconds</p>}
         {kind === "lyrics" && result && <LyricPreview audio={audio} document={previewDocument} stale={staleLyrics || staleSettings} />}
       </>}
-      {kind === "lyrics" && <div className={styles.lyricOptions}><label>Language<select value={language} disabled={busy} onChange={event => setLanguage(event.target.value)}><option value="auto">Auto detect</option>{SPOKEN_LANGUAGES.map(option => <option value={option.code} key={option.code}>{option.name}</option>)}</select></label>{!lyrics.trim() && <label>Caption length<select value={segmentation} disabled={busy} onChange={event => setSegmentation(event.target.value)}><option value="phrase">Phrases</option><option value="word">Words</option></select></label>}<label className={styles.lyricsInput}><span>Lyrics <small>(optional)</small></span><textarea rows={3} disabled={busy} maxLength={LYRIC_TEXT_LIMIT} value={lyrics} onChange={event => setLyrics(event.target.value)} placeholder="Paste lyrics, one line per caption." /></label>{staleLyrics && <p role="status" className={styles.hint}>Lyrics changed. Generate again or set timing.</p>}</div>}
+      {kind === "lyrics" && <div className={styles.lyricOptions}><label>Language<select value={language} disabled={busy} onChange={event => setLanguage(event.target.value)}><option value="auto">Auto detect</option>{SPOKEN_LANGUAGES.map(option => <option value={option.code} key={option.code}>{option.name}</option>)}</select></label>{!lyrics.trim() && <label>Caption length<select value={segmentation} disabled={busy} onChange={event => setSegmentation(event.target.value)}><option value="phrase">Phrases</option><option value="word" disabled={planActive && tier === "free"}>Words{planActive && tier === "free" ? " · Premium" : ""}</option></select></label>}<label className={styles.lyricsInput}><span>Lyrics <small>(optional)</small></span><textarea rows={3} disabled={busy} maxLength={LYRIC_TEXT_LIMIT} value={lyrics} onChange={event => setLyrics(event.target.value)} placeholder="Paste lyrics, one line per caption." /></label>{staleLyrics && <p role="status" className={styles.hint}>Lyrics changed. Generate again or set timing.</p>}</div>}
       {kind === "lyrics" && recognitionLimit !== 300 && <p className={styles.hint}>{recognitionLimit === null ? "Checking…" : recognitionLimit === 0 ? "Auto captions unavailable. Import captions or set timing." : "Auto captions · up to 30 seconds"}</p>}
       <div className={styles.actions}><button type="button" className="button button-primary" disabled={!source || busy || kind === "lyrics" && (recognitionLimit === null || recognitionLimit === 0)} onClick={() => replace(() => { void generate(); })}>{kind === "lyrics" ? "Generate lyrics" : "Generate captions"}</button><button type="button" className="button button-secondary" disabled={!source || busy} onClick={() => importInput.current?.click()}>{kind === "lyrics" ? "Import captions" : "Import SRT / VTT"}</button><button type="button" className="text-button" disabled={!source || busy || kind === "lyrics" && !lyrics.trim()} onClick={() => replace(() => kind === "lyrics" ? timeManually() : showResult(emptyEditor()))}>{kind === "lyrics" ? "Set timing" : "Add manually"}</button><input ref={importInput} type="file" accept=".srt,.vtt" className="sr-only" aria-label="Import captions" disabled={busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) replace(() => { void importFile(file); }); }} /></div>
       {kind !== "lyrics" && <details className={styles.details}><summary>Quality and privacy</summary><label>Transcription quality<select value={quality} disabled={busy} onChange={event => setQuality(event.target.value as TranscriptionQuality)}><option value="accurate">Accurate — better recognition</option><option value="fast">Fast — less memory</option></select></label><p>The first use downloads processing files (Accurate: about 249 MB of weights, plus runtime files). Cached files are reused. Completed sections can resume when you select the same recording again. Draft captions need review.</p></details>}
       {busy && <div role="status" className={styles.processing}>{kind === "lyrics" ? <><div className={styles.progressHeading}><strong>{!source ? "Opening song…" : phase === 0 ? "Preparing…" : phase === 1 ? "Listening…" : "Creating captions…"}</strong>{phase === 0 && preparationPercent !== undefined && <span>{preparationPercent}%</span>}</div><progress max={100} value={phase === 0 ? preparationPercent : undefined} aria-label={phase === 0 ? "Preparation progress" : phase === 1 ? "Recognizing lyrics" : "Creating captions"} /></> : <><strong>{recordingStage(progress)}</strong>{progress?.loaded !== undefined && <span>{progress.file ?? "Model file"}: {(progress.loaded / 1e6).toFixed(1)} MB</span>}</>}{kind !== "lyrics" && progress?.sections !== undefined && <span>{progress.completed ?? 0} of {progress.sections} sections</span>}{progress?.warning && <p className={styles.hint}>{kind !== "lyrics" ? progress.warning : /storage|cach/i.test(progress.warning) ? "Keep this tab open until captions are ready." : /retry/i.test(progress.warning) ? "Trying again…" : "Review captions before sharing."}</p>}<button type="button" className="button button-secondary" aria-label="Cancel processing" onClick={stop}>{kind === "lyrics" ? "Cancel" : "Cancel processing"}</button></div>}
-      {error && <p role="alert" className={styles.error}>{error}</p>}{notice && <p role="status" className={styles.hint}>{notice}</p>}
+      {error && <p role="alert" className={styles.error}>{error}</p>}{limitHit && <p role="status" className={styles.hint}><a href="/checkout?product=source-window">Upgrade to Premium for unlimited songs and word-level captions</a></p>}{notice && <p role="status" className={styles.hint}>{notice}</p>}
       {staleSettings && <p role="status" className={styles.hint}>Options changed. Generate again.</p>}
     </div></section>
     {source && result && <fieldset disabled={busy} className={styles.editor}><legend className="sr-only">Caption editing and downloads</legend><AudioCaptionEditor key={version} initialDocument={result} duration={source.duration} exportBlocked={staleLyrics || staleSettings} getCurrentTime={kind === "lyrics" ? getCurrentTime : undefined} onDocumentChange={kind === "lyrics" ? setPreviewDocument : undefined} onSeek={playFrom} /></fieldset>}

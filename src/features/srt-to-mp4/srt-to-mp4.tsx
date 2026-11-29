@@ -6,23 +6,36 @@ import { StatusMessage } from "@/components/ui/status-message";
 import { useConversion } from "@/features/conversion/use-conversion";
 import { ConversionNotices } from "@/features/conversion/conversion-controls";
 import { validateConversionFile } from "@/lib/subtitle-conversion";
-import { openSrtForMp4, prepareSubtitleVideo, type VideoSettings } from "@/lib/subtitle-video";
+import { MAX_VIDEO_DURATION_MS, MAX_VIDEO_DURATION_MS_PREMIUM, openSrtForMp4, prepareSubtitleVideo, type VideoSettings } from "@/lib/subtitle-video";
+import { usePlanTier } from "@/features/membership/plan-client";
+import { SRT_FREE_DAILY_LIMIT, dailyRemaining, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 type RenderedVideo = { id: number; bytes: ArrayBuffer; url: string; playable: boolean };
 export function SrtToMp4Converter() {
-  const tool = useConversion(["srt"], openSrtForMp4), result = tool.state.result;
+  const { tier, limitsApply } = usePlanTier();
+  const maxDurationMs = limitsApply && tier === "premium" ? MAX_VIDEO_DURATION_MS_PREMIUM : MAX_VIDEO_DURATION_MS;
+  const [videosUsed, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "srt-to-mp4"));
+  const [limitHit, setLimitHit] = useState(false);
+  const tool = useConversion(["srt"], (file, bytes) => openSrtForMp4(file, bytes, maxDurationMs)), result = tool.state.result;
   const [settings, setSettings] = useState<VideoSettings>({ resolution: "480", background: "black" });
   const [video, setVideo] = useState<RenderedVideo | null>(null), [busy, setBusy] = useState(false), [percent, setPercent] = useState(0);
   const [error, setError] = useState(""), [message, setMessage] = useState("");
   const operation = useRef(0), controller = useRef<AbortController | null>(null);
-  const plan = useMemo(() => result ? prepareSubtitleVideo(result.content) : null, [result]);
+  const plan = useMemo(() => result ? prepareSubtitleVideo(result.content, maxDurationMs) : null, [result, maxDurationMs]);
   useEffect(() => () => { operation.current++; controller.current?.abort(); }, []);
   const videoUrl = video?.url;
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
-  function clearVideo() { operation.current++; controller.current?.abort(); setVideo(null); setBusy(false); setPercent(0); setError(""); setMessage(""); }
+  function clearVideo() { operation.current++; controller.current?.abort(); setVideo(null); setBusy(false); setPercent(0); setError(""); setMessage(""); setLimitHit(false); }
   function reset() { clearVideo(); tool.reset(); setSettings({ resolution: "480", background: "black" }); }
   async function render() {
     if (!plan || busy) return;
+    if (limitsApply && tier === "free" && settings.background === "white") { setError("White backdrop is a Premium feature. Choose the black backdrop, or upgrade to Premium."); setLimitHit(true); return; }
+    if (limitsApply && tier === "free" && dailyUsed(localStorageQuotaStore(), "srt-to-mp4") >= SRT_FREE_DAILY_LIMIT) {
+      setError("You've used your 1 free SRT to MP4 video today.");
+      setLimitHit(true);
+      return;
+    }
     clearVideo(); const id = ++operation.current, abort = new AbortController(); controller.current = abort; setBusy(true);
+    if (limitsApply && tier === "free") setVideosUsed(recordDailyUse(localStorageQuotaStore(), "srt-to-mp4"));
     try {
       const { renderMp4 } = await import("./render-mp4");
       const bytes = await renderMp4(plan, settings, abort.signal, value => { if (id === operation.current) setPercent(value); });
@@ -32,13 +45,14 @@ export function SrtToMp4Converter() {
     finally { if (id === operation.current) setBusy(false); }
   }
   return <div className="aen-file-converter"><section className="aen-conversion-panel aen-video-converter" aria-label="SRT caption video rendering">
-    {busy ? <div><strong>{tool.state.file?.name}</strong><p>Rendering your caption video…</p></div> : <FileUpload accept=".srt" title="Add your SRT file" description="Create a silent caption video." buttonLabel="Choose SRT file" hint="SRT · up to 10 MB · 500 cues · 2-minute timeline" filename={tool.state.file?.name} detail={result ? result.cueCount + " cues · Ready to render" : undefined} busy={tool.state.busy} validateFile={file => validateConversionFile(file, ["srt"])} onFile={file => { clearVideo(); tool.readFile(file); }} onError={text => { clearVideo(); tool.reject(text); }} />}
-    <p className="aen-local-note">Your original file stays unchanged. No signup required.</p>
+    {busy ? <div><strong>{tool.state.file?.name}</strong><p>Rendering your caption video…</p></div> : <FileUpload accept=".srt" title="Add your SRT file" description="Create a silent caption video." buttonLabel="Choose SRT file" hint={`SRT · up to 10 MB · 500 cues · ${maxDurationMs === MAX_VIDEO_DURATION_MS_PREMIUM ? "5-minute" : "2-minute"} timeline${limitsApply && tier === "free" ? ` · ${dailyRemaining(SRT_FREE_DAILY_LIMIT, videosUsed)} of 1 free video left today` : ""}`} filename={tool.state.file?.name} detail={result ? result.cueCount + " cues · Ready to render" : undefined} busy={tool.state.busy} validateFile={file => validateConversionFile(file, ["srt"])} onFile={file => { clearVideo(); tool.readFile(file); }} onError={text => { clearVideo(); tool.reject(text); }} />}
+    <p className="aen-local-note">Your original file stays unchanged. {limitsApply && tier === "free" ? "Free plan · 1 video a day · No signup required." : limitsApply ? "Premium · Unlimited videos · No signup required." : "No signup required."}</p>
     {plan && <><p>{(plan.durationMs / 1000).toFixed(3)} seconds · From zero to the last cue’s end · No audio</p>
       <div className="aen-video-settings"><label>Resolution<select value={settings.resolution} disabled={busy} onChange={event => { clearVideo(); setSettings({ ...settings, resolution: event.target.value as VideoSettings["resolution"] }); }}><option value="480">480p · 854 × 480</option><option value="720">720p · 1280 × 720</option></select></label>
-      <label>Background<select value={settings.background} disabled={busy} onChange={event => { clearVideo(); setSettings({ ...settings, background: event.target.value as VideoSettings["background"] }); }}><option value="black">Black with white text</option><option value="white">White with dark text</option></select></label></div></>}
+      <label>Background<select value={settings.background} disabled={busy} onChange={event => { clearVideo(); setSettings({ ...settings, background: event.target.value as VideoSettings["background"] }); }}><option value="black">Black with white text</option><option value="white" disabled={limitsApply && tier === "free"}>White with dark text{limitsApply && tier === "free" ? " · Premium" : ""}</option></select></label></div></>}
     <ConversionNotices tool={tool} />
     {error && <StatusMessage tone="error">{error}</StatusMessage>}
+    {limitHit && <p className="aen-local-note" role="status"><a href="/checkout?product=source-window">Upgrade to Premium for unlimited videos</a></p>}
     
     {busy && <div role="status"><label htmlFor="mp4-progress">Rendering MP4 · {percent}%</label><progress id="mp4-progress" max={100} value={percent} /><p>Keep this tab open. You can cancel rendering.</p></div>}
     {plan && !busy && <button className="button button-primary" type="button" onClick={render}>{video ? "Render again" : "Render MP4"}</button>}

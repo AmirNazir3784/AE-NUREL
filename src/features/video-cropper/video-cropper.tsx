@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Icon } from "@/components/ui/icon";
-import { formatVideoBytes, validateCompressionFile, type CompressionMedia } from "../video-compressor/compression-core";
+import { formatVideoBytes, planCompressionLimits, validateCompressionFile, type CompressionMedia, type PlanCompressionLimits } from "../video-compressor/compression-core";
+import { usePlanTier } from "@/features/membership/plan-client";
+import { VIDEO_FREE_DAILY_LIMIT, dailyRemaining, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 import { ASPECTS, DEFAULT_CROP_SETTINGS, cropOutput, croppedFilename, editCrop, fullCrop, moveCrop, presetCrop, type Aspect, type Crop, type CropSettings } from "./crop-core";
 import { CropStage } from "./crop-stage";
 import base from "../video-compressor/video-compressor.module.css";
@@ -20,6 +22,10 @@ export function VideoCropper() {
   const [crop, setCrop] = useState<Crop | null>(null), [aspect, setAspect] = useState<Aspect>("9:16"), [history, setHistory] = useState<Snapshot[]>([]);
   const [settings, setSettings] = useState(DEFAULT_CROP_SETTINGS), [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState<"loading" | "cropping" | null>(null), [progress, setProgress] = useState<number | null>(null), [error, setError] = useState(""), [notice, setNotice] = useState(""), [dragging, setDragging] = useState(false);
+  const { tier, limitsApply } = usePlanTier();
+  const tierLimits: PlanCompressionLimits | null = limitsApply ? planCompressionLimits(tier) : null;
+  const [videosUsed, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "video"));
+  const [limitHit, setLimitHit] = useState(false);
   useEffect(() => () => { sequence.current++; controller.current?.abort(); Object.values(urls.current).forEach(url => { if (url) URL.revokeObjectURL(url); }); }, []);
   let output: ReturnType<typeof cropOutput> | null = null, planError = "";
   if (media && crop) { try { output = cropOutput(media, crop, aspect, settings); } catch (failure) { planError = failure instanceof Error ? failure.message : "Check the crop settings."; } }
@@ -34,12 +40,12 @@ export function VideoCropper() {
   function cancel() { sequence.current++; controller.current?.abort(); controller.current = null; setBusy(null); setProgress(null); setError(""); setNotice("Cancelled. Your original video and crop are still here."); }
   async function chooseFile(candidate: File) {
     setDragging(false);
-    try { validateCompressionFile(candidate); } catch (failure) { setError((failure as Error).message); return; }
+    try { validateCompressionFile(candidate, tierLimits?.inputBytes); } catch (failure) { setError((failure as Error).message); return; }
     const operation = ++sequence.current; controller.current?.abort(); const abort = new AbortController(); controller.current = abort;
-    setBusy("loading"); setError(""); setNotice("");
+    setBusy("loading"); setError(""); setNotice(""); setLimitHit(false);
     try {
       const { inspectCompressionVideo } = await import("../video-compressor/compression-media");
-      const inspected = await inspectCompressionVideo(candidate, abort.signal);
+      const inspected = await inspectCompressionVideo(candidate, abort.signal, tierLimits);
       let initial: Crop, initialAspect = aspect;
       try { initial = presetCrop(inspected, aspect); } catch { initial = fullCrop(inspected); initialAspect = "free"; }
       if (operation !== sequence.current) return;
@@ -54,11 +60,17 @@ export function VideoCropper() {
   function remove() { cancel(); clearResult(); if (urls.current.source) URL.revokeObjectURL(urls.current.source); urls.current.source = ""; setFile(null); setMedia(null); setSource(""); setCrop(null); setHistory([]); setNotice(""); }
   async function exportCrop() {
     if (!file || !media || !crop || !output || busy) return;
+    if (limitsApply && tier === "free" && dailyUsed(localStorageQuotaStore(), "video") >= VIDEO_FREE_DAILY_LIMIT) {
+      setError("You've used your 3 free videos today.");
+      setLimitHit(true);
+      return;
+    }
     const operation = ++sequence.current, abort = new AbortController(); controller.current = abort;
-    clearResult(); setBusy("cropping"); setProgress(null); setError(""); setNotice("");
+    clearResult(); setBusy("cropping"); setProgress(null); setError(""); setNotice(""); setLimitHit(false);
+    if (limitsApply && tier === "free") setVideosUsed(recordDailyUse(localStorageQuotaStore(), "video"));
     try {
       const { cropVideo } = await import("./crop-media");
-      const exported = await cropVideo(file, media, crop, aspect, settings, abort.signal, value => { if (operation === sequence.current) setProgress(value); });
+      const exported = await cropVideo(file, media, crop, aspect, settings, abort.signal, value => { if (operation === sequence.current) setProgress(value); }, tierLimits);
       if (operation !== sequence.current) return;
       const url = URL.createObjectURL(exported.blob); urls.current.result = url;
       setResult({ ...exported, url, filename: croppedFilename(file.name, exported, settings.format) }); setNotice("Crop complete. Preview the actual export and download it below.");
@@ -69,19 +81,19 @@ export function VideoCropper() {
     <input ref={input} className={base.fileInput} type="file" accept=".mp4,.mov,.m4v,.webm,.mkv" aria-label="Choose video file" onChange={fileChanged} />
     <div className={base.mainPanel}>
       <div className={base.panelHead}><span><Icon name="video" size={18} /> Your framing studio</span><span className={base.localBadge}><i /> Original preserved</span></div>
-      {!file ? <div className={`${base.dropzone} ${dragging ? base.dragging : ""}`} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop} role="region" aria-label="Video file drop area"><span className={base.uploadIcon}><Icon name="video" size={29} /></span><h2>Add your video</h2><p>Choose a file or drop it here.</p><button type="button" className={base.primary} onClick={() => input.current?.click()}><Icon name="plus" size={18} />Choose video</button><small>MP4, MOV, M4V, WebM or MKV<br />Up to 500 MB · 20 minutes · 4K input</small></div> : <>
+      {!file ? <div className={`${base.dropzone} ${dragging ? base.dragging : ""}`} onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop} role="region" aria-label="Video file drop area"><span className={base.uploadIcon}><Icon name="video" size={29} /></span><h2>Add your video</h2><p>Choose a file or drop it here.</p><button type="button" className={base.primary} onClick={() => input.current?.click()}><Icon name="plus" size={18} />Choose video</button><small>MP4, MOV, M4V, WebM or MKV<br />{limitsApply && tier === "free" ? `Up to 100 MB · 20 minutes · 1080p input · ${dailyRemaining(VIDEO_FREE_DAILY_LIMIT, videosUsed)} of 3 free videos left today` : "Up to 500 MB · 20 minutes · 4K input"}</small></div> : <>
         <div className={base.fileRow}><div><strong>{file.name}</strong><span>{formatVideoBytes(file.size)} · {media?.width} × {media?.height} original</span></div><button type="button" className={base.textButton} onClick={() => input.current?.click()}>Change video</button><button type="button" className={base.iconButton} aria-label="Remove video" onClick={remove}><Icon name="close" size={18} /></button></div>
         {media && crop && <CropStage key={source} url={source} frame={media} crop={crop} aspect={aspect} duration={media.duration} disabled={!!busy} onStart={remember} onChange={updateCrop} />}
       </>}
       {busy && <div className={base.progressPanel} role="status"><div><strong>{busy === "loading" ? "Checking your video…" : progress === null ? "Preparing your video…" : progress === 99 ? "Finishing your video…" : "Cropping, please wait…"}</strong><span>{progress !== null && busy === "cropping" ? `${progress}%` : ""}</span></div><progress max={100} value={busy === "cropping" ? progress ?? undefined : undefined} aria-label="Video processing progress" /><button type="button" className={base.textButton} onClick={cancel}>Cancel {busy === "loading" ? "loading" : "crop"}</button></div>}
-      {error && <p className={base.error} role="alert">{error}</p>}{!busy && notice && <p className={base.notice} role="status">{notice}</p>}
+      {error && <p className={base.error} role="alert">{error}</p>}{limitHit && <p className={base.notice} role="status"><a href="/checkout?product=source-window">Upgrade to Premium for unlimited videos</a></p>}{!busy && notice && <p className={base.notice} role="status">{notice}</p>}
       {result && <div className={base.result}><div className={base.resultHeading}><div><span className={base.eyebrow}>YOUR NEW PERSPECTIVE</span><h2>Cropped video ready</h2></div><span className={base.savings}>{result.width} × {result.height}</span></div><video className={styles.resultVideo} src={result.url} controls playsInline preload="metadata" aria-label="Exported cropped video preview" /><div className={base.downloadRow}><a className={base.primary} href={result.url} download={result.filename}><Icon name="download" size={18} />Download {settings.format.toUpperCase()}</a><span>{formatVideoBytes(result.blob.size)} · Completed in {result.seconds.toFixed(1)}s<br />{settings.keepAudio && media?.audioTracks ? "Audio retained" : "No audio"} · No watermark</span></div></div>}
     </div>
     <aside hidden={!file} className={base.settingsPanel} aria-label="Crop and export settings"><div className={base.settingsHeading}><h2>Settings</h2></div>
       <fieldset className={base.settingsFields} disabled={!!busy}><legend className={base.srOnly}>Crop and export settings</legend><span className={base.label}>Aspect ratio</span><div className={styles.aspects} role="group" aria-label="Aspect ratio">{(Object.keys(ASPECTS) as Aspect[]).map(value => <button type="button" key={value} aria-pressed={aspect === value} onClick={() => changeAspect(value)}><i style={{ aspectRatio: value === "free" ? "1.25" : value.replace(":", "/") }} />{value === "free" ? "Free" : value}</button>)}</div>
       {crop && media && <><div className={styles.pixelFields}>{(["x", "y", "width", "height"] as const).map(field => <PixelInput key={`${field}-${crop[field]}`} field={field} value={crop[field]} onCommit={value => { try { const next = editCrop(crop, media, aspect, field, value); remember(); updateCrop(next); } catch (failure) { setError((failure as Error).message); } }} />)}</div><small className={base.hint}>Source pixels. Width and height use even pixels for video encoding. Presets keep an exact ratio.</small><div className={styles.actions}><button type="button" onClick={() => { remember(); updateCrop(moveCrop(crop, media, (media.width - crop.width) / 2, (media.height - crop.height) / 2)); }}>Center</button><button type="button" disabled={!history.length} onClick={() => { const previous = history.at(-1); if (previous) { setHistory(history.slice(0, -1)); setAspect(previous.aspect); updateCrop(previous.crop); } }}>Undo</button><button type="button" onClick={() => { remember(); setAspect("free"); updateCrop(fullCrop(media)); }}>Reset frame</button></div></>}
       <div className={base.selects}><label>Output size<select aria-label="Output size" value={settings.resolution} onChange={event => changeSettings({ resolution: event.target.value as CropSettings["resolution"] })}><option value="original">Crop pixels</option><option value="1080">Up to 1080p</option><option value="720">Up to 720p</option><option value="480">Up to 480p</option></select></label><label>Output format<select aria-label="Output format" value={settings.format} onChange={event => changeSettings({ format: event.target.value as CropSettings["format"] })}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label></div><small className={base.hint}>Resolution limits the shorter edge. Never upscaled.</small><label className={base.audio}><span><Icon name={settings.keepAudio ? "volume" : "volume-off"} size={18} /><span>Keep sound<small>{media && !media.audioTracks ? "This video has no audio track" : "Uncheck for a silent export"}</small></span></span><input type="checkbox" checked={settings.keepAudio} disabled={!!media && !media.audioTracks} onChange={event => changeSettings({ keepAudio: event.target.checked })} /></label></fieldset>
-      <div className={base.estimate}><span>YOUR OUTPUT FRAME</span><strong>{output ? `${output.width} × ${output.height}` : "Choose a video"}</strong><small>{output ? `${settings.format.toUpperCase()} · full duration · ${aspect === "free" ? "custom crop" : aspect + " exact ratio"}` : "See your crop dimensions before exporting."}</small></div>{planError && <p className={base.error} role="alert">{planError}</p>}<button type="button" className={`${base.primary} ${base.compressButton}`} disabled={!output || !!busy} onClick={() => void exportCrop()}><Icon name="video" size={18} />{busy === "cropping" ? "Cropping…" : "Export cropped video"}<Icon name="arrow" size={18} /></button><p className={base.privateNote}><Icon name="shield" size={15} />Free to use. No account or watermark.</p>
+      <div className={base.estimate}><span>YOUR OUTPUT FRAME</span><strong>{output ? `${output.width} × ${output.height}` : "Choose a video"}</strong><small>{output ? `${settings.format.toUpperCase()} · full duration · ${aspect === "free" ? "custom crop" : aspect + " exact ratio"}` : "See your crop dimensions before exporting."}</small></div>{planError && <p className={base.error} role="alert">{planError}</p>}<button type="button" className={`${base.primary} ${base.compressButton}`} disabled={!output || !!busy} onClick={() => void exportCrop()}><Icon name="video" size={18} />{busy === "cropping" ? "Cropping…" : "Export cropped video"}<Icon name="arrow" size={18} /></button><p className={base.privateNote}><Icon name="shield" size={15} />{limitsApply && tier === "free" ? "Free plan · 3 videos a day · No watermark" : limitsApply ? "Premium · Unlimited videos · No watermark" : "Free to use. No account or watermark."}</p>
     </aside>
   </section>;
 }

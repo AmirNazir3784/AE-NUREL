@@ -1,3 +1,5 @@
+import { videoLimits, type PlanTier } from "../../lib/plan-limits.ts";
+
 export const COMPRESSION_LIMITS = {
   inputBytes: 500_000_000,
   outputBytes: 256_000_000,
@@ -5,6 +7,17 @@ export const COMPRESSION_LIMITS = {
   pixels: 4096 * 2160,
   minimumBitrate: 64_000,
 } as const;
+
+// Plan limits for the shared video tools (Free vs Premium, approved 2026-11-22).
+// The technical maxima stay in COMPRESSION_LIMITS; the plan only narrows them:
+// Free caps input at 100 MB and 1080p, Premium keeps the 500 MB / 4K maxima.
+export type PlanCompressionLimits = { inputBytes: number; maxPixels: number; maxDimension: number };
+export function planCompressionLimits(tier: PlanTier): PlanCompressionLimits {
+  const limits = videoLimits(tier);
+  return tier === "premium"
+    ? { inputBytes: limits.maxBytes, maxPixels: COMPRESSION_LIMITS.pixels, maxDimension: 4096 }
+    : { inputBytes: limits.maxBytes, maxPixels: 1920 * 1080, maxDimension: 1920 };
+}
 
 export type CompressionMode = "balanced" | "small" | "quality" | "target";
 export type CompressionSettings = {
@@ -29,16 +42,16 @@ export const DEFAULT_COMPRESSION_SETTINGS: CompressionSettings = {
   mode: "balanced", resolution: "720", format: "mp4", keepAudio: true, targetMB: 10,
 };
 
-export function validateCompressionFile(file: { name: string; size: number }) {
+export function validateCompressionFile(file: { name: string; size: number }, maxBytes: number = COMPRESSION_LIMITS.inputBytes) {
   if (!/\.(mp4|m4v|mov|webm|mkv)$/i.test(file.name)) throw new Error("Choose an MP4, MOV, M4V, WebM or MKV video. The codec must also be supported by your browser.");
   if (!Number.isFinite(file.size) || file.size <= 0) throw new Error("This file is empty. Choose a video containing media.");
-  if (file.size > COMPRESSION_LIMITS.inputBytes) throw new Error("Choose a video smaller than 500 MB.");
+  if (file.size > maxBytes) throw new Error(`Choose a video smaller than ${maxBytes / 1_000_000} MB.`);
 }
 
-export function validateCompressionMedia(media: CompressionMedia) {
+export function validateCompressionMedia(media: CompressionMedia, maxPixels: number = COMPRESSION_LIMITS.pixels, maxDimension: number = 4096) {
   if (![media.width, media.height, media.duration, media.videoBitrate, media.audioBitrate, media.frameRate].every(Number.isFinite)) throw new Error("This video's metadata could not be read safely.");
   if (media.duration <= 0 || media.duration > COMPRESSION_LIMITS.duration) throw new Error("Choose a video between a fraction of a second and 20 minutes long.");
-  if (media.width < 2 || media.height < 2 || media.width * media.height > COMPRESSION_LIMITS.pixels || Math.max(media.width, media.height) > 4096) throw new Error("Choose a video at 4K resolution or below.");
+  if (media.width < 2 || media.height < 2 || media.width * media.height > maxPixels || Math.max(media.width, media.height) > maxDimension) throw new Error(maxDimension >= 4096 ? "Choose a video at 4K resolution or below." : "Choose a video at 1080p resolution or below.");
   if (media.audioTracks < 0 || media.audioTracks > 1) throw new Error("Choose a file with at most one audio track so no soundtrack is silently dropped.");
 }
 
@@ -52,8 +65,8 @@ export function compressionDimensions(media: Pick<CompressionMedia, "width" | "h
   };
 }
 
-export function compressionPlan(media: CompressionMedia, settings: CompressionSettings) {
-  validateCompressionMedia(media);
+export function compressionPlan(media: CompressionMedia, settings: CompressionSettings, plan: PlanCompressionLimits | null = null) {
+  validateCompressionMedia(media, plan?.maxPixels ?? COMPRESSION_LIMITS.pixels, plan?.maxDimension ?? 4096);
   if (!["balanced", "small", "quality", "target"].includes(settings.mode) || !["mp4", "webm"].includes(settings.format) || typeof settings.keepAudio !== "boolean") throw new Error("Choose valid compression settings.");
   const { width, height } = compressionDimensions(media, settings.resolution);
   const copiesAudio = settings.format === "mp4" ? media.audioCodec === "aac" : media.audioCodec === "opus";
