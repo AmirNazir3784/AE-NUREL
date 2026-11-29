@@ -1,9 +1,9 @@
-import { COMPRESSION_LIMITS, validateCompressionFile, validateCompressionMedia, type CompressionMedia } from "../video-compressor/compression-core";
+import { COMPRESSION_LIMITS, validateCompressionFile, validateCompressionMedia, type CompressionMedia, type PlanCompressionLimits } from "../video-compressor/compression-core";
 import { cropOutput, type Aspect, type Crop, type CropSettings } from "./crop-core";
 
-export async function cropVideo(file: File, media: CompressionMedia, crop: Crop, aspect: Aspect, settings: CropSettings, signal: AbortSignal, progress: (percent: number | null) => void) {
+export async function cropVideo(file: File, media: CompressionMedia, crop: Crop, aspect: Aspect, settings: CropSettings, signal: AbortSignal, progress: (percent: number | null) => void, plan: PlanCompressionLimits | null = null) {
   const started = performance.now();
-  validateCompressionFile(file); validateCompressionMedia(media);
+  validateCompressionFile(file, plan?.inputBytes); validateCompressionMedia(media, plan?.maxPixels, plan?.maxDimension);
   const size = cropOutput(media, crop, aspect, settings);
   signal.throwIfAborted(); progress(null);
   const { Input, BlobSource, BufferSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion, Quality, canEncodeVideo } = await import("mediabunny");

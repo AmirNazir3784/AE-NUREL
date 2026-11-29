@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import {
-  DEFAULT_COMPRESSION_SETTINGS, compressionPlan, compressedFilename, formatVideoBytes, validateCompressionFile,
-  type CompressionMedia, type CompressionMode, type CompressionSettings,
+  DEFAULT_COMPRESSION_SETTINGS, compressionPlan, compressedFilename, formatVideoBytes, planCompressionLimits, validateCompressionFile,
+  type CompressionMedia, type CompressionMode, type CompressionSettings, type PlanCompressionLimits,
 } from "./compression-core";
+import { usePlanTier } from "@/features/membership/plan-client";
+import { VIDEO_FREE_DAILY_LIMIT, dailyRemaining, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 import type { CompressionProgress } from "./compression-media";
 import styles from "./video-compressor.module.css";
 import { compressorProfiles, validateProfileInput, type CompressorProfile } from "./compressor-profiles";
@@ -40,6 +42,19 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [dragging, setDragging] = useState(false);
+  const { tier, limitsApply } = usePlanTier();
+  const tierLimits: PlanCompressionLimits | null = limitsApply ? planCompressionLimits(tier) : null;
+  const [videosUsed, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "video"));
+  const [limitHit, setLimitHit] = useState(false);
+
+  // When the plan resolves to Free, drop the Premium-only quality mode.
+  // (Render-phase adjustment: the documented way to respond to a value
+  // change without an effect.)
+  const [prevPlan, setPrevPlan] = useState({ limitsApply, tier });
+  if (prevPlan.limitsApply !== limitsApply || prevPlan.tier !== tier) {
+    setPrevPlan({ limitsApply, tier });
+    if (limitsApply && tier === "free") setSettings(previous => (previous.mode === "quality" ? { ...previous, mode: "balanced" } : previous));
+  }
 
   useEffect(() => () => {
     sequence.current++;
@@ -51,7 +66,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
   let plan: ReturnType<typeof compressionPlan> | null = null;
   let planError = "";
   if (media) {
-    try { plan = compressionPlan(media, settings); }
+    try { plan = compressionPlan(media, settings, tierLimits); }
     catch (failure) { planError = failure instanceof Error ? failure.message : "Check your settings."; }
   }
 
@@ -67,20 +82,21 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
     setSettings(previous => ({ ...previous, ...patch, ...(preset?.format ? { format: preset.format } : {}), ...(tenMB ? { mode: "target" as const, targetMB: 10 } : {}) }));
     setError("");
     setNotice("");
+    setLimitHit(false);
   }
 
   async function chooseFile(candidate: File) {
     setDragging(false);
-    try { validateCompressionFile(candidate); validateProfileInput(candidate.name, profile); }
+    try { validateCompressionFile(candidate, tierLimits?.inputBytes); validateProfileInput(candidate.name, profile); }
     catch (failure) { setError(failure instanceof Error ? failure.message : "Choose a supported video."); return; }
     const operation = ++sequence.current;
     controller.current?.abort();
     const abort = new AbortController();
     controller.current = abort;
-    setBusy("inspecting"); setError(""); setNotice(""); setProgress(null);
+    setBusy("inspecting"); setError(""); setNotice(""); setProgress(null); setLimitHit(false);
     try {
       const { inspectCompressionVideo } = await import("./compression-media");
-      const inspected = await inspectCompressionVideo(candidate, abort.signal);
+      const inspected = await inspectCompressionVideo(candidate, abort.signal, tierLimits);
       if (operation !== sequence.current) return;
       clearResult();
       if (urls.current.source) URL.revokeObjectURL(urls.current.source);
@@ -124,15 +140,21 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
 
   async function compress() {
     if (!file || !media || !plan || busy) return;
+    if (limitsApply && tier === "free" && dailyUsed(localStorageQuotaStore(), "video") >= VIDEO_FREE_DAILY_LIMIT) {
+      setError("You've used your 3 free videos today.");
+      setLimitHit(true);
+      return;
+    }
     const operation = ++sequence.current;
     const abort = new AbortController(); controller.current = abort;
-    clearResult(); setBusy("compressing"); setError(""); setNotice("");
+    clearResult(); setBusy("compressing"); setError(""); setNotice(""); setLimitHit(false);
+    if (limitsApply && tier === "free") setVideosUsed(recordDailyUse(localStorageQuotaStore(), "video"));
     setProgress({ pass: 1, percent: null, phase: "preparing" });
     try {
       const { compressVideo } = await import("./compression-media");
       const output = await compressVideo(file, media, settings, abort.signal, value => {
         if (operation === sequence.current) setProgress(previous => previous?.percent === value.percent && previous.phase === value.phase && previous.pass === value.pass ? previous : value);
-      });
+      }, tierLimits);
       if (operation !== sequence.current) return;
       const url = URL.createObjectURL(output.blob); urls.current.result = url;
       setResult({ ...output, url, filename: compressedFilename(file.name, settings.format) });
@@ -156,7 +178,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
         <h2>{compact ? "Add your video" : "Make room for a smaller video."}</h2>
         <p>{compact ? "Choose a file or drop it here." : "Drop a video here, or choose one from your device."}</p>
         <button className={styles.primary} type="button" onClick={() => fileInput.current?.click()}><Icon name="plus" size={18} /> Choose video</button>
-        <small>{preset ? preset.accept.replaceAll(".", "").replaceAll(",", " · ").toUpperCase() : "MP4, MOV, M4V, WebM or MKV"}<br />Up to 500 MB · 20 minutes · 4K input</small>
+        <small>{preset ? preset.accept.replaceAll(".", "").replaceAll(",", " · ").toUpperCase() : "MP4, MOV, M4V, WebM or MKV"}<br />{limitsApply && tier === "free" ? `Up to 100 MB · 20 minutes · 1080p input · ${dailyRemaining(VIDEO_FREE_DAILY_LIMIT, videosUsed)} of 3 free videos left today` : "Up to 500 MB · 20 minutes · 4K input"}</small>
       </div> : <>
         <div className={styles.fileRow}><div><strong title={file.name}>{file.name}</strong><span>{formatVideoBytes(file.size)} · {media ? durationLabel(media.duration) : ""}</span></div><button type="button" className={styles.textButton} onClick={() => fileInput.current?.click()}>Change video</button><button type="button" className={styles.iconButton} aria-label="Remove video" onClick={reset}><Icon name="close" size={18} /></button></div>
         <div className={styles.previewToolbar}><div role="group" aria-label="Video preview"><button type="button" aria-pressed={preview === "original"} onClick={() => setPreview("original")}>Original</button><button type="button" disabled={!result} aria-pressed={preview === "compressed"} onClick={() => setPreview("compressed")}>Compressed</button></div><span>{preview === "compressed" && result ? `${result.width} × ${result.height}` : media ? `${media.width} × ${media.height}` : ""}</span></div>
@@ -165,6 +187,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
       </>}
       {busy && <div className={styles.progressPanel} role="status" aria-live="polite"><div><strong>{stage}</strong><span>{progress?.pass === 2 ? "Pass 2 · " : ""}{progress?.percent !== null && progress?.percent !== undefined ? `${progress.percent}%` : ""}</span></div><progress max={100} value={progress?.percent ?? undefined} aria-label={stage} /><button type="button" className={styles.textButton} onClick={cancel}>Cancel {busy === "inspecting" ? "loading" : "compression"}</button></div>}
       {error && <p className={styles.error} role="alert"><Icon name="warning" size={18} />{error}</p>}
+      {limitHit && <p className={styles.notice} role="status"><a href="/checkout?product=source-window">Upgrade to Premium for unlimited videos</a></p>}
       {!busy && notice && <p className={styles.notice} role="status">{notice}</p>}
       {tenMB && file && file.size <= 10_000_000 && !busy && !result && <p className={styles.notice}>Already under 10 MB. <a href={sourceUrl} download={file.name}>Download original</a> or compress a copy.</p>}
       {result && file && <div className={styles.result}>
@@ -181,7 +204,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
       <fieldset disabled={!!busy} className={styles.settingsFields}>
         <legend className={styles.srOnly}>Compression settings</legend>
         {tenMB ? <div className={styles.estimate}><span>MAXIMUM FILE SIZE</span><strong>10 MB</strong><small>10,000,000 bytes. Output size is checked.</small></div> : <><span className={styles.label}>Compression mode</span>
-        <div className={styles.modes} role="group" aria-label="Compression mode">{modes.map(mode => <button key={mode.id} type="button" aria-pressed={settings.mode === mode.id} onClick={() => changeSettings({ mode: mode.id })}><span>{mode.title}</span>{!compact && <small>{mode.description}</small>}<i aria-hidden="true">{settings.mode === mode.id ? <Icon name="check" size={13} /> : null}</i></button>)}</div>
+        <div className={styles.modes} role="group" aria-label="Compression mode">{modes.map(mode => <button key={mode.id} type="button" disabled={limitsApply && tier === "free" && mode.id === "quality"} aria-pressed={settings.mode === mode.id} onClick={() => changeSettings({ mode: mode.id })}><span>{mode.title}{limitsApply && tier === "free" && mode.id === "quality" ? " · Premium" : ""}</span>{!compact && <small>{mode.description}</small>}<i aria-hidden="true">{settings.mode === mode.id ? <Icon name="check" size={13} /> : null}</i></button>)}</div>
         {settings.mode === "target" && <div className={styles.target}><label className={styles.label} htmlFor="compression-target">Target file size (MB)</label><div><input id="compression-target" type="number" min="0.1" max="250" step="0.1" value={settings.targetMB || ""} onChange={event => changeSettings({ targetMB: event.target.valueAsNumber || 0 })} /><span>MB</span></div><div className={styles.quickTargets}>{[5, 10, 25].map(size => <button key={size} type="button" aria-pressed={settings.targetMB === size} onClick={() => changeSettings({ targetMB: size })}>{size} MB</button>)}</div></div>}</>}
         <div className={styles.selects}><label>Resolution<select aria-label="Resolution" value={settings.resolution} onChange={event => changeSettings({ resolution: event.target.value as CompressionSettings["resolution"] })}><option value="original">Keep source size</option><option value="1080">{compact ? "1080p" : "1080p · more detail"}</option><option value="720">{compact ? "720p" : "720p · balanced"}</option><option value="480">{compact ? "480p" : "480p · smaller"}</option></select></label><label>Output format<select aria-label="Output format" disabled={!!preset?.format} value={settings.format} onChange={event => changeSettings({ format: event.target.value as CompressionSettings["format"] })}><option value="mp4">{compact ? "MP4" : "MP4 · H.264"}</option>{!preset?.format && <option value="webm">WebM</option>}</select></label></div>
         <small className={styles.hint}>{compact ? "Aspect ratio kept. No upscaling." : "Your video keeps its aspect ratio and is never upscaled."}</small>
@@ -191,7 +214,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
       <div className={styles.estimate}><span>ESTIMATED OUTPUT</span><strong>{plan ? `About ${formatVideoBytes(plan.estimatedBytes)}` : media ? "Adjust your settings" : "Choose a video"}</strong><small>{plan ? `${plan.width} × ${plan.height} · ${settings.format.toUpperCase()}${compact ? "" : " · actual size checked after compression"}` : media ? "Check the message below to calculate a new estimate." : "See the estimated size before you start."}</small></div>
       {planError && <p className={styles.error} role="alert">{planError}</p>}
       <button className={`${styles.primary} ${styles.compressButton}`} type="button" disabled={!file || !plan || !!busy} onClick={() => void compress()}><Icon name="video" size={18} />{busy === "compressing" ? "Compressing…" : tenMB ? "Compress to 10 MB" : "Compress video"}<Icon name="arrow" size={18} /></button>
-      <p className={styles.privateNote}><Icon name="shield" size={15} />Free to use. No account or watermark.</p>
+      <p className={styles.privateNote}><Icon name="shield" size={15} />{limitsApply && tier === "free" ? "Free plan · 3 videos a day · No watermark" : limitsApply ? "Premium · Unlimited videos · No watermark" : "Free to use. No account or watermark."}</p>
     </aside>}
   </section>;
 }

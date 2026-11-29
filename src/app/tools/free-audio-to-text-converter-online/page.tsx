@@ -8,7 +8,7 @@ import "@/features/audio-to-text/audio-page.css";
 
 export const metadata = pageMetadata(
   "Free Audio to Text Converter Online | AI Transcription",
-  "Convert MP3 recordings and spoken audio into editable text online. Explore free AI transcription, video-to-text options, language support, and easy downloads.",
+  "Convert MP3 recordings and spoken audio into editable text online. Free plan: Fast transcription, 30 minutes a day, no translation. Premium: Accurate transcription, translation in about 100 languages, recordings up to 5 hours.",
   "/tools/free-audio-to-text-converter-online",
 );
 
