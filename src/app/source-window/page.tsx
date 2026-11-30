@@ -35,6 +35,10 @@ const swStyles = `
 @keyframes sw-ring-green { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 100% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
 .sw-card { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1); }
 .sw-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.14); }
+/* Force this landing page to the dark look of the design, even when the
+   visitor's system is in light mode (the site theme follows
+   prefers-color-scheme). Overrides the theme variables for this page only. */
+.sw-dark { color-scheme: dark; background-color: #0f1716; --background: #0f1716; --page-surface: #121d1a; --surface: #172422; --surface-soft: #213330; --surface-elevated: #172422; --foreground: #f1f7f4; --muted: #b1c0bb; --placeholder: #9fafa8; --border: #405650; --border-strong: #405650; --control-border: #6e8b83; --orange-ink: #f4ab66; --orange-soft: #382a1c; --accent: #80d2c0; --footer: #121d1a; }
 @media (prefers-reduced-motion: reduce) {
   .sw-anim, .sw-anim * { animation: none !important; }
   .sw-card { transition: none; }
@@ -44,7 +48,7 @@ const swStyles = `
 export default function SourceWindowPage() {
   return (
     <HomeVideoProvider>
-      <main id="main-content" className="aen-product-page sw-anim">
+      <main id="main-content" className="aen-product-page sw-anim sw-dark">
         <style>{swStyles}</style>
         <section className="aen-hero">
           <div className="aen-wrap">
