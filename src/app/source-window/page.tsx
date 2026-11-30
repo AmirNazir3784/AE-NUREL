@@ -232,10 +232,9 @@ export default function SourceWindowPage() {
           <div className="aen-wrap">
             <div style={{ marginBottom: 28 }}>
               <span className="sw-mono" style={{ fontSize: 12, color: "var(--muted)", letterSpacing: ".1em" }}>03 // SYSTEM SPECS</span>
-              <h2 style={{ fontSize: 32, fontWeight: 800, margin: "6px 0 0", color: "var(--foreground)" }}>Frequently asked questions</h2>
             </div>
             <div className="aen-tool-page" style={{ paddingBottom: 96 }}>
-              <ToolFaq faqs={faqs} />
+              <ToolFaq href="/source-window" items={faqs} />
             </div>
           </div>
         </section>
