@@ -27,7 +27,7 @@ async function handle(request: Request) {
     const response = await (await membershipAuth()).handler(request);
     response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer");
     return response;
-  } catch { return unavailable(); }
+  } catch (error) { console.error('[auth-init] failed:', error instanceof Error ? error.message : String(error)); return unavailable(); }
 }
 export const GET = handle;
 export const POST = handle;
