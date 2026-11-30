@@ -1,47 +1,141 @@
 import Link from "@/components/site/page-link";
 import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
-import { Icon } from "@/components/ui/icon";
 import { ToolFaq } from "@/components/tools/tool-layout";
 import { pageMetadata } from "@/lib/site-metadata";
+import { CursorGlow, StudioConsole, TiltCard } from "@/components/source-window/studio";
 
 export const metadata = pageMetadata("Source Window — Free Download for Premiere Pro", "Source Window is AENural's free Premiere Pro extension (v0.6.10) — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro. Download the ZIP for Windows.", "/source-window");
 
+/* FAQs supplied by Faisal (Nov 30) — used verbatim via the site-standard accordion. */
 const faqs = [
-  { q: "Does it require internet access?", a: "No, 100% on-device AI. Your footage never leaves your computer." },
-  { q: "Which Premiere versions are supported?", a: "Adobe Premiere Pro 14.0 or later on Windows 10 & 11." },
-  { q: "Is this really free?", a: "Yes, free to use with full core features. No subscription required." },
-  { q: "Why run a .bat file?", a: "It simply registers the extension files in Premiere's CEP directory safely." },
+  { q: "How do I generate free offline AI captions in Premiere Pro?", a: "Install AENural Source Window, open it via Window > Extensions > AENural, and click Generate Captions. It uses a local Whisper AI engine on your GPU or CPU to create frame-accurate subtitle tracks directly on your timeline—with zero cloud uploads, subscriptions, or usage limits." },
+  { q: "How can I automatically remove silence and dead air in Premiere Pro?", a: "Select your sequence inside the AENural panel, set your decibel threshold (e.g., -32 dB), and click Ripple-Delete Silence. The extension detects pauses in your dialogue track and automatically cuts and closes the gaps across your video and audio clips." },
+  { q: "How do I import and convert OBS MKV files into Premiere Pro without re-encoding?", a: "Drop your .mkv recording into AENural's MKV → MP4 tab. It losslessly remuxes the H.264 video and AAC audio streams into an edit-ready .mp4 file in seconds without losing quality or rendering a new video." },
+  { q: "Is AENural Source Window completely free, and does it require internet access?", a: "Yes. AENural Source Window is 100% free with no watermarks, accounts, or paywalls. After downloading the installer, all AI transcription, silence detection, and file conversion run offline on your local hardware." },
+  { q: "Which versions of Adobe Premiere Pro and Windows are supported?", a: "AENural Source Window works on Windows 10 and Windows 11 and supports Adobe Premiere Pro 14.0 (2020) and all newer Creative Cloud versions." },
+  { q: "Why does installation use an INSTALL_ME.bat file, and is it safe?", a: "Adobe CEP extensions must be copied into your system's Adobe extensions folder with PlayerDebugMode enabled. The open INSTALL_ME.bat script automates those two steps in one click so you don't have to edit Windows registry keys manually." },
 ];
-
-// Dense waveform bars (96) — deterministic pattern so server and client match.
-const waveHeights = Array.from({ length: 96 }, (_, i) =>
-  Math.round(9 + 24 * Math.abs(Math.sin(i * 0.9)) * Math.abs(Math.sin(i * 0.35 + 1.2)))
-);
 
 const installSteps = [
-  { n: "1", action: "Download the ZIP", detail: "Extract archive to any folder" },
-  { n: "2", action: "Run INSTALL_ME.bat", detail: "Double-click script to register Premiere extension" },
-  { n: "3", action: "Open Premiere Pro", detail: "Navigate to Window > Extensions > AENural Source Window" },
+  { n: "STEP 01", title: "Extract the ZIP", detail: "Unpack the 249 MB archive to any folder on your Windows machine." },
+  { n: "STEP 02", title: "Run INSTALL_ME.bat", detail: "Close Premiere Pro first, then double-click the installer script to register the extension." },
+  { n: "STEP 03", title: "Open in Premiere", detail: "Launch Premiere and go to Window > Extensions > AENural." },
 ];
 
-// Page-scoped animations (professional, subtle, motion-safe).
+// Studio design (ported from the aenural-studio-v2 reference) — scoped under
+// .sw-dark so it never leaks into the rest of the site. The page is forced to
+// the dark studio look even when the visitor's system is in light mode.
 const swStyles = `
+.sw-dark { color-scheme: dark; background-color: #07080a; --background: #07080a; --page-surface: #0e1015; --surface: #0e1015; --surface-soft: #14171f; --surface-elevated: #14171f; --foreground: #f8fafc; --muted: #94a3b8; --placeholder: #94a3b8; --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16); --control-border: rgba(255,255,255,.16); --action: #f59e0b; --action-border: #f59e0b; --accent: #14b8a6; --orange-ink: #fbbf24; --orange-soft: rgba(245,158,11,.16); --teal: #14b8a6; --rose: #f43f5e; --footer: #07080a; }
+.sw-dark .sw-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+.sw-dark .sw-studio-bg { position: fixed; inset: 0; z-index: -2; background-image: radial-gradient(circle at 15% 15%, rgba(245,158,11,.07), transparent 40%), radial-gradient(circle at 85% 25%, rgba(20,184,166,.07), transparent 40%), linear-gradient(to right, rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px; pointer-events: none; }
+.sw-dark .sw-cursor-light { position: fixed; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; z-index: -1; background: radial-gradient(circle, rgba(245,158,11,.06) 0%, rgba(20,184,166,.04) 40%, transparent 70%); transform: translate(-50%,-50%); }
+.sw-dark .sw-hero { padding: 72px 0 64px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+.sw-dark .sw-badge-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid var(--border); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+.sw-dark .sw-pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #14b8a6; box-shadow: 0 0 12px #14b8a6; animation: sw-pulse 2s infinite; }
+@keyframes sw-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.85); } }
+.sw-dark .sw-hero h1 { font-size: clamp(42px, 5.2vw, 66px); font-weight: 800; letter-spacing: -.035em; line-height: 1.04; margin: 0 0 20px; color: var(--foreground); }
+.sw-dark .sw-gradient-text { background: linear-gradient(120deg, #fbbf24 0%, #f59e0b 45%, #2dd4bf 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.sw-dark .sw-hero p.sw-lead { font-size: 17px; color: var(--muted); max-width: 490px; margin: 0 0 32px; line-height: 1.6; }
+.sw-dark .sw-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 24px; }
+.sw-dark .sw-spec-line { display: flex; gap: 20px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.sw-dark .sw-beam-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 999px; background: #111318; color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; border: none; cursor: pointer; overflow: hidden; z-index: 1; transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+.sw-dark .sw-beam-btn::before { content: ''; position: absolute; inset: -2px; background: conic-gradient(from var(--angle, 0deg), transparent 20%, #f59e0b 45%, #14b8a6 55%, transparent 80%); z-index: -2; animation: sw-spin-beam 3.5s linear infinite; }
+.sw-dark .sw-beam-btn::after { content: ''; position: absolute; inset: 1.5px; background: #0e1015; border-radius: 999px; z-index: -1; transition: background .2s; }
+.sw-dark .sw-beam-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(245,158,11,.35), 0 12px 30px -8px rgba(20,184,166,.25); }
+.sw-dark .sw-beam-btn:hover::after { background: #151922; }
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes sw-spin-beam { to { --angle: 360deg; } }
+.sw-dark .sw-ghost-btn { padding: 12px 22px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid var(--border); color: var(--foreground); font-size: 14px; font-weight: 500; text-decoration: none; transition: all .2s; }
+.sw-dark .sw-ghost-btn:hover { background: rgba(255,255,255,.08); border-color: var(--border-strong); }
+.sw-dark .sw-video-stage-wrap { perspective: 1200px; }
+.sw-dark .sw-video-stage { position: relative; border-radius: 24px; background: linear-gradient(145deg, #12151d 0%, #090b0f 100%); border: 1px solid var(--border-strong); box-shadow: 0 30px 70px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.12); overflow: hidden; transform-style: preserve-3d; transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .3s; }
+.sw-dark .sw-video-stage:hover { border-color: rgba(245,158,11,.45); }
+.sw-dark .sw-studio-section { padding: 64px 0 96px; }
+.sw-dark .sw-section-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 36px; flex-wrap: wrap; }
+.sw-dark .sw-section-header h2 { font-size: clamp(32px, 4vw, 48px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 6px 0 0; color: var(--foreground); }
+.sw-dark .sw-section-header p { color: var(--muted); max-width: 420px; font-size: 15px; margin: 0; }
+.sw-dark .sw-nle-console { background: #0b0d12; border: 1px solid var(--border-strong); border-radius: 24px; box-shadow: 0 40px 90px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08); overflow: hidden; }
+.sw-dark .sw-nle-topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 14px 22px; background: #10131a; border-bottom: 1px solid var(--border); }
+.sw-dark .sw-window-controls { display: flex; align-items: center; gap: 14px; }
+.sw-dark .sw-dots { display: flex; gap: 7px; }
+.sw-dark .sw-dots span { width: 10px; height: 10px; border-radius: 50%; }
+.sw-dark .sw-module-switcher { display: flex; background: #08090c; padding: 4px; border-radius: 12px; border: 1px solid var(--border); gap: 4px; }
+.sw-dark .sw-mod-tab { background: transparent; border: none; color: var(--muted); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all .25s cubic-bezier(.22,1,.36,1); }
+.sw-dark .sw-mod-tab:hover { color: var(--foreground); }
+.sw-dark .sw-mod-tab.active[data-mod="captions"] { background: rgba(245,158,11,.16); color: #fbbf24; box-shadow: inset 0 0 0 1px rgba(245,158,11,.4); }
+.sw-dark .sw-mod-tab.active[data-mod="silence"] { background: rgba(244,63,94,.16); color: #fb7185; box-shadow: inset 0 0 0 1px rgba(244,63,94,.4); }
+.sw-dark .sw-mod-tab.active[data-mod="remux"] { background: rgba(20,184,166,.16); color: #2dd4bf; box-shadow: inset 0 0 0 1px rgba(20,184,166,.4); }
+.sw-dark .sw-timecode-readout { display: flex; align-items: center; gap: 12px; }
+.sw-dark .sw-tc-box { background: #07080a; border: 1px solid rgba(245,158,11,.35); color: #fbbf24; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.sw-dark .sw-nle-stage { display: grid; grid-template-columns: 360px 1fr; min-height: 410px; }
+.sw-dark .sw-nle-inspector { padding: 32px 28px; background: #0d1016; border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+.sw-dark .sw-inspector-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 5px 10px; border-radius: 6px; margin-bottom: 16px; }
+.sw-dark .sw-inspector-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 12px; line-height: 1.2; color: var(--foreground); }
+.sw-dark .sw-inspector-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin: 0 0 24px; }
+.sw-dark .sw-telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.sw-dark .sw-tele-item { background: rgba(255,255,255,.03); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; }
+.sw-dark .sw-tele-item span:first-child { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+.sw-dark .sw-tele-item span:last-child { font-size: 13px; font-weight: 600; color: var(--foreground); }
+.sw-dark .sw-action-trigger { width: 100%; padding: 13px 18px; border-radius: 12px; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .25s cubic-bezier(.22,1,.36,1); border: 1px solid transparent; }
+.sw-dark .sw-trigger-amber { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.45); color: #fbbf24; }
+.sw-dark .sw-trigger-amber:hover { background: #f59e0b; color: #090a0d; box-shadow: 0 10px 25px rgba(245,158,11,.35); }
+.sw-dark .sw-trigger-rose { background: rgba(244,63,94,.14); border-color: rgba(244,63,94,.45); color: #fb7185; }
+.sw-dark .sw-trigger-rose:hover { background: #f43f5e; color: #fff; box-shadow: 0 10px 25px rgba(244,63,94,.35); }
+.sw-dark .sw-trigger-teal { background: rgba(20,184,166,.14); border-color: rgba(20,184,166,.45); color: #2dd4bf; }
+.sw-dark .sw-trigger-teal:hover { background: #14b8a6; color: #07090b; box-shadow: 0 10px 25px rgba(20,184,166,.35); }
+.sw-dark .sw-nle-canvas { position: relative; padding: 28px 32px; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.02), transparent 70%), #080a0e; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.sw-dark .sw-ruler-bar { display: flex; justify-content: space-between; padding-bottom: 10px; margin-bottom: 20px; border-bottom: 1px solid var(--border); font-size: 11px; color: #64748b; position: relative; }
+.sw-dark .sw-playhead-line { position: absolute; top: 0; bottom: -320px; width: 1.5px; background: #f59e0b; box-shadow: 0 0 12px #f59e0b; left: 24%; transition: left .6s cubic-bezier(.22,1,.36,1); pointer-events: none; z-index: 10; }
+.sw-dark .sw-playhead-line::before { content: ''; position: absolute; top: -2px; left: -5px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #f59e0b; }
+.sw-dark .sw-mod-view { display: none; animation: sw-view-fade .45s cubic-bezier(.16,1,.3,1) forwards; }
+.sw-dark .sw-mod-view.active { display: block; }
+@keyframes sw-view-fade { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.sw-dark .sw-caption-stream { display: flex; flex-direction: column; gap: 14px; }
+.sw-dark .sw-cap-clip { background: rgba(255,255,255,.03); border: 1px solid var(--border); border-left: 3px solid #f59e0b; border-radius: 12px; padding: 16px 20px; transition: all .35s cubic-bezier(.22,1,.36,1); }
+.sw-dark .sw-cap-clip.highlight { background: rgba(245,158,11,.09); border-color: rgba(245,158,11,.45); transform: translateX(6px); }
+.sw-dark .sw-cap-meta { display: flex; justify-content: space-between; font-size: 11px; color: #fbbf24; margin-bottom: 6px; }
+.sw-dark .sw-cap-text { font-size: 15px; font-weight: 500; color: var(--foreground); }
+.sw-dark .sw-live-wave { display: flex; align-items: center; gap: 4px; height: 36px; margin-top: 18px; padding: 0 12px; background: rgba(255,255,255,.02); border-radius: 10px; border: 1px solid var(--border); }
+.sw-dark .sw-wave-bar { flex: 1; height: 22px; background: linear-gradient(to top, #f59e0b, #14b8a6); border-radius: 4px; animation: sw-wave-bounce 1.1s ease-in-out infinite; }
+@keyframes sw-wave-bounce { 0%,100% { transform: scaleY(.25); opacity: .5; } 50% { transform: scaleY(1); opacity: 1; } }
+.sw-dark .sw-timeline-track-box { background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 16px; padding: 24px 20px; }
+.sw-dark .sw-track-header { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+.sw-dark .sw-clip-lane { display: flex; align-items: center; height: 76px; background: #06070a; border: 1px solid var(--border); border-radius: 12px; padding: 8px; overflow: hidden; }
+.sw-dark .sw-vox-clip { flex: 1; min-width: 90px; height: 100%; background: linear-gradient(180deg, rgba(20,184,166,.22) 0%, rgba(20,184,166,.08) 100%); border: 1px solid rgba(20,184,166,.5); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; justify-content: space-between; transition: all .65s cubic-bezier(.34,1.56,.64,1); }
+.sw-dark .sw-vox-clip span { font-size: 11px; font-weight: 700; color: #5eead4; }
+.sw-dark .sw-mini-bars { display: flex; align-items: flex-end; gap: 2px; height: 22px; }
+.sw-dark .sw-mini-bars i { display: block; width: 3px; background: #2dd4bf; border-radius: 2px; }
+.sw-dark .sw-dead-air { flex: 0 0 92px; height: 100%; margin: 0 6px; background: repeating-linear-gradient(-45deg, rgba(244,63,94,.14), rgba(244,63,94,.14) 6px, rgba(244,63,94,.05) 6px, rgba(244,63,94,.05) 12px); border: 1px dashed rgba(244,63,94,.55); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; transition: flex-basis .65s cubic-bezier(.34,1.56,.64,1), margin .65s cubic-bezier(.34,1.56,.64,1), opacity .4s ease, border-width .4s ease; }
+.sw-dark .sw-dead-air strong { font-size: 10px; color: #fb7185; }
+.sw-dark .sw-dead-air small { font-size: 10px; color: rgba(251,113,133,.75); }
+.sw-dark .sw-dead-air.collapsed { flex-basis: 0px !important; margin-left: 2px !important; margin-right: 2px !important; opacity: 0; border-width: 0; }
+.sw-dark .sw-remux-pipeline { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 20px 0; }
+.sw-dark .sw-file-node { background: rgba(255,255,255,.03); border: 1px solid var(--border-strong); border-radius: 16px; padding: 22px; transition: all .4s ease; }
+.sw-dark .sw-file-node.target-ready { border-color: rgba(20,184,166,.65); background: rgba(20,184,166,.08); box-shadow: 0 0 35px rgba(20,184,166,.18); }
+.sw-dark .sw-pipe-conduit { width: 110px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sw-dark .sw-pipe-track { width: 100%; height: 6px; background: #161922; border-radius: 999px; overflow: hidden; position: relative; }
+.sw-dark .sw-pipe-beam { position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; background: linear-gradient(90deg, #f59e0b, #14b8a6); border-radius: 999px; transition: left .75s cubic-bezier(.22,1,.36,1); }
+.sw-dark .sw-pipe-beam.firing { left: 100%; }
+.sw-dark .sw-install-section { padding: 40px 0 96px; }
+.sw-dark .sw-install-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 32px; }
+.sw-dark .sw-step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; position: relative; transition: transform .3s ease, border-color .3s ease; }
+.sw-dark .sw-step-card:hover { transform: translateY(-4px); border-color: var(--border-strong); }
+.sw-dark .sw-step-num { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; display: inline-block; margin-bottom: 14px; }
+.sw-dark .sw-step-card h3 { font-size: 18px; margin: 0 0 8px; color: var(--foreground); }
+.sw-dark .sw-step-card p { font-size: 14px; color: var(--muted); margin: 0; }
 @keyframes sw-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes sw-wave { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
-@keyframes sw-slide-arrow { 0%, 100% { transform: translateX(0); opacity: .55; } 50% { transform: translateX(7px); opacity: 1; } }
-@keyframes sw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes sw-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--action) 45%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
-@keyframes sw-ring-green { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 100% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
-.sw-card { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1); }
-.sw-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.14); }
-/* Force this landing page to the dark look of the design, even when the
-   visitor's system is in light mode (the site theme follows
-   prefers-color-scheme). Overrides the theme variables for this page only. */
-.sw-dark { color-scheme: dark; background-color: #0f1716; --background: #0f1716; --page-surface: #121d1a; --surface: #172422; --surface-soft: #213330; --surface-elevated: #172422; --foreground: #f1f7f4; --muted: #b1c0bb; --placeholder: #9fafa8; --border: #405650; --border-strong: #405650; --control-border: #6e8b83; --orange-ink: #f4ab66; --orange-soft: #382a1c; --accent: #80d2c0; --footer: #121d1a; }
+@media (max-width: 920px) {
+  .sw-dark .sw-hero { grid-template-columns: 1fr; padding-top: 48px; }
+  .sw-dark .sw-nle-stage { grid-template-columns: 1fr; }
+  .sw-dark .sw-nle-inspector { border-right: none; border-bottom: 1px solid var(--border); }
+  .sw-dark .sw-install-grid { grid-template-columns: 1fr; }
+  .sw-dark .sw-remux-pipeline { grid-template-columns: 1fr; }
+  .sw-dark .sw-pipe-conduit { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .sw-anim, .sw-anim * { animation: none !important; }
-  .sw-card { transition: none; }
+  .sw-dark .sw-beam-btn::before, .sw-dark .sw-pulse-dot, .sw-dark .sw-wave-bar { animation: none !important; }
 }
 `;
 
@@ -50,169 +144,102 @@ export default function SourceWindowPage() {
     <HomeVideoProvider>
       <main id="main-content" className="aen-product-page sw-anim sw-dark">
         <style>{swStyles}</style>
-        <section className="aen-hero">
+        <CursorGlow />
+        <section>
           <div className="aen-wrap">
-            <div className="grid items-center gap-10 lg:grid-cols-2" style={{ textAlign: "left" }}>
-              <div className="flex flex-col gap-5">
+            <div className="sw-hero">
+              <div>
                 <p className="m-0" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) both" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, letterSpacing: ".04em", color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>✦ NOW AVAILABLE FOR WINDOWS — v0.6.10</span>
+                  <span className="sw-badge-pill sw-mono">
+                    <span className="sw-pulse-dot" />
+                    <span>Premiere Pro 14.0+ • 100% Local AI</span>
+                  </span>
                 </p>
-                <h1 className="m-0" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .08s both" }}>AENural<br /><span>Source Window</span></h1>
-                <p className="m-0" style={{ color: "var(--muted)", fontSize: 17, lineHeight: 1.6, animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .16s both" }}>A free Premiere Pro extension — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro.</p>
-                <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .24s both" }}>
-                  <a href="/api/download/source-window" className="aen-btn aen-btn-primary">Download Free — v0.6.10</a>
-                  <span style={{ color: "var(--muted)", fontSize: 15 }}>249 MB</span>
+                <h1 style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .08s both" }}>
+                  AENural
+                  <br />
+                  <span className="sw-gradient-text">Source Window</span>
+                </h1>
+                <p className="sw-lead" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .16s both" }}>
+                  Rough-cut prep, at studio speed. Transcribe dialogue with on-device Whisper AI, ripple-delete dead air, and remux OBS MKV files — directly inside Premiere Pro.
                 </p>
-                <p className="m-0" style={{ color: "var(--muted)", fontSize: 13.5, animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>Run installer • Free account required</p>
-                <p className="m-0" style={{ display: "flex", gap: 8, flexWrap: "wrap", animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .4s both" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="shield" size={13} />100% Offline AI</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="check" size={13} />Zero Cloud Uploads</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="video" size={13} />Premiere 14.0+</span>
+                <p className="m-0 sw-hero-actions" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .24s both" }}>
+                  <a href="/api/download/source-window" className="sw-beam-btn">
+                    <span>Download for Windows</span>
+                    <span className="sw-mono" style={{ fontSize: 11, color: "#fbbf24" }}>v0.6.10 • 249 MB</span>
+                  </a>
+                  <a href="#engine" className="sw-ghost-btn">Test Live Console ↓</a>
+                </p>
+                <p className="m-0 sw-spec-line sw-mono" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>
+                  <span>✓ Zero Cloud Uploads</span>
+                  <span>✓ Free Forever</span>
+                  <span>✓ Free account required</span>
                 </p>
               </div>
-              <div style={{ animation: "sw-fade-up .8s cubic-bezier(.22,1,.36,1) .2s both" }}>
+              <TiltCard>
                 <HomeVideo hero src="/videos/source-window-feature.mp4" poster="/videos/source-window-feature-poster.jpg" label="Source Window features" />
-              </div>
+              </TiltCard>
             </div>
           </div>
         </section>
-        <section className="aen-band aen-alt">
-          <div className="aen-wrap flex flex-col gap-8">
-            <div className="flex flex-col gap-3">
-              <h2 className="m-0" style={{ fontSize: 32, lineHeight: 1.2, letterSpacing: "-.02em" }}>What it does</h2>
-              <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>AI captions, silence removal and format conversion — three tools in one Premiere Pro panel.</p>
+
+        <section id="engine" className="sw-studio-section">
+          <div className="aen-wrap">
+            <div className="sw-section-header">
+              <div>
+                <span className="sw-mono" style={{ fontSize: 12, color: "#2dd4bf", letterSpacing: ".1em" }}>01 // UNIFIED WORKSPACE</span>
+                <h2>
+                  One panel. <span className="sw-gradient-text">Three engines.</span>
+                </h2>
+              </div>
+              <p>Switch between modules inside the interactive Premiere console below and trigger each automation live.</p>
             </div>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <article className="sw-card flex flex-col gap-4 lg:row-span-2" style={{ background: "var(--surface)", border: "1px solid color-mix(in srgb, var(--action) 45%, transparent)", borderRadius: 16, padding: 24, boxShadow: "0 0 0 1px color-mix(in srgb, var(--action) 18%, transparent), 0 0 44px color-mix(in srgb, var(--action) 14%, transparent)" }}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="subtitle" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>AI Captions</h3>
-                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>100% Offline</span>
+            <StudioConsole />
+          </div>
+        </section>
+
+        <section id="deploy" className="sw-install-section">
+          <div className="aen-wrap">
+            <div className="sw-section-header">
+              <div>
+                <span className="sw-mono" style={{ fontSize: 12, color: "#f59e0b", letterSpacing: ".1em" }}>02 // ZERO-FRICTION DEPLOY</span>
+                <h2>Up and running in 60 seconds.</h2>
+              </div>
+            </div>
+            <div className="sw-install-grid">
+              {installSteps.map((s, i) => (
+                <div key={s.n} className="sw-step-card">
+                  <span
+                    className="sw-step-num sw-mono"
+                    style={
+                      i === 0
+                        ? { background: "rgba(245,158,11,.15)", color: "#fbbf24" }
+                        : i === 1
+                          ? { background: "rgba(20,184,166,.15)", color: "#2dd4bf" }
+                          : { background: "rgba(255,255,255,.08)", color: "#fff" }
+                    }
+                  >
+                    {s.n}
+                  </span>
+                  <h3>{s.title}</h3>
+                  <p>{s.detail}</p>
                 </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Transcribe dialogue into timeline captions using private, on-device AI in dozens of languages.</p>
-                <div style={{ background: "var(--nav-bg)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", display: "flex", flexDirection: "column", flex: 1 }}>
-                  <div className="flex items-center gap-2" style={{ padding: "10px 12px", borderBottom: "1px solid var(--dark-border)" }}>
-                    <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#f87171" }} />
-                    <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#fbbf24" }} />
-                    <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#4ade80" }} />
-                    <span style={{ marginLeft: 8, color: "var(--nav-muted)", fontSize: 12, fontWeight: 600 }}>AENural — Captions</span>
-                  </div>
-                  <div style={{ margin: "12px 12px 0", borderRadius: 8, height: 132, background: "linear-gradient(135deg, #274b73 0%, #12242e 55%, #2c5364 100%)", position: "relative", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                    <span style={{ width: 44, height: 44, borderRadius: "50%", background: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.35)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <span style={{ width: 0, height: 0, borderTop: "8px solid transparent", borderBottom: "8px solid transparent", borderLeft: "13px solid #fff", marginLeft: 3 }} />
-                    </span>
-                    <span style={{ position: "absolute", left: 10, right: 10, bottom: 8, color: "#fff", fontSize: 12, lineHeight: 1.5, background: "rgba(0,0,0,.55)", borderRadius: 6, padding: "6px 9px" }}>“Captions generated on-device — no upload.”</span>
-                  </div>
-                  <div style={{ margin: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-                    <div style={{ display: "flex", gap: 3 }}>
-                      {[52, 34, 44, 28, 38, 22, 30, 46].map((w, i) => (
-                        <span key={i} style={{ height: 8, width: `${w}px`, borderRadius: 4, background: i % 3 === 0 ? "var(--action)" : "color-mix(in srgb, var(--action) 55%, transparent)", opacity: 0.9 }} />
-                      ))}
-                    </div>
-                    <div style={{ height: 2, background: "var(--border)", borderRadius: 2, position: "relative" }}>
-                      <span style={{ position: "absolute", left: "38%", top: -4, width: 2, height: 10, background: "var(--action)", borderRadius: 2 }} />
-                    </div>
-                    <div style={{ display: "flex", gap: 4 }}>
-                      {[26, 18, 30, 22, 34, 16].map((w, i) => (
-                        <span key={i} style={{ height: 6, width: `${w}px`, borderRadius: 3, background: "color-mix(in srgb, var(--action) 40%, transparent)" }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div style={{ padding: "0 12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
-                    <p className="m-0" style={{ color: "var(--nav-muted)", fontSize: 13, lineHeight: 1.6 }}>“The quick brown fox jumps over the lazy dog.”</p>
-                    <p className="m-0" style={{ color: "var(--nav-text)", fontSize: 13, lineHeight: 1.6, background: "color-mix(in srgb, var(--action) 14%, transparent)", borderRadius: 8, padding: "8px 10px" }}>“Captions generated on-device — no upload.”<span style={{ animation: "sw-blink 1.1s steps(1) infinite", color: "var(--action)", fontWeight: 700 }}>▍</span></p>
-                  </div>
-                </div>
-              </article>
-              <article className="sw-card flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="audio" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Silence Remover</h3>
-                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>Non-destructive</span>
-                </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Analyze dialogue tracks, preview detected pauses, and batch-remove dead air in one click.</p>
-                <svg viewBox="0 0 480 72" className="w-full" role="img" aria-label="Audio waveform with two silence cuts">
-                  <defs>
-                    <linearGradient id="sw-wave-grad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#f59e0b" />
-                      <stop offset="50%" stopColor="#ea580c" />
-                      <stop offset="100%" stopColor="#f59e0b" />
-                    </linearGradient>
-                  </defs>
-                  {waveHeights.map((h, i) => (
-                    <rect key={i} x={i * 5 + 1} y={36 - h / 2} width={3} height={h} rx={1.5} fill="url(#sw-wave-grad)" opacity={0.85} style={{ transformBox: "fill-box", transformOrigin: "center", animation: `sw-wave ${1.3 + (i % 5) * 0.18}s ease-in-out ${(i % 7) * 0.11}s infinite` }} />
-                  ))}
-                  <line x1={157} y1={18} x2={157} y2={70} stroke="#dc2626" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.8} />
-                  <line x1={317} y1={18} x2={317} y2={70} stroke="#dc2626" strokeWidth={1.5} strokeDasharray="3 3" opacity={0.8} />
-                  <rect x={140} y={2} width={34} height={14} rx={7} fill="#dc2626" />
-                  <text x={157} y={12} textAnchor="middle" fontSize={8} fontWeight={700} fill="#fff">CUT</text>
-                  <rect x={300} y={2} width={34} height={14} rx={7} fill="#dc2626" />
-                  <text x={317} y={12} textAnchor="middle" fontSize={8} fontWeight={700} fill="#fff">CUT</text>
-                  <g stroke="#dc2626" strokeWidth={2} strokeLinecap="round">
-                    <line x1={153} y1={58} x2={161} y2={66} />
-                    <line x1={161} y1={58} x2={153} y2={66} />
-                    <line x1={313} y1={58} x2={321} y2={66} />
-                    <line x1={321} y1={58} x2={313} y2={66} />
-                  </g>
-                </svg>
-              </article>
-              <article className="sw-card flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="video" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Format Converter</h3>
-                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>No re-importing</span>
-                </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Convert stubborn MKV files to edit-ready MP4 (H.264, AAC audio) directly inside Premiere.</p>
-                <div className="flex items-center justify-center gap-3" style={{ padding: "8px 0" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--foreground)", background: "var(--surface-soft)", border: "1px solid var(--border)" }}><Icon name="file" size={16} />.mkv</span>
-                  <svg viewBox="0 0 72 48" style={{ width: 64, flex: "none", animation: "sw-slide-arrow 1.8s ease-in-out infinite" }} aria-hidden="true">
-                    <path d="M4 10 C 26 2, 46 4, 64 16" stroke="var(--action)" strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.9} />
-                    <path d="M4 24 C 26 18, 46 20, 64 24" stroke="var(--action)" strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.65} />
-                    <path d="M4 38 C 26 46, 46 44, 64 32" stroke="var(--action)" strokeWidth={2} fill="none" strokeLinecap="round" opacity={0.45} />
-                    <path d="M58 18 L 68 24 L 58 30" stroke="var(--action)" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1.5px solid var(--action)", animation: "sw-ring 2.2s ease-out infinite" }}>H.264 .mp4 <Icon name="check" size={15} /></span>
-                </div>
-              </article>
+              ))}
             </div>
           </div>
         </section>
-        <section className="aen-band">
-          <div className="aen-wrap flex flex-col gap-8">
-            <div className="grid items-center gap-10 lg:grid-cols-2">
-              <div className="flex flex-col gap-3">
-                <h2 className="m-0" style={{ fontSize: 32, lineHeight: 1.2, letterSpacing: "-.02em" }}>Installation — Up in 60 seconds</h2>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>No complex setup, no subscription needed</p>
-              </div>
-              <div style={{ background: "var(--nav-bg)", border: "1px solid var(--border)", borderRadius: 16, overflow: "hidden" }}>
-                <div className="flex items-center gap-2" style={{ padding: "12px 16px", borderBottom: "1px solid var(--dark-border)" }}>
-                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f87171" }} />
-                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#fbbf24" }} />
-                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#4ade80" }} />
-                  <span style={{ marginLeft: 8, color: "var(--nav-muted)", fontSize: 12.5, fontWeight: 600 }}>AENural Source Window Installer</span>
-                </div>
-                <div className="flex flex-col gap-3" style={{ padding: 20 }}>
-                  {installSteps.map((s) => (
-                    <p key={s.n} className="m-0" style={{ display: "flex", alignItems: "baseline", gap: 8, color: "var(--nav-text)", fontSize: 14, lineHeight: 1.55 }}>
-                      <span style={{ color: "var(--action)", fontWeight: 700, flex: "none" }}>{s.n}.</span>
-                      <span style={{ fontWeight: 600, flex: "none" }}>{s.action}</span>
-                      <span style={{ color: "var(--nav-muted)" }}>→</span>
-                      <span style={{ color: "var(--nav-muted)" }}>{s.detail}</span>
-                    </p>
-                  ))}
-                  <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 8, borderTop: "1px solid var(--dark-border)", color: "#4ade80", fontSize: 13.5, fontWeight: 600 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ade80", flex: "none", animation: "sw-ring-green 2s ease-out infinite" }} /><Icon name="check" size={15} />Extension active • Ready to edit<span style={{ animation: "sw-blink 1.1s steps(1) infinite", color: "#4ade80", fontWeight: 700 }}>▍</span></p>
-                </div>
-              </div>
+
+        <section>
+          <div className="aen-wrap">
+            <div style={{ marginBottom: 28 }}>
+              <span className="sw-mono" style={{ fontSize: 12, color: "var(--muted)", letterSpacing: ".1em" }}>03 // SYSTEM SPECS</span>
+              <h2 style={{ fontSize: 32, fontWeight: 800, margin: "6px 0 0", color: "var(--foreground)" }}>Frequently asked questions</h2>
             </div>
-            <div className="flex flex-col items-center gap-4">
-              <p className="m-0" style={{ color: "var(--muted)" }}>Free to download and use.</p>
-              <Link href="/tools#free-tools" className="aen-btn aen-btn-primary">Explore free tools</Link>
+            <div className="aen-tool-page" style={{ paddingBottom: 96 }}>
+              <ToolFaq faqs={faqs} />
             </div>
           </div>
         </section>
-        <div className="aen-wrap aen-tool-page" style={{ paddingBottom: 54 }}>
-          <ToolFaq href="/source-window" items={faqs} />
-        </div>
       </main>
     </HomeVideoProvider>
   );
