@@ -1,4 +1,3 @@
-import Link from "@/components/site/page-link";
 import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { ToolFaq } from "@/components/tools/tool-layout";

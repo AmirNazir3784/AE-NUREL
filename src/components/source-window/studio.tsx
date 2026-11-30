@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 
 /* Ambient studio background + cursor-following glow (from the studio design). */
 export function CursorGlow() {
@@ -24,9 +24,9 @@ export function CursorGlow() {
 }
 
 /* 3D tilt wrapper for the video stage (mouse tilt, resets on leave). */
-export function TiltCard({ children }: { children: React.ReactNode }) {
+export function TiltCard({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const onMove = (e: ReactMouseEvent<HTMLDivElement>) => {
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
