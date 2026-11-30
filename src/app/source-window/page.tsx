@@ -22,31 +22,48 @@ const installSteps = [
   { n: "3", action: "Open Premiere Pro", detail: "Navigate to Window > Extensions > AENural Source Window" },
 ];
 
+// Page-scoped animations (professional, subtle, motion-safe).
+const swStyles = `
+@keyframes sw-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sw-wave { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1); } }
+@keyframes sw-slide-arrow { 0%, 100% { transform: translateX(0); opacity: .55; } 50% { transform: translateX(7px); opacity: 1; } }
+@keyframes sw-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes sw-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--action) 45%, transparent); } 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes sw-ring-green { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 100% { box-shadow: 0 0 0 7px rgba(74,222,128,0); } }
+.sw-card { transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1); }
+.sw-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(0,0,0,.14); }
+@media (prefers-reduced-motion: reduce) {
+  .sw-anim, .sw-anim * { animation: none !important; }
+  .sw-card { transition: none; }
+}
+`;
+
 export default function SourceWindowPage() {
   return (
     <HomeVideoProvider>
-      <main id="main-content" className="aen-product-page">
+      <main id="main-content" className="aen-product-page sw-anim">
+        <style>{swStyles}</style>
         <section className="aen-hero">
           <div className="aen-wrap">
             <div className="grid items-center gap-10 lg:grid-cols-2" style={{ textAlign: "left" }}>
               <div className="flex flex-col gap-5">
-                <p className="m-0">
+                <p className="m-0" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) both" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, letterSpacing: ".04em", color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>✦ NOW AVAILABLE FOR WINDOWS — v0.6.10</span>
                 </p>
-                <h1 className="m-0">AENural<br /><span>Source Window</span></h1>
-                <p className="m-0" style={{ color: "var(--muted)", fontSize: 17, lineHeight: 1.6 }}>A free Premiere Pro extension — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro.</p>
-                <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+                <h1 className="m-0" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .08s both" }}>AENural<br /><span>Source Window</span></h1>
+                <p className="m-0" style={{ color: "var(--muted)", fontSize: 17, lineHeight: 1.6, animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .16s both" }}>A free Premiere Pro extension — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro.</p>
+                <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .24s both" }}>
                   <a href="/downloads/AENural_Premiere_0.6.10.zip" download className="aen-btn aen-btn-primary">Download Free — v0.6.10</a>
                   <span style={{ color: "var(--muted)", fontSize: 15 }}>249 MB</span>
                 </p>
-                <p className="m-0" style={{ color: "var(--muted)", fontSize: 13.5 }}>Run installer • No account required</p>
-                <p className="m-0" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <p className="m-0" style={{ color: "var(--muted)", fontSize: 13.5, animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>Run installer • No account required</p>
+                <p className="m-0" style={{ display: "flex", gap: 8, flexWrap: "wrap", animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .4s both" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="shield" size={13} />100% Offline AI</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="check" size={13} />Zero Cloud Uploads</span>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, color: "var(--foreground)", background: "var(--surface)", border: "1px solid var(--border)" }}><Icon name="video" size={13} />Premiere 14.0+</span>
                 </p>
               </div>
-              <div>
+              <div style={{ animation: "sw-fade-up .8s cubic-bezier(.22,1,.36,1) .2s both" }}>
                 <HomeVideo hero src="/videos/source-window-feature.mp4" poster="/videos/source-window-feature-poster.jpg" label="Source Window features" />
               </div>
             </div>
@@ -59,7 +76,7 @@ export default function SourceWindowPage() {
               <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>AI captions, silence removal and format conversion — three tools in one Premiere Pro panel.</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
-              <article className="flex flex-col gap-4 lg:row-span-2" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
+              <article className="sw-card flex flex-col gap-4 lg:row-span-2" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="subtitle" size={22} /></span>
                   <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>AI Captions</h3>
@@ -68,10 +85,10 @@ export default function SourceWindowPage() {
                 <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Transcribe dialogue into timeline captions using private, on-device AI in dozens of languages.</p>
                 <div style={{ background: "var(--nav-bg)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                   <p className="m-0" style={{ color: "var(--nav-muted)", fontSize: 13, lineHeight: 1.6 }}>“The quick brown fox jumps over the lazy dog.”</p>
-                  <p className="m-0" style={{ color: "var(--nav-text)", fontSize: 13, lineHeight: 1.6, background: "color-mix(in srgb, var(--action) 14%, transparent)", borderRadius: 8, padding: "8px 10px" }}>“Captions generated on-device — no upload.”</p>
+                  <p className="m-0" style={{ color: "var(--nav-text)", fontSize: 13, lineHeight: 1.6, background: "color-mix(in srgb, var(--action) 14%, transparent)", borderRadius: 8, padding: "8px 10px" }}>“Captions generated on-device — no upload.”<span style={{ animation: "sw-blink 1.1s steps(1) infinite", color: "var(--action)", fontWeight: 700 }}>▍</span></p>
                 </div>
               </article>
-              <article className="flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
+              <article className="sw-card flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="audio" size={22} /></span>
                   <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Silence Remover</h3>
@@ -80,7 +97,7 @@ export default function SourceWindowPage() {
                 <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Analyze dialogue tracks, preview detected pauses, and batch-remove dead air in one click.</p>
                 <svg viewBox="0 0 480 72" className="w-full" role="img" aria-label="Audio waveform with two silence cuts">
                   {waveHeights.map((h, i) => (
-                    <rect key={i} x={i * 10 + 2} y={36 - h / 2} width={5} height={h} rx={2.5} fill="var(--action)" opacity={0.75} />
+                    <rect key={i} x={i * 10 + 2} y={36 - h / 2} width={5} height={h} rx={2.5} fill="var(--action)" opacity={0.75} style={{ transformBox: "fill-box", transformOrigin: "center", animation: `sw-wave ${1.3 + (i % 5) * 0.18}s ease-in-out ${(i % 7) * 0.11}s infinite` }} />
                   ))}
                   <rect x={140} y={2} width={34} height={14} rx={7} fill="#dc2626" />
                   <text x={157} y={12} textAnchor="middle" fontSize={8} fontWeight={700} fill="#fff">CUT</text>
@@ -94,7 +111,7 @@ export default function SourceWindowPage() {
                   </g>
                 </svg>
               </article>
-              <article className="flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
+              <article className="sw-card flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="video" size={22} /></span>
                   <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Format Converter</h3>
@@ -103,8 +120,8 @@ export default function SourceWindowPage() {
                 <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Convert stubborn MKV files to edit-ready MP4 (H.264, AAC audio) directly inside Premiere.</p>
                 <div className="flex items-center justify-center gap-3" style={{ padding: "8px 0" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--foreground)", background: "var(--surface-soft)", border: "1px solid var(--border)" }}><Icon name="file" size={16} />.mkv</span>
-                  <span style={{ color: "var(--action)", display: "inline-flex" }}><Icon name="arrow" size={20} /></span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1.5px solid var(--action)" }}>H.264 .mp4 <Icon name="check" size={15} /></span>
+                  <span style={{ color: "var(--action)", display: "inline-flex", animation: "sw-slide-arrow 1.6s ease-in-out infinite" }}><Icon name="arrow" size={20} /></span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1.5px solid var(--action)", animation: "sw-ring 2.2s ease-out infinite" }}>H.264 .mp4 <Icon name="check" size={15} /></span>
                 </div>
               </article>
             </div>
@@ -133,7 +150,7 @@ export default function SourceWindowPage() {
                       <span style={{ color: "var(--nav-muted)" }}>{s.detail}</span>
                     </p>
                   ))}
-                  <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 8, borderTop: "1px solid var(--dark-border)", color: "#4ade80", fontSize: 13.5, fontWeight: 600 }}><Icon name="check" size={15} />Extension active • Ready to edit</p>
+                  <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 8, borderTop: "1px solid var(--dark-border)", color: "#4ade80", fontSize: 13.5, fontWeight: 600 }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ade80", flex: "none", animation: "sw-ring-green 2s ease-out infinite" }} /><Icon name="check" size={15} />Extension active • Ready to edit<span style={{ animation: "sw-blink 1.1s steps(1) infinite", color: "#4ade80", fontWeight: 700 }}>▍</span></p>
                 </div>
               </div>
             </div>
