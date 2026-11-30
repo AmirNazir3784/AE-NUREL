@@ -62,3 +62,7 @@ next-env.d.ts
 
 # Local account database, secrets and development mail; never publish user data.
 /.aenural-local/
+
+# Large product downloads (e.g. the Source Window ZIP, ~249 MB) are hosted
+# on the server directly, never committed — GitHub rejects files over 100 MB.
+/public/downloads/
