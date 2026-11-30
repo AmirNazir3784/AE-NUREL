@@ -33,8 +33,8 @@ export default function SourceWindowPage() {
                 <p className="m-0">
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 13px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, letterSpacing: ".04em", color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>✦ NOW AVAILABLE FOR WINDOWS — v0.6.10</span>
                 </p>
-                <h1 className="m-0">Stop doing<br />rough-cut<br /><span>busywork.</span></h1>
-                <p className="m-0" style={{ color: "var(--muted)", fontSize: 17, lineHeight: 1.6 }}>Offline AI captions, one-click silence cutting, and OBS MKV conversion right inside Premiere Pro. Free forever.</p>
+                <h1 className="m-0">AENural<br /><span>Source Window</span></h1>
+                <p className="m-0" style={{ color: "var(--muted)", fontSize: 17, lineHeight: 1.6 }}>A free Premiere Pro extension — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro.</p>
                 <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                   <a href="/downloads/AENural_Premiere_0.6.10.zip" download className="aen-btn aen-btn-primary">Download Free — v0.6.10</a>
                   <span style={{ color: "var(--muted)", fontSize: 15 }}>249 MB</span>
@@ -55,30 +55,29 @@ export default function SourceWindowPage() {
         <section className="aen-band aen-alt">
           <div className="aen-wrap flex flex-col gap-8">
             <div className="flex flex-col gap-3">
-              <p className="m-0" style={{ color: "var(--action)", fontSize: 12.5, fontWeight: 700, letterSpacing: ".08em" }}>FEATURES — BUILT FOR SPEED</p>
-              <h2 className="m-0" style={{ fontSize: 32, lineHeight: 1.2, letterSpacing: "-.02em" }}>Three tools. One panel. Zero distraction.</h2>
+              <h2 className="m-0" style={{ fontSize: 32, lineHeight: 1.2, letterSpacing: "-.02em" }}>What it does</h2>
+              <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>AI captions, silence removal and format conversion — three tools in one Premiere Pro panel.</p>
             </div>
             <div className="grid gap-6 lg:grid-cols-2">
               <article className="flex flex-col gap-4 lg:row-span-2" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="subtitle" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Offline Whisper AI Captions</h3>
-                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>0 MB Uploaded • Private AI</span>
+                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>AI Captions</h3>
+                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>100% Offline</span>
                 </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Transcribe audio instantly into native Premiere captions. High accuracy, offline on your GPU. 40+ languages supported.</p>
+                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Transcribe dialogue into timeline captions using private, on-device AI in dozens of languages.</p>
                 <div style={{ background: "var(--nav-bg)", border: "1px solid var(--border)", borderRadius: 12, padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
                   <p className="m-0" style={{ color: "var(--nav-muted)", fontSize: 13, lineHeight: 1.6 }}>“The quick brown fox jumps over the lazy dog.”</p>
                   <p className="m-0" style={{ color: "var(--nav-text)", fontSize: 13, lineHeight: 1.6, background: "color-mix(in srgb, var(--action) 14%, transparent)", borderRadius: 8, padding: "8px 10px" }}>“Captions generated on-device — no upload.”</p>
-                  <p className="m-0" style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--nav-muted)", fontSize: 12.5 }}><span style={{ color: "var(--action)", fontWeight: 700 }}>98.4%</span> accuracy • 40+ languages</p>
                 </div>
               </article>
               <article className="flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="audio" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Waveform Silence Trimmer</h3>
-                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>Saved 4m 12s of dead air</span>
+                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Silence Remover</h3>
+                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>Non-destructive</span>
                 </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Slice dead air automatically. Set silence threshold and preview trimmed gaps instantly.</p>
+                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Analyze dialogue tracks, preview detected pauses, and batch-remove dead air in one click.</p>
                 <svg viewBox="0 0 480 72" className="w-full" role="img" aria-label="Audio waveform with two silence cuts">
                   {waveHeights.map((h, i) => (
                     <rect key={i} x={i * 10 + 2} y={36 - h / 2} width={5} height={h} rx={2.5} fill="var(--action)" opacity={0.75} />
@@ -98,9 +97,10 @@ export default function SourceWindowPage() {
               <article className="flex flex-col gap-4" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 16, padding: 24 }}>
                 <div className="flex flex-wrap items-center gap-3">
                   <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 11, background: "color-mix(in srgb, var(--action) 12%, transparent)", color: "var(--action)", flex: "none" }}><Icon name="video" size={22} /></span>
-                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Instant MKV to MP4 Remux</h3>
+                  <h3 className="m-0" style={{ fontSize: 16.5, fontWeight: 650, lineHeight: 1.35 }}>Format Converter</h3>
+                  <span style={{ marginLeft: "auto", flex: "none", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "var(--orange-ink)", background: "var(--orange-soft)", border: "1px solid color-mix(in srgb, var(--action) 30%, transparent)" }}>No re-importing</span>
                 </div>
-                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>No more re-encoding. Drop OBS .mkv files and remux to edit-ready MP4 in seconds.</p>
+                <p className="m-0" style={{ color: "var(--muted)", lineHeight: 1.65 }}>Convert stubborn MKV files to edit-ready MP4 (H.264, AAC audio) directly inside Premiere.</p>
                 <div className="flex items-center justify-center gap-3" style={{ padding: "8px 0" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 10, fontSize: 14, fontWeight: 600, color: "var(--foreground)", background: "var(--surface-soft)", border: "1px solid var(--border)" }}><Icon name="file" size={16} />.mkv</span>
                   <span style={{ color: "var(--action)", display: "inline-flex" }}><Icon name="arrow" size={20} /></span>
