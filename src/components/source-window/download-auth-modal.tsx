@@ -735,7 +735,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
               }}
             >
               {view === "signup"
-                ? "Create an account to download AENural Source Window (v0.6.10, 249 MB) and receive updates."
+                ? "Create an account to download."
                 : "Sign in or create a free account to download v0.6.10 (249 MB) and unlock future updates."}
             </p>
             <form
