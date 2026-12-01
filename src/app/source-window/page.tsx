@@ -23,10 +23,11 @@ const installSteps = [
 ];
 
 // Studio design (ported from the aenural-studio-v2 reference) — scoped under
-// .sw-dark so it never leaks into the rest of the site. The page is forced to
-// the dark studio look even when the visitor's system is in light mode.
+// .sw-dark so it never leaks into the rest of the site. The page follows the
+// site theme (light/dark via the site variables in globals.css); only the
+// NLE console keeps its dark studio look, via variables scoped to it below.
 const swStyles = `
-.sw-dark { color-scheme: dark; background-color: #07080a; --background: #07080a; --page-surface: #0e1015; --surface: #0e1015; --surface-soft: #14171f; --surface-elevated: #14171f; --foreground: #f8fafc; --muted: #94a3b8; --placeholder: #94a3b8; --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16); --control-border: rgba(255,255,255,.16); --action: #f59e0b; --action-border: #f59e0b; --accent: #14b8a6; --orange-ink: #fbbf24; --orange-soft: rgba(245,158,11,.16); --teal: #14b8a6; --rose: #f43f5e; --footer: #07080a; }
+.sw-dark .sw-nle-console { color-scheme: dark; --background: #07080a; --page-surface: #0e1015; --surface: #0e1015; --surface-soft: #14171f; --surface-elevated: #14171f; --foreground: #f8fafc; --muted: #94a3b8; --placeholder: #94a3b8; --border: rgba(255,255,255,.08); --border-strong: rgba(255,255,255,.16); --control-border: rgba(255,255,255,.16); --action: #f59e0b; --action-border: #f59e0b; --accent: #14b8a6; --orange-ink: #fbbf24; --orange-soft: rgba(245,158,11,.16); --teal: #14b8a6; --rose: #f43f5e; --footer: #07080a; }
 .sw-dark .sw-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .sw-dark .sw-studio-bg { position: fixed; inset: 0; z-index: -2; background-image: radial-gradient(circle at 15% 15%, rgba(245,158,11,.07), transparent 40%), radial-gradient(circle at 85% 25%, rgba(20,184,166,.07), transparent 40%), linear-gradient(to right, rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px; pointer-events: none; }
 .sw-dark .sw-cursor-light { position: fixed; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; z-index: -1; background: radial-gradient(circle, rgba(245,158,11,.06) 0%, rgba(20,184,166,.04) 40%, transparent 70%); transform: translate(-50%,-50%); }
@@ -40,12 +41,11 @@ const swStyles = `
 .sw-dark .sw-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-bottom: 24px; }
 .sw-dark .sw-spec-line { display: flex; gap: 20px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
 .sw-dark .sw-beam-btn { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 999px; background: #111318; color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; border: none; cursor: pointer; overflow: hidden; z-index: 1; transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
-.sw-dark .sw-beam-btn::before { content: ''; position: absolute; inset: -2px; background: conic-gradient(from var(--angle, 0deg), transparent 20%, #f59e0b 45%, #14b8a6 55%, transparent 80%); z-index: -2; animation: sw-spin-beam 3.5s linear infinite; }
+.sw-dark .sw-beam-btn::before { content: ''; position: absolute; top: 50%; left: 50%; width: 220%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); background: conic-gradient(from 0deg, transparent 20%, #f59e0b 45%, #14b8a6 55%, transparent 80%); z-index: -2; animation: sw-spin-beam 3.5s linear infinite; }
 .sw-dark .sw-beam-btn::after { content: ''; position: absolute; inset: 1.5px; background: #0e1015; border-radius: 999px; z-index: -1; transition: background .2s; }
 .sw-dark .sw-beam-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(245,158,11,.35), 0 12px 30px -8px rgba(20,184,166,.25); }
 .sw-dark .sw-beam-btn:hover::after { background: #151922; }
-@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-@keyframes sw-spin-beam { to { --angle: 360deg; } }
+@keyframes sw-spin-beam { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 .sw-dark .sw-ghost-btn { padding: 12px 22px; border-radius: 999px; background: rgba(255,255,255,.04); border: 1px solid var(--border); color: var(--foreground); font-size: 14px; font-weight: 500; text-decoration: none; transition: all .2s; }
 .sw-dark .sw-ghost-btn:hover { background: rgba(255,255,255,.08); border-color: var(--border-strong); }
 .sw-dark .sw-video-stage-wrap { perspective: 1200px; }
