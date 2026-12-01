@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   authRequest,
   MemberRequestError,
@@ -30,8 +31,8 @@ function LogoMark() {
         height: 56,
         margin: "0 auto 16px",
         borderRadius: 14,
-        background: "#151922",
-        border: "1px solid rgba(255,255,255,.08)",
+        background: "var(--surface-soft)",
+        border: "1px solid var(--border)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -138,12 +139,12 @@ function OtpBoxes({
             textAlign: "center",
             fontSize: 24,
             fontWeight: 700,
-            color: "#f8fafc",
-            background: "#171b24",
+            color: "var(--foreground)",
+            background: "var(--surface-soft)",
             border:
               digit !== ""
                 ? "1.5px solid rgba(245,158,11,.7)"
-                : "1px solid rgba(255,255,255,.14)",
+                : "1px solid var(--border-strong)",
             borderRadius: 12,
             outline: "none",
           }}
@@ -316,9 +317,9 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     width: "100%",
     padding: "13px 14px",
     borderRadius: 10,
-    border: "1px solid rgba(255,255,255,.14)",
-    background: "#171b24",
-    color: "#f8fafc",
+    border: "1px solid var(--border-strong)",
+    background: "var(--surface-soft)",
+    color: "var(--foreground)",
     fontSize: 15,
     outline: "none",
   };
@@ -327,11 +328,13 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     display: "block",
     textAlign: "left",
     fontSize: 13,
-    color: "#94a3b8",
+    color: "var(--muted)",
     marginBottom: 6,
   };
 
-  return (
+  // Rendered into document.body (a portal) so no transformed ancestor on
+  // the page can shift it: the popup is always dead-centre of the screen.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -349,16 +352,16 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
         position: "fixed",
         inset: 0,
         zIndex: 100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        display: "grid",
+        placeItems: "center",
         padding: 16,
         background: "rgba(3,5,10,.72)",
-        backdropFilter: "blur(6px)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
       }}
     >
       <style>{`
-        @keyframes sw-modal-flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+        @keyframes sw-modal-flow { from { background-position: 200% 0; } to { background-position: 0% 0; } }
         @keyframes sw-modal-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes sw-modal-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
         .sw-modal-topbar { animation: sw-modal-flow 3.2s linear infinite; }
@@ -372,12 +375,14 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
           position: "relative",
           width: "100%",
           maxWidth: 430,
-          background: "#0e1015",
-          color: "#f8fafc",
-          border: "1px solid rgba(255,255,255,.09)",
+          maxHeight: "calc(100dvh - 32px)",
+          overflowX: "hidden",
+          overflowY: "auto",
+          background: "var(--surface-elevated)",
+          color: "var(--foreground)",
+          border: "1px solid var(--border)",
           borderRadius: 20,
           padding: "28px 26px 24px",
-          overflow: "hidden",
           boxShadow: "0 30px 80px rgba(0,0,0,.6)",
         }}
       >
@@ -408,7 +413,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
             borderRadius: 8,
             border: "none",
             background: "transparent",
-            color: "#94a3b8",
+            color: "var(--muted)",
             fontSize: 20,
             lineHeight: 1,
             cursor: "pointer",
@@ -487,7 +492,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                     padding: "5px 12px",
                     borderRadius: 999,
                     background: "rgba(20,184,166,.16)",
-                    color: "#2dd4bf",
+                    color: "var(--accent)",
                     fontSize: 13,
                     fontWeight: 600,
                   }}
@@ -502,7 +507,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 textAlign: "center",
                 fontSize: 15,
                 lineHeight: 1.55,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               Your download has started in your browser.
@@ -514,8 +519,8 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 gap: 12,
                 padding: "13px 14px",
                 borderRadius: 12,
-                border: "1px solid rgba(255,255,255,.1)",
-                background: "#171b24",
+                border: "1px solid var(--border)",
+                background: "var(--surface-soft)",
                 textAlign: "left",
               }}
             >
@@ -541,7 +546,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                     display: "block",
                     fontSize: 14,
                     fontWeight: 600,
-                    color: "#f8fafc",
+                    color: "var(--foreground)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -550,7 +555,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                   AENural_Premiere_0.6.10.zip
                 </span>
                 <span
-                  style={{ display: "block", fontSize: 13, color: "#94a3b8" }}
+                  style={{ display: "block", fontSize: 13, color: "var(--muted)" }}
                 >
                   249 MB · Windows 10/11 · Free Offline Extension
                 </span>
@@ -561,7 +566,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 margin: "16px 0 0",
                 textAlign: "center",
                 fontSize: 14,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               If your download didn&apos;t start automatically,{" "}
@@ -587,7 +592,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 margin: "14px 0 0",
                 textAlign: "center",
                 fontSize: 13,
-                color: "#64748b",
+                color: "var(--muted)",
               }}
             >
               Check your inbox for your login details and a 60-second
@@ -612,11 +617,11 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 textAlign: "center",
                 fontSize: 15,
                 lineHeight: 1.55,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               We sent a 6-digit verification code to{" "}
-              <span style={{ color: "#f8fafc", fontWeight: 600 }}>
+              <span style={{ color: "var(--foreground)", fontWeight: 600 }}>
                 {email.trim()}
               </span>
             </p>
@@ -648,7 +653,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                   margin: "14px 0 0",
                   textAlign: "center",
                   fontSize: 14,
-                  color: "#fbbf24",
+                  color: "var(--warning)",
                 }}
               >
                 {notice}
@@ -659,7 +664,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 margin: "18px 0 0",
                 textAlign: "center",
                 fontSize: 14,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               Didn&apos;t receive a code?{" "}
@@ -697,7 +702,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                   background: "none",
                   border: "none",
                   padding: 0,
-                  color: "#94a3b8",
+                  color: "var(--muted)",
                   fontSize: 14,
                   cursor: "pointer",
                 }}
@@ -727,11 +732,11 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 textAlign: "center",
                 fontSize: 15,
                 lineHeight: 1.55,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               {view === "signup"
-                ? "Create an account to download AENural Source Window (v0.6.10, 249 MB) and receive updates."
+                ? "Create an account to download."
                 : "Sign in or create a free account to download v0.6.10 (249 MB) and unlock future updates."}
             </p>
             <form
@@ -810,7 +815,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                       transform: "translateY(-50%)",
                       background: "none",
                       border: "none",
-                      color: "#94a3b8",
+                      color: "var(--muted)",
                       fontSize: 13,
                       cursor: "pointer",
                     }}
@@ -849,7 +854,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                   margin: "14px 0 0",
                   textAlign: "center",
                   fontSize: 14,
-                  color: "#fbbf24",
+                  color: "var(--warning)",
                 }}
               >
                 {notice}
@@ -860,7 +865,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 margin: "18px 0 0",
                 textAlign: "center",
                 fontSize: 14,
-                color: "#94a3b8",
+                color: "var(--muted)",
               }}
             >
               {view === "signup" ? (
@@ -914,7 +919,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 margin: "14px 0 0",
                 textAlign: "center",
                 fontSize: 13,
-                color: "#64748b",
+                color: "var(--muted)",
               }}
             >
               {view === "signup"
@@ -924,7 +929,8 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
