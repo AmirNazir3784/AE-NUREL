@@ -1,0 +1,57 @@
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import { membershipEnabled } from "@/lib/membership-config";
+import { memberFromHeaders } from "@/lib/member-server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const FILE_NAME = "AENural_Premiere_0.6.10.zip";
+
+// The ZIP lives in a PRIVATE folder outside the web root — never in public/.
+// That way there is no direct URL for the file and no folder listing to browse.
+// Set SOURCE_WINDOW_ZIP_PATH in hPanel to the absolute file path on the server.
+// Local dev fallback: <project>/private/downloads/<file> (gitignored).
+function candidatePaths(): string[] {
+  const paths: string[] = [];
+  if (process.env.SOURCE_WINDOW_ZIP_PATH) paths.push(process.env.SOURCE_WINDOW_ZIP_PATH);
+  paths.push(join(process.cwd(), "private", "downloads", FILE_NAME));
+  return paths;
+}
+
+export async function GET(request: Request) {
+  const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
+  if (!membershipEnabled()) {
+    return Response.json({ message: "Account services are unavailable." }, { status: 404, headers });
+  }
+  // Route 1 (confirmed): sign in first, then download. Free product, so
+  // sign-in is the only gate here. A paid product adds a license check
+  // after this step (sign in -> pay -> download).
+  const member = await memberFromHeaders(request.headers);
+  if (!member) {
+    return Response.redirect(new URL("/sign-in", request.url), 302);
+  }
+  for (const filePath of candidatePaths()) {
+    try {
+      const info = await stat(filePath);
+      const stream = Readable.toWeb(createReadStream(filePath));
+      return new Response(stream, {
+        headers: {
+          ...headers,
+          "Content-Type": "application/zip",
+          "Content-Disposition": `attachment; filename="${FILE_NAME}"`,
+          "Content-Length": String(info.size),
+        },
+      });
+    } catch {
+      // Try the next candidate path.
+    }
+  }
+  console.error("[download/source-window] ZIP not found in any candidate path.");
+  return Response.json(
+    { message: "The download is not available right now. Please try again later." },
+    { status: 503, headers }
+  );
+}

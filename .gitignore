@@ -66,3 +66,7 @@ next-env.d.ts
 # Large product downloads (e.g. the Source Window ZIP, ~249 MB) are hosted
 # on the server directly, never committed — GitHub rejects files over 100 MB.
 /public/downloads/
+
+# Private product files served by the gated download route
+# (e.g. the Source Window ZIP for local dev) — never committed.
+/private/
