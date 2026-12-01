@@ -10,6 +10,13 @@ export const dynamic = "force-dynamic";
 
 const FILE_NAME = "AENural_Premiere_0.6.10.zip";
 
+// HIDDEN (Dec 1, 2026): the Source Window product is not ready yet —
+// the ZIP will be replaced by a setup installer. The download stays in
+// the code (backup + live repos) but returns 404. To restore the
+// download, set this back to false (and remove the notFound() call in
+// the Source Window page).
+const SOURCE_WINDOW_HIDDEN = true;
+
 // The ZIP lives in a PRIVATE folder outside the web root — never in public/.
 // That way there is no direct URL for the file and no folder listing to browse.
 // Set SOURCE_WINDOW_ZIP_PATH in hPanel to the absolute file path on the server.
@@ -23,6 +30,9 @@ function candidatePaths(): string[] {
 
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
+  if (SOURCE_WINDOW_HIDDEN) {
+    return Response.json({ message: "Not found." }, { status: 404, headers });
+  }
   if (!membershipEnabled()) {
     return Response.json({ message: "Account services are unavailable." }, { status: 404, headers });
   }

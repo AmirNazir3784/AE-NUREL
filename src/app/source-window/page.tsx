@@ -6,6 +6,7 @@ import { CursorGlow, StudioConsole, TiltCard } from "@/components/source-window/
 import { SourceWindowDownload } from "@/components/source-window/download-auth-modal";
 import { headers } from "next/headers";
 import { memberFromHeaders } from "@/lib/member-server";
+import { notFound } from "next/navigation";
 
 export const metadata = pageMetadata("Source Window — Free Download for Premiere Pro", "Source Window is AENural's free Premiere Pro extension (v0.6.10) — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro. Download the ZIP for Windows.", "/source-window");
 
@@ -146,6 +147,12 @@ const swStyles = `
 `;
 
 export default async function SourceWindowPage() {
+  // HIDDEN (Dec 1, 2026): the Source Window product is not ready yet —
+  // the ZIP will be replaced by a setup installer. The page stays in the
+  // code (backup + live repos) but visitors get a 404. To restore the
+  // page, delete this notFound() call and the matching 404 in the
+  // download route (src/app/api/download/source-window/route.ts).
+  notFound();
   // The Download button needs to know whether the visitor is signed in:
   // signed-in visitors download directly, signed-out visitors get the
   // sign-in modal. Reading headers makes this page dynamic per request.
