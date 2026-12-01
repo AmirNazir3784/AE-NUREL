@@ -737,7 +737,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
             >
               {view === "signup"
                 ? "Create an account to download."
-                : "Sign in or create a free account to download v0.6.10 (249 MB) and unlock future updates."}
+                : "Sign in or create a free account to download."}
             </p>
             <form
               onSubmit={view === "signup" ? submitSignup : submitLogin}
