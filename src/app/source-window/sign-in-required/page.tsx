@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const metadata = {
   title: "Sign in to continue download — AENural Source Window",
@@ -7,6 +8,9 @@ export const metadata = {
 };
 
 export default function SignInRequiredPage() {
+  // HIDDEN (Dec 1, 2026): same as the Source Window page — restore
+  // together with it by deleting this notFound() call.
+  notFound();
   return (
     <main
       style={{
