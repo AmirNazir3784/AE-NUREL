@@ -52,8 +52,6 @@ const swStyles = `
 .sw .sw-beam-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(245,158,11,.35), 0 12px 30px -8px rgba(20,184,166,.25); }
 .sw .sw-beam-btn:hover::after { background: #151922; }
 @keyframes sw-spin-beam { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
-.sw .sw-ghost-btn { padding: 12px 22px; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 5%, transparent); border: 1px solid var(--border); color: var(--foreground); font-size: 14px; font-weight: 500; text-decoration: none; transition: all .2s; }
-.sw .sw-ghost-btn:hover { background: color-mix(in srgb, var(--foreground) 9%, transparent); border-color: var(--border-strong); }
 .sw .sw-video-stage-wrap { perspective: 1200px; }
 .sw .sw-video-stage { position: relative; border-radius: 24px; background: linear-gradient(145deg, var(--surface-soft), var(--surface)); border: 1px solid var(--border-strong); box-shadow: 0 24px 60px rgba(0,0,0,.18), inset 0 1px 0 color-mix(in srgb, var(--foreground) 8%, transparent); overflow: hidden; transform-style: preserve-3d; transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .3s; }
 .sw .sw-video-stage:hover { border-color: rgba(245,158,11,.45); }
@@ -173,7 +171,6 @@ export default function SourceWindowPage() {
                     <span>Download for Windows</span>
                     <span className="sw-mono" style={{ fontSize: 11, color: "#fbbf24" }}>v0.6.10 • 249 MB</span>
                   </a>
-                  <a href="#engine" className="sw-ghost-btn">Test Live Console ↓</a>
                 </p>
                 <p className="m-0 sw-spec-line sw-mono" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>
                   <span>✓ Zero Cloud Uploads</span>
