@@ -129,9 +129,6 @@ export function StudioConsole() {
             <span style={{ background: "#f59e0b" }} />
             <span style={{ background: "#14b8a6" }} />
           </div>
-          <span className="sw-mono" style={{ fontSize: 12, color: "var(--muted)" }}>
-            AENural_Source_Window.cep
-          </span>
         </div>
         <div className="sw-module-switcher" role="tablist">
           <button className={`sw-mod-tab${mod === "captions" ? " active" : ""}`} data-mod="captions" onClick={() => setMod("captions")}>
