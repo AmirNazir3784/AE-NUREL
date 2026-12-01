@@ -704,7 +704,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
             >
               {view === "signup"
                 ? "Create Your Free Account"
-                : "Sign in to download AENural Source Window"}
+                : "Sign in to download"}
             </h2>
             <p
               style={{
