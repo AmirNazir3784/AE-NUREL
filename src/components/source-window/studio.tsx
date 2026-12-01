@@ -153,7 +153,7 @@ export function StudioConsole() {
         <div className="sw-nle-inspector">
           {mod === "captions" && (
             <div>
-              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(245,158,11,.14)", color: "#fbbf24" }}>
+              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(245,158,11,.14)", color: "var(--sw-amber-text)" }}>
                 TRACK V2 // WHISPER AI
               </span>
               <h3 className="sw-inspector-title">Offline Whisper Transcription</h3>
@@ -167,7 +167,7 @@ export function StudioConsole() {
                 </div>
                 <div className="sw-tele-item">
                   <span>PRIVACY</span>
-                  <span style={{ color: "#2dd4bf" }}>0 MB Upload</span>
+                  <span style={{ color: "var(--sw-teal-text)" }}>0 MB Upload</span>
                 </div>
               </div>
               <button className="sw-action-trigger sw-trigger-amber" onClick={runCaptionPulse}>
@@ -177,7 +177,7 @@ export function StudioConsole() {
           )}
           {mod === "silence" && (
             <div>
-              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(244,63,94,.14)", color: "#fb7185" }}>
+              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(244,63,94,.14)", color: "var(--sw-rose-text)" }}>
                 TRACK A1 // AUTO-TRIM
               </span>
               <h3 className="sw-inspector-title">One-Click Dead Air Ripple Cut</h3>
@@ -191,7 +191,7 @@ export function StudioConsole() {
                 </div>
                 <div className="sw-tele-item">
                   <span>MODE</span>
-                  <span style={{ color: "#fb7185" }}>Ripple Delete</span>
+                  <span style={{ color: "var(--sw-rose-text)" }}>Ripple Delete</span>
                 </div>
               </div>
               <button className="sw-action-trigger sw-trigger-rose" onClick={toggleRippleCut}>
@@ -201,7 +201,7 @@ export function StudioConsole() {
           )}
           {mod === "remux" && (
             <div>
-              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(20,184,166,.14)", color: "#2dd4bf" }}>
+              <span className="sw-inspector-tag sw-mono" style={{ background: "rgba(20,184,166,.14)", color: "var(--sw-teal-text)" }}>
                 MEDIA IO // STREAM COPY
               </span>
               <h3 className="sw-inspector-title">Lossless OBS MKV → MP4</h3>
@@ -211,7 +211,7 @@ export function StudioConsole() {
               <div className="sw-telemetry-grid sw-mono">
                 <div className="sw-tele-item">
                   <span>QUALITY LOSS</span>
-                  <span style={{ color: "#2dd4bf" }}>0% (Remux)</span>
+                  <span style={{ color: "var(--sw-teal-text)" }}>0% (Remux)</span>
                 </div>
                 <div className="sw-tele-item">
                   <span>SPEED</span>
@@ -242,7 +242,7 @@ export function StudioConsole() {
                   <div key={`${c.tc}-${i}`} className={`sw-cap-clip${c.highlight ? " highlight" : ""}`}>
                     <div className="sw-cap-meta sw-mono">
                       <span>{c.tc}</span>
-                      <span style={c.meta === "ON-DEVICE GPU" || c.meta === "JUST GENERATED" ? { color: "#2dd4bf" } : undefined}>
+                      <span style={c.meta === "ON-DEVICE GPU" || c.meta === "JUST GENERATED" ? { color: "var(--sw-teal-text)" } : undefined}>
                         {c.meta}
                       </span>
                     </div>
@@ -265,7 +265,7 @@ export function StudioConsole() {
                   <span>DIALOGUE TRACK A1 // WAVEFORM</span>
                   <span
                     id="silence-counter"
-                    style={{ color: isCut ? "#2dd4bf" : "#fb7185" }}
+                    style={{ color: isCut ? "var(--sw-teal-text)" : "var(--sw-rose-text)" }}
                   >
                     {isCut ? "✓ 3.4s DEAD AIR REMOVED" : "2 PAUSES DETECTED (3.4s)"}
                   </span>
@@ -321,7 +321,7 @@ export function StudioConsole() {
             <div className="sw-mod-view active">
               <div className="sw-remux-pipeline">
                 <div className="sw-file-node">
-                  <span className="sw-mono" style={{ fontSize: 10, color: "#fbbf24" }}>
+                  <span className="sw-mono" style={{ fontSize: 10, color: "var(--sw-amber-text)" }}>
                     RAW OBS RECORDING
                   </span>
                   <div className="sw-mono" style={{ fontSize: 16, fontWeight: 700, margin: "6px 0" }}>
@@ -343,13 +343,13 @@ export function StudioConsole() {
                   className="sw-file-node target-ready"
                   style={{ transform: remuxRunning ? "scale(1.03)" : "scale(1)" }}
                 >
-                  <span className="sw-mono" style={{ fontSize: 10, color: "#2dd4bf" }}>
+                  <span className="sw-mono" style={{ fontSize: 10, color: "var(--sw-teal-text)" }}>
                     PREMIERE NATIVE
                   </span>
                   <div className="sw-mono" style={{ fontSize: 16, fontWeight: 700, margin: "6px 0" }}>
                     OBS_Stream_04.mp4
                   </div>
-                  <div className="sw-mono" style={{ fontSize: 12, color: "#5eead4" }}>
+                  <div className="sw-mono" style={{ fontSize: 12, color: "var(--sw-teal-bright)" }}>
                     {remuxRunning ? "⚡ Remuxing stream..." : remuxDone ? "✓ Ready in 0.7s (0% CPU)" : "✓ Ready in 0.8s"}
                   </div>
                 </div>
