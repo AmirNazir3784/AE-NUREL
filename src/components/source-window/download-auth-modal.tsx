@@ -23,8 +23,8 @@ function formatCountdown(totalSeconds: number) {
 }
 
 function LogoMark() {
-  // The AENural website logo (public/brand.svg), cropped tight to the
-  // artwork so the wide mark fills the tile nicely.
+  // Key icon (orange bow + teal shaft and teeth), matching the
+  // reference the user sent — sign-in to download.
   return (
     <div
       aria-hidden
@@ -42,11 +42,26 @@ function LogoMark() {
           "0 0 24px rgba(245,158,11,.25), 0 0 24px rgba(20,184,166,.18)",
       }}
     >
-      <svg width="40" height="21" viewBox="8 24 80 42" fill="none">
-        <path d="M8 66 L30 24 L52 66 L44 66 L30 40 L16 66 Z" fill="#e07b1f" />
-        <rect x="24" y="52" width="26" height="7" fill="#e07b1f" />
-        <path d="M60 34 L84 34 L84 66 L60 66 Z" fill="#e07b1f" />
-        <path d="M72 40 L88 50 L72 60 Z" fill="#1e8676" />
+      <svg width="48" height="28" viewBox="0 0 48 28" fill="none">
+        <circle cx="11" cy="14" r="8.5" stroke="#e07b1f" strokeWidth="3.2" />
+        <path
+          d="M19 14 H44"
+          stroke="#1e8676"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M34 14 V21"
+          stroke="#1e8676"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M42 14 V18.5"
+          stroke="#1e8676"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
       </svg>
     </div>
   );
