@@ -199,7 +199,6 @@ export default async function SourceWindowPage() {
                   One panel. <span className="sw-gradient-text">Three engines.</span>
                 </h2>
               </div>
-              <p>Switch between modules inside the interactive Premiere console below and trigger each automation live.</p>
             </div>
             <StudioConsole />
           </div>
