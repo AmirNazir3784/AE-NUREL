@@ -3,6 +3,9 @@ import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { ToolFaq } from "@/components/tools/tool-layout";
 import { pageMetadata } from "@/lib/site-metadata";
 import { CursorGlow, StudioConsole, TiltCard } from "@/components/source-window/studio";
+import { SourceWindowDownload } from "@/components/source-window/download-auth-modal";
+import { headers } from "next/headers";
+import { memberFromHeaders } from "@/lib/member-server";
 
 export const metadata = pageMetadata("Source Window — Free Download for Premiere Pro", "Source Window is AENural's free Premiere Pro extension (v0.6.10) — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro. Download the ZIP for Windows.", "/source-window");
 
@@ -142,7 +145,12 @@ const swStyles = `
 }
 `;
 
-export default function SourceWindowPage() {
+export default async function SourceWindowPage() {
+  // The Download button needs to know whether the visitor is signed in:
+  // signed-in visitors download directly, signed-out visitors get the
+  // sign-in modal. Reading headers makes this page dynamic per request.
+  const member = await memberFromHeaders(await headers());
+  const signedIn = !!member;
   return (
     <HomeVideoProvider>
       <main id="main-content" className="aen-product-page sw-anim sw">
@@ -167,10 +175,7 @@ export default function SourceWindowPage() {
                   Rough-cut prep, at studio speed. Transcribe dialogue with on-device Whisper AI, ripple-delete dead air, and remux OBS MKV files — directly inside Premiere Pro.
                 </p>
                 <p className="m-0 sw-hero-actions" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .24s both" }}>
-                  <a href="/api/download/source-window" className="sw-beam-btn">
-                    <span>Download for Windows</span>
-                    <span className="sw-mono" style={{ fontSize: 11, color: "#fbbf24" }}>v0.6.10 • 249 MB</span>
-                  </a>
+                  <SourceWindowDownload signedIn={signedIn} />
                 </p>
                 <p className="m-0 sw-spec-line sw-mono" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>
                   <span>✓ Zero Cloud Uploads</span>
