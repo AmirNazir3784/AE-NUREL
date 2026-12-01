@@ -23,6 +23,8 @@ function formatCountdown(totalSeconds: number) {
 }
 
 function LogoMark() {
+  // The AENural website logo (public/brand.svg), cropped tight to the
+  // artwork so the wide mark fills the tile nicely.
   return (
     <div
       aria-hidden
@@ -40,33 +42,11 @@ function LogoMark() {
           "0 0 24px rgba(245,158,11,.25), 0 0 24px rgba(20,184,166,.18)",
       }}
     >
-      <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
-        <defs>
-          <linearGradient
-            id="sw-modal-logo-grad"
-            x1="0"
-            y1="34"
-            x2="34"
-            y2="0"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#f59e0b" />
-            <stop offset="1" stopColor="#14b8a6" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M6 27 L17 7 L28 27"
-          stroke="url(#sw-modal-logo-grad)"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M11.5 21.5 H22.5"
-          stroke="url(#sw-modal-logo-grad)"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
+      <svg width="40" height="21" viewBox="8 24 80 42" fill="none">
+        <path d="M8 66 L30 24 L52 66 L44 66 L30 40 L16 66 Z" fill="#e07b1f" />
+        <rect x="24" y="52" width="26" height="7" fill="#e07b1f" />
+        <path d="M60 34 L84 34 L84 66 L60 66 Z" fill="#e07b1f" />
+        <path d="M72 40 L88 50 L72 60 Z" fill="#1e8676" />
       </svg>
     </div>
   );
@@ -737,7 +717,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
             >
               {view === "signup"
                 ? "Create an account to download."
-                : "Sign in or create a free account to download v0.6.10 (249 MB) and unlock future updates."}
+                : "Sign in or create a free account to download."}
             </p>
             <form
               onSubmit={view === "signup" ? submitSignup : submitLogin}

@@ -199,7 +199,6 @@ export default async function SourceWindowPage() {
                   One panel. <span className="sw-gradient-text">Three engines.</span>
                 </h2>
               </div>
-              <p>Switch between modules inside the interactive Premiere console below and trigger each automation live.</p>
             </div>
             <StudioConsole />
           </div>
@@ -238,9 +237,6 @@ export default async function SourceWindowPage() {
 
         <section>
           <div className="aen-wrap">
-            <div style={{ marginBottom: 28 }}>
-              <span className="sw-mono" style={{ fontSize: 12, color: "var(--muted)", letterSpacing: ".1em" }}>03 // SYSTEM SPECS</span>
-            </div>
             <div className="aen-tool-page" style={{ paddingBottom: 96 }}>
               <ToolFaq href="/source-window" items={faqs} />
             </div>
