@@ -31,7 +31,14 @@ export async function GET(request: Request) {
   // after this step (sign in -> pay -> download).
   const member = await memberFromHeaders(request.headers);
   if (!member) {
-    return Response.redirect(new URL("/sign-in", request.url), 302);
+    // Use the public site URL for the sign-in redirect. request.url can be
+    // the server's internal address (e.g. 0.0.0.0:3000) behind a reverse
+    // proxy, which would send visitors to a broken address.
+    const siteUrl = process.env.SITE_URL ?? process.env.BETTER_AUTH_URL;
+    const signInUrl = siteUrl
+      ? new URL("/sign-in", siteUrl)
+      : new URL("/sign-in", request.url);
+    return Response.redirect(signInUrl, 302);
   }
   for (const filePath of candidatePaths()) {
     try {
@@ -55,3 +62,4 @@ export async function GET(request: Request) {
     { status: 503, headers }
   );
 }
+
