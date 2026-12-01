@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   authRequest,
   MemberRequestError,
@@ -331,7 +332,9 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     marginBottom: 6,
   };
 
-  return (
+  // Rendered into document.body (a portal) so no transformed ancestor on
+  // the page can shift it: the popup is always dead-centre of the screen.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -349,16 +352,15 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
         position: "fixed",
         inset: 0,
         zIndex: 100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        display: "grid",
+        placeItems: "center",
         padding: 16,
         background: "rgba(3,5,10,.72)",
         backdropFilter: "blur(6px)",
       }}
     >
       <style>{`
-        @keyframes sw-modal-flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+        @keyframes sw-modal-flow { from { background-position: 200% 0; } to { background-position: 0% 0; } }
         @keyframes sw-modal-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
         @keyframes sw-modal-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
         .sw-modal-topbar { animation: sw-modal-flow 3.2s linear infinite; }
@@ -372,12 +374,14 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
           position: "relative",
           width: "100%",
           maxWidth: 430,
+          maxHeight: "calc(100dvh - 32px)",
+          overflowX: "hidden",
+          overflowY: "auto",
           background: "#0e1015",
           color: "#f8fafc",
           border: "1px solid rgba(255,255,255,.09)",
           borderRadius: 20,
           padding: "28px 26px 24px",
-          overflow: "hidden",
           boxShadow: "0 30px 80px rgba(0,0,0,.6)",
         }}
       >
@@ -924,7 +928,8 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
