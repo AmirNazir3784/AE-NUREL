@@ -31,14 +31,16 @@ export async function GET(request: Request) {
   // after this step (sign in -> pay -> download).
   const member = await memberFromHeaders(request.headers);
   if (!member) {
-    // Use the public site URL for the sign-in redirect. request.url can be
-    // the server's internal address (e.g. 0.0.0.0:3000) behind a reverse
-    // proxy, which would send visitors to a broken address.
+    // Send signed-out visitors to a short interstitial that explains the
+    // download needs a free sign-in, instead of dropping them on the
+    // sign-in page with no context. Use the public site URL: request.url
+    // can be the server's internal address (e.g. 0.0.0.0:3000) behind a
+    // reverse proxy, which would send visitors to a broken address.
     const siteUrl = process.env.SITE_URL ?? process.env.BETTER_AUTH_URL;
-    const signInUrl = siteUrl
-      ? new URL("/sign-in", siteUrl)
-      : new URL("/sign-in", request.url);
-    return Response.redirect(signInUrl, 302);
+    const interstitialUrl = siteUrl
+      ? new URL("/source-window/sign-in-required", siteUrl)
+      : new URL("/source-window/sign-in-required", request.url);
+    return Response.redirect(interstitialUrl, 302);
   }
   for (const filePath of candidatePaths()) {
     try {
