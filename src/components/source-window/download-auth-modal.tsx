@@ -356,7 +356,8 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
         placeItems: "center",
         padding: 16,
         background: "rgba(3,5,10,.72)",
-        backdropFilter: "blur(6px)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
       }}
     >
       <style>{`
