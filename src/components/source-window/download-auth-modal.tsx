@@ -44,24 +44,10 @@ function LogoMark() {
     >
       <svg width="48" height="28" viewBox="0 0 48 28" fill="none">
         <circle cx="11" cy="14" r="8.5" stroke="#e07b1f" strokeWidth="3.2" />
-        <path
-          d="M19 14 H44"
-          stroke="#1e8676"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M34 14 V21"
-          stroke="#1e8676"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M42 14 V18.5"
-          stroke="#1e8676"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
+        <circle cx="11" cy="14" r="2.2" fill="#e07b1f" />
+        <path d="M19 14 H44" stroke="#1e8676" strokeWidth="3.2" />
+        <rect x="32" y="14" width="4" height="7" fill="#1e8676" />
+        <rect x="41" y="14" width="3" height="4.5" fill="#1e8676" />
       </svg>
     </div>
   );
