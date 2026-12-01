@@ -10,7 +10,7 @@ import {
   verifyEmailOtp,
 } from "@/features/membership/email-otp-client";
 
-type View = "login" | "signup" | "otp";
+type View = "login" | "signup" | "otp" | "success";
 
 const DOWNLOAD_URL = "/api/download/source-window";
 const RESEND_SECONDS = 60;
@@ -155,6 +155,9 @@ function OtpBoxes({
 
 export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<View>("login");
+  const [successKind, setSuccessKind] = useState<"verified" | "signedIn">(
+    "verified"
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -178,8 +181,24 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const startDownload = () => {
-    window.location.href = DOWNLOAD_URL;
+  // Start the file download without leaving the page, so the modal can
+  // stay open on its success state. The route answers with
+  // Content-Disposition: attachment, so the browser downloads the ZIP
+  // and keeps the current page.
+  const triggerDownload = () => {
+    const a = document.createElement("a");
+    a.href = DOWNLOAD_URL;
+    a.download = "AENural_Premiere_0.6.10.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  const showSuccess = (kind: "verified" | "signedIn") => {
+    setSuccessKind(kind);
+    setNotice("");
+    setView("success");
+    triggerDownload();
   };
 
   const goToOtp = (message?: string) => {
@@ -203,7 +222,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
         email: email.trim(),
         password,
       });
-      startDownload();
+      showSuccess("signedIn");
     } catch (failure) {
       if (
         failure instanceof MemberRequestError &&
@@ -266,7 +285,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     setPending(true);
     try {
       await verifyEmailOtp(email.trim(), code);
-      startDownload();
+      showSuccess("verified");
     } catch (failure) {
       setNotice(
         failure instanceof Error ? failure.message : "Please try again."
@@ -317,11 +336,13 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={
-        view === "otp"
-          ? "Verify your email"
-          : view === "signup"
-            ? "Create your free account"
-            : "Sign in to download"
+        view === "success"
+          ? "Download started"
+          : view === "otp"
+            ? "Verify your email"
+            : view === "signup"
+              ? "Create your free account"
+              : "Sign in to download"
       }
       onClick={onClose}
       style={{
@@ -338,7 +359,11 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
     >
       <style>{`
         @keyframes sw-modal-flow { from { background-position: 0% 0; } to { background-position: 200% 0; } }
+        @keyframes sw-modal-pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes sw-modal-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.35); opacity: 0; } }
         .sw-modal-topbar { animation: sw-modal-flow 3.2s linear infinite; }
+        .sw-modal-pop { animation: sw-modal-pop .45s cubic-bezier(.22,1,.36,1) both; }
+        .sw-modal-ring { animation: sw-modal-ring 1.8s ease-out infinite; }
         .sw-modal-input:focus { border-color: rgba(245,158,11,.75) !important; }
       `}</style>
       <div
@@ -394,7 +419,182 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
 
         <LogoMark />
 
-        {view === "otp" ? (
+        {view === "success" ? (
+          <>
+            <div
+              style={{
+                position: "relative",
+                width: 96,
+                height: 96,
+                margin: "8px auto 18px",
+              }}
+            >
+              <div
+                className="sw-modal-ring"
+                aria-hidden
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  borderRadius: "50%",
+                  background:
+                    "radial-gradient(circle, rgba(20,184,166,.45), transparent 70%)",
+                }}
+              />
+              <div
+                className="sw-modal-pop"
+                style={{
+                  position: "relative",
+                  width: 96,
+                  height: 96,
+                  borderRadius: "50%",
+                  background:
+                    "linear-gradient(135deg, #34d399, #14b8a6)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  boxShadow:
+                    "0 0 36px rgba(20,184,166,.5), 0 0 60px rgba(52,211,153,.25)",
+                }}
+              >
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M4.5 12.5 L9.5 17.5 L19.5 7"
+                    stroke="#fff"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+            <h2
+              style={{
+                margin: "0 0 10px",
+                textAlign: "center",
+                fontSize: 26,
+                fontWeight: 700,
+              }}
+            >
+              {successKind === "verified"
+                ? "Verification Successful!"
+                : "Signed in successfully!"}
+            </h2>
+            {successKind === "verified" && (
+              <p style={{ margin: "0 0 12px", textAlign: "center" }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "5px 12px",
+                    borderRadius: 999,
+                    background: "rgba(20,184,166,.16)",
+                    color: "#2dd4bf",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  ✓ Account created &amp; verified
+                </span>
+              </p>
+            )}
+            <p
+              style={{
+                margin: "0 0 18px",
+                textAlign: "center",
+                fontSize: 15,
+                lineHeight: 1.55,
+                color: "#94a3b8",
+              }}
+            >
+              Your download has started in your browser.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "13px 14px",
+                borderRadius: 12,
+                border: "1px solid rgba(255,255,255,.1)",
+                background: "#171b24",
+                textAlign: "left",
+              }}
+            >
+              <span
+                aria-hidden
+                style={{
+                  flexShrink: 0,
+                  width: 38,
+                  height: 38,
+                  borderRadius: 9,
+                  background: "rgba(245,158,11,.14)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 18,
+                }}
+              >
+                📦
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <span
+                  style={{
+                    display: "block",
+                    fontSize: 14,
+                    fontWeight: 600,
+                    color: "#f8fafc",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  AENural_Premiere_0.6.10.zip
+                </span>
+                <span
+                  style={{ display: "block", fontSize: 13, color: "#94a3b8" }}
+                >
+                  249 MB · Windows 10/11 · Free Offline Extension
+                </span>
+              </span>
+            </div>
+            <p
+              style={{
+                margin: "16px 0 0",
+                textAlign: "center",
+                fontSize: 14,
+                color: "#94a3b8",
+              }}
+            >
+              If your download didn&apos;t start automatically,{" "}
+              <button
+                type="button"
+                onClick={triggerDownload}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  color: "#f59e0b",
+                  fontSize: 14,
+                  cursor: "pointer",
+                  textDecoration: "underline",
+                }}
+              >
+                click here to restart download
+              </button>
+              .
+            </p>
+            <p
+              style={{
+                margin: "14px 0 0",
+                textAlign: "center",
+                fontSize: 13,
+                color: "#64748b",
+              }}
+            >
+              Check your inbox for your login details and a 60-second
+              installation guide.
+            </p>
+          </>
+        ) : view === "otp" ? (
           <>
             <h2
               style={{
