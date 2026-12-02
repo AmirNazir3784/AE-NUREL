@@ -37,10 +37,12 @@ describe("completed Format Conversion discovery", () => {
     try {
       process.env.SITE_URL = "https://tools.example";
       const urls = sitemap().map(entry => entry.url);
-      assert.equal(urls.length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
+      // 36 = 9 fixed routes + 27 released tools. "/source-window" is not
+      // counted while the page is hidden (Dec 1, 2026).
+      assert.equal(urls.length, 36 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
       for (const route of expected) assert.ok(urls.includes("https://tools.example/tools/" + route));
       delete process.env.SITE_URL;
-      assert.equal(sitemap().length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
+      assert.equal(sitemap().length, 36 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
       for (const route of expected) assert.ok(sitemap().some(entry => entry.url === "https://aenural.com/tools/" + route));
     } finally { if (previous === undefined) delete process.env.SITE_URL; else process.env.SITE_URL = previous; }
   });

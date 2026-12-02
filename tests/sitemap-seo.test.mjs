@@ -59,6 +59,10 @@ describe("public sitemap and robots discovery", () => {
       // Blog visibility comes from the shared publication registry, not a
       // literal pageMetadata route. Drafts deliberately produce no sitemap URLs.
       if (["blog/page.tsx", "blog/[slug]/page.tsx"].includes(path.replaceAll("\\", "/"))) continue;
+      // The Source Window page is hidden (notFound) until the setup installer
+      // is ready, so it has no sitemap entry even though its page still
+      // carries metadata. Re-include it when the page is restored.
+      if (path.replaceAll("\\", "/") === "source-window/page.tsx") continue;
       const source = await readFile(new URL(path.replaceAll("\\", "/"), app), "utf8");
       if (/index:\s*false/.test(source)) continue;
       if (source.includes("index: autoCaptionReleased()") && !autoCaptionReleased()) continue;
