@@ -3,14 +3,17 @@
 // Reserve / complete / fail a caption job. Body:
 //   { "action": "reserve" | "complete" | "fail", "job_id": "<64-char hex>" }
 //
-//   * reserve  — checks the remaining Free quota (3 caption videos a
-//     day, the real site limit — see server/membership/premiere.mjs) and
-//     creates the job in "reserved". Free quota exhausted -> 403
-//     { message: "Free quota reached. Upgrade to Pro." }. Premium is
-//     unlimited. Repeating a reserve with the same job_id returns the
-//     same result without deducting twice.
-//   * complete — marks a reserved job "completed".
-//   * fail     — releases the reservation and marks it "failed".
+//   * reserve  — consumes ONE unit of the shared daily counter
+//     (aenural_daily_usage: Free 3 uses a day in total across website
+//     Auto Caption, Premiere captions, Silence Remover and Format
+//     Converter; Premium unlimited) and creates the job in "reserved".
+//     Free quota exhausted -> 403
+//     { message: "Free quota reached. Upgrade to Pro." }. Repeating a
+//     reserve with the same job_id returns the same result without
+//     deducting twice.
+//   * complete — marks a reserved job "completed" (the unit stays used).
+//   * fail     — releases the reservation, refunds its 1 unit of the
+//     shared counter, and marks it "failed".
 // A reserved job older than 60 minutes is expired -> 400/410
 // { code: "JOB_EXPIRED", message: "Job expired." }.
 import {

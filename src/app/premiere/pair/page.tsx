@@ -48,7 +48,7 @@ async function approveAction(formData: FormData) {
   );
   const { db } = await membershipDatabase();
   try {
-    await approveDeviceCode(db, { userCode: code, userId: member.id, email: member.email });
+    await approveDeviceCode(db, { userCode: code, userId: member.id });
   } catch {
     redirect(`/premiere/pair?code=${encodeURIComponent(code)}&result=error`);
   }
@@ -68,7 +68,7 @@ async function declineAction(formData: FormData) {
   );
   const { db } = await membershipDatabase();
   try {
-    await declineDeviceCode(db, { userCode: code, userId: member.id, email: member.email });
+    await declineDeviceCode(db, { userCode: code, userId: member.id });
   } catch {
     redirect(`/premiere/pair?code=${encodeURIComponent(code)}&result=error`);
   }

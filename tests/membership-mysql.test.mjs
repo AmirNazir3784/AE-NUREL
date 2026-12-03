@@ -431,7 +431,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
   // -------------------------------------------------------------------------
 
   describe('migration 001-initial-mysql.sql', () => {
-    it('creates all 14 required tables', async () => {
+    it('creates all 17 required tables', async () => {
       const rows = await q(
         'SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?',
         [TEST.database],
@@ -446,7 +446,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
          FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?`,
         [TEST.database],
       );
-      assert.equal(rows.length, 14);
+      assert.equal(rows.length, 17);
       for (const row of rows) {
         assert.equal(row.engine, 'InnoDB', `${row.name} engine`);
         assert.match(row.collation, /^utf8mb4_/, `${row.name} collation`);
@@ -604,7 +604,7 @@ describe('membership MySQL integration', { skip: !ENABLED }, () => {
         'SELECT COUNT(*) AS n FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?',
         [TEST.database],
       );
-      assert.equal(tables[0].n, 14, 're-run must not change the table count');
+      assert.equal(tables[0].n, 17, 're-run must not change the table count');
       const probe = await q(
         "SELECT id FROM aenural_webhooks WHERE id = 'migration-probe'",
       );

@@ -13,7 +13,7 @@
 // kysely is already a production dependency.)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -21,6 +21,7 @@ import { Kysely, SqliteDialect } from "kysely";
 import { DatabaseSync } from "node:sqlite";
 
 import { ensureMembershipSchema } from "../server/membership/schema.mjs";
+import { createMemberService } from "../server/membership/service.mjs";
 import {
   PremiereError,
   startDevicePairing,
@@ -95,6 +96,32 @@ async function makeDb() {
 
 function jobId() {
   return randomBytes(32).toString("hex");
+}
+
+// The WEBSITE side of the shared counter: the repo's real member
+// service (Auto Caption reserve/access). Its `reserve` is the only
+// server-enforced website quota, and it reads/writes the same
+// aenural_daily_usage row the Premiere reserve functions use.
+function websiteService(db) {
+  return createMemberService(db, { local: true, sqlite: true, ownerEmail: "", testMode: true });
+}
+
+// Give a user a paid test order so the website service sees Premium
+// (test_mode 1, matching testMode: true above).
+async function makePremium(db, userId) {
+  const now = new Date().toISOString();
+  await db.insertInto("aenural_orders").values({
+    id: randomUUID(),
+    owner_id: userId,
+    provider: "test",
+    provider_order_id: `test-${userId}`,
+    status: "paid",
+    amount_minor: 2000,
+    currency: "USD",
+    test_mode: 1,
+    provider_updated_at: now,
+    created_at: now,
+  }).execute();
 }
 
 async function startPairing(db, overrides = {}) {
@@ -301,14 +328,18 @@ test("me returns the account shape for Free and Premium", async () => {
   await db.destroy();
 });
 
-test("me usage reflects reserved jobs", async () => {
+test("me usage reflects a reserved job on the SHARED counter", async () => {
   const db = await makeDb();
   const id = jobId();
   await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
   const account = await getPremiereAccount(db, freeService, USER_ID);
+  // CHANGED (shared counter, Dec 3, 2026): there is ONE counter of 3/day
+  // for the whole account, so a captions reserve drops EVERY slot to 2 —
+  // captions, Silence Remover and Format Converter alike. The old test
+  // expected the tools to stay at 3 (per-tool counters); that is gone.
   assert.deepEqual(account.caption_usage, { unlimited: false, remaining: 2, limit: 3 });
-  // The tool quotas are counted per tool, not shared with captions.
-  assert.deepEqual(account.tool_usage.silence_remover, { unlimited: false, remaining: 3, limit: 3 });
+  assert.deepEqual(account.tool_usage.silence_remover, { unlimited: false, remaining: 2, limit: 3 });
+  assert.deepEqual(account.tool_usage.format_converter, { unlimited: false, remaining: 2, limit: 3 });
   await db.destroy();
 });
 
@@ -379,8 +410,30 @@ test("usage jobs expire after 60 minutes (JOB_EXPIRED)", async () => {
   const id = jobId();
   await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
   await db.updateTable("premiere_usage_jobs").set({ created_at: new Date(Date.now() - 61 * 60 * 1000).toISOString() }).where("job_id", "=", id).execute();
+  // The first touch reports expiry AND settles the job as failed (with
+  // the shared-counter refund) in a committed transaction.
   await assertThrowsPremiere(completeUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false }), 410, "JOB_EXPIRED");
+  // CHANGED (shared counter, Dec 3, 2026): the job is now settled as
+  // failed, so a later touch sees a failed job (JOB_FAILED), not an
+  // expired one. The old test expected JOB_EXPIRED here too — that only
+  // held because the settle was rolled back with the throw; the refund
+  // never landed. See the authorize test below for the fresh-expiry 410.
+  await assertThrowsPremiere(authorizeUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false }), 403, "JOB_FAILED");
+  await db.destroy();
+});
+
+test("authorize reports JOB_EXPIRED for a stale reserved job (and settles it)", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  const id = jobId();
+  await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
+  assert.equal((await service.access(USER_ID)).used, 1);
+  await db.updateTable("premiere_usage_jobs").set({ created_at: new Date(Date.now() - 61 * 60 * 1000).toISOString() }).where("job_id", "=", id).execute();
+  // A fresh (never-touched) stale job reports 410 on authorize...
   await assertThrowsPremiere(authorizeUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false }), 410, "JOB_EXPIRED");
+  // ... and the settle refunded its shared unit back to the website counter.
+  assert.equal((await service.access(USER_ID)).used, 0);
+  assert.equal((await service.access(USER_ID)).remaining, 3);
   await db.destroy();
 });
 
@@ -402,19 +455,128 @@ test("captions/authorize returns ok for a reserved job, 403 when quota is exhaus
   await db.destroy();
 });
 
-test("tools/usage reserves per tool and does not touch the captions quota", async () => {
+test("tools/usage draws from the SAME shared counter as captions", async () => {
   const db = await makeDb();
   const id = jobId();
   const reserved = await reserveUsageJob(db, { userId: USER_ID, toolId: "silence_remover", jobId: id, premium: false });
   assert.equal(reserved.state, "reserved");
   assert.deepEqual(reserved.usage, { unlimited: false, remaining: 2, limit: 3 });
   const account = await getPremiereAccount(db, freeService, USER_ID);
-  assert.deepEqual(account.caption_usage, { unlimited: false, remaining: 3, limit: 3 });
+  // CHANGED (shared counter, Dec 3, 2026): a Silence Remover reserve
+  // consumes 1 of the shared 3, so captions drop to 2 as well. The old
+  // test expected captions to stay at 3 (per-tool counters); that is gone.
+  assert.deepEqual(account.caption_usage, { unlimited: false, remaining: 2, limit: 3 });
+  assert.deepEqual(account.tool_usage.silence_remover, { unlimited: false, remaining: 2, limit: 3 });
   const converterId = jobId();
   await reserveUsageJob(db, { userId: USER_ID, toolId: "format_converter", jobId: converterId, premium: false });
   const completed = await completeUsageJob(db, { userId: USER_ID, toolId: "format_converter", jobId: converterId, premium: false });
   assert.equal(completed.state, "completed");
+  // Two reserves consumed 2 of the shared 3, so 1 remains.
+  assert.deepEqual((await getPremiereUsage(db, { userId: USER_ID, premium: false })).caption_usage, { unlimited: false, remaining: 1, limit: 3 });
   await assertThrowsPremiere(completeUsageJob(db, { userId: USER_ID, toolId: "format_converter", jobId: jobId(), premium: false }), 404, "JOB_NOT_FOUND");
+  await db.destroy();
+});
+
+// ---------------------------------------------------------------- shared counter (website <-> Premiere)
+// Faisal's decision (Dec 3, 2026): ONE counter for Premiere and the
+// website. These tests prove it both ways using the repo's REAL member
+// service on the website side — not a mock.
+
+test("a website Auto Caption reserve reduces Premiere remaining (one shared counter)", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  // Website side first: one Auto Caption video via the REAL member service.
+  const reserved = await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  assert.equal(reserved.reused, false);
+  // The website counter now reads used=1 ...
+  const website = await service.access(USER_ID);
+  assert.equal(website.used, 1);
+  assert.equal(website.remaining, 2);
+  // ... and Premiere sees the SAME 1 used, on every slot.
+  const usage = await getPremiereUsage(db, { userId: USER_ID, premium: false });
+  assert.deepEqual(usage.caption_usage, { unlimited: false, remaining: 2, limit: 3 });
+  assert.deepEqual(usage.tool_usage.silence_remover, { unlimited: false, remaining: 2, limit: 3 });
+  assert.deepEqual(usage.tool_usage.format_converter, { unlimited: false, remaining: 2, limit: 3 });
+  await db.destroy();
+});
+
+test("a Premiere reserve reduces the website remaining count", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: jobId(), premium: false });
+  const website = await service.access(USER_ID);
+  assert.equal(website.used, 1);
+  assert.equal(website.remaining, 2);
+  // And the website's own reserves now see only 2 left.
+  await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  assert.equal((await service.access(USER_ID)).remaining, 0);
+  await db.destroy();
+});
+
+test("website + Premiere combined hit the shared 3-a-day cap from both sides", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  // 2 website videos + 1 Premiere caption = 3 used.
+  await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: jobId(), premium: false });
+  // The next Premiere reserve is blocked (403, the spec's shape) ...
+  await assertThrowsPremiere(
+    reserveUsageJob(db, { userId: USER_ID, toolId: "silence_remover", jobId: jobId(), premium: false }),
+    403,
+    "QUOTA_EXCEEDED",
+  );
+  // ... and the next website reserve is blocked too (429, the website's
+  // existing shape) — same counter, each side reports it its own way.
+  await assert.rejects(
+    service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" }),
+    (error) => error.code === "DAILY_LIMIT" && error.status === 429,
+  );
+  await db.destroy();
+});
+
+test("a Premiere fail refunds the website counter", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  const id = jobId();
+  await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
+  assert.equal((await service.access(USER_ID)).used, 1);
+  await failUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
+  assert.equal((await service.access(USER_ID)).used, 0);
+  assert.equal((await service.access(USER_ID)).remaining, 3);
+  // Failing again is idempotent and does not refund twice.
+  await failUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
+  assert.equal((await service.access(USER_ID)).used, 0);
+  await db.destroy();
+});
+
+test("settling an expired job refunds the shared counter", async () => {
+  const db = await makeDb();
+  const service = websiteService(db);
+  const id = jobId();
+  await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false });
+  assert.equal((await service.access(USER_ID)).used, 1);
+  await db.updateTable("premiere_usage_jobs").set({ created_at: new Date(Date.now() - 61 * 60 * 1000).toISOString() }).where("job_id", "=", id).execute();
+  // Touching the expired job settles it as failed and refunds the unit.
+  await assertThrowsPremiere(completeUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: id, premium: false }), 410, "JOB_EXPIRED");
+  assert.equal((await service.access(USER_ID)).used, 0);
+  assert.equal((await service.access(USER_ID)).remaining, 3);
+  await db.destroy();
+});
+
+test("Premium is unlimited on the shared counter from both sides", async () => {
+  const db = await makeDb();
+  await makePremium(db, USER_ID);
+  const service = websiteService(db);
+  assert.equal((await service.access(USER_ID)).premium, true);
+  // 5 Premiere reserves + 1 website reserve — none of them capped.
+  for (let i = 0; i < 5; i++) {
+    await reserveUsageJob(db, { userId: USER_ID, toolId: "captions", jobId: jobId(), premium: true });
+  }
+  await service.reserve(USER_ID, { videoId: randomUUID(), duration: 30, quality: "fast" });
+  const usage = await getPremiereUsage(db, { userId: USER_ID, premium: true });
+  assert.deepEqual(usage.caption_usage, { unlimited: true, remaining: null, limit: null });
   await db.destroy();
 });
 

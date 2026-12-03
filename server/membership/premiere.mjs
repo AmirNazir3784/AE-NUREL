@@ -30,12 +30,14 @@ import { randomBytes, randomUUID, createHash, createHmac, timingSafeEqual } from
 
 export const PREMIERE_HUB_ID = 'aenural-premiere-captions';
 export const PREMIERE_TOOL_IDS = ['captions', 'silence_remover', 'format_converter'];
-// Free limits mirror the website plan (src/lib/plan-limits.ts):
-// VIDEO_FREE_DAILY_LIMIT = 3 caption videos/day. Silence Remover and
-// Format Converter have no server-side website quota, so they use the
-// same 3/day number the spec's example payload shows for them.
-export const PREMIERE_FREE_CAPTION_DAILY_LIMIT = 3;
-export const PREMIERE_FREE_TOOL_DAILY_LIMIT = 3;
+// ONE shared daily counter (Faisal's decision, Dec 3, 2026): Premiere
+// and the website draw from the same aenural_daily_usage row — Free 3
+// uses a day in total across website Auto Caption, Premiere captions,
+// Silence Remover and Format Converter; Premium unlimited. The limit
+// mirrors the website plan (src/lib/plan-limits.ts
+// VIDEO_FREE_DAILY_LIMIT = 3). There is deliberately only ONE limit
+// constant: a second one would let the counters drift apart again.
+export const PREMIERE_FREE_DAILY_LIMIT = 3;
 export const DEVICE_CODE_TTL_SECONDS = 600; // 10 min; spec allows 1..900.
 export const ACCESS_TOKEN_TTL_SECONDS = 900; // 15 min, short-lived.
 export const REFRESH_TOKEN_TTL_DAYS = 30;
@@ -401,30 +403,92 @@ function usageShape(unlimited, used, limit) {
     : { unlimited: false, remaining: Math.max(0, limit - used), limit };
 }
 
-// Premiere usage is counted from premiere_usage_jobs (reserved + completed
-// jobs created today, per tool). Website Auto Caption usage
-// (aenural_daily_usage) is deliberately NOT shared: the spec gives the
-// extension its own reservation/settlement table, so a Premiere caption
-// neither consumes nor is blocked by the website's daily counter. The
-// LIMITS match the website plan (Free 3/day, Premium unlimited).
-export async function getPremiereUsage(db, { userId, premium, nowMs = Date.now() }) {
+// --- The ONE shared daily counter -----------------------------------------
+//
+// Single source of truth: `aenural_daily_usage` — the exact table the
+// website's Auto Caption reserve() reads and writes
+// (server/membership/service.mjs). One row per user per UTC day, id
+// `<userId>:<YYYY-MM-DD>`, `used` = videos/jobs consumed today.
+// A Premiere reserve increments the same row the website increments, so
+// a caption used in Premiere reduces the website's remaining count by 1
+// and vice versa. Free limit 3/day total across website Auto Caption +
+// Premiere captions + Silence Remover + Format Converter; Premium
+// unlimited (the counter is still incremented for Premium so `used`
+// stays an honest count, but the cap never blocks them).
+//
+// premiere_usage_jobs stays as the IDEMPOTENCY record only (one row per
+// client-generated 64-char hex job_id, states reserved/completed/failed).
+// It is never counted for quota — the remaining/limit numbers always
+// come from aenural_daily_usage.
+//
+// Stale jobs: the website never refunds an abandoned caption job (its
+// counter is only decremented on the reserve-race refund paths), so a
+// stale Premiere reservation likewise keeps holding its 1 unit until the
+// job is touched again (any action on that job_id settles it as failed
+// and refunds) or the UTC day rolls over. The /me numbers therefore
+// always agree with the website's numbers for the same user and day.
+
+function dailyIdFor(userId, nowMs) {
+  return `${userId}:${dayOf(nowMs)}`;
+}
+
+async function readSharedUsed(dbOrTx, { userId, nowMs }) {
+  const row = await dbOrTx.selectFrom('aenural_daily_usage').select('used')
+    .where('id', '=', dailyIdFor(userId, nowMs)).executeTakeFirst();
+  return row ? Number(row.used) || 0 : 0;
+}
+
+// Atomically consume ONE unit of the shared counter. Insert the daily
+// row if it does not exist yet (a unique-violation catch keeps this
+// dialect-agnostic — the same pattern service.mjs reserve() uses via
+// onConflict / onDuplicateKeyUpdate), then a single conditional UPDATE
+// enforces the Free cap inside the database, so concurrent reserves can
+// never push `used` past 3. Returns true when a unit was consumed,
+// false when the Free quota is exhausted. MUST run inside the caller's
+// transaction.
+async function incrementSharedCounter(tx, { userId, premium, nowMs }) {
   const day = dayOf(nowMs);
-  const rows = await db.selectFrom('premiere_usage_jobs')
-    .select(['tool_id', 'state', 'created_at'])
-    .where('user_id', '=', userId).where('created_at', 'like', `${day}%`).execute();
-  const usedByTool = { captions: 0, silence_remover: 0, format_converter: 0 };
-  for (const row of rows) {
-    if (!(row.tool_id in usedByTool)) continue;
-    // A stale reservation (reserved, older than the job TTL) no longer
-    // holds quota, even before any cleanup pass marks it failed.
-    if (row.state === 'reserved' && nowMs - toMs(row.created_at) > USAGE_JOB_TTL_MINUTES * 60 * 1000) continue;
-    if (row.state === 'reserved' || row.state === 'completed') usedByTool[row.tool_id] += 1;
+  const dailyId = dailyIdFor(userId, nowMs);
+  try {
+    await tx.insertInto('aenural_daily_usage')
+      .values({ id: dailyId, owner_id: userId, day, used: 0 }).execute();
+  } catch (error) {
+    if (!isPremiereUniqueViolation(error)) throw error;
+    // The daily row already exists — the normal path after the first
+    // use of the day.
   }
+  const increment = await tx.updateTable('aenural_daily_usage')
+    .set((eb) => ({ used: eb('used', '+', 1) }))
+    .where('id', '=', dailyId)
+    .$if(!premium, (q) => q.where('used', '<', PREMIERE_FREE_DAILY_LIMIT))
+    .executeTakeFirst();
+  return Number(increment.numUpdatedRows) > 0;
+}
+
+// Release ONE unit back to the shared counter (a fail, or settling a
+// stale reserved job). Guarded by `used > 0` so the count can never go
+// negative even if a refund is ever attempted twice. MUST run inside
+// the caller's transaction, next to the job-state flip, so a job can
+// never be marked failed without its refund (or vice versa).
+async function decrementSharedCounter(tx, { userId, nowMs }) {
+  const result = await tx.updateTable('aenural_daily_usage')
+    .set((eb) => ({ used: eb('used', '-', 1) }))
+    .where('id', '=', dailyIdFor(userId, nowMs))
+    .where('used', '>', 0)
+    .executeTakeFirst();
+  return Number(result.numUpdatedRows) > 0;
+}
+
+// All three slots report the SAME shared counter: one Free limit (3)
+// for captions, Silence Remover and Format Converter together, matching
+// the website plan (12 major tools share one daily quota).
+export async function getPremiereUsage(db, { userId, premium, nowMs = Date.now() }) {
+  const used = await readSharedUsed(db, { userId, nowMs });
   return {
-    caption_usage: usageShape(premium, usedByTool.captions, PREMIERE_FREE_CAPTION_DAILY_LIMIT),
+    caption_usage: usageShape(premium, used, PREMIERE_FREE_DAILY_LIMIT),
     tool_usage: {
-      silence_remover: usageShape(premium, usedByTool.silence_remover, PREMIERE_FREE_TOOL_DAILY_LIMIT),
-      format_converter: usageShape(premium, usedByTool.format_converter, PREMIERE_FREE_TOOL_DAILY_LIMIT),
+      silence_remover: usageShape(premium, used, PREMIERE_FREE_DAILY_LIMIT),
+      format_converter: usageShape(premium, used, PREMIERE_FREE_DAILY_LIMIT),
     },
   };
 }
@@ -458,9 +522,29 @@ function jobIsExpired(row, nowMs) {
   return row.state === 'reserved' && nowMs - toMs(row.created_at) > USAGE_JOB_TTL_MINUTES * 60 * 1000;
 }
 
-async function settleExpiredJob(db, row, nowMs) {
-  await db.updateTable('premiere_usage_jobs').set({ state: 'failed', settled_at: iso(nowMs) })
-    .where('job_id', '=', row.job_id).where('state', '=', 'reserved').execute();
+// Settle a stale reserved job as failed AND refund its 1 unit of the
+// shared counter. The state flip is guarded by `state = 'reserved'`,
+// so the refund happens exactly once per job no matter how many times
+// the job is touched. `executor` is the caller's transaction (or db) —
+// the flip and the refund must land together, so callers that need
+// atomicity pass a transaction.
+async function settleExpiredJob(executor, row, nowMs) {
+  const flipped = await executor.updateTable('premiere_usage_jobs')
+    .set({ state: 'failed', settled_at: iso(nowMs) })
+    .where('job_id', '=', row.job_id).where('state', '=', 'reserved').executeTakeFirst();
+  if (Number(flipped.numUpdatedRows) > 0) {
+    await decrementSharedCounter(executor, { userId: row.user_id, nowMs });
+  }
+}
+
+// Settle a stale job in its OWN transaction so the flip + refund COMMIT
+// even though the caller then throws JOB_EXPIRED. A throw inside a
+// transaction rolls that transaction back, so settling inside the
+// caller's transaction (and then throwing) would silently undo the
+// refund and the job would hold its shared unit until the day rolls
+// over. Call this OUTSIDE any transaction, before throwing.
+async function settleExpiredJobCommitted(db, row, nowMs) {
+  await db.transaction().execute(async (tx) => { await settleExpiredJob(tx, row, nowMs); });
 }
 
 async function loadJobForUser(db, { userId, toolId, jobId }) {
@@ -488,27 +572,36 @@ export async function reserveUsageJob(db, { userId, toolId, jobId, premium, nowM
   if (!isValidJobId(jobId)) {
     throw new PremiereError('A job id is required.', 400, 'INVALID_JOB_ID');
   }
-  return db.transaction().execute(async (tx) => {
-    const existing = await tx.selectFrom('premiere_usage_jobs').selectAll()
-      .where('job_id', '=', jobId).executeTakeFirst();
-    if (existing) {
-      if (existing.user_id !== userId) {
-        throw new PremiereError('That job belongs to a different account.', 403, 'JOB_OWNER_MISMATCH');
-      }
-      if (existing.tool_id !== toolId) {
-        throw new PremiereError('That job belongs to a different tool.', 400, 'JOB_TOOL_MISMATCH');
-      }
-      if (jobIsExpired(existing, nowMs)) {
-        await settleExpiredJob(tx, existing, nowMs);
-        throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
-      }
-      // Idempotent: repeating a reserve returns the same state, and a
-      // completed/failed job is never deducted twice.
-      return { state: existing.state, usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
+  // 1. If the job already exists, answer from it — outside any
+  // transaction, so a stale job can be settled (flip + refund) in its
+  // own committed transaction before we throw JOB_EXPIRED. (Settling
+  // inside a transaction that then throws would roll the refund back.)
+  const existing = await db.selectFrom('premiere_usage_jobs').selectAll()
+    .where('job_id', '=', jobId).executeTakeFirst();
+  if (existing) {
+    if (existing.user_id !== userId) {
+      throw new PremiereError('That job belongs to a different account.', 403, 'JOB_OWNER_MISMATCH');
     }
-    const usage = await getPremiereUsage(tx, { userId, premium, nowMs });
-    const current = toolId === 'captions' ? usage.caption_usage : usage.tool_usage[toolId];
-    if (!premium && current.remaining <= 0) {
+    if (existing.tool_id !== toolId) {
+      throw new PremiereError('That job belongs to a different tool.', 400, 'JOB_TOOL_MISMATCH');
+    }
+    if (jobIsExpired(existing, nowMs)) {
+      await settleExpiredJobCommitted(db, existing, nowMs);
+      throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
+    }
+    // Idempotent: repeating a reserve returns the same state, and a
+    // completed/failed job is never deducted twice. (The shared
+    // counter was already consumed when the job was first reserved.)
+    return { state: existing.state, usage: await usageAfter(db, { userId, toolId, premium, nowMs }) };
+  }
+  // 2. New job: consume ONE unit of the SHARED daily counter first,
+  // then insert the job — in one transaction, so the increment and
+  // the insert land together. The capped UPDATE is atomic, so
+  // concurrent reserves can never push a Free user past 3 — the same
+  // counter the website's Auto Caption reserve() increments.
+  return db.transaction().execute(async (tx) => {
+    const consumed = await incrementSharedCounter(tx, { userId, premium, nowMs });
+    if (!consumed) {
       throw new PremiereError('Free quota reached. Upgrade to Pro.', 403, 'QUOTA_EXCEEDED');
     }
     try {
@@ -522,16 +615,24 @@ export async function reserveUsageJob(db, { userId, toolId, jobId, premium, nowM
       }).execute();
     } catch (error) {
       if (!isPremiereUniqueViolation(error)) throw error;
-      // A concurrent reserve for the same job won the race: re-read and
-      // return its state instead of failing (same as service.mjs reserve).
+      // A concurrent reserve for the same job won the race: refund OUR
+      // increment (the winner's job holds its own unit) and return the
+      // winner's state instead of failing — same as service.mjs reserve.
+      await decrementSharedCounter(tx, { userId, nowMs });
       const raced = await tx.selectFrom('premiere_usage_jobs').selectAll()
         .where('job_id', '=', jobId).executeTakeFirst();
       if (!raced) throw error;
       if (raced.user_id !== userId) {
         throw new PremiereError('That job belongs to a different account.', 403, 'JOB_OWNER_MISMATCH');
       }
+      if (raced.tool_id !== toolId) {
+        throw new PremiereError('That job belongs to a different tool.', 400, 'JOB_TOOL_MISMATCH');
+      }
+      // The winner's job was created moments ago by the concurrent
+      // reserve, so it cannot be 60 minutes old; if it somehow is
+      // stale, report expiry without settling here — the next touch of
+      // this job goes through step 1 above and settles it for real.
       if (jobIsExpired(raced, nowMs)) {
-        await settleExpiredJob(tx, raced, nowMs);
         throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
       }
       return { state: raced.state, usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
@@ -547,20 +648,33 @@ export async function completeUsageJob(db, { userId, toolId, jobId, premium, now
   if (!isValidJobId(jobId)) {
     throw new PremiereError('A job id is required.', 400, 'INVALID_JOB_ID');
   }
+  // Terminal states and expiry are checked outside the transaction:
+  // a stale job is settled (flip + refund) in its own committed
+  // transaction before we throw JOB_EXPIRED, so the refund survives.
+  // (Settling inside a transaction that then throws would roll the
+  // refund back and the job would hold its shared unit until the day
+  // rolls over.)
+  const row = await loadJobForUser(db, { userId, toolId, jobId });
+  if (row.state === 'completed') {
+    return { state: 'completed', usage: await usageAfter(db, { userId, toolId, premium, nowMs }) };
+  }
+  if (row.state === 'failed') {
+    return { state: 'failed', usage: await usageAfter(db, { userId, toolId, premium, nowMs }) };
+  }
+  if (jobIsExpired(row, nowMs)) {
+    await settleExpiredJobCommitted(db, row, nowMs);
+    throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
+  }
   return db.transaction().execute(async (tx) => {
-    const row = await loadJobForUser(tx, { userId, toolId, jobId });
-    if (row.state === 'completed') {
-      return { state: 'completed', usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
+    // Complete only if still reserved — a concurrent complete/fail
+    // flips 0 rows here, and we answer with the job's real state.
+    const flipped = await tx.updateTable('premiere_usage_jobs')
+      .set({ state: 'completed', settled_at: iso(nowMs) })
+      .where('job_id', '=', jobId).where('state', '=', 'reserved').executeTakeFirst();
+    if (Number(flipped.numUpdatedRows) === 0) {
+      const fresh = await loadJobForUser(tx, { userId, toolId, jobId });
+      return { state: fresh.state, usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
     }
-    if (row.state === 'failed') {
-      return { state: 'failed', usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
-    }
-    if (jobIsExpired(row, nowMs)) {
-      await settleExpiredJob(tx, row, nowMs);
-      throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
-    }
-    await tx.updateTable('premiere_usage_jobs').set({ state: 'completed', settled_at: iso(nowMs) })
-      .where('job_id', '=', jobId).execute();
     return { state: 'completed', usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
   });
 }
@@ -580,8 +694,16 @@ export async function failUsageJob(db, { userId, toolId, jobId, premium, nowMs =
     if (row.state === 'completed') {
       return { state: 'completed', usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
     }
-    await tx.updateTable('premiere_usage_jobs').set({ state: 'failed', settled_at: iso(nowMs) })
-      .where('job_id', '=', jobId).execute();
+    // Release the reservation: flip reserved -> failed AND refund its 1
+    // unit of the shared counter in the same transaction. The state
+    // guard makes the refund exactly-once even if fail is called twice
+    // concurrently (the second flip updates 0 rows and skips the refund).
+    const flipped = await tx.updateTable('premiere_usage_jobs')
+      .set({ state: 'failed', settled_at: iso(nowMs) })
+      .where('job_id', '=', jobId).where('state', '=', 'reserved').executeTakeFirst();
+    if (Number(flipped.numUpdatedRows) > 0) {
+      await decrementSharedCounter(tx, { userId, nowMs });
+    }
     return { state: 'failed', usage: await usageAfter(tx, { userId, toolId, premium, nowMs }) };
   });
 }
@@ -609,7 +731,9 @@ export async function authorizeUsageJob(db, { userId, toolId = 'captions', jobId
     throw new PremiereError('This caption job was cancelled. Start a new job to continue.', 403, 'JOB_FAILED');
   }
   if (jobIsExpired(row, nowMs)) {
-    await settleExpiredJob(db, row, nowMs);
+    // Settle + refund atomically: the flip and the counter refund must
+    // land together, so run them in a transaction.
+    await db.transaction().execute(async (tx) => { await settleExpiredJob(tx, row, nowMs); });
     throw new PremiereError('Job expired.', 410, 'JOB_EXPIRED');
   }
   return { ok: true };

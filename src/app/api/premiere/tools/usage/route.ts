@@ -9,10 +9,11 @@
 //   }
 //
 // Same reserve/complete/fail + idempotency semantics as
-// POST /api/premiere/captions/usage (see that route), with the same
-// Free limit of 3 tool jobs a day (shared per tool, not shared with
-// captions) and the same 403 when the Free quota is exhausted. Premium
-// is unlimited for both tools.
+// POST /api/premiere/captions/usage (see that route). The Free limit is
+// ONE shared counter of 3 uses a day across website Auto Caption,
+// Premiere captions, Silence Remover and Format Converter — a reserve
+// here consumes 1 of the same 3, and a fail refunds it. Premium is
+// unlimited for both tools.
 import {
   premiereJson,
   premiereOptions,

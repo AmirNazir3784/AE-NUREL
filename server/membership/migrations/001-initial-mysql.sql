@@ -54,6 +54,12 @@ create table if not exists `aenural_activity` (`id` varchar(36) primary key, `ow
 
 create table if not exists `aenural_email_delivery_attempts` (`id` varchar(36) primary key, `email` varchar(255) not null, `kind` varchar(24) not null, `status` varchar(16) not null, `error_code` varchar(64), `attempted_at` varchar(32) not null);
 
+create table if not exists `premiere_device_codes` (`device_code` varchar(128) primary key, `user_code` char(10) not null unique, `hub_id` varchar(64) not null, `email` varchar(255) not null, `user_id` varchar(36), `status` varchar(16) default 'pending' not null, `expires_at` varchar(32) not null, `created_at` varchar(32) not null, constraint `premiere_device_codes_user_id_fk` foreign key (`user_id`) references `user` (`id`) on delete cascade);
+
+create table if not exists `premiere_sessions` (`id` varchar(36) primary key, `user_id` varchar(36) not null, `refresh_token_hash` char(64) not null unique, `revoked` integer default 0 not null, `expires_at` varchar(32) not null, `created_at` varchar(32) not null, constraint `premiere_sessions_user_id_fk` foreign key (`user_id`) references `user` (`id`) on delete cascade);
+
+create table if not exists `premiere_usage_jobs` (`job_id` char(64) primary key, `user_id` varchar(36) not null, `tool_id` varchar(32) not null, `state` varchar(16) default 'reserved' not null, `created_at` varchar(32) not null, `settled_at` varchar(32), constraint `premiere_usage_jobs_user_id_fk` foreign key (`user_id`) references `user` (`id`) on delete cascade);
+
 -- Index aenural_orders_owner_idx on aenural_orders (`owner_id`, `test_mode`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
 SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aenural_orders' AND INDEX_NAME = 'aenural_orders_owner_idx');
 SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `aenural_orders_owner_idx` ON `aenural_orders` (`owner_id`, `test_mode`)', 'SELECT 1');
@@ -85,6 +91,41 @@ DEALLOCATE PREPARE aenural_idx_stmt;
 -- Index aenural_email_delivery_attempts_email_idx on aenural_email_delivery_attempts (`email`, `kind`, `attempted_at`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
 SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aenural_email_delivery_attempts' AND INDEX_NAME = 'aenural_email_delivery_attempts_email_idx');
 SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `aenural_email_delivery_attempts_email_idx` ON `aenural_email_delivery_attempts` (`email`, `kind`, `attempted_at`)', 'SELECT 1');
+PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
+EXECUTE aenural_idx_stmt;
+DEALLOCATE PREPARE aenural_idx_stmt;
+
+-- Index premiere_device_codes_user_code_idx on premiere_device_codes (`user_code`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
+SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'premiere_device_codes' AND INDEX_NAME = 'premiere_device_codes_user_code_idx');
+SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `premiere_device_codes_user_code_idx` ON `premiere_device_codes` (`user_code`)', 'SELECT 1');
+PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
+EXECUTE aenural_idx_stmt;
+DEALLOCATE PREPARE aenural_idx_stmt;
+
+-- Index premiere_device_codes_email_status_idx on premiere_device_codes (`email`, `status`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
+SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'premiere_device_codes' AND INDEX_NAME = 'premiere_device_codes_email_status_idx');
+SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `premiere_device_codes_email_status_idx` ON `premiere_device_codes` (`email`, `status`)', 'SELECT 1');
+PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
+EXECUTE aenural_idx_stmt;
+DEALLOCATE PREPARE aenural_idx_stmt;
+
+-- Index premiere_device_codes_user_id_idx on premiere_device_codes (`user_id`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
+SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'premiere_device_codes' AND INDEX_NAME = 'premiere_device_codes_user_id_idx');
+SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `premiere_device_codes_user_id_idx` ON `premiere_device_codes` (`user_id`)', 'SELECT 1');
+PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
+EXECUTE aenural_idx_stmt;
+DEALLOCATE PREPARE aenural_idx_stmt;
+
+-- Index premiere_sessions_user_id_idx on premiere_sessions (`user_id`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
+SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'premiere_sessions' AND INDEX_NAME = 'premiere_sessions_user_id_idx');
+SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `premiere_sessions_user_id_idx` ON `premiere_sessions` (`user_id`)', 'SELECT 1');
+PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
+EXECUTE aenural_idx_stmt;
+DEALLOCATE PREPARE aenural_idx_stmt;
+
+-- Index premiere_usage_jobs_user_tool_created_idx on premiere_usage_jobs (`user_id`, `tool_id`, `created_at`): created only when missing (MySQL has no CREATE INDEX IF NOT EXISTS).
+SET @aenural_idx_exists := (SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'premiere_usage_jobs' AND INDEX_NAME = 'premiere_usage_jobs_user_tool_created_idx');
+SET @aenural_idx_sql := IF(@aenural_idx_exists = 0, 'CREATE INDEX `premiere_usage_jobs_user_tool_created_idx` ON `premiere_usage_jobs` (`user_id`, `tool_id`, `created_at`)', 'SELECT 1');
 PREPARE aenural_idx_stmt FROM @aenural_idx_sql;
 EXECUTE aenural_idx_stmt;
 DEALLOCATE PREPARE aenural_idx_stmt;
