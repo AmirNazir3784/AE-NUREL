@@ -35,6 +35,7 @@ export const REQUIRED_MYSQL_TABLES = [
   'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs',
   'aenural_projects', 'aenural_activity',
   'aenural_email_delivery_attempts',
+  'premiere_device_codes', 'premiere_sessions', 'premiere_usage_jobs',
 ];
 
 export function isLoopbackHost(host) {

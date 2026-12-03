@@ -53,7 +53,35 @@ export function membershipTables(db) {
       .addColumn('id','varchar(36)',c=>c.primaryKey()).addColumn('email','varchar(255)',c=>c.notNull())
       .addColumn('kind','varchar(24)',c=>c.notNull()).addColumn('status','varchar(16)',c=>c.notNull())
       .addColumn('error_code','varchar(64)').addColumn('attempted_at','varchar(32)',c=>c.notNull()),
+    // Premiere Pro extension backend (migration 003). Timestamps are
+    // varchar(32) UTC ISO strings, the application-table convention
+    // (never MySQL TIMESTAMP columns — see 003-premiere.sql). Only the
+    // SHA-256 HASH of a refresh token is stored, never the token itself.
+    // user_code is UNIQUE in the table; startDevicePairing() regenerates
+    // on collision (see server/membership/premiere.mjs).
+    db.schema.createTable('premiere_device_codes').ifNotExists()
+      .addColumn('device_code','varchar(128)',c=>c.primaryKey()).addColumn('user_code','char(10)',c=>c.notNull().unique())
+      .addColumn('hub_id','varchar(64)',c=>c.notNull()).addColumn('email','varchar(255)',c=>c.notNull())
+      .addColumn('user_id','varchar(36)').addColumn('status','varchar(16)',c=>c.notNull().defaultTo('pending'))
+      .addColumn('expires_at','varchar(32)',c=>c.notNull()).addColumn('created_at','varchar(32)',c=>c.notNull())
+      .addForeignKeyConstraint('premiere_device_codes_user_id_fk', ['user_id'], 'user', ['id'], (cb) => cb.onDelete('cascade')),
+    db.schema.createTable('premiere_sessions').ifNotExists()
+      .addColumn('id','varchar(36)',c=>c.primaryKey()).addColumn('user_id','varchar(36)',owner)
+      .addColumn('refresh_token_hash','char(64)',c=>c.notNull().unique()).addColumn('revoked','integer',c=>c.notNull().defaultTo(0))
+      .addColumn('expires_at','varchar(32)',c=>c.notNull()).addColumn('created_at','varchar(32)',c=>c.notNull())
+      .addForeignKeyConstraint('premiere_sessions_user_id_fk', ['user_id'], 'user', ['id'], (cb) => cb.onDelete('cascade')),
+    db.schema.createTable('premiere_usage_jobs').ifNotExists()
+      .addColumn('job_id','char(64)',c=>c.primaryKey()).addColumn('user_id','varchar(36)',owner)
+      .addColumn('tool_id','varchar(32)',c=>c.notNull()).addColumn('state','varchar(16)',c=>c.notNull().defaultTo('reserved'))
+      .addColumn('created_at','varchar(32)',c=>c.notNull()).addColumn('settled_at','varchar(32)')
+      .addForeignKeyConstraint('premiere_usage_jobs_user_id_fk', ['user_id'], 'user', ['id'], (cb) => cb.onDelete('cascade')),
   ];
 }
-export function membershipIndexes(db){return [...[['aenural_orders','owner_id','test_mode'],['aenural_projects','owner_id','updated_at'],['aenural_activity','owner_id','created_at'],['aenural_checkouts','owner_id','created_at']].map(([table,...columns])=>db.schema.createIndex(table+'_owner_idx').on(table).columns(columns)), db.schema.createIndex('aenural_email_delivery_attempts_email_idx').on('aenural_email_delivery_attempts').columns(['email','kind','attempted_at'])];}
+export function membershipIndexes(db){return [...[['aenural_orders','owner_id','test_mode'],['aenural_projects','owner_id','updated_at'],['aenural_activity','owner_id','created_at'],['aenural_checkouts','owner_id','created_at']].map(([table,...columns])=>db.schema.createIndex(table+'_owner_idx').on(table).columns(columns)), db.schema.createIndex('aenural_email_delivery_attempts_email_idx').on('aenural_email_delivery_attempts').columns(['email','kind','attempted_at']),
+  // Premiere Pro extension backend (migration 003).
+  db.schema.createIndex('premiere_device_codes_user_code_idx').on('premiere_device_codes').columns(['user_code']),
+  db.schema.createIndex('premiere_device_codes_email_status_idx').on('premiere_device_codes').columns(['email','status']),
+  db.schema.createIndex('premiere_device_codes_user_id_idx').on('premiere_device_codes').columns(['user_id']),
+  db.schema.createIndex('premiere_sessions_user_id_idx').on('premiere_sessions').columns(['user_id']),
+  db.schema.createIndex('premiere_usage_jobs_user_tool_created_idx').on('premiere_usage_jobs').columns(['user_id','tool_id','created_at'])];}
 export async function ensureMembershipSchema(db) { for (const statement of membershipTables(db)) await statement.execute();for(const statement of membershipIndexes(db))await statement.ifNotExists().execute(); }

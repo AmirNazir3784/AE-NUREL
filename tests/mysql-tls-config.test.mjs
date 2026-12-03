@@ -131,11 +131,11 @@ describe('assertEncryptedSession / missingMysqlTables', () => {
     assert.throws(() => assertEncryptedSession(null, 'srv2224.hstgr.io'), /NOT encrypted/);
   });
   it('reports exactly the missing required tables', () => {
-    assert.deepEqual(REQUIRED_MYSQL_TABLES.length, 14);
+    assert.deepEqual(REQUIRED_MYSQL_TABLES.length, 17);
     assert.deepEqual(missingMysqlTables(REQUIRED_MYSQL_TABLES), []);
     assert.deepEqual(
       missingMysqlTables(['user', 'session', 'account', 'verification', 'rateLimit']),
-      ['aenural_operation_limits', 'aenural_orders', 'aenural_checkouts', 'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs', 'aenural_projects', 'aenural_activity', 'aenural_email_delivery_attempts'],
+      ['aenural_operation_limits', 'aenural_orders', 'aenural_checkouts', 'aenural_webhooks', 'aenural_daily_usage', 'aenural_caption_jobs', 'aenural_projects', 'aenural_activity', 'aenural_email_delivery_attempts', 'premiere_device_codes', 'premiere_sessions', 'premiere_usage_jobs'],
     );
   });
 });
