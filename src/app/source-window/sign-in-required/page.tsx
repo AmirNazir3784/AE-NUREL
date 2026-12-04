@@ -49,7 +49,7 @@ export default function SignInRequiredPage() {
           }}
         >
           Source Window is free. Sign in with your free AENural account to
-          download the extension for Premiere Pro (v0.6.10, 249 MB).
+          download the extension for Premiere Pro (v0.6.10, 38.1 MB).
         </p>
         <Link
           href="/sign-in"

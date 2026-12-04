@@ -7,7 +7,7 @@ import { SourceWindowDownload } from "@/components/source-window/download-auth-m
 import { headers } from "next/headers";
 import { memberFromHeaders } from "@/lib/member-server";
 
-export const metadata = pageMetadata("Source Window — Free Download for Premiere Pro", "Source Window is AENural's free Premiere Pro extension (v0.6.10) — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro. Download the ZIP for Windows.", "/source-window");
+export const metadata = pageMetadata("Source Window — Free Download for Premiere Pro", "Source Window is AENural's free Premiere Pro extension (v0.6.10) — AI captions, Silence Remover and MKV to MP4 conversion, right inside Premiere Pro. Download the installer for Windows.", "/source-window");
 
 /* FAQs supplied by Faisal (Nov 30) — used verbatim via the site-standard accordion. */
 const faqs = [
@@ -20,8 +20,8 @@ const faqs = [
 ];
 
 const installSteps = [
-  { n: "STEP 01", title: "Extract the ZIP", detail: "Unpack the 249 MB archive to any folder on your Windows machine." },
-  { n: "STEP 02", title: "Run INSTALL_ME.bat", detail: "Close Premiere Pro first, then double-click the installer script to register the extension." },
+  { n: "STEP 01", title: "Run the installer", detail: "Run the 38.1 MB setup file and follow the on-screen steps to install the extension." },
+  { n: "STEP 02", title: "Close Premiere Pro", detail: "Close Premiere Pro first so the installer can register the extension." },
   { n: "STEP 03", title: "Open in Premiere", detail: "Launch Premiere and go to Window > Extensions > AENural." },
 ];
 
