@@ -4,10 +4,10 @@ import styles from "./lower-homepage.module.css";
 
 // Illustrative editing requests, not customer quotations or endorsements.
 const notes = [
-  { task: "Subtitle timing", text: "The words are right. They just arrive a second late.", action: "Adjust the timing", href: "/tools/srt-timing-adjuster", icon: "clock" as const },
-  { task: "Interview notes", text: "There’s a useful idea in this recording. I need it in writing.", action: "Convert audio to text", href: "/tools/free-audio-to-text-converter-online", icon: "audio" as const },
-  { task: "A different frame", text: "This landscape clip needs to fit a vertical post.", action: "Crop the video", href: "/tools/video-cropper", icon: "video" as const },
-  { task: "The final handoff", text: "The player needs VTT. My subtitles are in SRT.", action: "Convert SRT to VTT", href: "/tools/srt-to-vtt", icon: "subtitle" as const },
+  { task: "Subtitle timing", text: "The words are right. They just arrive a second late.", action: "Adjust the timing", href: "/srt-timing-adjuster", icon: "clock" as const },
+  { task: "Interview notes", text: "There’s a useful idea in this recording. I need it in writing.", action: "Convert audio to text", href: "/free-audio-to-text-converter-online", icon: "audio" as const },
+  { task: "A different frame", text: "This landscape clip needs to fit a vertical post.", action: "Crop the video", href: "/video-cropper", icon: "video" as const },
+  { task: "The final handoff", text: "The player needs VTT. My subtitles are in SRT.", action: "Convert SRT to VTT", href: "/srt-to-vtt", icon: "subtitle" as const },
 ];
 
 export function EditingNotes() {

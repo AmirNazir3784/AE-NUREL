@@ -12,7 +12,7 @@ export const mergerGuide: EditorialDraft = {
       p("The [Library of Congress SRT reference](https://loc.gov/preservation/digital/formats/fdd/fdd000569.shtml) describes caption text and start/end timestamps. Those timestamps do not identify a video's full running time. A chapter's final spoken line can finish several seconds before its picture ends.")
     ]},
     {id:"add-and-order",title:"1. Add and arrange your SRT files",blocks:[
-      steps("Open [AENural's SRT Merger](/tools/srt-merger) and select **Choose SRT files**. Add between two and ten files; each can be up to 10 MB, with a combined 50 MB limit.","Under **Merge order**, confirm the first file belongs to the opening chapter. Use **Move up** or **Move down** on a file row to correct its position.","Use **Add more SRT files** for another chapter. If you chose the wrong version, use that row's **Replace file** control rather than rebuilding the whole queue."),
+      steps("Open [AENural's SRT Merger](/srt-merger) and select **Choose SRT files**. Add between two and ten files; each can be up to 10 MB, with a combined 50 MB limit.","Under **Merge order**, confirm the first file belongs to the opening chapter. Use **Move up** or **Move down** on a file row to correct its position.","Use **Add more SRT files** for another chapter. If you chose the wrong version, use that row's **Replace file** control rather than rebuilding the whole queue."),
       p("Arrange by the final video sequence, not by filename sorting. Two files called part-2 and part-10 can be confusing in an alphabetical list. Reordering also changes the calculated joins, so inspect them after any move.")
     ]},
     {id:"set-gap",title:"2. Set the gap using a worked example",blocks:[
@@ -44,8 +44,8 @@ export const transcriptGuide: EditorialDraft = {
   introduction:"To convert SRT to text in AENural, choose your SRT file, select One cue per line or Paragraph text, then copy or download the result. Paragraph text joins the extracted words into one continuous paragraph. You still need to review sentence boundaries and speaker changes before using it as a polished transcript.",
   sections:[
     {id:"open-srt-text",title:"1. Choose the subtitle file",blocks:[
-      p("Open [SRT to TXT](/tools/srt-to-txt) and select **Choose SRT file**. Use the subtitle export that matches your final recording. The tool accepts SRT up to 10 MB and 10,000 cues. When conversion succeeds, **TXT ready** shows the cue count and output filename."),
-      p("Already have a WebVTT file? Use [VTT to TXT](/tools/vtt-to-txt). Renaming its extension does not change its internal structure. If you only have an audio recording, start with the [audio-to-text converter](/tools/free-audio-to-text-converter-online); this subtitle converter extracts existing words and does not recognize speech.")
+      p("Open [SRT to TXT](/srt-to-txt) and select **Choose SRT file**. Use the subtitle export that matches your final recording. The tool accepts SRT up to 10 MB and 10,000 cues. When conversion succeeds, **TXT ready** shows the cue count and output filename."),
+      p("Already have a WebVTT file? Use [VTT to TXT](/tools/vtt-to-txt). Renaming its extension does not change its internal structure. If you only have an audio recording, start with the [audio-to-text converter](/free-audio-to-text-converter-online); this subtitle converter extracts existing words and does not recognize speech.")
     ]},
     {id:"choose-reading-layout",title:"2. Compare the two output formats",blocks:[
       table("Choose under Output format",["Option","Result","Useful for"],[
@@ -80,7 +80,7 @@ export const overlapGuide: EditorialDraft = {
   introduction:"To fix overlapping subtitles in AENural, load your SRT file or VTT file, review each conflict, then choose whether to shorten the earlier cue or move the later one. Exclude intentional overlaps before applying changes. A clean overlap count does not prove the captions follow speech, so check every changed transition against the recording.",
   sections:[
     {id:"identify-collision",title:"1. Find the actual collision",blocks:[
-      p("Open the [Subtitle Overlap Fixer](/tools/subtitle-overlap-fixer) and select **Choose subtitle file**. The tool accepts SRT or VTT up to 10 MB and 10,000 subtitles. After loading, the analysis reports how many adjacent overlaps it found."),
+      p("Open the [Subtitle Overlap Fixer](/subtitle-overlap-fixer) and select **Choose subtitle file**. The tool accepts SRT or VTT up to 10 MB and 10,000 subtitles. After loading, the analysis reports how many adjacent overlaps it found."),
       p("If the file is rejected for invalid or out-of-order times, correct those cues in the Subtitle Editor first. This repair workflow does not silently reorder a damaged track. Check that the selected subtitles match the video version before changing any timing."),
       p("An overlap means one caption remains visible after the next begins. In each issue card, compare **Before** times, then expand **Show subtitle text**. Listen to those lines in your video. A guest interrupting a host may justify simultaneous information; a lingering caption after its speaker stops is a different problem."),
       code("Illustrative collision","Subtitle 1: 10.000–12.400 seconds\nSubtitle 2: 12.100–14.000 seconds\nShared display time: 0.300 seconds")

@@ -7,7 +7,7 @@ describe("Caption Studio player + guidance visual structure",()=>{
   const controls = read("src/features/caption-studio/preview-audio-controls.tsx");
   const css = read("src/features/caption-studio/studio.module.css");
   const guidance = read("src/features/caption-studio/studio-guidance.tsx");
-  const page = read("src/app/tools/auto-caption-generator/page.tsx");
+  const page = read("src/app/auto-caption-generator/page.tsx");
   it("places volume, seek and fullscreen together inside the video player",()=>{
     const transport = ui.slice(ui.indexOf("<div className={styles.transport}>"),ui.indexOf("{style.wordHighlight",ui.indexOf("<div className={styles.transport}>")));
     assert.match(transport,/aria-label="Video timeline"/);

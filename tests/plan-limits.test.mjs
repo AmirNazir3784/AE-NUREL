@@ -22,10 +22,10 @@ it("classifies 12 major and 17 small tools with no overlap", () => {
   assert.equal(new Set(limits.SMALL_TOOL_ROUTES).size, 17);
   const overlap = limits.MAJOR_TOOL_ROUTES.filter((route) => limits.SMALL_TOOL_ROUTES.includes(route));
   assert.deepEqual(overlap, []);
-  assert.equal(limits.toolPlan("/tools/video-compressor"), "major");
-  assert.equal(limits.toolPlan("/tools/auto-caption-generator"), "major");
-  assert.equal(limits.toolPlan("/tools/srt-merger"), "small");
-  assert.equal(limits.toolPlan("/tools/free-green-screen-remover"), "small");
+  assert.equal(limits.toolPlan("/video-compressor"), "major");
+  assert.equal(limits.toolPlan("/auto-caption-generator"), "major");
+  assert.equal(limits.toolPlan("/srt-merger"), "small");
+  assert.equal(limits.toolPlan("/free-green-screen-remover"), "small");
   assert.equal(limits.toolPlan("/tools/unknown"), null);
 });
 

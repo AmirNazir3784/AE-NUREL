@@ -25,7 +25,7 @@ it('reproduces the guide’s original, interval-reset and count-reset examples f
 
 it('keeps the rewritten guide linked to the actual tool and reusable sample',()=>{
   const text=JSON.stringify(srtSplitterGuide);
-  assert.match(text,/\/tools\/srt-splitter/);
+  assert.match(text,/\/srt-splitter/);
   assert.match(text,/\/blog\/srt-splitter\/walkthrough\.srt/);
   for(const label of ['Choose SRT file','Time interval','Split every','Keep original times','Reset times for each part','Download all parts (ZIP)','Download part 01'])assert.ok(text.includes(label),label);
   assert.doesNotMatch(text,/browser-based|on-device|on your computer/i);

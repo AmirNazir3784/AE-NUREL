@@ -75,10 +75,10 @@ describe('on-device video compression planning', () => {
 
 describe('released video tool boundary', () => {
   it('appears in public discovery and is indexable without a QA flag', async () => {
-    assert.ok(directoryTools('development').some(tool=>tool.href==='/tools/video-compressor'));
-    for(const env of ['production','test',undefined]) assert.equal(directoryTools(env).some(tool=>tool.href==='/tools/video-compressor'),true);
-    assert.equal(tools.some(tool=>tool.href==='/tools/video-compressor'),true);
-    const page = await readFile(new URL('../src/app/tools/video-compressor/page.tsx',import.meta.url),'utf8');
+    assert.ok(directoryTools('development').some(tool=>tool.href==='/video-compressor'));
+    for(const env of ['production','test',undefined]) assert.equal(directoryTools(env).some(tool=>tool.href==='/video-compressor'),true);
+    assert.equal(tools.some(tool=>tool.href==='/video-compressor'),true);
+    const page = await readFile(new URL('../src/app/video-compressor/page.tsx',import.meta.url),'utf8');
     assert.match(page,/robots: \{ index: true, follow: true \}/);
     assert.doesNotMatch(page,/notFound|AENURAL_VIDEO_TOOLS_QA/);
     const engine = await readFile(new URL('../src/features/video-compressor/compression-media.ts',import.meta.url),'utf8');
