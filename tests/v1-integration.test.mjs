@@ -12,7 +12,7 @@ async function moduleFrom(relative, replacements = {}) {
   return import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
 }
 const discovery = await moduleFrom("../src/lib/discovery.ts", { '"./tools"': JSON.stringify(new URL("../src/lib/tools.ts", import.meta.url).href) });
-const seo = await moduleFrom("../src/lib/site-metadata.ts", { '"./site-origin"': JSON.stringify(new URL("../src/lib/site-origin.ts", import.meta.url).href), '"./tools"': JSON.stringify(new URL("../src/lib/tools.ts", import.meta.url).href) });
+const seo = await moduleFrom("../src/lib/site-metadata.ts", { '"./site-origin"': JSON.stringify(new URL("../src/lib/site-origin.ts", import.meta.url).href) });
 describe("V1 released discovery and page contracts", () => {
   it("publishes subtitle, video and image categories with four distinct curated tools", () => { assert.deepEqual(categories.map(c => c.id), ["subtitle-tools", "video-tools", "image-tools"]); assert.equal(discovery.curatedTools.length, 4); assert.equal(new Set(discovery.curatedToolRoutes).size, 4); assert.ok(discovery.curatedTools.every(t => tools.includes(t))); });
   it("groups released tools into editing, conversion, caption, video and image tasks", () => { assert.equal(tools.filter(t => t.group === "Timing & Editing").length, 6); assert.equal(tools.filter(t => t.group === "Format Conversion").length, 10); assert.equal(tools.filter(t => t.group === "Video Tools").length, 9); assert.equal(tools.filter(t => t.group === "Caption Generation").length, 1); assert.equal(tools.filter(t => t.group === "Image Tools").length, 1); assert.ok(tools.every(t => discovery.allToolGroups.includes(t.group))); });
