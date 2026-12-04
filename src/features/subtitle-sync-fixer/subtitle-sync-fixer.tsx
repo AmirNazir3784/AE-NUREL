@@ -13,7 +13,7 @@ import { initialSyncSession, syncSessionReducer } from "./session";
 import { SyncPointControl } from "./sync-point-control";
 import { SyncPreview } from "./sync-preview";
 
-const timingAdjuster = tools.find((tool) => tool.href === "/tools/srt-timing-adjuster")!;
+const timingAdjuster = tools.find((tool) => tool.href === "/srt-timing-adjuster")!;
 export function SubtitleSyncFixer() {
   const [session, dispatch] = useReducer(syncSessionReducer, initialSyncSession);
   const request = useRef(0);
