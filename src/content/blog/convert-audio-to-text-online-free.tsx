@@ -17,7 +17,7 @@ export default function AudioToTextArticle() {
     <section id="convert-audio-to-text" className={styles.section}>
       <h2>How to Convert Audio to Text Online for Free</h2>
       <ol className={styles.steps}>
-        <li><p><strong>Choose a transcription tool.</strong> Find an <a href="/tools/free-audio-to-text-converter-online#tool">audio-to-text converter</a> that accepts existing audio files, not just live dictation. Check supported languages, upload limits, and whether downloads cost extra.</p></li>
+        <li><p><strong>Choose a transcription tool.</strong> Find an <a href="/free-audio-to-text-converter-online#tool">audio-to-text converter</a> that accepts existing audio files, not just live dictation. Check supported languages, upload limits, and whether downloads cost extra.</p></li>
         <li><p><strong>Upload your recording.</strong> Select an MP3, WAV, or saved voice memo. If uploading fails, confirm the actual file format and size instead of changing its filename extension.</p></li>
         <li><p><strong>Set the spoken language.</strong> Choose the recording&apos;s language when possible. Automatic detection is convenient but can struggle with short clips or conversations switching languages.</p></li>
         <li><p><strong>Start transcription and review the text.</strong> Speech recognition produces a draft transcript. Replay unclear passages; correct names, dates, technical terms, and speaker changes. Never rely on an unchecked transcript for exact quotations. If available, switch on speaker labels for interviews with several participants.</p></li>
@@ -64,7 +64,7 @@ export default function AudioToTextArticle() {
       <span className={styles.eyebrow}>Your next step</span>
       <h2>Start Transcribing Your Recording</h2>
       <p>Select a free converter that accepts your file, test a short sample, and check its limits before uploading longer audio. Review the transcript carefully, then save the format you actually need.</p>
-      <a className={styles.primaryAction} href="/tools/free-audio-to-text-converter-online#tool">Open audio to text converter <span aria-hidden="true">↗</span></a>
+      <a className={styles.primaryAction} href="/free-audio-to-text-converter-online#tool">Open audio to text converter <span aria-hidden="true">↗</span></a>
     </section>
   </>;
 }

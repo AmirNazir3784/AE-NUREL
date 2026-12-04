@@ -37,7 +37,7 @@ export default function SubtitleSyncArticle() {
       <div className={styles.equation}><span>Calculate the correction</span><code>speech start − subtitle start = shift</code></div>
       <p>For an illustrative example, suppose speech begins at 12.000 seconds and its subtitle begins at 10.500 seconds. The correction is +1.500 seconds: move the subtitle later. If the subtitle begins at 13.500 seconds instead, move it 1.500 seconds earlier.</p>
       <ol className={styles.instructions}>
-        <li>Open AENural&apos;s <a href="/tools/srt-timing-adjuster">SRT Timing Adjuster</a> and choose your SRT file.</li>
+        <li>Open AENural&apos;s <a href="/srt-timing-adjuster">SRT Timing Adjuster</a> and choose your SRT file.</li>
         <li>Select <strong>Later</strong> when captions appear before the speech, or <strong>Earlier</strong> when they appear after it.</li>
         <li>Enter the amount in <strong>Seconds</strong>. For the first example, choose Later and enter 1.5.</li>
         <li>Inspect the timing preview, download the adjusted SRT, and test it with your video.</li>
@@ -45,7 +45,7 @@ export default function SubtitleSyncArticle() {
       <GuideScreenshot file="shift-controls.png" width={742} height={320} alt="AENural SRT Timing Adjuster with Later selected and 1.5 entered in Seconds" markers={[[1,36,30],[2,96,45]]}>
         <strong>Set a fixed delay</strong><p><b>1.</b> Choose Later for early captions. <b>2.</b> Enter 1.5 in Seconds to move every cue 1.5 seconds later. Choose Earlier for the opposite correction.</p>
       </GuideScreenshot>
-      <p>Check direction labels rather than assuming every application uses the same sign convention. For VTT, AENural&apos;s <a href="/tools/subtitle-sync-fixer">Subtitle Sync Fixer</a> accepts VTT as well as SRT; setting two reference points to the same offset produces a constant shift.</p>
+      <p>Check direction labels rather than assuming every application uses the same sign convention. For VTT, AENural&apos;s <a href="/subtitle-sync-fixer">Subtitle Sync Fixer</a> accepts VTT as well as SRT; setting two reference points to the same offset produces a constant shift.</p>
       <aside className={shared.example}><p><strong>Watch the beginning:</strong> moving captions earlier can push timestamps before zero. Inspect warnings and the first few cues instead of assuming every caption can retain its original duration.</p></aside>
     </section>
 
@@ -104,7 +104,7 @@ export default function SubtitleSyncArticle() {
         <li>Test the actual delivery player or platform; keep the original and corrected files separately.</li>
       </ul>
       <p>If a problem appears only after seeking or in one player, test the same video and subtitle in another player before repeatedly changing the file. That comparison helps distinguish a playback issue from a repeatable timestamp error; it does not establish the cause by itself.</p>
-      <aside className={styles.nextAction}><strong>Choose the smallest correction that fits</strong><p>Use a single shift for a fixed SRT delay, or two measured references for steady drift. Keep section-specific problems separate.</p><a className={shared.primaryAction} href="/tools/subtitle-sync-fixer">Open Subtitle Sync Fixer <span aria-hidden="true">→</span></a></aside>
+      <aside className={styles.nextAction}><strong>Choose the smallest correction that fits</strong><p>Use a single shift for a fixed SRT delay, or two measured references for steady drift. Keep section-specific problems separate.</p><a className={shared.primaryAction} href="/subtitle-sync-fixer">Open Subtitle Sync Fixer <span aria-hidden="true">→</span></a></aside>
     </section>
 
     <section id="subtitle-sync-questions" className={shared.section}>

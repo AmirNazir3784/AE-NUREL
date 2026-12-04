@@ -68,11 +68,11 @@ export default function SubtitleFormatsArticle() {
     <section id="convert-without-surprises" className={shared.section}>
       <h2>Convert without losing something you need</h2>
       <ol className={styles.checklist}>
-        <li>Open <a href="/tools/srt-to-vtt">AENural&apos;s SRT to VTT converter</a>, select <strong>Choose SRT file</strong> and load sample.srt.</li>
+        <li>Open <a href="/srt-to-vtt">AENural&apos;s SRT to VTT converter</a>, select <strong>Choose SRT file</strong> and load sample.srt.</li>
         <li>Check <strong>VTT ready</strong> and the converted count: the sample contains two subtitles. Read any warning.</li>
         <li>Select <strong>Download VTT</strong>. Open the result and compare both cue times and sentences with the sample above.</li>
       </ol>
-      <p>For the reverse direction, use <a href="/tools/vtt-to-srt">VTT to SRT</a>, choose your VTT and select <strong>Download SRT</strong> after conversion. Keep the original separately.</p>
+      <p>For the reverse direction, use <a href="/vtt-to-srt">VTT to SRT</a>, choose your VTT and select <strong>Download SRT</strong> after conversion. Keep the original separately.</p>
       <aside className={styles.lossExample}>
         <h3>A positioning detail can disappear</h3>
         <p>An illustrative VTT timing line might end with <code>line:10%</code>. That setting carries layout information beyond the two times. A basic SRT export can keep the words and timings while dropping the position. The captions may then appear in the player&apos;s default location.</p>

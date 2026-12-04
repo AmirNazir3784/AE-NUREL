@@ -31,7 +31,7 @@ export function LowerHomepage() {
           <div className={styles.visualFoot}><span>Example subtitles</span><strong>Words + timing</strong></div>
         </figure>
       </div>
-      <nav className={styles.quickLinks} aria-label="More subtitle tools"><Link href="/tools/srt-timing-adjuster">Adjust timing ↗</Link><Link href="/tools/srt-merger">Merge subtitles ↗</Link><Link href="/tools/srt-splitter">Split subtitles ↗</Link><Link href="/tools/srt-to-vtt">SRT to VTT ↗</Link></nav>
+      <nav className={styles.quickLinks} aria-label="More subtitle tools"><Link href="/srt-timing-adjuster">Adjust timing ↗</Link><Link href="/srt-merger">Merge subtitles ↗</Link><Link href="/srt-splitter">Split subtitles ↗</Link><Link href="/srt-to-vtt">SRT to VTT ↗</Link></nav>
     </section>
 
     <section className={styles.audioSection} id="home-audio" aria-labelledby="home-audio-heading">
@@ -46,9 +46,9 @@ export function LowerHomepage() {
           <span className={styles.eyebrow}><i />Audio to text</span>
           <h2 id="home-audio-heading">Turn audio<br />into <em>editable text.</em></h2>
           <p>Transcribe interviews, lessons and voice recordings. Review the draft, then download your transcript or timed subtitles.</p>
-          <div className={styles.actions}><Link className={styles.primary} href="/tools/free-audio-to-text-converter-online">Convert audio to text <span aria-hidden="true">↗</span></Link><Link className={styles.secondary} href="/blog/convert-audio-to-text-online-free">Read the guide <span aria-hidden="true">→</span></Link></div>
+          <div className={styles.actions}><Link className={styles.primary} href="/free-audio-to-text-converter-online">Convert audio to text <span aria-hidden="true">↗</span></Link><Link className={styles.secondary} href="/blog/convert-audio-to-text-online-free">Read the guide <span aria-hidden="true">→</span></Link></div>
           <p className={styles.smallNote}>TXT for notes. SRT or VTT for captions.</p>
-          {autoCaptionVisible() && <Link className={styles.previewLink} href="/tools/auto-caption-generator">Explore the Caption Studio preview <span aria-hidden="true">→</span></Link>}
+          {autoCaptionVisible() && <Link className={styles.previewLink} href="/auto-caption-generator">Explore the Caption Studio preview <span aria-hidden="true">→</span></Link>}
         </div>
       </div>
     </section>
@@ -59,8 +59,8 @@ export function LowerHomepage() {
           <span className={styles.eyebrow}><i />Video tools</span>
           <h2 id="home-video-heading">A better frame.<br /><em>A smaller file.</em></h2>
           <p>Crop for your next post, reduce a large file or replace a green-screen background. Make the adjustment and get back to your video.</p>
-          <div className={styles.actions}><Link className={styles.primary} href="/tools/video-cropper">Crop your video <span aria-hidden="true">↗</span></Link><Link className={styles.secondary} href="/tools/video-compressor">Compress a video <span aria-hidden="true">→</span></Link></div>
-          <Link className={styles.textLink} href="/tools/free-green-screen-remover">Remove a green screen <span aria-hidden="true">→</span></Link>
+          <div className={styles.actions}><Link className={styles.primary} href="/video-cropper">Crop your video <span aria-hidden="true">↗</span></Link><Link className={styles.secondary} href="/video-compressor">Compress a video <span aria-hidden="true">→</span></Link></div>
+          <Link className={styles.textLink} href="/free-green-screen-remover">Remove a green screen <span aria-hidden="true">→</span></Link>
         </div>
         <figure className={styles.visual} aria-label="Illustration of a vertical crop within a landscape frame">
           <figcaption className={styles.visualLabel}><Icon name="video" size={17} />MAKE ROOM FOR YOUR FRAME</figcaption>
