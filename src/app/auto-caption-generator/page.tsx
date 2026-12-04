@@ -5,7 +5,7 @@ import { CaptionEntry } from "@/features/caption-studio/caption-entry";
 import { CaptionEditorial } from "@/features/caption-page/caption-editorial";
 import { CaptionHeroFilm } from "@/features/caption-page/caption-imagery";
 import { CaptionMotion } from "@/features/caption-page/caption-motion";
-import { configuration } from "../../../../server/hybrid/config.mjs";
+import { configuration } from "../../../server/hybrid/config.mjs";
 import "@/features/caption-page/caption-website.css";
 import "@/features/caption-page/caption-editorial-visuals.css";
 import { autoCaptionAvailable, autoCaptionReleased } from "@/lib/caption-release";
