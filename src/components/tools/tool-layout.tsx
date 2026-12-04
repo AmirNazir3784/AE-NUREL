@@ -8,7 +8,10 @@ import type { ProductIconName } from "@/lib/icons";
 import { tools, type Tool } from "@/lib/tools";
 import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd, toolJsonLd, type FaqItem } from "@/lib/structured-data";
-export function ToolLayout({ children, title, category, categoryHref }: { children: ReactNode; title: string; category: string; categoryHref: string }) { const tool = tools.find((t) => t.title === title); return <main id="main-content" className="container tool-page aen-tool-page">{tool ? <JsonLd data={toolJsonLd(tool)} /> : null}<nav aria-label="Breadcrumb" className="breadcrumb"><Link href="/tools">All Tools</Link><span>/</span><Link href={categoryHref}>{category}</Link><span>/</span><span aria-current="page">{title}</span></nav>{children}</main>; }
+// Breadcrumb removed (Dec 4, 2026, Naveed): the "All Tools / Category /
+// Title" nav is gone from every tool page. `category` and `categoryHref`
+// stay in the props type so existing callers keep working unchanged.
+export function ToolLayout({ children, title }: { children: ReactNode; title: string; category: string; categoryHref: string }) { const tool = tools.find((t) => t.title === title); return <main id="main-content" className="container tool-page aen-tool-page">{tool ? <JsonLd data={toolJsonLd(tool)} /> : null}{children}</main>; }
 export function ToolHeader({ title, description, toolIcon }: { title: string; description: string; category?: string; categoryIcon?: ComponentProps<typeof Icon>["name"]; toolIcon?: ProductIconName }) {
   const icon = toolIcon ?? tools.find(tool => tool.title === title)?.icon;
   return <header className="tool-header aen-tool-heading">{icon ? <div className="tool-title-line"><ToolIcon name={icon} /><h1>{title}</h1></div> : <h1>{title}</h1>}<p>{description}</p></header>;

@@ -16,12 +16,16 @@ describe("completed Format Conversion discovery", () => {
   it("gives the four new pages unique metadata, H1s, breadcrumbs and related tools", async () => {
     const titles = new Set();
     for (const route of added) {
-      const page = await readFile(new URL("../src/app/tools/" + route + "/page.tsx", import.meta.url), "utf8");
+      // Page paths follow the tool registry href (tools moved out of
+      // /tools/ live at /<slug> since Dec 4, 2026).
+      const tool = tools.find(t => t.href.endsWith("/" + route));
+      assert.ok(tool, `tool ${route} in registry`);
+      const page = await readFile(new URL("../src/app" + tool.href + "/page.tsx", import.meta.url), "utf8");
       const title = /pageMetadata\("([^"]+)"/.exec(page)?.[1];
       assert.ok(title); titles.add(title);
       assert.ok(['ToolHeader','ToolHero'].some(tag=>page.includes(tag+' title="' + title.split(" — ")[0] + '"')));
       assert.match(page, /<ToolLayout/); assert.match(page, /<RelatedTools/);
-      assert.ok(page.includes('"/tools/' + route + '"'));
+      assert.ok(page.includes('"' + tool.href + '"'));
       assert.doesNotMatch(page, /index: false/);
     }
     assert.equal(titles.size, 4);
@@ -39,10 +43,20 @@ describe("completed Format Conversion discovery", () => {
       const urls = sitemap().map(entry => entry.url);
       // 37 = 10 fixed routes + 27 released tools ("/source-window" restored Dec 4, 2026).
       assert.equal(urls.length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
-      for (const route of expected) assert.ok(urls.includes("https://tools.example/tools/" + route));
+      // Sitemap URLs follow the tool registry href (moved tools live at
+      // /<slug>, indexed tools stay at /tools/<slug>).
+      for (const route of expected) {
+        const tool = tools.find(t => t.href.endsWith("/" + route));
+        assert.ok(tool, `tool ${route} in registry`);
+        assert.ok(urls.includes("https://tools.example" + tool.href));
+      }
       delete process.env.SITE_URL;
       assert.equal(sitemap().length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
-      for (const route of expected) assert.ok(sitemap().some(entry => entry.url === "https://aenural.com/tools/" + route));
+      for (const route of expected) {
+        const tool = tools.find(t => t.href.endsWith("/" + route));
+        assert.ok(tool, `tool ${route} in registry`);
+        assert.ok(sitemap().some(entry => entry.url === "https://aenural.com" + tool.href));
+      }
     } finally { if (previous === undefined) delete process.env.SITE_URL; else process.env.SITE_URL = previous; }
   });
   it("loads video encoding only after rendering is requested, with no file-upload endpoint", async () => {

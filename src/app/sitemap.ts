@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools",
     "/tools/subtitle-tools",
     "/tools/ai-tools",
-    "/tools/free-audio-to-text-converter-online",
+    "/free-audio-to-text-converter-online",
     "/about",
     "/help",
     "/privacy",
