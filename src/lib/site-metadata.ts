@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PRODUCTION_SITE_ORIGIN, validatedSiteOrigin } from "./site-origin";
+import { tools } from "./tools";
 export function pageMetadata(title: string, description: string, route: string): Metadata {
   const origin = validatedSiteOrigin(process.env.SITE_URL) ?? PRODUCTION_SITE_ORIGIN;
-  const toolRoute = route === "/tools" || route.startsWith("/tools/");
+  const toolRoute = route === "/tools" || route.startsWith("/tools/") || tools.some((tool) => tool.href === route);
   const socialTitle = toolRoute ? "AENural | " + title : title + " | AENural";
   return {
     title: route === "/" || toolRoute ? { absolute: socialTitle } : title, description,
