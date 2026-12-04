@@ -29,7 +29,7 @@ it('releases the 50 approved articles and preserves the two existing publication
 it('validates table shapes, purposeful blocks and every contextual tool/article target',()=>{
   // The public audio landing page is explicitly listed in the sitemap outside
   // the subtitle/video tool registry.
-  const known=new Set(['/tools/free-audio-to-text-converter-online',...tools.map(tool=>tool.href),...blogPosts.map(post=>`/blog/${post.slug}`)]);
+  const known=new Set(['/free-audio-to-text-converter-online',...tools.map(tool=>tool.href),...blogPosts.map(post=>`/blog/${post.slug}`)]);
   const designs=new Set();
   for(const article of batchDrafts){
     const all=JSON.stringify(article);assert.doesNotMatch(all,/browser-based|on-device|on your (?:device|computer)|local review set|TODO|lorem ipsum/i);

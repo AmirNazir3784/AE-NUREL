@@ -49,7 +49,7 @@ it('keeps each question traceable without claiming every editorial follow-up was
 });
 
 it('uses real contextual internal targets and publishes only the approved batch with its release date',()=>{
-  const known=new Set(['/tools/free-audio-to-text-converter-online',...tools.map(t=>t.href),...blogPosts.map(p=>`/blog/${p.slug}`)]);
+  const known=new Set(['/free-audio-to-text-converter-online',...tools.map(t=>t.href),...blogPosts.map(p=>`/blog/${p.slug}`)]);
   for(const set of articleQuestionSets){
     const post=blogPosts.find(post=>post.slug===set.slug);
     assert.equal(post.status,'published');assert.equal(post.publishedAt,BLOG_RELEASE_PUBLISHED_AT);

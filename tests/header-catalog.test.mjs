@@ -25,7 +25,7 @@ describe('combined product and AI navigation alongside free tools',()=>{
  it('groups products and available AI tools alongside all released free utilities',()=>{
   const product=q('.aen-product-menu'),free=q('.aen-free-menu');
   assert.equal(product.querySelector('summary').textContent,'Tools');assert.equal(free.querySelector('summary').textContent,'Free Tools');
-  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/tools/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/tools/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
+  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
   assert.deepEqual([...product.querySelectorAll('h2')].map(h=>h.textContent),['AENural products','AI tools']);
   assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),tools.map(t=>t.href).sort());
@@ -58,7 +58,7 @@ describe('combined product and AI navigation alongside free tools',()=>{
   assert.equal(q('[data-search-panel]').querySelectorAll('a').length,0);
   const input=q('#tool-search');assert.equal(input.getAttribute('placeholder'),'Search here');const setValue=Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set;
   await act(()=>{setValue.call(input,'merge');input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});
-  const hrefs=[...q('[data-search-panel]').querySelectorAll('a')].map(a=>a.getAttribute('href'));assert.ok(hrefs.includes('/tools/srt-merger'));assert.ok(hrefs.length<16);
+  const hrefs=[...q('[data-search-panel]').querySelectorAll('a')].map(a=>a.getAttribute('href'));assert.ok(hrefs.includes('/srt-merger'));assert.ok(hrefs.length<16);
   await act(()=>{setValue.call(input,'zzzz');input.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});
   assert.equal(q('[data-search-panel]').querySelectorAll('a').length,0);assert.match(q('[data-search-panel]').textContent,/No tools found/);
  });

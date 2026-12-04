@@ -10,7 +10,7 @@ export const srtSplitterGuide: EditorialDraft = {
   introduction: "To split an SRT file in AENural, choose your file, select a split method, then decide whether to keep or reset its timestamps. Keep original times for work against the complete video. For separate clips, reset only when the tool's reset boundary matches the start of the corresponding clip.",
   sections: [
     { id: "open-your-srt", title: "1. Open your subtitles in AENural", blocks: [
-      p("Open the [SRT Splitter](/tools/srt-splitter) and select **Choose SRT file**. It accepts one SRT file up to 10 MB. Keep your original separately. For this walkthrough, [download the five-caption sample](/blog/srt-splitter/walkthrough.srt), which contains invented text and timestamps, then choose that file."),
+      p("Open the [SRT Splitter](/srt-splitter) and select **Choose SRT file**. It accepts one SRT file up to 10 MB. Keep your original separately. For this walkthrough, [download the five-caption sample](/blog/srt-splitter/walkthrough.srt), which contains invented text and timestamps, then choose that file."),
       p("After loading, check the filename, subtitle count and **Subtitle timeline**. The sample contains five cues and ends at 00:01:28,000. That timeline describes the last caption end, not the video's duration. SRT stores text and timing rather than the media itself, as the [Library of Congress format reference](https://loc.gov/preservation/digital/formats/fdd/fdd000569.shtml) explains.")
     ] },
     { id: "choose-a-method", title: "2. Choose how to split", blocks: [
@@ -32,11 +32,11 @@ export const srtSplitterGuide: EditorialDraft = {
     ] },
     { id: "split-errors", title: "If the expected parts do not appear", blocks: [
       p("Read the message beside the value field before changing the file. If all cues fall within one interval, choose a shorter interval. For this sample, two minutes would produce only one group and is rejected. If you request more parts than there are cues, reduce the number; five captions cannot become six non-empty files."),
-      p("Enter decimal minutes, rather than a clock timestamp, in **Split every**. For example, **0.5** means thirty seconds. A VTT file needs conversion through [VTT to SRT](/tools/vtt-to-srt) before this SRT-only workflow.")
+      p("Enter decimal minutes, rather than a clock timestamp, in **Split every**. For example, **0.5** means thirty seconds. A VTT file needs conversion through [VTT to SRT](/vtt-to-srt) before this SRT-only workflow.")
     ] },
     { id: "download-and-check", title: "4. Download the parts and check playback", blocks: [
       p("Return to your intended settings. Select **Download all parts (ZIP)**, or use **Download part 01** and the other individual buttons. Each output restarts cue numbering at 1 and receives a numbered filename."),
-      p("Open each downloaded SRT and compare its first and last lines with the results panel. Then load it beside its matching video. Check the opening pause, a middle line and the final caption. If timing is consistently wrong, correct that part with the [SRT Timing Adjuster](/tools/srt-timing-adjuster). Keep the original until every part matches its intended recording.")
+      p("Open each downloaded SRT and compare its first and last lines with the results panel. Then load it beside its matching video. Check the opening pause, a middle line and the final caption. If timing is consistently wrong, correct that part with the [SRT Timing Adjuster](/srt-timing-adjuster). Keep the original until every part matches its intended recording.")
     ] }
   ]
 };
