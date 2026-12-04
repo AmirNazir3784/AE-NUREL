@@ -17,9 +17,8 @@ describe('canonical subtitle generator scope and release hold',()=>{
   let urls;
   try {process.env.SITE_URL='https://tools.example';urls=sitemap().map(entry=>new URL(entry.url).pathname);}
   finally {if(previous===undefined)delete process.env.SITE_URL;else process.env.SITE_URL=previous;}
-  // 36 = 9 fixed routes + 27 released tools. "/source-window" is not
-  // counted while the page is hidden (Dec 1, 2026).
-  assert.equal(urls.length,36 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
+  // 37 = 10 fixed routes + 27 released tools ("/source-window" restored Dec 4, 2026).
+  assert.equal(urls.length,37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
   assert.equal(tools.length,27);
   for(const route of ['/tools/podcast-to-captions','/tools/free-subtitle-generator']){
    assert.equal(tools.some(tool=>tool.href===route),false);

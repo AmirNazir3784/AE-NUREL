@@ -9,9 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Preview, account, API and redirect routes deliberately stay excluded.
   const routes = [
     "/",
-    // "/source-window" removed while the page is hidden (Dec 1, 2026) —
-    // it returns 404 until the setup installer is ready. Re-add this
-    // line when the page is restored.
+    "/source-window",
     "/premium-tools",
     "/tools",
     "/tools/subtitle-tools",
