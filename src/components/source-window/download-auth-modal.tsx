@@ -165,12 +165,12 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
 
   // Start the file download without leaving the page, so the modal can
   // stay open on its success state. The route answers with
-  // Content-Disposition: attachment, so the browser downloads the ZIP
+  // Content-Disposition: attachment, so the browser downloads the installer
   // and keeps the current page.
   const triggerDownload = () => {
     const a = document.createElement("a");
     a.href = DOWNLOAD_URL;
-    a.download = "AENural_Premiere_0.6.10.zip";
+    a.download = "AENural_Premiere_0.6.10.exe";
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -533,12 +533,12 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  AENural_Premiere_0.6.10.zip
+                  AENural_Premiere_0.6.10.exe
                 </span>
                 <span
                   style={{ display: "block", fontSize: 13, color: "var(--muted)" }}
                 >
-                  249 MB · Windows 10/11 · Free Offline Extension
+                  38.1 MB · Windows 10/11 · Free Offline Extension
                 </span>
               </span>
             </div>
@@ -921,7 +921,7 @@ export function SourceWindowDownload({ signedIn }: { signedIn: boolean }) {
     <>
       <span>Download for Windows</span>
       <span className="sw-mono" style={{ fontSize: 11, color: "#fbbf24" }}>
-        v0.6.10 • 249 MB
+        v0.6.10 • 38.1 MB
       </span>
     </>
   );

@@ -8,16 +8,18 @@ import { memberFromHeaders } from "@/lib/member-server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const FILE_NAME = "AENural_Premiere_0.6.10.zip";
+const FILE_NAME = "AENural_Premiere_0.6.10.exe";
 
 // RESTORED (Dec 4, 2026): the Source Window page is live again.
 // Set back to true only if the page must be hidden again (and re-add
 // the notFound() call in the Source Window page).
 const SOURCE_WINDOW_HIDDEN = false;
 
-// The ZIP lives in a PRIVATE folder outside the web root — never in public/.
+// The installer lives in a PRIVATE folder outside the web root — never in public/.
 // That way there is no direct URL for the file and no folder listing to browse.
 // Set SOURCE_WINDOW_ZIP_PATH in hPanel to the absolute file path on the server.
+// NOTE: the env var keeps its old name (SOURCE_WINDOW_ZIP_PATH) but it now
+// points to the setup installer .exe, not a ZIP (switched Dec 4, 2026).
 // Local dev fallback: <project>/private/downloads/<file> (gitignored).
 function candidatePaths(): string[] {
   const paths: string[] = [];
@@ -57,7 +59,7 @@ export async function GET(request: Request) {
       return new Response(stream, {
         headers: {
           ...headers,
-          "Content-Type": "application/zip",
+          "Content-Type": "application/octet-stream",
           "Content-Disposition": `attachment; filename="${FILE_NAME}"`,
           "Content-Length": String(info.size),
         },
@@ -66,7 +68,7 @@ export async function GET(request: Request) {
       // Try the next candidate path.
     }
   }
-  console.error("[download/source-window] ZIP not found in any candidate path.");
+  console.error("[download/source-window] installer not found in any candidate path.");
   return Response.json(
     { message: "The download is not available right now. Please try again later." },
     { status: 503, headers }
