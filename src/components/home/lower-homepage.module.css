@@ -116,7 +116,7 @@
 .finalCta .actions { justify-content: center; }
 .allTools { border-top: 1px solid var(--border-strong); padding: 84px 0; }
 .allTools .wrap { max-width: 1180px; padding-inline: 24px; }
-.allTools h2 { margin-top: 0; font-weight: 900; line-height: 1.02; letter-spacing: -.035em; text-align: center; }
+.allTools h2 { margin-top: 0; font-weight: 900; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.02; letter-spacing: -.035em; text-align: center; }
 .allTools .eyebrow { font-size: 12.5px; padding: 6px 12px; display: flex; width: fit-content; margin-inline: auto; }
 /* NOTE: selector is .allTools .allToolsLead (not plain .allToolsLead) on purpose:
    .lower :is(h2,h3,p,figure) { margin: 0; } has higher specificity (0,1,1) than
@@ -149,6 +149,34 @@
 .allToolsCardArrow { flex: none; padding-top: 2px; color: var(--accent); font-size: 14px; transition: transform .18s; }
 .allToolsCard:hover .allToolsCardArrow { transform: translateX(2px); }
 .allToolsEmpty { padding: 22px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.7; }
+/* Dark mode only: on the dark surface the cards read flat and dull, so they get
+   a teal-tinted glow, a lifted surface and a smooth hover lift. Light mode is
+   untouched — everything in this block lives inside prefers-color-scheme: dark. */
+@media (prefers-color-scheme: dark) {
+  .allToolsCard {
+    background: linear-gradient(180deg, #1e302b, #172422);
+    border-color: #47685f;
+    box-shadow: 0 0 0 1px rgba(128, 210, 192, .07), 0 10px 28px -14px rgba(0, 0, 0, .6), 0 0 26px -10px rgba(128, 210, 192, .22);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+  }
+  .allToolsCard:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(128, 210, 192, .28), 0 18px 36px -14px rgba(0, 0, 0, .65), 0 0 34px -6px rgba(128, 210, 192, .38);
+  }
+  .allToolsCard :global(.icon-tile) {
+    box-shadow: 0 0 0 1px rgba(128, 210, 192, .2), 0 0 16px rgba(128, 210, 192, .3);
+  }
+  .allToolsCard:hover :global(.icon-tile) {
+    box-shadow: 0 0 0 1px rgba(128, 210, 192, .38), 0 0 22px rgba(128, 210, 192, .5);
+  }
+  .allToolsCardArrow { transition: transform .25s ease, color .25s ease; }
+  .allToolsCard:hover .allToolsCardArrow { transform: translateX(3px); color: var(--accent-pressed); }
+  .allToolsTabActive {
+    text-shadow: 0 0 18px rgba(128, 210, 192, .4);
+    box-shadow: 0 4px 16px -4px rgba(128, 210, 192, .55);
+  }
+}
 @media (max-width:900px) {
   .allTools { padding-block: 60px; }
   .allToolsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -189,5 +217,7 @@
   .notesViewport { overflow: visible; }
   .faq summary > span { transition: none; }
   .allToolsCardArrow { transition: none; }
+  .allToolsCard { transition: none; }
+  .allToolsCard:hover { transform: none; }
 }
 
