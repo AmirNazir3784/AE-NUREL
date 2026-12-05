@@ -27,12 +27,12 @@ const groups: ToolGroup[] = [
     id: "subtitle-tools",
     label: "Subtitle tools",
     tools: [
-      { title: "SRT Editor", description: "Free subtitle generator, edit text and timing.", href: "/tools/srt-editor", icon: "srt-editor", keywords: "srt vtt edit text timing subtitle" },
-      { title: "SRT Timing Adjuster", description: "Subtitle generator, shift every subtitle at once.", href: "/srt-timing-adjuster", icon: "srt-timing", keywords: "srt timing shift delay sync" },
+      { title: "SRT Editor", description: "Subtitle editor, edit text and timing.", href: "/tools/srt-editor", icon: "srt-editor", keywords: "srt vtt edit text timing subtitle" },
+      { title: "SRT Timing Adjuster", description: "Subtitle timing adjuster, shift every subtitle at once.", href: "/srt-timing-adjuster", icon: "srt-timing", keywords: "srt timing shift delay sync" },
       { title: "SRT Merger", description: "Combine SRT files into one file.", href: "/srt-merger", icon: "srt-merge", keywords: "srt merge combine join" },
       { title: "SRT Splitter", description: "Split SRT files into smaller parts.", href: "/srt-splitter", icon: "srt-split", keywords: "srt split divide parts" },
-      { title: "Subtitle Sync Fixer", description: "Caption generator, fix subtitles out of sync.", href: "/subtitle-sync-fixer", icon: "subtitle-sync", keywords: "subtitle sync drift fix timing" },
-      { title: "Subtitle Overlap Fixer", description: "Captions generator, fix lines that overlap.", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", keywords: "subtitle overlap fix timing" },
+      { title: "Subtitle Sync Fixer", description: "Subtitle sync fixer, fix subtitles out of sync.", href: "/subtitle-sync-fixer", icon: "subtitle-sync", keywords: "subtitle sync drift fix timing" },
+      { title: "Subtitle Overlap Fixer", description: "Subtitle overlap fixer, fix lines that overlap.", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", keywords: "subtitle overlap fix timing" },
       { title: "SRT to VTT", description: "SRT converter, SRT file to WebVTT.", href: "/srt-to-vtt", icon: "srt-to-vtt", keywords: "srt vtt convert webvtt" },
       { title: "VTT to SRT", description: "SRT converter, WebVTT file back to SRT.", href: "/vtt-to-srt", icon: "vtt-to-srt", keywords: "vtt srt convert webvtt" },
       { title: "SRT to TXT", description: "SRT to TXT, subtitles to plain text.", href: "/srt-to-txt", icon: "srt-to-txt", keywords: "srt txt text transcript" },
@@ -42,7 +42,7 @@ const groups: ToolGroup[] = [
       { title: "SRT to SBV", description: "SRT converter, SRT subtitles to YouTube SBV.", href: "/srt-to-sbv", icon: "srt-to-vtt", keywords: "srt sbv youtube captions convert" },
       { title: "SRT to MP4", description: "SRT to MP4, burn subtitles into video.", href: "/srt-to-mp4", icon: "video", keywords: "srt mp4 video burn subtitles" },
       { title: "SRT to JSON", description: "SRT converter, subtitles into JSON data.", href: "/tools/srt-to-json", icon: "srt-to-json", keywords: "srt json data convert" },
-      { title: "VTT to TXT", description: "Extract text from video, VTT to plain text.", href: "/tools/vtt-to-txt", icon: "srt-to-txt", keywords: "vtt txt text transcript" },
+      { title: "VTT to TXT", description: "Convert VTT to TXT, VTT to plain text.", href: "/tools/vtt-to-txt", icon: "srt-to-txt", keywords: "vtt txt text transcript" },
     ],
   },
   {
@@ -62,7 +62,7 @@ const groups: ToolGroup[] = [
     id: "ai-audio",
     label: "AI & Audio",
     tools: [
-      { title: "Audio to Text", description: "Audio to subtitle, transcribe any recording.", href: "/free-audio-to-text-converter-online", icon: "subtitle", keywords: "audio text transcribe speech transcript" },
+      { title: "Audio to Text", description: "Audio to text, transcribe any recording.", href: "/free-audio-to-text-converter-online", icon: "subtitle", keywords: "audio text transcribe speech transcript" },
       { title: "AI Eye Contact", description: "AI eye contact, look at the camera.", href: "/tools/ai-eye-contact", icon: "video", keywords: "ai eye contact gaze video" },
       { title: "Auto Caption Generator", description: "Auto caption generator, styled video captions.", href: "/auto-caption-generator", icon: "video", keywords: "auto caption generator captions video" },
       { title: "Lyrics to Captions", description: "Extract lyrics from video, timed captions.", href: "/tools/lyrics-to-captions", icon: "subtitle", keywords: "lyrics captions song music srt" },
@@ -73,7 +73,7 @@ const groups: ToolGroup[] = [
     label: "Images & more",
     tools: [
       { title: "Compress Image to 20KB", description: "Photo size reducer 20 kb, shrink any image.", href: "/tools/compress-image-to-20kb", icon: "image", keywords: "image compress 20kb shrink jpg" },
-      { title: "Green Screen Remover", description: "Video clipper, remove green-screen background.", href: "/free-green-screen-remover", icon: "video", keywords: "green screen remover background video" },
+      { title: "Green Screen Remover", description: "Green screen remover, remove green-screen background.", href: "/free-green-screen-remover", icon: "video", keywords: "green screen remover background video" },
     ],
   },
 ];
