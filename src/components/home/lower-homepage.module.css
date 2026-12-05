@@ -68,20 +68,34 @@
 .cropFrame i:nth-child(3) { top: auto; bottom: -3px; }
 .cropFrame i:nth-child(4) { top: auto; bottom: -3px; left: auto; right: -3px; }
 .cropFrame span { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 3px 7px; border-radius: 4px; background: #07111e; color: #fff; font: 9px/1.5 var(--font-code); }
-.notesSection { padding: 65px 0; }
+.reviewsSection { padding: 65px 0; }
 .compactHead { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 28px; }
-.notesSection h2 { font-size: clamp(26px,3vw,32px); }
-.notesSection header p { font-size: 12px; margin-top: 13px; }
-.notesViewport { overflow-x: auto; padding: 5px 5px 16px; margin: -5px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
-.notesViewport:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
-.notesGroup { display: flex; gap: 16px; animation: editing-notes-drift 4s ease-out both; }
-.noteCard { display: flex; flex-direction: column; flex: 1 0 265px; min-width: 0; padding: 22px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); scroll-snap-align: start; }
-.noteLabel { display: flex; align-items: center; gap: 8px; color: var(--accent); font-size: 10px; }
-.noteLabel > span:last-child { margin-left: auto; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .06em; }
-.noteCard p { color: var(--foreground); font-size: 15px; line-height: 1.7; margin: 22px 0 15px; }
-.noteCard .textLink { justify-content: space-between; margin-top: auto; font-size: 11px; }
-@keyframes editing-notes-drift { from { transform: translateX(36px); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
-@supports (animation-timeline: view()) { .notesGroup { animation-timeline: view(); animation-range: entry 0% entry 100%; animation-duration: auto; } }
+.reviewsHead { text-align: center; margin-bottom: 34px; }
+.reviewsHead .eyebrow { font-size: 12px; padding: 6px 12px; letter-spacing: .08em; text-transform: uppercase; }
+/* NOTE: selectors are .reviewsSection .reviewsTitle / .reviewsLead (not plain
+   class names) on purpose: .lower :is(h2,h3,p,figure) { margin: 0; } has
+   higher specificity (0,1,1) than a single class (0,1,0), so it would kill
+   the centred margins here. (0,2,0) wins, like .allTools .allToolsLead. */
+.reviewsSection .reviewsTitle { font-size: clamp(32px,3.6vw,44px); text-align: center; }
+.reviewsSection .reviewsLead { margin-top: 20px; max-width: 480px; margin-inline: auto; text-align: center; }
+.reviewsScroller { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 26px; background: var(--surface-soft); padding: 34px 0 30px; }
+.reviewsScroller::before,.reviewsScroller::after { content: ""; position: absolute; top: 0; bottom: 0; width: 64px; z-index: 1; pointer-events: none; }
+.reviewsScroller::before { left: 0; background: linear-gradient(to right,var(--surface-soft),transparent); }
+.reviewsScroller::after { right: 0; background: linear-gradient(to left,var(--surface-soft),transparent); }
+.reviewsTrack { display: flex; width: max-content; padding: 6px 0; animation: reviews-marquee 60s linear infinite; }
+.reviewsScroller:hover .reviewsTrack,.reviewsScroller:focus-within .reviewsTrack { animation-play-state: paused; }
+.reviewCard { display: flex; flex-direction: column; justify-content: space-between; flex: 0 0 auto; width: min(84vw,22rem); min-height: 13rem; margin-right: 16px; padding: 24px; border: 1px solid var(--border-strong); border-radius: 26px; background: var(--surface); }
+/* Cards carry their spacing as margin-right (not a gap on the track) so the
+   two copies of the list are exactly the same width and translating the
+   track -50% lands exactly on the start of the second copy: no jump. */
+.reviewTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reviewStars { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border: 1px solid color-mix(in srgb,#f59e0b 45%,transparent); border-radius: 99px; background: color-mix(in srgb,#f59e0b 12%,var(--surface)); }
+.reviewStars > span { color: #f59e0b; font-size: 13px; letter-spacing: 2px; }
+.reviewStars > b { font: 700 12px/1.5 var(--font-heading); color: var(--foreground); }
+.reviewTop time { color: var(--muted); font-size: 12px; }
+.reviewsSection .reviewQuote { color: var(--foreground); font-size: 15px; line-height: 1.7; margin: 22px 0 15px; }
+.reviewBy { font: 600 13px/1.5 var(--font-heading); color: var(--foreground); }
+@keyframes reviews-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .workflow { border-block: 1px solid var(--border-strong); padding: 58px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
 .workflow h2 { font-size: 36px; }
 .workflow ol { display: grid; gap: 27px; padding: 0; margin: 0; list-style: none; }
@@ -201,8 +215,10 @@
   .audioSection .featureInner { padding-block: 50px; }
   .quickLinks { margin: 0 24px; justify-content: flex-start; gap: 0 24px; }
   .subtitleSection { padding-bottom: 22px; }
-  .notesSection,.guides { padding-block: 44px; }
-  .notesSection h2,.workflow h2,.faq h2 { font-size: 29px; }
+  .reviewsSection,.guides { padding-block: 44px; }
+  .reviewsSection .reviewsTitle,.workflow h2,.faq h2 { font-size: 29px; }
+  .reviewsScroller { padding: 24px 0 20px; }
+  .reviewsScroller::before,.reviewsScroller::after { display: none; }
   .compactHead { align-items: start; flex-direction: column; gap: 8px; }
   .workflow { padding-block: 44px; grid-template-columns: 1fr; gap: 30px; }
   .workflow p { font-size: 13px; }
@@ -213,8 +229,9 @@
   .finalCta { padding-block: 44px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .notesGroup { animation: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); width: 100%; }
-  .notesViewport { overflow: visible; }
+  .reviewsTrack { animation: none; width: 100%; flex-wrap: wrap; justify-content: center; }
+  .reviewsScroller { overflow: visible; }
+  .reviewsScroller::before,.reviewsScroller::after { display: none; }
   .faq summary > span { transition: none; }
   .allToolsCardArrow { transition: none; }
   .allToolsCard { transition: none; }

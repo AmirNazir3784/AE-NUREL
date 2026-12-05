@@ -2,7 +2,7 @@ import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
 import { autoCaptionVisible } from "@/lib/caption-release";
 import { AllToolsTabs } from "./all-tools-tabs";
-import { EditingNotes } from "./editing-notes";
+import { ReviewStrip } from "./review-strip";
 import styles from "./lower-homepage.module.css";
 
 const questions = [
@@ -74,7 +74,7 @@ export function LowerHomepage() {
     <AllToolsTabs />
 
     <div className={styles.wrap}>
-      <EditingNotes />
+      <ReviewStrip />
       <section className={styles.workflow} aria-labelledby="home-workflow-heading">
         <header><span className={styles.eyebrow}>From file to finished</span><h2 id="home-workflow-heading">Three steps.<br /><em>Back to your edit.</em></h2></header>
         <ol>{[
