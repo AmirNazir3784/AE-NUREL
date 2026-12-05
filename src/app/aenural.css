@@ -199,9 +199,11 @@
 .aen-product-copy h2 { font-size: 32px; }
 .aen-product-copy p { margin: 18px 0 24px; color: var(--muted); }
 .aen-footer { border-top: 1px solid var(--border); padding: 56px 0 30px; margin-top: 40px; background: var(--page-surface); }
-.aen-footer-grid { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr; gap: 34px; }
+.aen-footer-grid { display: grid; grid-template-columns: 1.6fr 0.9fr 1.25fr 1.25fr 0.9fr 0.9fr; gap: 34px; }
 .aen-footer-brand p { color: var(--muted); font-size: 14px; max-width: 30ch; margin-top: 14px; line-height: 1.6; }
 .aen-footer nav h2 { font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 15px; }
+.aen-footer nav h3 { font-family: var(--font-heading); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--foreground); margin: 22px 0 2px; }
+.aen-footer nav h2 + h3 { margin-top: 0; }
 .aen-footer nav a { display: flex; align-items: center; min-height: 44px; color: var(--muted); font-size: 13.5px; transition: color .16s; }
 .aen-footer nav a:hover { color: var(--foreground); }
 .aen-footer-bottom { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
