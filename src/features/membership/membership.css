@@ -154,6 +154,9 @@
 .cm-access-notice p { margin:0; font-size:11px; }
 .cm-access-card h2 { font-size:24px; margin-bottom:24px; }
 .cm-access-form { display:grid; gap:18px; }
+.cm-google-block { display:grid; gap:14px; margin-bottom:18px; }
+.cm-or-divider { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:13px; }
+.cm-or-divider::before, .cm-or-divider::after { content:""; flex:1; height:1px; background:var(--border); }
 .cm-access-form > button { margin-top:5px; justify-content:center; width:100%; }
 .cm-password-label { position:relative; }
 .cm-password-label input { padding-right:65px; }

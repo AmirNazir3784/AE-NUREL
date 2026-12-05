@@ -151,6 +151,10 @@ export default async function SourceWindowPage() {
   // sign-in modal. Reading headers makes this page dynamic per request.
   const member = await memberFromHeaders(await headers());
   const signedIn = !!member;
+  // Google sign-in in the download modal is offered only when BOTH
+  // Google OAuth credentials are configured (hPanel env vars).
+  // Server-side only — the client never sees the credential values.
+  const googleEnabled = Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
   return (
     <HomeVideoProvider>
       <main id="main-content" className="aen-product-page sw-anim sw">
@@ -175,7 +179,7 @@ export default async function SourceWindowPage() {
                   Rough-cut prep, at studio speed. Transcribe dialogue with on-device Whisper AI, ripple-delete dead air, and remux OBS MKV files — directly inside Premiere Pro.
                 </p>
                 <p className="m-0 sw-hero-actions" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .24s both" }}>
-                  <SourceWindowDownload signedIn={signedIn} />
+                  <SourceWindowDownload signedIn={signedIn} googleEnabled={googleEnabled} />
                 </p>
                 <p className="m-0 sw-spec-line sw-mono" style={{ animation: "sw-fade-up .7s cubic-bezier(.22,1,.36,1) .32s both" }}>
                   <span>✓ Zero Cloud Uploads</span>

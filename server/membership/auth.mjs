@@ -400,9 +400,21 @@ export function authOptions(database, config, db = null) {
       throw new APIError('SERVICE_UNAVAILABLE', { message: 'Account services are temporarily unavailable. Try again.' });
     }
   }
+  // Google sign-in (OAuth) — only when BOTH credentials are set in
+  // hPanel env vars (GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET). When
+  // either is missing the provider is left out entirely, so the site
+  // keeps working exactly as before with email/password + OTP only
+  // (no startup error, no dead button). Google verifies the email
+  // itself, so Google users skip OTP; if the Google email already
+  // has an email/password account, Better Auth links the Google
+  // account to that existing user instead of creating a duplicate.
+  const googleClientId = typeof config.env?.GOOGLE_CLIENT_ID === 'string' ? config.env.GOOGLE_CLIENT_ID.trim() : '';
+  const googleClientSecret = typeof config.env?.GOOGLE_CLIENT_SECRET === 'string' ? config.env.GOOGLE_CLIENT_SECRET.trim() : '';
+  const googleSignInEnabled = Boolean(googleClientId && googleClientSecret);
   return {
     appName: 'AENural', baseURL: config.origin, secret: config.secret, database,
     trustedOrigins: [config.origin],
+    ...(googleSignInEnabled ? { socialProviders: { google: { clientId: googleClientId, clientSecret: googleClientSecret } } } : {}),
     emailAndPassword: { enabled: true, disableSignUp: !!config.ownerOnly, minPasswordLength: 12, maxPasswordLength: 128, requireEmailVerification: true, autoSignIn: false, revokeSessionsOnPasswordReset: true, resetPasswordTokenExpiresIn: 1800, sendResetPassword: async ({ user, url }) => send(user.email, 'Reset your AENural password', url) },
     // No sendVerificationEmail here on purpose (see the header comment):
     // defining one would defeat the plugin's overrideDefaultEmailVerification.
