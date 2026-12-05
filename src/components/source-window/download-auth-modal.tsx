@@ -6,6 +6,7 @@ import {
   authRequest,
   MemberRequestError,
 } from "@/features/membership/member-client";
+import { GoogleSignInButton } from "@/features/membership/google-signin";
 import {
   sendVerificationOtp,
   verifyEmailOtp,
@@ -135,7 +136,7 @@ function OtpBoxes({
   );
 }
 
-export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
+export function DownloadAuthModal({ onClose, googleEnabled = false }: { onClose: () => void; googleEnabled?: boolean }) {
   const [view, setView] = useState<View>("login");
   const [successKind, setSuccessKind] = useState<"verified" | "signedIn">(
     "verified"
@@ -720,6 +721,33 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
                 ? "Create an account to download."
                 : "Sign in or create a free account to download."}
             </p>
+            {googleEnabled && (
+              <>
+                <GoogleSignInButton
+                  callbackURL={() => `${location.origin}/source-window`}
+                  onError={(message) => setNotice(message)}
+                />
+                <div
+                  aria-hidden
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 12,
+                    margin: "16px 0 18px",
+                    color: "var(--muted)",
+                    fontSize: 13,
+                  }}
+                >
+                  <span
+                    style={{ flex: 1, height: 1, background: "var(--border)" }}
+                  />
+                  <span>or</span>
+                  <span
+                    style={{ flex: 1, height: 1, background: "var(--border)" }}
+                  />
+                </div>
+              </>
+            )}
             <form
               onSubmit={view === "signup" ? submitSignup : submitLogin}
               noValidate
@@ -915,7 +943,7 @@ export function DownloadAuthModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function SourceWindowDownload({ signedIn }: { signedIn: boolean }) {
+export function SourceWindowDownload({ signedIn, googleEnabled = false }: { signedIn: boolean; googleEnabled?: boolean }) {
   const [open, setOpen] = useState(false);
   const label = (
     <>
@@ -941,7 +969,7 @@ export function SourceWindowDownload({ signedIn }: { signedIn: boolean }) {
       >
         {label}
       </button>
-      {open && <DownloadAuthModal onClose={() => setOpen(false)} />}
+      {open && <DownloadAuthModal onClose={() => setOpen(false)} googleEnabled={googleEnabled} />}
     </>
   );
 }

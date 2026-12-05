@@ -36,3 +36,14 @@ export async function authRequest(path:string,body:Record<string,unknown>) {
   if(!response.ok)throw new MemberRequestError(response.status===429?'Too many attempts. Please wait a minute and try again.':result.code==='EMAIL_NOT_VERIFIED'?'Verify your email before signing in.':path==='sign-in/email'?'Email or password is incorrect.':result.message||'This request could not be completed.',response.status,result.code);
   return result;
 }
+// Google sign-in (OAuth). POST /api/auth/sign-in/social returns
+// { url, redirect: true } (Better Auth 1.7.14, verified against its
+// signInSocial endpoint source): url is Google's authorization page,
+// so navigate there and let Google send the user back to callbackURL.
+// If there is no url to go to, do NOT navigate — throw so the caller
+// shows its normal error notice instead.
+export async function signInWithGoogle(callbackURL:string): Promise<void> {
+  const result = await authRequest('sign-in/social', { provider: 'google', callbackURL }) as { url?: unknown };
+  if (!result || typeof result.url !== 'string' || !result.url) throw new Error('Google sign-in is unavailable right now. Please try again.');
+  location.assign(result.url);
+}
