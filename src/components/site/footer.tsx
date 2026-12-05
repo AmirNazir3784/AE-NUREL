@@ -13,13 +13,20 @@ export function Footer() {
             </Link>
             <p>Tools for people who edit. Home to Source Window and free online utilities.</p>
           </div>
-          <nav aria-label="Footer products">
+          <nav aria-label="Footer products, support and company">
             <h2>Products</h2>
             <Link href="/source-window">Source Window</Link>
             <Link href="/tools">All tools</Link>
             {accountPreviewAvailable() && <PricingLink href="/pricing">Plans &amp; pricing</PricingLink>}
+            <h2>Support</h2>
+            <Link href="/help">File &amp; download help</Link>
+            <Link href="/#faq">Common questions</Link>
+            <h2>Company</h2>
+            <Link href="/about">About AENural</Link>
+            {accountPreviewAvailable() && <Link href="/account">Account workspace</Link>}
+            <Link href="/privacy">Privacy</Link>
           </nav>
-          <nav aria-label="Footer free tools">
+          <nav aria-label="Footer free tools, subtitle tools part one">
             <h2>Free tools</h2>
             <h3>Subtitle tools</h3>
             <Link href="/tools/srt-editor">SRT Editor</Link>
@@ -30,6 +37,9 @@ export function Footer() {
             <Link href="/subtitle-overlap-fixer">Subtitle Overlap Fixer</Link>
             <Link href="/srt-to-vtt">SRT to VTT</Link>
             <Link href="/vtt-to-srt">VTT to SRT</Link>
+          </nav>
+          <nav aria-label="Footer free tools, subtitle tools part two">
+            <h2>Subtitle tools</h2>
             <Link href="/srt-to-txt">SRT to TXT</Link>
             <Link href="/ass-to-srt">ASS to SRT</Link>
             <Link href="/srt-to-ass">SRT to ASS</Link>
@@ -39,9 +49,8 @@ export function Footer() {
             <Link href="/tools/srt-to-json">SRT to JSON</Link>
             <Link href="/tools/vtt-to-txt">VTT to TXT</Link>
           </nav>
-          <nav aria-label="Footer video and AI tools">
-            <h2>Video &amp; AI tools</h2>
-            <h3>Video tools</h3>
+          <nav aria-label="Footer video tools">
+            <h2>Video tools</h2>
             <Link href="/video-compressor">Video Compressor</Link>
             <Link href="/video-cropper">Video Cropper</Link>
             <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
@@ -49,7 +58,9 @@ export function Footer() {
             <Link href="/reduce-video-file-size">Reduce Video File Size</Link>
             <Link href="/compress-video-for-whatsapp">Compress Video for WhatsApp</Link>
             <Link href="/tools/mov-compressor">MOV Compressor</Link>
-            <h3>AI &amp; Audio</h3>
+          </nav>
+          <nav aria-label="Footer AI, audio and image tools">
+            <h2>AI &amp; Audio</h2>
             <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
             <Link href="/tools/ai-eye-contact">AI Eye Contact</Link>
             <Link href="/auto-caption-generator">Auto Caption Generator</Link>
@@ -57,17 +68,6 @@ export function Footer() {
             <h3>Images &amp; more</h3>
             <Link href="/tools/compress-image-to-20kb">Compress Image to 20KB</Link>
             <Link href="/free-green-screen-remover">Green Screen Remover</Link>
-          </nav>
-          <nav aria-label="Footer support">
-            <h2>Support</h2>
-            <Link href="/help">File &amp; download help</Link>
-            <Link href="/#faq">Common questions</Link>
-          </nav>
-          <nav aria-label="Footer company">
-            <h2>Company</h2>
-            <Link href="/about">About AENural</Link>
-            {accountPreviewAvailable() && <Link href="/account">Account workspace</Link>}
-            <Link href="/privacy">Privacy</Link>
           </nav>
         </div>
         <div className="aen-footer-bottom">
