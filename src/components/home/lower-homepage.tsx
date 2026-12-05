@@ -1,6 +1,7 @@
 import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
 import { autoCaptionVisible } from "@/lib/caption-release";
+import { AllToolsTabs } from "./all-tools-tabs";
 import { EditingNotes } from "./editing-notes";
 import styles from "./lower-homepage.module.css";
 
@@ -69,6 +70,8 @@ export function LowerHomepage() {
         </figure>
       </div>
     </section>
+
+    <AllToolsTabs />
 
     <div className={styles.wrap}>
       <EditingNotes />

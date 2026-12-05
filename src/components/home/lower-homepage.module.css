@@ -114,6 +114,40 @@
 .finalCta h2 { font-size: clamp(38px,4vw,49px); }
 .finalCta p { font-size: 14px; margin-top: 18px; }
 .finalCta .actions { justify-content: center; }
+.allTools { border-top: 1px solid var(--border-strong); padding: 84px 0; }
+.allTools h2 { margin-top: 0; }
+.allToolsLead { margin-top: 20px; max-width: 480px; }
+.allToolsSearch { display: block; width: 100%; max-width: 520px; min-height: 52px; margin-top: 30px; padding: 15px 18px; font: 500 15px/1.5 var(--font-heading); color: var(--foreground); background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; }
+.allToolsSearch::placeholder { color: var(--muted); }
+.allToolsSearch:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--accent); background: var(--surface); }
+.allToolsCount { margin-top: 14px; font-size: 13px; }
+.allToolsTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; border-bottom: 2px solid var(--border-strong); }
+.allToolsTab { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 13px 18px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: transparent; color: var(--muted); font: 700 15px/1.5 var(--font-heading); cursor: pointer; }
+.allToolsTab:hover { color: var(--foreground); }
+.allToolsTab:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 5px; }
+.allToolsTabActive { color: var(--accent-pressed); border-bottom-color: var(--accent); }
+.allToolsTabCount { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 2px 7px; border-radius: 99px; font: 700 12px/1.5 var(--font-heading); background: var(--surface-soft); border: 1px solid var(--border-strong); color: var(--muted); }
+.allToolsTabActive .allToolsTabCount { background: var(--accent); border-color: var(--accent); color: var(--background); }
+.allToolsPanel { margin-top: 22px; }
+.allToolsGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.allToolsCard { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 15px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; color: var(--foreground); }
+.allToolsCard:hover { border-color: var(--accent); }
+.allToolsCard :global(.icon-tile) { width: 34px; height: 34px; border-radius: 9px; }
+.allToolsCard :global(.icon-tile svg) { width: 19px; height: 19px; }
+.allToolsCardBody { display: block; min-width: 0; flex: 1; }
+.allToolsCardName { display: block; font: 700 14px/1.3 var(--font-heading); letter-spacing: -.01em; }
+.allToolsCardDesc { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.allToolsCardArrow { flex: none; padding-top: 2px; color: var(--accent); font-size: 14px; transition: transform .18s; }
+.allToolsCard:hover .allToolsCardArrow { transform: translateX(2px); }
+.allToolsEmpty { padding: 22px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.7; }
+@media (max-width:900px) {
+  .allTools { padding-block: 60px; }
+  .allToolsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width:560px) {
+  .allToolsGrid { grid-template-columns: 1fr; }
+  .allToolsTab { padding: 12px; font-size: 14px; }
+}
 @media (max-width:1000px) {
   .featureInner { gap: 48px; padding: 65px 32px; }
   .quickLinks { margin-inline: 32px; }
@@ -144,4 +178,5 @@
   .notesGroup { animation: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); width: 100%; }
   .notesViewport { overflow: visible; }
   .faq summary > span { transition: none; }
+  .allToolsCardArrow { transition: none; }
 }
