@@ -1,7 +1,25 @@
 import type { ReactNode } from "react";
 import Link from "@/components/site/page-link";
-import { relatedPosts, type BlogPost } from "@/content/blog/registry";
+import { relatedPosts, type BlogCategory, type BlogPost } from "@/content/blog/registry";
 import styles from "./blog.module.css";
+
+// Listing photos live in public/blog/. One unique photo per guide,
+// named after the guide's slug so each card shows its own image.
+export function blogImageForSlug(slug: string): string {
+  return `/blog/${slug}.jpg`;
+}
+
+const CATEGORY_TAG_CLASS: Record<BlogCategory, string> = {
+  "Auto Captions": "tagCaptions",
+  "Subtitle Tutorials": "tagSubtitles",
+  "Audio Transcription": "tagAudio",
+  "Video & Audio Conversion": "tagConversion",
+  "Video to Text": "tagVideoText",
+};
+
+function formatCardDate(publishedAt: string): string {
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(publishedAt));
+}
 
 export function ArticleLayout({ post, introduction, visual, children }: { post: BlogPost; introduction: string; visual?: ReactNode; children: ReactNode }) {
   const related = relatedPosts(post);
@@ -33,18 +51,25 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
           </div>
         </div>
       </article>
-      {related.length > 0 && <section className={styles.related}><h2>Related reading</h2><div className={styles.cardGrid}>{related.map(item => <PostCard key={item.id} post={item} headingLevel={3} />)}</div></section>}
+      {related.length > 0 && <section className={styles.related}><h2>Related reading</h2><div className={styles.cardGrid}>{related.map((item) => <PostCard key={item.id} post={item} headingLevel={3} />)}</div></section>}
     </div>
   </main>;
 }
 
-export function PostCard({ post, featured = false, headingLevel = 2 }: { post: BlogPost; featured?: boolean; headingLevel?: 2 | 3 }) {
+export function PostCard({ post, headingLevel = 2 }: { post: BlogPost; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
-  return <article className={featured ? styles.featured : styles.card}>
-    <span className={styles.eyebrow}>{post.category}{post.status === "draft" ? " · Local draft" : ""}</span>
-    <Heading><Link href={`/blog/${post.slug}`}>{post.title}</Link></Heading>
-    <p>{post.description}</p>
-    {post.publishedAt && <time className={styles.meta} dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))}</time>}
-    <span className={styles.readLabel} aria-hidden="true">Read the guide <span>↗</span></span>
+  return <article className={styles.card}>
+    <div className={styles.cardPhoto} aria-hidden="true">
+      <img src={blogImageForSlug(post.slug)} alt="" width={1200} height={750} loading="lazy" decoding="async" />
+    </div>
+    <div className={styles.cardBody}>
+      <span className={`${styles.tag} ${styles[CATEGORY_TAG_CLASS[post.category]]}`}>{post.category}{post.status === "draft" ? " · Local draft" : ""}</span>
+      <Heading><Link href={`/blog/${post.slug}`}>{post.title}</Link></Heading>
+      <p>{post.description}</p>
+      <div className={styles.cardFoot}>
+        {post.publishedAt && <time dateTime={post.publishedAt}>{formatCardDate(post.publishedAt)}{post.readMinutes ? ` · ${post.readMinutes} min read` : ""}</time>}
+        <span className={styles.cardArrow} aria-hidden="true">→</span>
+      </div>
+    </div>
   </article>;
 }
