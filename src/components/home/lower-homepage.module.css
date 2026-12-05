@@ -116,13 +116,13 @@
 .finalCta .actions { justify-content: center; }
 .allTools { border-top: 1px solid var(--border-strong); padding: 84px 0; }
 .allTools .wrap { max-width: 1180px; padding-inline: 24px; }
-.allTools h2 { margin-top: 0; font-weight: 900; line-height: 1.02; letter-spacing: -.035em; }
-.allTools .eyebrow { font-size: 12.5px; padding: 6px 12px; }
-.allToolsLead { margin-top: 20px; max-width: 480px; }
-.allToolsSearch { display: block; width: 100%; max-width: 520px; min-height: 52px; margin-top: 30px; padding: 15px 18px; font: 500 15.5px/1.5 var(--font-heading); color: var(--foreground); background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; }
+.allTools h2 { margin-top: 0; font-weight: 900; line-height: 1.02; letter-spacing: -.035em; text-align: center; }
+.allTools .eyebrow { font-size: 12.5px; padding: 6px 12px; display: flex; width: fit-content; margin-inline: auto; }
+.allToolsLead { margin-top: 20px; max-width: 480px; margin-inline: auto; text-align: center; }
+.allToolsSearch { display: block; width: 100%; max-width: 520px; min-height: 52px; margin-top: 30px; margin-inline: auto; padding: 15px 18px; font: 500 15.5px/1.5 var(--font-heading); color: var(--foreground); background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; }
 .allToolsSearch::placeholder { color: var(--muted); }
 .allToolsSearch:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--accent); background: var(--surface); }
-.allToolsCount { margin-top: 14px; font-size: 13px; }
+.allToolsCount { margin-top: 14px; font-size: 13px; text-align: center; }
 .allToolsTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; border-bottom: 2px solid var(--border-strong); }
 .allToolsTab { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 13px 18px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: transparent; color: var(--muted); font: 700 15px/1.5 var(--font-heading); cursor: pointer; }
 .allToolsTab:hover { color: var(--foreground); }
