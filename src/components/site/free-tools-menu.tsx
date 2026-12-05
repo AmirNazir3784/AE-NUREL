@@ -45,7 +45,7 @@ function buildDirectory(): DirectoryTool[] {
 }
 
 export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
-  const directory = useMemo(buildDirectory, []);
+  const directory = useMemo(() => buildDirectory(), []);
   const total = directory.length;
   const popular = useMemo(() => popularHrefs.map(href => directory.find(tool => tool.href === href)!).filter(Boolean), [directory]);
   const tabs = useMemo(() => [
