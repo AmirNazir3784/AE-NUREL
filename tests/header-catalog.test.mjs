@@ -22,15 +22,30 @@ describe('combined product and AI navigation alongside free tools',()=>{
   root=createRoot(q('#root'));await act(()=>root.render(React.createElement(Header)));
  });
  afterEach(async()=>{await act(()=>root.unmount());dom.window.close();});
- it('groups products and available AI tools alongside all released free utilities',()=>{
+ it('groups products and available AI tools alongside all released free utilities',async()=>{
   const product=q('.aen-product-menu'),free=q('.aen-free-menu');
   assert.equal(product.querySelector('summary').textContent,'Tools');assert.equal(free.querySelector('summary').textContent,'Free Tools');
-  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
+  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/source-window','/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
   assert.deepEqual([...product.querySelectorAll('h2')].map(h=>h.textContent),['AENural products','AI tools']);
-  assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),tools.map(t=>t.href).sort());
+  const freeLinks=()=>[...free.querySelectorAll('[role="tabpanel"] a')].map(a=>a.getAttribute('href'));
+  assert.deepEqual([...free.querySelectorAll('[role="tab"]')].map(tab=>tab.textContent),['All (29)','Subtitle tools (16)','Video tools (7)','AI & Audio (4)','Images & more (2)']);
+  assert.equal(freeLinks().length,16);
+  const seen=new Set(freeLinks());
+  for (const tab of [...free.querySelectorAll('[role="tab"]')]) { await act(()=>tab.click()); for (const href of freeLinks()) seen.add(href); }
+  assert.deepEqual([...seen].sort(),[...new Set([...tools.map(t=>t.href),'/free-audio-to-text-converter-online','/auto-caption-generator'])].sort());
   assert.equal(free.querySelector('.aen-mega-footer a').getAttribute('href'),'/tools');
-  assert.equal(free.querySelectorAll('section a').length,27);
+  assert.match(free.querySelector('.aen-mega-footer a').textContent,/Browse all 29 free tools/);
+  assert.match(free.querySelector('.aen-mega-footer').textContent,/100% Free · Runs in Browser · No sign-in required/);
+  const freeSearch=free.querySelector('input[type="search"]');
+  assert.equal(freeSearch.getAttribute('placeholder'),'Search 29 free browser tools...');
+  const setValue=Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype,'value').set;
+  await act(()=>{setValue.call(freeSearch,'merge');freeSearch.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});
+  assert.deepEqual(freeLinks(),['/srt-merger']);
+  assert.match(free.querySelector('[role="status"]').textContent,/Showing 1 of 29 tools/);
+  await act(()=>{setValue.call(freeSearch,'zzzz');freeSearch.dispatchEvent(new dom.window.Event('input',{bubbles:true}));});
+  assert.equal(freeLinks().length,0);
+  assert.match(free.textContent,/No free tool matches/);
   assert.doesNotMatch(document.body.textContent,/Speech to Captions|Podcast to Captions/);
  });
  it('pins click, closes the other menu, supports outside click and restores Escape focus',async()=>{

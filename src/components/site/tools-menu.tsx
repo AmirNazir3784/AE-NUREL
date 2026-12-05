@@ -8,6 +8,16 @@ import { mediaTools } from "@/lib/media-tools";
 import { NavigationMenu } from "./navigation-menu";
 import styles from "./tools-menu.module.css";
 
+// The reference design lists the After Effects product family above the
+// Source Window entry. Source Window is the site's only After Effects tool
+// (the header top bar calls it "a new After Effects tool from AENural"), so
+// both rows lead to /source-window.
+const afterEffectsRow = {
+  title: "After Effects",
+  description: "Motion & compositing tools",
+  href: "/source-window",
+} as const;
+
 export function ToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const aiTools = [...(autoCaptionVisible() ? [audioToTextTool, autoCaptionTool] : [audioToTextTool]), ...mediaTools];
   return <NavigationMenu label="Tools" className={`aen-product-menu ${styles.menu}`}>
@@ -15,9 +25,15 @@ export function ToolsMenu({ pathname, onNavigate }: { pathname: string; onNaviga
     <div className={styles.groups}>
       <section className={styles.products} aria-labelledby="tools-products-heading">
         <h2 id="tools-products-heading">AENural products</h2>
-        {products.map(product => <Link key={product.href} href={product.href} className={`aen-mega-product ${styles.product}`} onClick={onNavigate} aria-current={pathname === product.href ? "page" : undefined}>
-          <span className={styles.productArt} aria-hidden="true"><Icon name="monitor" size={35} /><span>After Effects</span><Icon name="arrow" size={18} /></span>
-          <b>{product.title}</b><small>{product.description}</small>
+        <Link href={afterEffectsRow.href} className={styles.product} onClick={onNavigate} aria-current={pathname === afterEffectsRow.href ? "page" : undefined}>
+          <Icon name="grid" size={20} className={styles.productIcon} />
+          <span><b>{afterEffectsRow.title}</b><small>{afterEffectsRow.description}</small></span>
+          <Icon name="arrow" size={15} className={styles.arrow} />
+        </Link>
+        {products.map(product => <Link key={product.href} href={product.href} className={styles.product} onClick={onNavigate} aria-current={pathname === product.href ? "page" : undefined}>
+          <Icon name="monitor" size={20} className={styles.productIcon} />
+          <span><b>{product.title}<span className={styles.freeBadge}>FREE</span></b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
+          <Icon name="arrow" size={15} className={styles.arrow} />
         </Link>)}
       </section>
       <section className={styles.ai} aria-labelledby="tools-ai-heading">
@@ -25,9 +41,14 @@ export function ToolsMenu({ pathname, onNavigate }: { pathname: string; onNaviga
         {aiTools.map(tool => <Link key={tool.href} href={tool.href} className={styles.aiTool} onClick={onNavigate} aria-current={pathname === tool.href ? "page" : undefined}>
           <ToolIcon name={tool.icon} compact /><span><b>{tool.title}</b><small>{tool.href === audioToTextTool.href ? "Speech to text, ready to edit and export." : tool.href === autoCaptionTool.href ? "Generate, edit and style video captions." : tool.description}</small></span><Icon name="arrow" size={15} className={styles.arrow} />
         </Link>)}
-        <Link href="/tools/ai-tools" className={styles.category} onClick={onNavigate}>Explore AI tools<Icon name="arrow" size={15} /></Link>
       </section>
     </div>
-    <div className={`aen-mega-footer ${styles.footer}`}><span>Find your next creative shortcut.</span><Link href="/premium-tools" onClick={onNavigate}>See all tools<Icon name="arrow" size={16} /></Link></div>
+    <div className={`aen-mega-footer ${styles.footer}`}>
+      <span>Find your next creative shortcut.</span>
+      <span className={styles.footerLinks}>
+        <Link href="/tools/ai-tools" onClick={onNavigate}>Explore AI tools<Icon name="arrow" size={16} /></Link>
+        <Link href="/premium-tools" onClick={onNavigate}>See all tools<Icon name="arrow" size={16} /></Link>
+      </span>
+    </div>
   </NavigationMenu>;
 }
