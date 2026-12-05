@@ -109,8 +109,8 @@ export function AllToolsTabs() {
     <section className={styles.allTools} id="all-tools" aria-labelledby="home-all-tools-heading">
       <div className={styles.wrap}>
         <span className={styles.eyebrow}><i />All tools</span>
-        <h2 id="home-all-tools-heading">Every tool.<br /><em>One page.</em></h2>
-        <p className={styles.allToolsLead}>All 29 free tools — pick a category.</p>
+        <h2 id="home-all-tools-heading">What do you want to<br /><em>do?</em></h2>
+        <p className={styles.allToolsLead}>All 29 free tools — pick one and get back to your edit.</p>
         <input
           className={styles.allToolsSearch}
           type="search"
