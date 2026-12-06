@@ -101,7 +101,7 @@
 .howDone a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 
 /* 5. "We do it for you" panel + static language wall. */
-.doItPanel { max-width: 1000px; margin: 0 auto 84px; padding: 64px 32px 56px; text-align: center; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 24px; }
+.doItPanel { max-width: 1080px; margin: 0 auto 84px; padding: 64px 32px 56px; text-align: center; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 24px; }
 .doItPanel h2 { font-size: clamp(32px,3.6vw,44px); margin-top: 4px; }
 .doItPanel > p { margin-top: 12px; font-size: 17px; }
 .doItPanel > p + p { margin-top: 4px; }
@@ -125,7 +125,7 @@
 .faq details p { font-size: 13px; line-height: 1.8; padding: 0 28px 24px 0; }
 
 /* 7. Pill-link row. */
-.pillLinks { max-width: 1000px; margin: 0 auto; padding: 0 32px 84px; text-align: center; }
+.pillLinks { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; text-align: center; }
 .pillLinks h2 { font-size: clamp(28px,3vw,36px); }
 .pillLinks > p { margin-top: 14px; }
 .pillRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
@@ -134,7 +134,7 @@
 .pillLink span { color: var(--accent); }
 
 /* 9. Supported languages. */
-.supportedLanguages { max-width: 1000px; margin: 0 auto; padding: 0 32px 84px; }
+.supportedLanguages { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; }
 .supportedLanguages h2 { font-size: clamp(28px,3vw,36px); text-align: center; }
 .supportedLanguages > p { margin: 14px auto 0; max-width: 560px; text-align: center; }
 .langCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
@@ -186,7 +186,7 @@
 
 /* All tools tabs (all-tools-tabs.tsx) — blue/white restyle. */
 .allTools { border-top: 1px solid var(--border-strong); padding: 84px 0; }
-.allTools .wrap { max-width: 1180px; padding-inline: 24px; }
+.allTools .wrap { max-width: 1280px; padding-inline: 24px; }
 .allTools h2 { margin-top: 0; font-weight: 900; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.02; letter-spacing: -.035em; text-align: center; }
 .allTools .eyebrow { font-size: 12.5px; padding: 6px 12px; display: flex; width: fit-content; margin-inline: auto; }
 /* NOTE: selector is .allTools .allToolsLead (not plain .allToolsLead) on purpose:
