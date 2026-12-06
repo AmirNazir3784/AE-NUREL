@@ -22,7 +22,7 @@
   --action-pressed: #1e40af;
   --action-border: #1e40af;
   --on-action: #ffffff;
-  --accent: #2563eb;
+  --accent: #1e40af;
   --accent-fill: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-pressed: #1e40af;
@@ -133,7 +133,7 @@
   --border: #405650;
   --border-strong: #405650;
   --control-border: #6e8b83;
-  --action-border: #2563eb;
+  --action-border: #60a5fa;
   --accent: #60a5fa;
   --accent-hover: #93c5fd;
   --accent-pressed: #93c5fd;
