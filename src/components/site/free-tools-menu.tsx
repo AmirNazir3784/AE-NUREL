@@ -92,7 +92,7 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
       </section>
     ))}
     <div className={`aen-mega-footer ${styles.footer}`}>
-      <Link href="/tools" onClick={onNavigate}>Browse all free tools<Icon name="arrow" size={16} /></Link>
+      <Link href="/tools" onClick={onNavigate}>See all free tools<Icon name="arrow" size={16} /></Link>
     </div>
   </NavigationMenu>;
 }
