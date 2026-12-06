@@ -76,7 +76,7 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
         <span className={styles.featuredText}><b>All 29 free tools</b><small>Every free tool, in one place.</small></span>
       </Link>
       <Link href="/source-window" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
-        <span className={`${styles.featuredIcon} ${styles.gradOrange}`}><Icon name="monitor" size={20} /></span>
+        <span className={`${styles.featuredIcon} ${styles.adobeIcon}`}><Icon name="adobe" size={20} /></span>
         <span className={styles.featuredText}><b>AENural Source Window</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
       </Link>
     </div>
