@@ -7,8 +7,8 @@ import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { LowerHomepage } from "@/components/home/lower-homepage";
 import { pageMetadata } from "@/lib/site-metadata";
-const homepageMetadata = pageMetadata("Free Subtitle Tools & Source Window for Editors", "Free online subtitle tools to edit, fix timing, merge, split, and convert SRT and VTT files — with no signup. Plus Source Window, AENural's upcoming tool for After Effects.", "/");
-const homepageTitle = "AENural | Free Subtitle Tools & Source Window for Editors";
+const homepageMetadata = pageMetadata("Free Video Tools for Editors & Motion Designers", "Free online subtitle tools to edit, fix timing, merge, split, and convert SRT and VTT files — with no signup. Plus Source Window, AENural's upcoming tool for After Effects.", "/");
+const homepageTitle = "AENural | Free Video Tools for Editors & Motion Designers";
 export const metadata = {
   ...homepageMetadata,
   title: { absolute: homepageTitle },
