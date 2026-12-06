@@ -239,6 +239,27 @@
 .aen-home .aen-hero { padding-block: 56px 40px; }
 .aen-home .aen-hero h1 { font-size: clamp(34px,4.6vw,60px); }
 .aen-home .aen-lede { font-size: 17px; margin-top: 18px; }
+/* Homepage hero: two-column reference layout (text left, video right). */
+.aen-home .aen-hero { text-align: left; }
+.aen-home .aen-hero-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; max-width: 1200px; }
+.aen-home .aen-hero h1 { font-size: clamp(34px, 4vw, 50px); }
+.aen-hero-pill { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 13px; color: #1d4ed8; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 8px 16px; margin: 0 0 20px; }
+.aen-hero h1 > em { color: #1d4ed8; font-style: italic; font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: 0; }
+.aen-home .aen-hero .aen-lede { margin-left: 0; margin-right: 0; }
+.aen-hero .aen-hero-actions { justify-content: flex-start; }
+.aen-home .aen-hero-sub a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+.aen-home .aen-hero-sub a:hover { text-decoration: underline; }
+.aen-hero .aen-video-frame { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 10px; box-shadow: 0 30px 60px -30px rgba(20,32,31,.35), 0 8px 24px -12px rgba(20,32,31,.18); }
+.aen-hero .aen-video-frame .aen-video-screen { border-radius: 12px; }
+@media (prefers-color-scheme: dark) {
+  .aen-hero-pill { color: #8ab4ff; }
+  .aen-hero h1 > em { color: #8ab4ff; }
+  .aen-home .aen-hero-sub a { color: #8ab4ff; }
+}
+@media (max-width: 860px) {
+  .aen-home .aen-hero-inner { grid-template-columns: 1fr; gap: 32px; }
+  .aen-home .aen-hero h1 { font-size: clamp(34px, 7vw, 48px); }
+}
 .aen-home .aen-band { padding-block: 64px; }
 .aen-home .aen-section-head { margin-bottom: 28px; }
 .aen-home .aen-section-head h2, .aen-home .aen-cta h2 { font-size: clamp(26px,3vw,34px); }
