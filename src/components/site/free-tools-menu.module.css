@@ -31,7 +31,7 @@
 .gradOrange { background: #FFEDD5; color: #EA580C; --icon-foreground: #EA580C; --icon-accent: #EA580C; }
 .gradTeal { background: #CCFBF1; color: #0D9488; --icon-foreground: #0D9488; --icon-accent: #0D9488; }
 .gradPink { background: #FCE7F3; color: #DB2777; --icon-foreground: #DB2777; --icon-accent: #DB2777; }
-.adobeIcon { background: #FA0F00; color: #fff; --icon-foreground: #fff; --icon-accent: #fff; }
+.premiereIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
 .menu .footer { margin: 6px 0 0; padding: 4px 14px 8px; border-top: 1px solid var(--border); background: transparent; }
 .menu .footer a { width: 100%; justify-content: flex-start; min-height: 36px; padding: 8px 12px; color: var(--muted); font: 500 14px/1.5 var(--font-platform); }
 .menu .footer a:hover { background: var(--accent-soft); }
