@@ -81,7 +81,7 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
 const gradients = [styles.gradBlue, styles.gradGreen, styles.gradPurple, styles.gradOrange, styles.gradTeal, styles.gradPink] as const;
 
 export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
-  return <NavigationMenu label="Free Tools" className={`aen-free-menu ${styles.menu}`}>
+  return <NavigationMenu label="Tools" className={`aen-free-menu ${styles.menu}`}>
     <div className={styles.featured}>
       <Link href="/tools" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
         <span className={`${styles.featuredIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>

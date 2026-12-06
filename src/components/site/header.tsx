@@ -10,7 +10,6 @@ import { Icon } from "@/components/ui/icon";
 import { ToolIcon } from "@/components/ui/icon-tile";
 import { searchTools } from "@/lib/tools";
 import { menuNames } from "@/lib/discovery";
-import { ToolsMenu } from "./tools-menu";
 import { FreeToolsMenu } from "./free-tools-menu";
 import { AuthPreviewModal } from "./auth-preview-modal";
 import styles from "./header-search.module.css";
@@ -67,7 +66,6 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
     <header className={condensed ? "aen-nav aen-nav-condensed" : "aen-nav"}><div className="aen-wrap aen-nav-inner">
       <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><span>AENural</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
-        <ToolsMenu pathname={pathname} onNavigate={closeMenus} />
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
         {membershipPreview && <PricingLink href="/pricing" onClick={closeMenus} aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</PricingLink>}
         <Link href="/blog" onClick={closeMenus} aria-current={pathname === "/blog" ? "page" : pathname.startsWith("/blog/") ? "true" : undefined}>Blog</Link>
