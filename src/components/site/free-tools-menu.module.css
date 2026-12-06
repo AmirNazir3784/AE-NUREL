@@ -5,8 +5,8 @@
   padding: 0; border-radius: 18px; background: var(--surface); border: 1px solid var(--border);
   box-shadow: var(--shadow-overlay); scrollbar-width: thin;
 }
-.featured { padding: 16px 26px 4px; }
-.menu .featuredRow { display: flex; align-items: flex-start; gap: 12px; min-height: 0; padding: 10px 12px; border-radius: 12px; }
+.featured { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px 26px 8px; }
+.menu .featuredRow { display: flex; align-items: flex-start; gap: 12px; min-height: 0; padding: 8px 12px; border-radius: 12px; }
 .menu .featuredRow:hover, .menu .featuredRow:focus-visible { background: var(--surface-soft); }
 .menu .featuredRow[aria-current="page"] { background: var(--accent-soft); }
 .featuredIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
@@ -17,8 +17,8 @@
 .menu .featuredText small { display: block; margin-top: 4px; color: var(--muted); font: 400 13px/1.5 var(--font-platform); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gridSection { padding: 14px 26px 8px; }
 .menu .gridHeading { margin: 0 4px 8px; color: var(--muted); font: 650 11px/1.5 var(--font-platform); letter-spacing: .12em; text-transform: uppercase; }
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 16px; }
-.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 6px 8px; border-radius: 10px; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 16px; }
+.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 5px 8px; border-radius: 10px; }
 .menu .gridItem:hover, .menu .gridItem:focus-visible { background: var(--surface-soft); }
 .menu .gridItem[aria-current="page"] { background: var(--accent-soft); }
 .gridIcon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
@@ -31,7 +31,7 @@
 .gradOrange { background: linear-gradient(135deg, #fbbf24, #ea580c); }
 .gradTeal { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
 .gradPink { background: linear-gradient(135deg, #f472b6, #db2777); }
-.menu .footer { margin: 8px 0 0; padding: 4px 14px 12px; border-top: 1px solid var(--border); background: transparent; }
+.menu .footer { margin: 8px 0 0; padding: 4px 14px 10px; border-top: 1px solid var(--border); background: transparent; }
 .menu .footer a { width: 100%; justify-content: flex-start; min-height: 40px; padding: 8px 12px; color: var(--muted); font: 500 14px/1.5 var(--font-platform); }
 .menu .footer a:hover { background: var(--accent-soft); }
 @media (max-width: 1100px) {
