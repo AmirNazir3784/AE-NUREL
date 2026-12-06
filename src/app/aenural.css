@@ -6,7 +6,7 @@
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
 .aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 30px; white-space: nowrap; letter-spacing: -.02em; }
 /* Wide 2:1 logo (1774x887): 80px wide fills the 40px-tall box exactly. */
-.aen-official-logo { display: block; position: relative; width: 80px; height: 40px; overflow: hidden; flex: none; }
+.aen-official-logo { display: block; position: relative; width: 120px; height: 60px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
 .aen-mark { width: 32px; height: 32px; flex: none; }
 .aen-brand-accent { color: #1d4ed8; }
@@ -222,7 +222,7 @@
 @media (max-width: 1100px) { .aen-nav-inner { gap: 16px; } .aen-nav-links > a, .aen-tools-menu > summary { padding-inline: 10px; } .aen-nav-right { gap: 4px; } }
 @media (max-width: 380px) {
   .aen-nav .aen-nav-inner { padding-inline: 12px; }
-  .aen-nav .aen-official-logo { width: 80px; }
+  .aen-nav .aen-official-logo { width: 96px; height: 48px; }
 }
 @media (max-width: 960px) {
   .aen-sign-in-desktop { display: none; }
