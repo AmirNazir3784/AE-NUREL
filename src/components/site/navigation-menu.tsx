@@ -1,10 +1,15 @@
 "use client";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 
 export function NavigationMenu({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   const element = useRef<HTMLDetailsElement>(null), pinned = useRef(false), closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   function cancelClose() { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } }
+  useEffect(() => {
+    function onScroll() { if (element.current?.open) { pinned.current = false; cancelClose(); element.current.open = false; } }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   function scheduleClose() {
     cancelClose();
     if (!element.current || pinned.current || element.current.contains(document.activeElement)) return;

@@ -1,7 +1,7 @@
 /* The approved AENural marketing reference. Tool workspaces retain their own UI. */
 :is(.aen-home, .aen-product-page, .aen-directory-page) :is(h1, h2, h3) { text-wrap: wrap; }
 .aen-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
-.aen-topbar { background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
+.aen-topbar { position: relative; z-index: 61; background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
 .aen-topbar b { color: var(--foreground); }
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
 .aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 36px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
@@ -29,8 +29,11 @@
 .aen-menu-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 8px 14px; margin-bottom:8px; border-bottom:1px solid var(--border); }
 .aen-menu-intro strong { font:600 16px var(--font-heading); }
 .aen-menu-intro span { font-size:12px; color:var(--muted); }
-.aen-tools-menu[open] .aen-mega { animation: aen-menu-enter .14s ease-out; }
-@keyframes aen-menu-enter { from { transform: translateX(-50%) translateY(4px); } to { transform: translateX(-50%) translateY(0); } }
+.aen-tools-menu[open] .aen-mega { animation: aen-menu-enter .18s ease-out; }
+@keyframes aen-menu-enter { from { opacity: 0; transform: translateX(-50%) translateY(4px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+/* Backdrop for the open desktop Tools menu: dims + blurs the page below the header, like caption-x. */
+.aen-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity .18s ease-out; }
+.aen-nav:has(.aen-tools-menu[open]) + .aen-menu-backdrop { opacity: 1; pointer-events: auto; }
 .aen-mega::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
 .aen-mega h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 8px 6px; display: flex; align-items: center; gap: 7px; line-height: 1.5; }
 .aen-mega h2 i, .aen-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
