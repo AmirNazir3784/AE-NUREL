@@ -4,9 +4,9 @@
 .aen-topbar { background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
 .aen-topbar b { color: var(--foreground); }
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
-.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 34px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
-/* Wide 2:1 logo (1774x887): 80px wide fills the 40px-tall box exactly. */
-.aen-official-logo { display: block; position: relative; width: 120px; height: 60px; overflow: hidden; flex: none; }
+.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 56px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
+/* Wide 2:1 logo (1774x887): 90x45 box; content ~40px tall, matching the 56px wordmark cap height. */
+.aen-official-logo { display: block; position: relative; width: 90px; height: 45px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
 .aen-mark { width: 32px; height: 32px; flex: none; }
 .aen-brand-accent { color: #1d4ed8; }
@@ -229,7 +229,7 @@
 @media (max-width: 1100px) { .aen-nav-inner { gap: 16px; } .aen-nav-links > a, .aen-tools-menu > summary { padding-inline: 10px; } .aen-nav-right { gap: 4px; } }
 @media (max-width: 380px) {
   .aen-nav .aen-nav-inner { padding-inline: 12px; }
-  .aen-nav .aen-official-logo { width: 120px; height: 60px; }
+  .aen-nav .aen-official-logo { width: 90px; height: 45px; }
 }
 @media (max-width: 960px) {
   .aen-sign-in-desktop { display: none; }
@@ -242,7 +242,7 @@
 @media (max-width: 560px) {
   .aen-band { padding: 54px 0; } .aen-tools-grid, .aen-steps { grid-template-columns: 1fr; }
   .aen-cta { padding: 38px 22px; } .aen-footer-top, .aen-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; }
+  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 36px; }
   .aen-wrap { padding-inline: 16px; } .aen-hero { padding-top: 54px; } .aen-hero h1 { font-size: clamp(32px,8vw,40px); }
   .aen-lede { font-size: 17px; } .aen-preview { padding: 8px; } .aen-screen-label { font-size: 10px; left: 10px; bottom: 10px; } .aen-screen-note { font-size: 10px; }
   .aen-category-heading { flex-direction: column; gap: 10px; } .aen-directory-section { padding-top: 48px; }
