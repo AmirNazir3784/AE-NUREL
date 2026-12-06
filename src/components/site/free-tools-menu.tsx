@@ -86,10 +86,12 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
       <Link href="/tools" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
         <span className={`${styles.featuredIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>
         <span className={styles.featuredText}><b>All 29 free tools</b><small>Every free tool, in one place.</small></span>
+        <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
       <Link href="/source-window" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
         <span className={styles.premiereIcon}><PremiereProIcon /></span>
         <span className={styles.featuredText}><b>AENural Source Window</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
+        <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
     </div>
     {groups.map(group => (

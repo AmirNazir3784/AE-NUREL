@@ -6,7 +6,9 @@
   box-shadow: var(--shadow-overlay); scrollbar-width: thin;
 }
 .featured { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 26px 6px; }
-.menu .featuredRow { display: flex; align-items: flex-start; gap: 12px; min-height: 0; padding: 6px 12px; border-radius: 12px; }
+.menu .featuredRow { display: flex; align-items: flex-start; gap: 12px; min-height: 0; padding: 6px 12px; border-radius: 12px; transition: background .18s ease-out; }
+.featuredArrow { margin-left: auto; flex: none; align-self: center; display: inline-flex; color: var(--muted); opacity: 0; transform: translateX(-4px); transition: opacity .18s ease-out, transform .18s ease-out; }
+.menu .featuredRow:hover .featuredArrow, .menu .featuredRow:focus-visible .featuredArrow { opacity: 1; transform: translateX(0); }
 .menu .featuredRow:hover, .menu .featuredRow:focus-visible { background: var(--surface-soft); }
 .menu .featuredRow[aria-current="page"] { background: var(--accent-soft); }
 .featuredIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
@@ -18,7 +20,7 @@
 .gridSection { padding: 10px 26px 6px; }
 .menu .gridHeading { margin: 0 4px 6px; color: var(--muted); font: 650 11px/1.5 var(--font-platform); letter-spacing: .12em; text-transform: uppercase; }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 16px; }
-.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 7px 10px; border-radius: 10px; }
+.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 7px 10px; border-radius: 10px; transition: background .18s ease-out; }
 .menu .gridItem:hover, .menu .gridItem:focus-visible { background: var(--surface-soft); }
 .menu .gridItem[aria-current="page"] { background: var(--accent-soft); }
 .gridIcon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
