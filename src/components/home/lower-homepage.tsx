@@ -2,7 +2,6 @@ import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
 import { autoCaptionVisible } from "@/lib/caption-release";
 import { AllToolsTabs } from "./all-tools-tabs";
-import { ToolHighlightStrip } from "./review-strip";
 import styles from "./lower-homepage.module.css";
 
 const questions = [
@@ -72,10 +71,6 @@ export function LowerHomepage() {
     </section>
 
     <AllToolsTabs />
-
-    {/* Full-width strip (outside .wrap) so the marquee cards bleed off both
-        screen edges; still after All Tools and before Workflow. */}
-    <ToolHighlightStrip />
 
     <div className={styles.wrap}>
       <section className={styles.workflow} aria-labelledby="home-workflow-heading">
