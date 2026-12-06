@@ -12,6 +12,8 @@ const CATEGORIES: readonly BlogCategory[] = ["Auto Captions", "Subtitle Tutorial
 export function BlogDirectory({ posts }: { posts: BlogPost[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<BlogCategory | "All">("All");
+  // A new search or category starts again from the first page of results;
+  // the search and category handlers reset the visible count (not an effect).
   const [visible, setVisible] = useState(PAGE_SIZE);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -27,10 +29,6 @@ export function BlogDirectory({ posts }: { posts: BlogPost[] }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // A new search or category starts again from the first page of results.
-  useEffect(() => {
-    setVisible(PAGE_SIZE);
-  }, [query, category]);
 
   const counts = useMemo(() => {
     const map = new Map<BlogCategory, number>();
@@ -56,7 +54,7 @@ export function BlogDirectory({ posts }: { posts: BlogPost[] }) {
           ref={searchRef}
           type="search"
           value={query}
-          onChange={event => setQuery(event.target.value)}
+          onChange={event => { setQuery(event.target.value); setVisible(PAGE_SIZE); }}
           placeholder="Search articles, guides & tutorials..."
           aria-label="Search articles, guides and tutorials"
           autoComplete="off"
@@ -65,10 +63,10 @@ export function BlogDirectory({ posts }: { posts: BlogPost[] }) {
       </label>
     </div>
     <div className={styles.chips} role="group" aria-label="Filter guides by category">
-      <button type="button" className={category === "All" ? `${styles.chip} ${styles.chipActive}` : styles.chip} aria-pressed={category === "All"} onClick={() => setCategory("All")}>
+      <button type="button" className={category === "All" ? `${styles.chip} ${styles.chipActive}` : styles.chip} aria-pressed={category === "All"} onClick={() => { setCategory("All"); setVisible(PAGE_SIZE); }}>
         All Guides <span>({posts.length})</span>
       </button>
-      {CATEGORIES.map(item => <button key={item} type="button" className={category === item ? `${styles.chip} ${styles.chipActive}` : styles.chip} aria-pressed={category === item} onClick={() => setCategory(item)}>
+      {CATEGORIES.map(item => <button key={item} type="button" className={category === item ? `${styles.chip} ${styles.chipActive}` : styles.chip} aria-pressed={category === item} onClick={() => { setCategory(item); setVisible(PAGE_SIZE); }}>
         {item} <span>({counts.get(item) ?? 0})</span>
       </button>)}
     </div>
@@ -81,7 +79,7 @@ export function BlogDirectory({ posts }: { posts: BlogPost[] }) {
       </div>}
     </> : <p className={styles.empty}>
       No guides match{query.trim() ? ` “${query.trim()}”` : ""}{category !== "All" ? ` in ${category}` : ""}.{" "}
-      <button type="button" className={styles.emptyClear} onClick={() => { setQuery(""); setCategory("All"); }}>Clear search and filters</button>
+      <button type="button" className={styles.emptyClear} onClick={() => { setQuery(""); setCategory("All"); setVisible(PAGE_SIZE); }}>Clear search and filters</button>
     </p>}
   </div>;
 }
