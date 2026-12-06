@@ -29,7 +29,9 @@ describe("native automatic system theme", () => {
     assert.match(header, /const results = query\.trim\(\) \? searchTools\(query\) : \[\];/);
   });
   it("keeps brand accents and workspace shadows responsive to the same native preference", () => {
-    assert.match(read("src/app/aenural.css"), /@media \(prefers-color-scheme: dark\) \{ \.aen-hero h1 > span, \.aen-brand-accent/);
+    assert.match(read("src/app/aenural.css"), /@media \(prefers-color-scheme: dark\) \{\s*\.aen-hero-pill \{ color: var\(--action\); \}\s*\.aen-hero h1 > em \{ color: var\(--action\); \}/);
+    assert.match(css, /--accent: #2563eb/);
+    assert.match(css, /--accent: #60a5fa/);
     assert.match(read("src/app/aenural-tools.css"), /@media \(prefers-color-scheme: dark\) \{ \.aen-workspace/);
   });
 });

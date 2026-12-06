@@ -16,23 +16,23 @@
   --border-strong: #d4ddda;
   --control-border: #6f8781;
 
-  /* Orange is for filled actions; teal is for supporting text/selection. */
-  --action: #e07b1f;
-  --action-hover: #c9661a;
-  --action-pressed: #c66317;
-  --action-border: #a54d10;
-  --on-action: #160c02;
-  --accent: #15766a;
-  --accent-fill: #1e8676;
-  --accent-hover: #116357;
-  --accent-pressed: #105b50;
-  --accent-soft: #eaf4f0;
-  --accent-border: #6f8781;
+  /* Blue is for filled actions and for supporting text/selection. */
+  --action: #2563eb;
+  --action-hover: #1d4ed8;
+  --action-pressed: #1e40af;
+  --action-border: #1e40af;
+  --on-action: #ffffff;
+  --accent: #2563eb;
+  --accent-fill: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-pressed: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #93c5fd;
   --on-accent: var(--accent);
   --hover-surface: var(--accent-soft);
   --orange: var(--action);
-  --orange-ink: #9b4b0d;
-  --orange-soft: #fff3e6;
+  --orange-ink: #1e40af;
+  --orange-soft: #eff6ff;
 
   /* Stable contrast palette for the dark navigation surface. */
   --nav-bg: #121918;
@@ -47,8 +47,8 @@
   --footer-text: var(--foreground);
   --footer-muted: var(--muted);
 
-  --info: #155c54;
-  --info-soft: #eaf4f0;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
   --success: #196247;
   --success-soft: #e8f5ef;
   --warning: #794600;
@@ -61,13 +61,13 @@
   --on-error: #ffffff;
   --disabled: #e6ecea;
   --disabled-text: #5c6b69;
-  --focus: #15766a;
-  --focus-on-dark: #80d2c0;
-  --focus-ring: #15766a26;
-  --selection: #cee8df;
-  --glow-primary: #1e86760a;
-  --glow-support: #1e867606;
-  --glow-warm: #e07b1f06;
+  --focus: #2563eb;
+  --focus-on-dark: #60a5fa;
+  --focus-ring: #2563eb26;
+  --selection: #dbeafe;
+  --glow-primary: #2563eb0a;
+  --glow-support: #2563eb06;
+  --glow-warm: #2563eb06;
 
   /* Quiet wells keep the existing tool glyphs readable without button colors. */
   --icon-surface: var(--accent-soft);
@@ -100,7 +100,7 @@
   --editing-soft: #edf3fc;
   --media-ink: #7543a8;
   --media-soft: #f4edfb;
-  --inner-glow: radial-gradient(760px 420px at 94% 0%, #1e867619, transparent 72%), radial-gradient(660px 400px at 2% 12%, #e07b1f14, transparent 72%);
+  --inner-glow: radial-gradient(760px 420px at 94% 0%, #2563eb19, transparent 72%), radial-gradient(660px 400px at 2% 12%, #2563eb14, transparent 72%);
   --shadow: 0 2px 8px #14201f06;
   --shadow-card: 0 8px 24px #14201f0a;
   --shadow-workspace: 0 4px 16px #14201f06;
@@ -122,7 +122,7 @@
   --media-ink: #d6baff;
   --media-soft: #332840;
   --background: #0f1716;
-  --inner-glow: radial-gradient(760px 420px at 94% 0%, #1e867628, transparent 72%), radial-gradient(660px 400px at 2% 12%, #e07b1f1c, transparent 72%);
+  --inner-glow: radial-gradient(760px 420px at 94% 0%, #2563eb28, transparent 72%), radial-gradient(660px 400px at 2% 12%, #2563eb1c, transparent 72%);
   --page-surface: #121d1a;
   --surface: #172422;
   --surface-soft: #213330;
@@ -133,16 +133,16 @@
   --border: #405650;
   --border-strong: #405650;
   --control-border: #6e8b83;
-  --action-border: #e07b1f;
-  --accent: #80d2c0;
-  --accent-hover: #a1e4d4;
-  --accent-pressed: #9bdccc;
-  --accent-soft: #183b34;
-  --accent-border: #6e8b83;
-  --orange-ink: #f4ab66;
-  --orange-soft: #382a1c;
-  --info: #80d2c0;
-  --info-soft: #183b34;
+  --action-border: #2563eb;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-pressed: #93c5fd;
+  --accent-soft: #1e3a5f;
+  --accent-border: #3b82f6;
+  --orange-ink: #93c5fd;
+  --orange-soft: #1e3a5f;
+  --info: #60a5fa;
+  --info-soft: #1e3a5f;
   --success: #9ae1b4;
   --success-soft: #17372c;
   --warning: #ffd18a;
@@ -152,12 +152,12 @@
   --error-fill: #9f2f2f;
   --disabled: #293c36;
   --disabled-text: #b1c0bb;
-  --focus: #80d2c0;
-  --focus-ring: #80d2c026;
-  --selection: #2b5549;
-  --glow-primary: #80d2c004;
-  --glow-support: #80d2c003;
-  --glow-warm: #e07b1f03;
+  --focus: #60a5fa;
+  --focus-ring: #60a5fa26;
+  --selection: #1e3a5f;
+  --glow-primary: #60a5fa04;
+  --glow-support: #60a5fa03;
+  --glow-warm: #2563eb03;
   --footer: #121d1a;
   --shadow: 0 2px 8px #00000014;
   --shadow-card: 0 8px 24px #00000020;
