@@ -30,7 +30,7 @@ describe("native automatic system theme", () => {
   });
   it("keeps brand accents and workspace shadows responsive to the same native preference", () => {
     assert.match(read("src/app/aenural.css"), /@media \(prefers-color-scheme: dark\) \{\s*\.aen-hero-pill \{ color: var\(--action\); \}\s*\.aen-hero h1 > em \{ color: var\(--action\); \}/);
-    assert.match(css, /--accent: #2563eb/);
+    assert.match(css, /--accent: #1e40af/);
     assert.match(css, /--accent: #60a5fa/);
     assert.match(read("src/app/aenural-tools.css"), /@media \(prefers-color-scheme: dark\) \{ \.aen-workspace/);
   });
