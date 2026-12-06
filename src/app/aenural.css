@@ -4,7 +4,7 @@
 .aen-topbar { background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
 .aen-topbar b { color: var(--foreground); }
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
-.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 30px; white-space: nowrap; letter-spacing: -.02em; }
+.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 40px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
 /* Wide 2:1 logo (1774x887): 80px wide fills the 40px-tall box exactly. */
 .aen-official-logo { display: block; position: relative; width: 160px; height: 80px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
