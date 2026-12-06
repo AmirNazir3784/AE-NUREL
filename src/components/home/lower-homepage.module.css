@@ -128,10 +128,11 @@
 .pillLinks { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; text-align: center; }
 .pillLinks h2 { font-size: clamp(28px,3vw,36px); }
 .pillLinks > p { margin-top: 14px; }
-.pillRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
-.pillLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--foreground); font: 600 13px/1.5 var(--font-heading); }
+.pillRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.pillLink { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--foreground); font: 600 13px/1.5 var(--font-heading); text-align: left; }
 .pillLink:hover { border-color: var(--accent); color: var(--accent); }
 .pillLink span { color: var(--accent); }
+.pillChevron { font-size: 16px; line-height: 1; flex: none; }
 
 /* 9. Supported languages. */
 .supportedLanguages { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; }
@@ -253,6 +254,7 @@
   .allTools { padding-block: 60px; }
   .allToolsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .langCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pillRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width:700px) {
   .wrap { padding-inline: 24px; }
@@ -282,6 +284,7 @@
 @media (max-width:560px) {
   .allTools .wrap { padding-inline: 16px; }
   .allToolsGrid { grid-template-columns: 1fr; }
+  .pillRow { grid-template-columns: 1fr; }
   .allToolsTab { padding: 12px; font-size: 14px; }
 }
 @media (prefers-reduced-motion:reduce) {

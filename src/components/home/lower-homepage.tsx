@@ -161,7 +161,7 @@ export function LowerHomepage() {
       <h2 id="home-start-heading">Start with these tools</h2>
       <p>Nine useful starting points for your next edit.</p>
       <div className={styles.pillRow}>
-        {pillLinks.map(([label,href])=><Link key={href} className={styles.pillLink} href={href}>{label} <span aria-hidden="true">→</span></Link>)}
+        {pillLinks.map(([label,href])=><Link key={href} className={styles.pillLink} href={href}><span className={styles.pillChevron} aria-hidden="true">›</span>{label}</Link>)}
       </div>
     </section>
 

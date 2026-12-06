@@ -6,7 +6,7 @@
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
 .aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 40px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
 /* Wide 2:1 logo (1774x887): 80px wide fills the 40px-tall box exactly. */
-.aen-official-logo { display: block; position: relative; width: 160px; height: 80px; overflow: hidden; flex: none; }
+.aen-official-logo { display: block; position: relative; width: 120px; height: 60px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
 .aen-mark { width: 32px; height: 32px; flex: none; }
 .aen-brand-accent { color: #1d4ed8; }
@@ -14,9 +14,8 @@
 .aen-topbar-hidden { display: none; }
 .aen-nav-condensed .aen-nav-links, .aen-nav-condensed .aen-nav-search { display: none; }
 .aen-nav-condensed .aen-nav-right { margin-left: auto; }
-.aen-nav-condensed .aen-nav-inner { min-height: 64px; }
-.aen-nav-condensed .aen-official-logo { width: 120px; height: 60px; }
-.aen-nav-inner { position:relative; display: flex; align-items: center; gap: 26px; min-height: 88px; }
+.aen-nav-condensed .aen-nav-inner { min-height: 56px; }
+.aen-nav-inner { position:relative; display: flex; align-items: center; gap: 26px; min-height: 64px; }
 .aen-nav .aen-nav-inner { max-width: none; }
 .aen-nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .aen-nav-links > a, .aen-tools-menu > summary { color: var(--muted); font-size: 14.5px; font-weight: 500; font-family: var(--font-platform); padding: 8px 13px; border-radius: 9px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; transition: color .18s,background .18s; cursor: pointer; white-space: nowrap; }
@@ -59,9 +58,16 @@
 .aen-btn-primary:hover { background: var(--action-hover); }
 .aen-btn-ghost { background: transparent; border-color: var(--border-strong); color: var(--foreground); }
 .aen-btn-ghost:hover { border-color: var(--muted); }
+.aen-btn-browser { background: #E8F0FE; color: #1d4ed8; }
+.aen-btn-browser:hover { background: #d9e8fd; }
+@media (prefers-color-scheme: dark) { .aen-btn-browser { background: #1e3a5f; color: #93c5fd; } .aen-btn-browser:hover { background: #274a75; } }
 .aen-btn-lg { padding: 15px 28px; font-size: 16px; }
 .aen-utility-button { width: 44px; height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 .aen-utility-button:hover { background: var(--surface-soft); color: var(--foreground); }
+.aen-search-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-family: var(--font-platform); font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.aen-search-pill:hover { color: var(--foreground); border-color: var(--border-strong); }
+.aen-search-pill svg { color: var(--muted); flex: none; }
+.aen-search-pill kbd { font-family: var(--font-platform); font-size: 11px; font-weight: 600; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; line-height: 1; }
 .aen-nav :focus-visible { outline-color: var(--focus); }
 .aen-mega :focus-visible { outline-color: var(--focus); }
 .aen-mobile-menu { display: none; }
@@ -254,7 +260,7 @@
 .aen-hero-pill { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 13px; color: var(--action); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 8px 16px; margin: 0 0 20px; }
 .aen-hero h1 > em { color: var(--action); font-style: italic; font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: 0; }
 .aen-home .aen-hero .aen-lede { margin-left: 0; margin-right: 0; line-height: 1.6; }
-.aen-hero .aen-hero-actions { justify-content: flex-start; }
+.aen-hero .aen-hero-actions { justify-content: flex-start; gap: 12px; }
 .aen-hero .aen-hero-actions .aen-btn { border-radius: 999px; }
 .aen-home .aen-hero-sub a { color: var(--action); font-weight: 600; text-decoration: none; }
 .aen-home .aen-hero-sub a:hover { text-decoration: underline; }
