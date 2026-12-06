@@ -4,9 +4,10 @@
 .aen-topbar { background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
 .aen-topbar b { color: var(--foreground); }
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
-.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 56px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
-/* Wide 2:1 logo (1774x887): 90x45 box; content ~40px tall, matching the 56px wordmark cap height. */
-.aen-official-logo { display: block; position: relative; width: 90px; height: 45px; overflow: hidden; flex: none; }
+.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 36px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
+.aen-brand > span:last-child { transform: translateY(2px); }
+/* brand.png is 1774x887 but its visible content is 1480x354 (4.18:1, wide and short). At 132px wide the content is ~110x26, matching the 36px wordmark cap height ~25px. */
+.aen-official-logo { display: block; position: relative; width: 132px; height: 66px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
 .aen-mark { width: 32px; height: 32px; flex: none; }
 .aen-brand-accent { color: #1d4ed8; }
@@ -14,8 +15,8 @@
 .aen-topbar-hidden { display: none; }
 .aen-nav-condensed .aen-nav-links, .aen-nav-condensed .aen-nav-search { display: none; }
 .aen-nav-condensed .aen-nav-right { margin-left: auto; }
-.aen-nav-condensed .aen-nav-inner { min-height: 56px; }
-.aen-nav-inner { position:relative; display: flex; align-items: center; gap: 26px; min-height: 64px; }
+.aen-nav-condensed .aen-nav-inner { min-height: 72px; }
+.aen-nav-inner { position:relative; display: flex; align-items: center; gap: 26px; min-height: 72px; }
 .aen-nav .aen-nav-inner { max-width: none; }
 .aen-nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .aen-nav-links > a, .aen-tools-menu > summary { color: var(--muted); font-size: 14.5px; font-weight: 500; font-family: var(--font-platform); padding: 8px 13px; border-radius: 9px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; transition: color .18s,background .18s; cursor: pointer; white-space: nowrap; }
@@ -229,7 +230,7 @@
 @media (max-width: 1100px) { .aen-nav-inner { gap: 16px; } .aen-nav-links > a, .aen-tools-menu > summary { padding-inline: 10px; } .aen-nav-right { gap: 4px; } }
 @media (max-width: 380px) {
   .aen-nav .aen-nav-inner { padding-inline: 12px; }
-  .aen-nav .aen-official-logo { width: 90px; height: 45px; }
+  .aen-nav .aen-official-logo { width: 110px; height: 55px; }
 }
 @media (max-width: 960px) {
   .aen-sign-in-desktop { display: none; }
@@ -242,7 +243,7 @@
 @media (max-width: 560px) {
   .aen-band { padding: 54px 0; } .aen-tools-grid, .aen-steps { grid-template-columns: 1fr; }
   .aen-cta { padding: 38px 22px; } .aen-footer-top, .aen-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 36px; }
+  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 30px; }
   .aen-wrap { padding-inline: 16px; } .aen-hero { padding-top: 54px; } .aen-hero h1 { font-size: clamp(32px,8vw,40px); }
   .aen-lede { font-size: 17px; } .aen-preview { padding: 8px; } .aen-screen-label { font-size: 10px; left: 10px; bottom: 10px; } .aen-screen-note { font-size: 10px; }
   .aen-category-heading { flex-direction: column; gap: 10px; } .aen-directory-section { padding-top: 48px; }
