@@ -5,7 +5,7 @@ import { PostCard } from "@/components/blog/article-layout";
 import type { BlogCategory, BlogPost } from "@/content/blog/registry";
 import styles from "@/components/blog/blog.module.css";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 9;
 
 const CATEGORIES: readonly BlogCategory[] = ["Auto Captions", "Subtitle Tutorials", "Audio Transcription", "Video & Audio Conversion", "Video to Text"];
 
