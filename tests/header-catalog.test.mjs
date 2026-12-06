@@ -5,7 +5,6 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import React,{act} from 'react';
 import {tools} from '../src/lib/tools.ts';
-import {autoCaptionVisible} from '../src/lib/caption-release.ts';
 const bootstrap=new JSDOM('<html><body></body></html>');globalThis.window=bootstrap.window;globalThis.document=bootstrap.window.document;
 const {createRoot}=await import('react-dom/client');
 const {Header}=await import('../src/components/site/header.tsx');
@@ -25,15 +24,15 @@ describe('combined product and AI navigation alongside free tools',()=>{
  it('groups products and available AI tools alongside all released free utilities',()=>{
   const product=q('.aen-product-menu'),free=q('.aen-free-menu');
   assert.equal(product.querySelector('summary').textContent,'Tools');assert.equal(free.querySelector('summary').textContent,'Free Tools');
-  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
+  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/auto-caption-generator','/video-compressor','/video-cropper','/compress-video-to-10mb','/tools/compress-mp4','/reduce-video-file-size','/compress-video-for-whatsapp','/tools/mov-compressor','/free-audio-to-text-converter-online','/tools/ai-eye-contact','/auto-caption-generator','/tools/lyrics-to-captions','/tools']);
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
-  assert.deepEqual([...product.querySelectorAll('h2')].map(h=>h.textContent),['Adobe Tools','AI tools']);
+  assert.deepEqual([...product.querySelectorAll('h2')].map(h=>h.textContent),['Video tools','AI tools']);
   assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),[...new Set([...tools.map(t=>t.href),'/free-audio-to-text-converter-online','/auto-caption-generator'])].sort());
   assert.equal(free.querySelectorAll('section a').length,29);
-  assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Video Tools','Image tools','Timing & Editing','Caption generation','Format Conversion']);
-  assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-captions"]').querySelectorAll('a b')].map(b=>b.textContent),['Lyrics to Captions','Audio to Text','Auto Caption Generator']);
+  assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Subtitle tools','Video tools','AI & Audio','Images & more']);
+  assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-ai-audio"]').querySelectorAll('a')].map(a=>a.textContent.trim()),['Audio to Text','AI Eye Contact','Auto Caption Generator','Lyrics to Captions']);
   assert.equal(free.querySelector('.aen-mega-footer a').getAttribute('href'),'/tools');
-  assert.match(free.textContent,/29 tools/);
+  assert.match(free.textContent,/29 free tools/);
   assert.equal(free.querySelector('input[type="search"]'),null);
   assert.equal(free.querySelectorAll('[role="tab"]').length,0);
   assert.doesNotMatch(document.body.textContent,/Speech to Captions|Podcast to Captions/);
