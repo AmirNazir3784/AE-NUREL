@@ -8,28 +8,13 @@ import { mediaTools } from "@/lib/media-tools";
 import { NavigationMenu } from "./navigation-menu";
 import styles from "./tools-menu.module.css";
 
-// The reference design lists the After Effects product family above the
-// Source Window entry. Source Window is the site's only After Effects tool
-// (the header top bar calls it "a new After Effects tool from AENural"), so
-// both rows lead to /source-window.
-const afterEffectsRow = {
-  title: "After Effects",
-  description: "Motion & compositing tools",
-  href: "/source-window",
-} as const;
-
 export function ToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   const aiTools = [...(autoCaptionVisible() ? [audioToTextTool, autoCaptionTool] : [audioToTextTool]), ...mediaTools];
   return <NavigationMenu label="Tools" className={`aen-product-menu ${styles.menu}`}>
     <div className={styles.intro}><strong>Made for your next edit.</strong><span>The AENural toolkit</span></div>
     <div className={styles.groups}>
       <section className={styles.products} aria-labelledby="tools-products-heading">
-        <h2 id="tools-products-heading">AENural products</h2>
-        <Link href={afterEffectsRow.href} className={styles.product} onClick={onNavigate} aria-current={pathname === afterEffectsRow.href ? "page" : undefined}>
-          <Icon name="grid" size={20} className={styles.productIcon} />
-          <span><b>{afterEffectsRow.title}</b><small>{afterEffectsRow.description}</small></span>
-          <Icon name="arrow" size={15} className={styles.arrow} />
-        </Link>
+        <h2 id="tools-products-heading">Adobe Tools</h2>
         {products.map(product => <Link key={product.href} href={product.href} className={styles.product} onClick={onNavigate} aria-current={pathname === product.href ? "page" : undefined}>
           <Icon name="monitor" size={20} className={styles.productIcon} />
           <span><b>{product.title}<span className={styles.freeBadge}>FREE</span></b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
