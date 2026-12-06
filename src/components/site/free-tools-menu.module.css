@@ -18,7 +18,7 @@
 .gridSection { padding: 10px 26px 6px; }
 .menu .gridHeading { margin: 0 4px 6px; color: var(--muted); font: 650 11px/1.5 var(--font-platform); letter-spacing: .12em; text-transform: uppercase; }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 16px; }
-.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 4px 8px; border-radius: 10px; }
+.menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 7px 10px; border-radius: 10px; }
 .menu .gridItem:hover, .menu .gridItem:focus-visible { background: var(--surface-soft); }
 .menu .gridItem[aria-current="page"] { background: var(--accent-soft); }
 .gridIcon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
