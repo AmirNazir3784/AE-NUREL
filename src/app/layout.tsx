@@ -19,7 +19,7 @@ export const metadata = {
   verification: { google: "brqYgF8ye20H38M5iyS57eBtuvy2Ucna4Okpnr9owpE" },
   title: { default: "AENural — Tools for People Who Edit", template: "%s | AENural" },
   applicationName: "AENural", icons: {
-    icon: [{ url: "/favicon.ico", sizes: "32x32 48x48 96x96", type: "image/x-icon" }, { url: "/branding/aenural-icon-96.png", sizes: "96x96", type: "image/png" }],
+    icon: [{ url: "/favicon.ico", sizes: "16x16 32x32 48x48 96x96", type: "image/x-icon" }, { url: "/branding/aenural-icon-96.png", sizes: "96x96", type: "image/png" }],
     apple: [{ url: "/branding/aenural-icon-180.png", sizes: "180x180", type: "image/png" }],
   },
 };
