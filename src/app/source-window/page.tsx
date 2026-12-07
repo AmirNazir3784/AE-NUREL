@@ -49,17 +49,6 @@ export default function SourceWindowPage() {
           >
             Coming Soon
           </h1>
-          <p
-            style={{
-              margin: 0,
-              fontSize: 17,
-              lineHeight: 1.6,
-              color: "var(--muted)",
-              maxWidth: 520,
-            }}
-          >
-            We&rsquo;re updating the Source Window setup file. The new version will be available soon &mdash; check back in a bit.
-          </p>
         </section>
       </div>
     </main>
