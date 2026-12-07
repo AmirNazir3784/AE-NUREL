@@ -12,7 +12,7 @@ import styles from "@/features/image-compressor/compress-20kb-page.module.css";
 const route = "/tools/compress-image-to-20kb";
 const pageTitle = "Compress Image to 20KB Online for JPG and PNG | AENural";
 const pageDescription = "Compress image to 20KB online for JPG, PNG, photos and signatures. Check size before download.";
-const baseMetadata = pageMetadata(pageTitle, pageDescription, route);
+const baseMetadata = pageMetadata(pageTitle, pageDescription, "/tools/compress-image-to-20kb");
 
 export const metadata = {
   ...baseMetadata,
