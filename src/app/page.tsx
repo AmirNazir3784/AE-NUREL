@@ -3,8 +3,8 @@ import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { LowerHomepage } from "@/components/home/lower-homepage";
 import { pageMetadata } from "@/lib/site-metadata";
-const homepageMetadata = pageMetadata("AI Captions & Silence Removal for Adobe Premiere Pro", "Download Source Window for AI captions and silence removal in Premiere Pro. Explore free online subtitle, audio transcription and video editing tools.", "/");
-const homepageTitle = "AI Captions & Silence Removal for Adobe Premiere Pro";
+const homepageMetadata = pageMetadata("Premiere Pro Auto Captions & Silence Remover | AENural", "Premiere Pro auto captions, silence remover and OBS MKV to MP4 conversion in a free Windows extension.", "/");
+const homepageTitle = "Premiere Pro Auto Captions & Silence Remover | AENural";
 export const metadata = {
   ...homepageMetadata,
   title: { absolute: homepageTitle },

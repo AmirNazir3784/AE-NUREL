@@ -90,15 +90,12 @@ const guides: { tag: string; title: string; text: string; href: string }[] = [
 
 // (h) Frequently Asked Questions — nine questions, exact wording.
 const faqs: [string, string[]][] = [
-  ["Is AENural free to use?", ["Yes. AENural's online tools are free to use without payment. You can edit subtitles without signing in. Source Window is also free but requires a free AENural account."]],
-  ["What is Source Window for Premiere Pro?", ["Source Window is a Windows extension for Adobe Premiere Pro that provides AI dialogue captioning, silence removal, and MKV-to-MP4 conversion without re-encoding."]],
-  ["Can I use Source Window on Mac?", ["Source Window is currently available for Windows and supports Adobe Premiere Pro 14.0 or later."]],
-  ["Can I use AENural as a video to text converter?", ["You can transcribe the audio from a video using AENural's Audio to Text Converter. First, export the video's soundtrack as an MP3, WAV, or M4A file. Upload that audio file to generate a transcript in TXT, SRT, or VTT format.", "For direct dialogue captioning inside Premiere Pro, use Source Window."]],
-  ["Does AENural have an online subtitle editor?", ["Yes. The online subtitle editor supports SRT and VTT files. You can edit subtitle text, adjust timing, and work with subtitle files without manually rewriting the entire transcript."]],
-  ["Can I convert SRT to VTT online?", ["Yes. Use the SRT to VTT converter to change your subtitle file into a format commonly used by web video players. You can also convert VTT files back to SRT."]],
-  ["What audio formats does the Audio to Text Converter support?", ["The audio transcription workflow supports MP3, WAV, and M4A recordings. You can choose the spoken language and export your transcript as TXT, SRT, or VTT."]],
-  ["Can I generate captions in Adobe Premiere Pro?", ["Yes. Source Window provides AI-powered dialogue captioning inside Adobe Premiere Pro on Windows. Speech recognition runs on your computer."]],
-  ["Do I need to install software to use AENural's online tools?", ["No. The online tools work through your browser. Source Window is a separate Windows extension for Adobe Premiere Pro."]],
+  ["Is Source Window free?", ["Yes. Source Window is offered as a free Windows extension. Check the product page for the current installer and setup requirements."]],
+  ["Which versions of Premiere Pro are supported?", ["The current Source Window product page lists Adobe Premiere Pro 14.0 or later and Windows 10 or Windows 11 as its compatibility requirements."]],
+  ["Does Source Window upload my recordings?", ["The product page describes its Whisper transcription, silence detection, and MKV-to-MP4 workflow as local processing. These tasks do not require uploading the recording to a cloud transcription service."]],
+  ["Can Source Window remove silence automatically?", ["Yes. It detects silent gaps in a selected sequence and can ripple-delete those gaps. Review the resulting timeline before exporting or continuing your edit."]],
+  ["Can I use AENural without installing Source Window?", ["Yes. AENural&apos;s online tools are separate from the Windows extension. You can open the online tools directory and use available browser-based utilities for transcription, video editing, subtitle timing, and format conversion."]],
+  ["Which subtitle formats can I edit or convert online?", ["The Subtitle Editor accepts SRT and VTT. Other AENural tools convert formats including SRT, VTT, ASS, SSA, SBV, TXT, and JSON. Open the individual tool page to confirm the input and output formats for that task."]],
 ];
 
 const waveHeights = [22, 40, 28, 56, 36, 68, 44, 74, 52, 64, 34, 58, 46, 70, 38, 52, 30, 42];
@@ -332,11 +329,12 @@ export function LowerHomepage() {
             </li>
           ))}
         </ol>
+        <p><Link href="/source-window">View Source Window details</Link> for the current installer and setup guidance.</p>
       </div>
     </section>
 
-    {/* (g) Practical Guides for Video Editors and Content Creators */}
-    <section className={styles.section} aria-labelledby="home-guides-heading">
+    {/* Free online tools for everyday editing */}
+    <section className={`${styles.section} ${styles.proseSection}`} id="free-online-tools" aria-labelledby="home-tools-heading">
       <div className={styles.wrap}>
         <header className={styles.centerHead}>
           <span className={styles.eyebrow}>07 / Editing Guides</span>
