@@ -27,6 +27,11 @@
 .proseSection .wrap { max-width: 800px; }
 .proseSection h2 { margin-bottom: 20px; }
 .proseSection p { margin-top: 16px; }
+.proseSection h3 { margin-top: 32px; }
+.proseSection h3 + p { margin-top: 8px; }
+.proseSection ol, .proseSection ul { margin: 16px 0 0; padding-left: 24px; display: grid; gap: 10px; }
+.proseSection ol li, .proseSection ul li { font-size: 16px; line-height: 1.65; color: var(--muted); }
+.proseSection li strong { color: var(--foreground); }
 .checkList { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .checkList li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.6; color: var(--foreground); }
 .checkList li::before { content: "✓"; color: var(--accent); font-weight: 700; flex: none; }
