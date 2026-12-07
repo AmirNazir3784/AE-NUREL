@@ -11,12 +11,33 @@ import { faqJsonLd, toolJsonLd, type FaqItem } from "@/lib/structured-data";
 // Breadcrumb removed (Dec 4, 2026, Naveed): the "All Tools / Category /
 // Title" nav is gone from every tool page. `category` and `categoryHref`
 // stay in the props type so existing callers keep working unchanged.
-export function ToolLayout({ children, title }: { children: ReactNode; title: string; category: string; categoryHref: string }) { const tool = tools.find((t) => t.title === title); return <main id="main-content" className="container tool-page aen-tool-page">{tool ? <JsonLd data={toolJsonLd(tool)} /> : null}{children}</main>; }
+export function ToolLayout({ children, title, fullWidth = false }: { children: ReactNode; title: string; category: string; categoryHref: string; fullWidth?: boolean }) { const tool = tools.find((t) => t.title === title); return <main id="main-content" className={fullWidth ? "tool-page aen-tool-page aen-tool-page-wide" : "container tool-page aen-tool-page"}>{tool ? <JsonLd data={toolJsonLd(tool)} /> : null}{children}</main>; }
 export function ToolHeader({ title, description, toolIcon }: { title: string; description: string; category?: string; categoryIcon?: ComponentProps<typeof Icon>["name"]; toolIcon?: ProductIconName }) {
   const icon = toolIcon ?? tools.find(tool => tool.title === title)?.icon;
   return <header className="tool-header aen-tool-heading">{icon ? <div className="tool-title-line"><ToolIcon name={icon} /><h1>{title}</h1></div> : <h1>{title}</h1>}<p>{description}</p></header>;
 }
-export function ToolHero({ title, description, ticks = [], chipA = "Part 1.srt", chipB = "Part 2.srt", chipC = "Merged.srt", art = "merge", badgeFrom = "SRT", badgeTo = "VTT", visual }: { title: string; description: string; ticks?: readonly string[]; chipA?: string | null; chipB?: string | null; chipC?: string | null; art?: "merge" | "transform" | "split" | "edit" | "web" | "list" | "plain" | "style" | "text" | "shift" | "sync" | "overlap" | "json" | "vtxt" | "sbvin" | "sbvout" | "video" | "audio"; badgeFrom?: string; badgeTo?: string; visual?: ReactNode }) {
+export type ToolShowcaseProps = {
+  ticks?: readonly string[];
+  chipA?: string | null;
+  chipB?: string | null;
+  chipC?: string | null;
+  art?: "merge" | "transform" | "split" | "edit" | "web" | "list" | "plain" | "style" | "text" | "shift" | "sync" | "overlap" | "json" | "vtxt" | "sbvin" | "sbvout" | "video" | "audio";
+  badgeFrom?: string;
+  badgeTo?: string;
+  visual?: ReactNode;
+};
+
+export function ToolHero({ title, description }: { title: string; description: string } & ToolShowcaseProps) {
+  const words = title.split(" ");
+  const last = words.length > 1 ? words[words.length - 1] : null;
+  const head = last ? words.slice(0, -1).join(" ") : title;
+  return <header className="aen-tool-hero aen-tool-hero-compact">
+    <h1>{head}{last ? <> <span className="aen-hero-accent">{last}</span></> : null}</h1>
+    <p>{description}</p>
+  </header>;
+}
+
+export function ToolShowcase({ ticks = [], chipA = "Part 1.srt", chipB = "Part 2.srt", chipC = "Merged.srt", art = "merge", visual }: ToolShowcaseProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const [entered, setEntered] = useState(false);
   const [playKey, setPlayKey] = useState(0);
@@ -33,11 +54,10 @@ export function ToolHero({ title, description, ticks = [], chipA = "Part 1.srt",
   }, []);
   const replay = () => { if (art === "shift") { setRev(true); } else { setPlayKey((k) => k + 1); } };
   const unreplay = () => { if (art === "shift") setRev(false); };
-  const words = title.split(" ");
-  const last = words.length > 1 ? words[words.length - 1] : null;
-  const head = last ? words.slice(0, -1).join(" ") : title;
-  return <header ref={heroRef} className={"aen-tool-hero art-" + art + (entered ? " aen-hero-entered" : "") + (rev ? " aen-shift-rev" : "")} onMouseEnter={replay} onMouseLeave={unreplay} onFocus={replay} onBlur={unreplay}>
-    {chipA && <span className="aen-hero-chip aen-hero-chip-a" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipA}</span>}{chipB && <span className="aen-hero-chip aen-hero-chip-b" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipB}</span>}{chipC && <span className="aen-hero-chip aen-hero-chip-c" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipC}</span>}{visual ?? (art === "split" ? <div key={playKey} className="aen-hero-merge" aria-hidden="true">
+  return <section ref={heroRef} className={"aen-tool-showcase art-" + art + (entered ? " aen-hero-entered" : "") + (rev ? " aen-shift-rev" : "")} aria-label="Tool highlights" onMouseEnter={replay} onMouseLeave={unreplay} onFocus={replay} onBlur={unreplay}>
+    {ticks.length ? <ul className="aen-hero-ticks">{ticks.map((tick) => <li key={tick}><span className="aen-tick"><Icon name="check" size={11} /></span>{tick}</li>)}</ul> : null}
+    <div className="aen-showcase-visual">
+      {chipA && <span className="aen-hero-chip aen-hero-chip-a" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipA}</span>}{chipB && <span className="aen-hero-chip aen-hero-chip-b" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipB}</span>}{chipC && <span className="aen-hero-chip aen-hero-chip-c" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /></svg>{chipC}</span>}{visual ?? (art === "split" ? <div key={playKey} className="aen-hero-merge" aria-hidden="true">
       <svg viewBox="0 0 320 140" role="presentation" focusable="false">
         <g className="aen-sp-s1"><rect x="30" y="58" width="100" height="26" rx="8" /><rect x="40" y="66" width="20" height="10" rx="2" /><rect x="70" y="66" width="20" height="10" rx="2" /><rect x="100" y="66" width="20" height="10" rx="2" /></g>
         <g className="aen-sp-s2"><rect x="130" y="58" width="90" height="26" rx="8" /><rect x="145" y="66" width="20" height="10" rx="2" /><rect x="175" y="66" width="20" height="10" rx="2" /></g>
@@ -284,10 +304,8 @@ export function ToolHero({ title, description, ticks = [], chipA = "Part 1.srt",
         <g className="aen-mg-doc"><rect x="110" y="20" width="100" height="100" rx="8" /><rect x="126" y="32" width="68" height="6" rx="3" /><rect x="126" y="45" width="68" height="6" rx="3" /><rect x="126" y="58" width="68" height="6" rx="3" /><rect x="126" y="71" width="68" height="6" rx="3" /><rect x="126" y="84" width="68" height="6" rx="3" /><rect x="126" y="97" width="50" height="6" rx="3" /><text x="116" y="38">1</text><text x="116" y="51">2</text><text x="116" y="64">3</text><text x="116" y="77">4</text><text x="116" y="90">5</text><text x="116" y="103">6</text></g>
       </svg>
     </div>)}
-    <h1>{head}{last ? <> <span className="aen-hero-accent">{last}</span></> : null}</h1>
-    <p>{description}</p>
-    {ticks.length ? <ul className="aen-hero-ticks">{ticks.map((tick) => <li key={tick}><span className="aen-tick"><Icon name="check" size={11} /></span>{tick}</li>)}</ul> : null}
-  </header>;
+    </div>
+  </section>;
 }
 export function ToolBenefits({ items }: { items: readonly { icon: ReactNode; title: string; text: string }[] }) {
   if (!items.length) return null;

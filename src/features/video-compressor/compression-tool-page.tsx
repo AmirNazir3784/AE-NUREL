@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
-import { ToolBenefits, ToolFaq, ToolHero, ToolLayout, RelatedTools } from "@/components/tools/tool-layout";
+import { ToolBenefits, ToolFaq, ToolHero, ToolLayout, ToolShowcase, RelatedTools } from "@/components/tools/tool-layout";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import styles from "./compression-tool-page.module.css";
@@ -23,8 +23,9 @@ export function MediaToolPage({ name, description, label, image = false, ticks, 
   const tool = tools.find(tool => tool.title === name)!;
   const related = (relevantRoutes[tool.href] ?? []).map(href => tools.find(tool => tool.href === href)!);
   return <ToolLayout title={name} category={image ? "Image Tools" : "Video Tools"} categoryHref={image ? "/tools#image-tools" : "/tools#video-tools"}>
-    <ToolHero title={name} description={description} ticks={ticks} chipA={null} chipB={null} chipC={null} art="plain" visual={visual ?? <CompressionMark label={label} image={image} />} />
+    <ToolHero title={name} description={description} />
     {children}
+    <ToolShowcase ticks={ticks} chipA={null} chipB={null} chipC={null} art="plain" visual={visual ?? <CompressionMark label={label} image={image} />} />
     <div className={styles.support}><ToolBenefits items={steps ? steps.map((step, index) => ({ ...step, icon: <Icon name={index === 0 ? "upload" : index === 1 ? "srt-editor" : "download"} /> })) : [
       { icon: <Icon name="upload" />, title: image ? "Add your image" : "Add your video", text: "Choose a file or drop it into the tool." },
       { icon: <Icon name="srt-editor" />, title: "Choose your settings", text: image ? "Set the size, format and dimensions." : "Choose the quality, size and sound." },
