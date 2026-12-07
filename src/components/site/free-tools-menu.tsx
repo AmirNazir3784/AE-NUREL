@@ -84,12 +84,9 @@ const gradients = [styles.gradBlue, styles.gradGreen, styles.gradPurple, styles.
 export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
   // Stagger index for the open cascade (Faisal's index2.html example):
   // the two featured rows are 0-1, grid items continue from 2 across sections.
-  let stagger = 2;
-  const groupOffsets = groups.map(group => {
-    const offset = stagger;
-    stagger += group.tools.length;
-    return offset;
-  });
+  const groupOffsets = groups.map((_, gi) =>
+    2 + groups.slice(0, gi).reduce((sum, group) => sum + group.tools.length, 0),
+  );
   return <NavigationMenu label="Tools" className={`aen-free-menu ${styles.menu}`}>
     <div className={styles.featured}>
       <Link href="/tools" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
