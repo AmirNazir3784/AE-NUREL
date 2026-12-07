@@ -17,7 +17,18 @@ export function NavigationMenu({ label, className, children }: { label: string; 
   }
   function open() {
     for (const other of document.querySelectorAll<HTMLDetailsElement>("details[data-desktop-menu]")) if (other !== element.current) other.open = false;
-    if (element.current) element.current.open = true;
+    if (!element.current) return;
+    const wasOpen = element.current.open;
+    element.current.open = true;
+    if (!wasOpen) {
+      // The open cascade is gated on [open], but the panel stays mounted and
+      // the browser keeps the finished animation when the menu was hidden, so
+      // the cascade only plays once per page load. Force it to replay on every
+      // fresh open: switch the animation off, flush styles, then switch it on.
+      element.current.classList.add("aen-anim-off");
+      void element.current.offsetWidth;
+      element.current.classList.remove("aen-anim-off");
+    }
   }
   return <details ref={element} data-site-menu data-desktop-menu className={`aen-tools-menu ${className}`}
     onToggle={() => { if (!element.current?.open) { pinned.current = false; cancelClose(); } }}
