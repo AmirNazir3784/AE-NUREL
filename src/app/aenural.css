@@ -29,10 +29,10 @@
 .aen-menu-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 8px 14px; margin-bottom:8px; border-bottom:1px solid var(--border); }
 .aen-menu-intro strong { font:600 16px var(--font-heading); }
 .aen-menu-intro span { font-size:12px; color:var(--muted); }
-.aen-tools-menu[open] .aen-mega { animation: aen-menu-enter .18s ease-out; }
-@keyframes aen-menu-enter { from { opacity: 0; transform: translateX(-50%) translateY(4px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.aen-tools-menu[open] .aen-mega { animation: aen-menu-enter .2s ease-out; }
+@keyframes aen-menu-enter { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 /* Backdrop for the open desktop Tools menu: dims + blurs the page below the header, like caption-x. */
-.aen-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: opacity .18s ease-out; }
+.aen-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(0, 0, 0, 0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); opacity: 0; pointer-events: none; transition: opacity .25s ease-out; }
 .aen-nav:has(.aen-tools-menu[open]) + .aen-menu-backdrop { opacity: 1; pointer-events: auto; }
 .aen-mega::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
 .aen-mega h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 8px 6px; display: flex; align-items: center; gap: 7px; line-height: 1.5; }

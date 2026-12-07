@@ -10,8 +10,23 @@
 .featuredArrow { margin-left: auto; flex: none; align-self: center; display: inline-flex; color: var(--muted); opacity: 0; transform: translateX(-4px); transition: opacity .18s ease-out, transform .18s ease-out; }
 .menu .featuredRow:hover .featuredArrow, .menu .featuredRow:focus-visible .featuredArrow { opacity: 1; transform: translateX(0); }
 .menu .featuredRow:hover, .menu .featuredRow:focus-visible { background: var(--surface-soft); }
+/* Icon pop on hover (Faisal's index2.html example): the tile scales up and tilts. */
+.menu .gridItem:hover .gridIcon,
+.menu .featuredRow:hover .featuredIcon,
+.menu .featuredRow:hover .premiereIcon { transform: scale(1.1) rotate(-3deg); }
+/* Staggered cascade when the dropdown opens (Faisal's index2.html example):
+   each item fades in, rises 10px and scales up, 15ms apart (--i is set per item). */
+@keyframes aen-item-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.menu[open] .gridItem,
+.menu[open] .featuredRow {
+  animation: aen-item-enter .28s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 15ms);
+}
 .menu .featuredRow[aria-current="page"] { background: var(--accent-soft); }
-.featuredIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
+.featuredIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .featuredIcon :global(.icon-tile) { width: 40px; height: 40px; background: transparent; border: 0; box-shadow: none; }
 .featuredIcon :global(.icon-tile) svg { width: 22px; height: 22px; }
 .featuredText { flex: 1; min-width: 0; }
@@ -23,7 +38,7 @@
 .menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 7px 10px; border-radius: 10px; transition: background .18s ease-out; }
 .menu .gridItem:hover, .menu .gridItem:focus-visible { background: var(--surface-soft); }
 .menu .gridItem[aria-current="page"] { background: var(--accent-soft); }
-.gridIcon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; }
+.gridIcon { flex: none; width: 36px; height: 36px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .gridIcon :global(.icon-tile) { width: 36px; height: 36px; background: transparent; border: 0; box-shadow: none; }
 .gridIcon :global(.icon-tile) svg { width: 20px; height: 20px; }
 .menu .gridLabel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 14px/1.35 var(--font-platform); color: var(--foreground); }
@@ -33,7 +48,7 @@
 .gradOrange { background: #FFEDD5; color: #EA580C; --icon-foreground: #EA580C; --icon-accent: #EA580C; }
 .gradTeal { background: #CCFBF1; color: #0D9488; --icon-foreground: #0D9488; --icon-accent: #0D9488; }
 .gradPink { background: #FCE7F3; color: #DB2777; --icon-foreground: #DB2777; --icon-accent: #DB2777; }
-.premiereIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; }
+.premiereIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .menu .footer { margin: 6px 0 0; padding: 4px 14px 8px; border-top: 1px solid var(--border); background: transparent; }
 .menu .footer a { width: 100%; justify-content: flex-start; min-height: 36px; padding: 8px 12px; color: var(--muted); font: 500 14px/1.5 var(--font-platform); }
 .menu .footer a:hover { background: var(--accent-soft); }
@@ -43,4 +58,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .menu:global(.aen-free-menu)[open] > :global(.aen-mega) { animation: none; }
+  .menu[open] .gridItem, .menu[open] .featuredRow { animation: none; }
+  .gridIcon, .featuredIcon, .premiereIcon { transition: none; }
 }

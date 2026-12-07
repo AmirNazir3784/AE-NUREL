@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
 import { ToolIcon } from "@/components/ui/icon-tile";
@@ -81,24 +82,32 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
 const gradients = [styles.gradBlue, styles.gradGreen, styles.gradPurple, styles.gradOrange, styles.gradTeal, styles.gradPink] as const;
 
 export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+  // Stagger index for the open cascade (Faisal's index2.html example):
+  // the two featured rows are 0-1, grid items continue from 2 across sections.
+  let stagger = 2;
+  const groupOffsets = groups.map(group => {
+    const offset = stagger;
+    stagger += group.tools.length;
+    return offset;
+  });
   return <NavigationMenu label="Tools" className={`aen-free-menu ${styles.menu}`}>
     <div className={styles.featured}>
-      <Link href="/tools" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
+      <Link href="/tools" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
         <span className={`${styles.featuredIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>
         <span className={styles.featuredText}><b>All 29 free tools</b><small>Every free tool, in one place.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
-      <Link href="/source-window" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
+      <Link href="/source-window" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
         <span className={styles.premiereIcon}><PremiereProIcon /></span>
         <span className={styles.featuredText}><b>AENural Source Window</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
     </div>
-    {groups.map(group => (
+    {groups.map((group, gi) => (
       <section key={group.id} className={styles.gridSection} aria-labelledby={`free-tools-${group.id}`}>
         <h2 id={`free-tools-${group.id}`} className={styles.gridHeading}>{group.label}</h2>
         <div className={styles.grid}>
-          {group.tools.map((tool, index) => <Link key={tool.href} href={tool.href} className={styles.gridItem} onClick={onNavigate} aria-current={pathname === tool.href ? "page" : undefined}>
+          {group.tools.map((tool, index) => <Link key={tool.href} href={tool.href} className={styles.gridItem} style={{ "--i": groupOffsets[gi] + index } as CSSProperties} onClick={onNavigate} aria-current={pathname === tool.href ? "page" : undefined}>
             <span className={`${styles.gridIcon} ${gradients[index % gradients.length]}`}><ToolIcon name={tool.icon} compact /></span>
             <span className={styles.gridLabel}>{tool.title}</span>
           </Link>)}
