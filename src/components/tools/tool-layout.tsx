@@ -27,11 +27,22 @@ export type ToolShowcaseProps = {
   visual?: ReactNode;
 };
 
-export function ToolHero({ title, description }: { title: string; description: string } & ToolShowcaseProps) {
+// Kicker pill (new tool-page order): "CATEGORY · SHORT NAME", derived from the
+// tools registry when the caller does not pass one explicitly.
+function heroKicker(title: string): string | null {
+  const tool = tools.find((t) => t.title === title);
+  if (!tool) return null;
+  const short = title.replace(/ Converter$/, "").replace(/^Free /, "");
+  return `${tool.category.toUpperCase()} · ${short.toUpperCase()}`;
+}
+
+export function ToolHero({ title, description, kicker }: { title: string; description: string; kicker?: string } & ToolShowcaseProps) {
   const words = title.split(" ");
   const last = words.length > 1 ? words[words.length - 1] : null;
   const head = last ? words.slice(0, -1).join(" ") : title;
+  const pill = kicker ?? heroKicker(title);
   return <header className="aen-tool-hero aen-tool-hero-compact">
+    {pill ? <span className="aen-tool-kicker">{pill}</span> : null}
     <h1>{head}{last ? <> <span className="aen-hero-accent">{last}</span></> : null}</h1>
     <p>{description}</p>
   </header>;
@@ -315,3 +326,4 @@ export function ToolWorkspace({ children, label }: { children: ReactNode; label:
 export function RelatedTools({ title, tools = [] }: { title: string; tools?: readonly Tool[] }) { if (!tools.length) return null; return <section className="related-section aen-related" aria-labelledby="related-title"><div className="aen-related-head"><h2 id="related-title">{title}</h2><Link href="/tools">View all tools<Icon name="arrow" size={15} /></Link></div><div className="v1-related-links">{tools.map((tool) => <Link key={tool.href} href={tool.href}><ToolIcon name={tool.icon} compact /><span className="aen-related-text"><span>{tool.title}</span><small>{tool.description}</small></span><Icon name="arrow" size={16} /></Link>)}</div></section>; }
 
 export function ToolFaq({ href, items }: { href: string; items: readonly FaqItem[] }) { if (!items.length) return null; return <section className="v1-support tool-faq" aria-labelledby="tool-faq-title"><h2 id="tool-faq-title">Frequently asked questions</h2>{items.map((item) => <details className="tool-faq-item" key={item.q}><summary>{item.q}</summary><div className="tool-faq-answer"><p>{item.a}</p></div></details>)}<JsonLd data={faqJsonLd(href, items)} /></section>; }
+

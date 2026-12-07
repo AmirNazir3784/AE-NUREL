@@ -18,7 +18,7 @@ const questions = [
 
 export default function LyricsPage() {
   return <ToolLayout title="Lyrics to Captions" category="Caption Tools" categoryHref="/tools#caption-generation">
-    <ToolHero title="Lyrics to Captions" description="Turn your song into timed lyrics. Review and download SRT or VTT." />
+    <ToolHero title="Lyrics to Captions" description="Turn your song into timed lyrics. Review and download SRT or VTT." kicker="CAPTION TOOLS · LYRICS TO CAPTIONS" />
     <AudioCaptionWorkspace kind="lyrics" />
     <ToolShowcase ticks={["MP3 / WAV", "Phrase captions", "Editable captions"]} chipA={null} chipB={null} chipC={null} art="plain" visual={<div className="aen-hero-merge" aria-hidden="true"><svg viewBox="0 0 320 140" fill="none"><path d="M68 78V38l38-8v40" stroke="var(--action)" strokeWidth="6" strokeLinecap="round"/><ellipse cx="58" cy="82" rx="13" ry="9" fill="var(--action)"/><ellipse cx="96" cy="74" rx="13" ry="9" fill="var(--action)"/><path d="M129 69h34m-8-8 8 8-8 8" stroke="var(--muted)" strokeWidth="2"/><rect x="180" y="36" width="94" height="65" rx="12" fill="var(--surface)" stroke="var(--border)" strokeWidth="2"/><path d="M195 55h45m-45 13h63m-63 13h32" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round"/><path d="M241 81h17" stroke="var(--action)" strokeWidth="5" strokeLinecap="round"/></svg></div>} />
     <ToolFaq href="/tools/lyrics-to-captions" items={questions} />

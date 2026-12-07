@@ -22,8 +22,9 @@ export function MediaToolPage({ name, description, label, image = false, ticks, 
 }) {
   const tool = tools.find(tool => tool.title === name)!;
   const related = (relevantRoutes[tool.href] ?? []).map(href => tools.find(tool => tool.href === href)!);
+  const kicker = `${image ? "IMAGE TOOLS" : "VIDEO TOOLS"} · ${name.replace(/^Free /, "").toUpperCase()}`;
   return <ToolLayout title={name} category={image ? "Image Tools" : "Video Tools"} categoryHref={image ? "/tools#image-tools" : "/tools#video-tools"}>
-    <ToolHero title={name} description={description} />
+    <ToolHero title={name} description={description} kicker={kicker} />
     {children}
     <ToolShowcase ticks={ticks} chipA={null} chipB={null} chipC={null} art="plain" visual={visual ?? <CompressionMark label={label} image={image} />} />
     <div className={styles.support}><ToolBenefits items={steps ? steps.map((step, index) => ({ ...step, icon: <Icon name={index === 0 ? "upload" : index === 1 ? "srt-editor" : "download"} /> })) : [
@@ -37,3 +38,4 @@ export function MediaToolPage({ name, description, label, image = false, ticks, 
 }
 
 export { MediaToolPage as CompressionToolPage };
+
