@@ -10,10 +10,11 @@ export const dynamic = "force-dynamic";
 
 const FILE_NAME = "AENural_Premiere_0.6.10.exe";
 
-// RESTORED (Dec 4, 2026): the Source Window page is live again.
-// Set back to true only if the page must be hidden again (and re-add
-// the notFound() call in the Source Window page).
-const SOURCE_WINDOW_HIDDEN = false;
+// HIDDEN (Dec 7, 2026): the setup file is being updated, so the download
+// is blocked until the new setup file is ready. The /source-window page
+// shows a "Coming Soon" page instead (not a 404). Set back to false only
+// when the new setup file is ready and the full page is restored.
+const SOURCE_WINDOW_HIDDEN = true;
 
 // The installer lives in a PRIVATE folder outside the web root — never in public/.
 // That way there is no direct URL for the file and no folder listing to browse.

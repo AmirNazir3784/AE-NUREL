@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Preview, account, API and redirect routes deliberately stay excluded.
   const routes = [
     "/",
-    "/source-window",
     "/premium-tools",
     "/tools",
     "/tools/subtitle-tools",
