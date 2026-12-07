@@ -258,13 +258,14 @@
 .aen-home .aen-lede { font-size: 19px; margin-top: 18px; }
 /* Homepage hero: two-column reference layout (text left, video right). */
 .aen-home .aen-hero { text-align: left; }
-.aen-home .aen-hero-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; max-width: 1280px; }
+.aen-home .aen-hero-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; max-width: 1280px; }
 .aen-home .aen-hero h1 { font-size: clamp(40px, 4.4vw, 60px); line-height: 1.08; color: var(--foreground); }
 .aen-hero-pill { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 13px; color: var(--action); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 8px 16px; margin: 0 0 20px; }
 .aen-hero h1 > em { font-style: italic; font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: 0; background: linear-gradient(90deg, #2563EB, #7C3AED); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .aen-home .aen-hero .aen-lede { margin-left: 0; margin-right: 0; line-height: 32px; }
-.aen-hero .aen-hero-actions { justify-content: flex-start; gap: 24px; }
+.aen-hero .aen-hero-actions { justify-content: flex-start; gap: 24px; flex-wrap: nowrap; }
 .aen-hero .aen-hero-actions .aen-btn { border-radius: 999px; }
+.aen-hero .aen-hero-actions .aen-btn-lg { padding-left: 20px; padding-right: 20px; }
 .aen-hero .aen-btn { font-weight: 700; }
 .aen-hero .aen-hero-browser { margin-top: 16px; }
 .aen-hero .aen-hero-browser .aen-btn { background: var(--surface); border-radius: 999px; font-size: 14px; min-height: 40px; padding: 10px 20px; }
@@ -274,7 +275,7 @@
 .aen-hero .aen-video-frame .aen-video-screen { border-radius: 12px; }
 @media (prefers-color-scheme: dark) {
   .aen-hero-pill { color: var(--action); }
-  .aen-hero h1 > em { background: linear-gradient(90deg, #60a5fa, #a78bfa); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+  .aen-hero h1 > em { color: var(--action); }
   .aen-home .aen-hero-sub a { color: var(--action); }
 }
 @media (max-width: 860px) {
