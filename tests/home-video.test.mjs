@@ -83,7 +83,7 @@ describe('two homepage previews and shared video modal',()=>{
 });
 it('retains the homepage design and video previews with the approved hero shortcuts',()=>{
   const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');const home=read('src/app/page.tsx');
-  assert.equal((home.match(/<HomeVideo /g)||[]).length,1);assert.match(home,/<LowerHomepage \/>/);assert.match(home,/Download for Windows/);assert.match(home,/Caption in your browser/);assert.doesNotMatch(home,/aen-band/);
+  assert.equal((home.match(/<HomeVideo /g)||[]).length,1);assert.match(home,/<LowerHomepage \/>/);assert.match(home,/Download Source Window for Windows/);assert.match(home,/Explore Free Online Tools/);assert.doesNotMatch(home,/aen-band/);
   assert.doesNotMatch(home,/subtitle-tools\.mp4|HomeVideo utility/);assert.match(home,/<HomeVideoProvider>/);
   for(const name of ['source-window']){
     assert.ok(home.includes('src="/videos/'+name+'.mp4"'));const poster=readFileSync(new URL('../public/videos/'+name+'-poster.jpg',import.meta.url));assert.equal(poster.readUInt16BE(0),0xffd8);
