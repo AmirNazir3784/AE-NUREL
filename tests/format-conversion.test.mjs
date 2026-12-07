@@ -41,8 +41,8 @@ describe("completed Format Conversion discovery", () => {
     try {
       process.env.SITE_URL = "https://tools.example";
       const urls = sitemap().map(entry => entry.url);
-      // 37 = 10 fixed routes + 27 released tools ("/source-window" restored Dec 4, 2026).
-      assert.equal(urls.length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
+      // 36 = 9 fixed routes + 27 released tools ("/source-window" hidden while Coming Soon, Dec 7, 2026).
+      assert.equal(urls.length, 36 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
       // Sitemap URLs follow the tool registry href (moved tools live at
       // /<slug>, indexed tools stay at /tools/<slug>).
       for (const route of expected) {
@@ -51,7 +51,7 @@ describe("completed Format Conversion discovery", () => {
         assert.ok(urls.includes("https://tools.example" + tool.href));
       }
       delete process.env.SITE_URL;
-      assert.equal(sitemap().length, 37 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
+      assert.equal(sitemap().length, 36 + (publishedPosts().length ? 1 : 0) + publishedPosts().length);
       for (const route of expected) {
         const tool = tools.find(t => t.href.endsWith("/" + route));
         assert.ok(tool, `tool ${route} in registry`);
