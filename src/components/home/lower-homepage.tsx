@@ -1,196 +1,228 @@
 import Link from "@/components/site/page-link";
-import { Icon } from "@/components/ui/icon";
-import { AllToolsTabs } from "./all-tools-tabs";
 import styles from "./lower-homepage.module.css";
 
-const questions = [
-  ["Which tools can I use now?", "Edit, sync and convert subtitles, compress or crop a video, remove a green-screen background, or transcribe recorded speech. Each tool page lists its supported files and current limits."],
-  ["Do I need an account for the subtitle tools?", "No. The current subtitle editing, timing and format-conversion tools are free to use without an account."],
-  ["Which subtitle formats are supported?", "The editor, sync fixer and overlap fixer accept SRT and VTT. Other tools handle ASS/SSA, SBV, TXT and JSON. Choose the tool for your input and output."],
-  ["Are my subtitle files uploaded?", "Your subtitle contents are not sent to AENural servers by the subtitle tools. Read the privacy policy for the details of each workflow."],
-  ["Can I use Source Window yet?", "Yes. Source Window is available for Premiere Pro and After Effects. Sign in with a free account to download the installer from its product page."],
-  ["Is AENural free?", "Yes. All 29 tools on this page are free to use in your browser. Source Window, the Premiere Pro and After Effects extension, is free to download too."],
-  ["What is Source Window?", "Source Window is AENural's free extension for Premiere Pro and After Effects. It adds automatic captions inside your editing app."],
-  ["Do I need an account?", "No. The free browser tools work without an account. You only sign in to download Source Window."],
-  ["Which languages can I transcribe?", "Audio to Text works in many languages, including English, Urdu, Spanish, French, German and Arabic. Pick your language on the tool page."],
+// (c) Free Online Video Tools for Everyday Editing — the five sub-tools.
+const videoTools: { title: string; paragraphs: string[]; button: string; href: string }[] = [
+  { title: "Online Video Compressor", paragraphs: ["Reduce video file sizes to make footage easier to share, upload, and review. Choose a target size and check the resulting video to make sure important details remain clear."], button: "Compress Video Online", href: "/video-compressor" },
+  { title: "Online Video Cropper", paragraphs: ["Crop landscape footage into vertical formats for social media, focus on a speaker, or adjust the framing for your next project.", "Preview the crop before downloading the result."], button: "Crop Video Online", href: "/video-cropper" },
+  { title: "Free Green Screen Remover", paragraphs: ["Replace a green screen background and prepare footage for a different visual setting. Refine the edges around your subject and review the result before using it in your project."], button: "Remove Green Screen", href: "/free-green-screen-remover" },
+  { title: "AI Eye Contact Tool", paragraphs: ["Improve eye contact in presenter videos and talking-head recordings with AENural's AI Eye Contact tool."], button: "Try AI Eye Contact", href: "/tools/ai-eye-contact" },
+  { title: "Image Compressor", paragraphs: ["Need a smaller thumbnail or image? Compress images to a target file size, including 20 KB, and check that text and important details remain readable."], button: "Compress Image to 20 KB", href: "/tools/compress-image-to-20kb" },
 ];
 
-const pillLinks: [string, string][] = [
-  ["SRT Editor", "/tools/srt-editor"],
-  ["Video Compressor", "/video-compressor"],
-  ["Audio to Text", "/free-audio-to-text-converter-online"],
-  ["AI Eye Contact", "/tools/ai-eye-contact"],
-  ["Auto Caption Generator", "/auto-caption-generator"],
-  ["SRT to MP4", "/srt-to-mp4"],
-  ["Compress MP4", "/tools/compress-mp4"],
-  ["Lyrics to Captions", "/tools/lyrics-to-captions"],
-  ["All tools", "/tools"],
+// (d) Source Window: Your Premiere Pro Editing Assistant — the three features.
+const assistantFeatures: { title: string; text: string }[] = [
+  { title: "Generate Captions from Recorded Dialogue", text: "Use on-device speech recognition to generate captions from recorded dialogue. Review the recognized text and prepare captions for your editing workflow." },
+  { title: "Remove Silent Gaps from Recordings", text: "Find and remove sections where nobody is speaking to tighten interviews, talking-head recordings, and other dialogue-heavy footage." },
+  { title: "Convert MKV to MP4 Without Re-Encoding", text: "Convert OBS recordings from MKV to MP4 without re-encoding the footage, making it easier to continue working in your editing project." },
 ];
 
-const wallLanguages = ["English", "Urdu", "Spanish", "French", "German", "Arabic", "Portuguese", "Italian", "Turkish", "Hindi", "Dutch", "Russian"];
+// (e) Find the Right Free Tool for Your Next Edit — the four quoted problems.
+const quoteCards: { quote: string; text: string; button: string; href: string }[] = [
+  { quote: '"The subtitles appear two seconds late."', text: "Use the SRT Timing Adjuster to move subtitle timestamps earlier or later. Check a line near the end of the video to confirm that the timing remains consistent.", button: "Fix Subtitle Timing", href: "/srt-timing-adjuster" },
+  { quote: '"We need captions for the chorus."', text: "Use Lyrics to Captions to draft timed lines for a song. Review repeated verses against the recording before exporting.", button: "Try Lyrics to Captions", href: "/tools/lyrics-to-captions" },
+  { quote: '"The thumbnail must be under 20 KB."', text: "Use the Image Compressor to reduce the image to your target file size while keeping important text and visual details clear.", button: "Compress Image to 20 KB", href: "/tools/compress-image-to-20kb" },
+  { quote: '"Our web player needs VTT subtitles."', text: "Convert your SRT subtitle file into VTT format for web video players. Need the reverse conversion? Use the VTT to SRT converter.", button: "Convert SRT to VTT", href: "/srt-to-vtt" },
+];
 
-const supportedLanguages = ["English", "Urdu", "Spanish", "French", "German", "Arabic"];
+// (f) How to Use AENural's Free Online Tools — the three steps.
+const howSteps: { title: string; text: string }[] = [
+  { title: "Choose a tool", text: "Find the video, audio, subtitle, or image tool that matches your editing task." },
+  { title: "Upload your file and make changes", text: "Add your file, adjust the available settings, and preview the result where supported." },
+  { title: "Download your result", text: "Save the processed file and check it in your preferred video editor or media player." },
+];
+
+// (g) Practical Guides — no individual URLs were given, so these are plain cards.
+const guides: { title: string; text: string }[] = [
+  { title: "SRT vs VTT: Which Subtitle Format Should You Use?", text: "Understand the differences between subtitle formats and choose the right one for your project." },
+  { title: "How to Fix Subtitles That Are Out of Sync", text: "Learn how to correct subtitle timing without rewriting the dialogue." },
+  { title: "How to Convert Audio to Text Online for Free", text: "Turn audio recordings into searchable text and timed subtitle files." },
+];
+
+// (h) Frequently Asked Questions — nine questions, exact wording.
+const faqs: [string, string[]][] = [
+  ["Is AENural free to use?", ["Yes. AENural's online tools are free to use without payment. You can edit subtitles without signing in. Source Window is also free but requires a free AENural account."]],
+  ["What is Source Window for Premiere Pro?", ["Source Window is a Windows extension for Adobe Premiere Pro that provides AI dialogue captioning, silence removal, and MKV-to-MP4 conversion without re-encoding."]],
+  ["Can I use Source Window on Mac?", ["Source Window is currently available for Windows and supports Adobe Premiere Pro 14.0 or later."]],
+  ["Can I use AENural as a video to text converter?", ["You can transcribe the audio from a video using AENural's Audio to Text Converter. First, export the video's soundtrack as an MP3, WAV, or M4A file. Upload that audio file to generate a transcript in TXT, SRT, or VTT format.", "For direct dialogue captioning inside Premiere Pro, use Source Window."]],
+  ["Does AENural have an online subtitle editor?", ["Yes. The online subtitle editor supports SRT and VTT files. You can edit subtitle text, adjust timing, and work with subtitle files without manually rewriting the entire transcript."]],
+  ["Can I convert SRT to VTT online?", ["Yes. Use the SRT to VTT converter to change your subtitle file into a format commonly used by web video players. You can also convert VTT files back to SRT."]],
+  ["What audio formats does the Audio to Text Converter support?", ["The audio transcription workflow supports MP3, WAV, and M4A recordings. You can choose the spoken language and export your transcript as TXT, SRT, or VTT."]],
+  ["Can I generate captions in Adobe Premiere Pro?", ["Yes. Source Window provides AI-powered dialogue captioning inside Adobe Premiere Pro on Windows. Speech recognition runs on your computer."]],
+  ["Do I need to install software to use AENural's online tools?", ["No. The online tools work through your browser. Source Window is a separate Windows extension for Adobe Premiere Pro."]],
+];
 
 export function LowerHomepage() {
   return <div className={styles.lower} data-home-refinement>
-    {/* 1. Press strip — label only. AENural has no verified press coverage,
-        so no logos or names are shown here. */}
-    <section className={styles.pressStrip} aria-label="About AENural">
-      <p>Free tools for editors</p>
-    </section>
-
-    {/* 2. Two browser-tool cards */}
-    <section className={styles.browserTools} aria-labelledby="home-browser-tools-heading">
-      <h2 id="home-browser-tools-heading" className={styles.visuallyHidden}>No Premiere Pro? Use the browser tools</h2>
-      <div className={styles.toolCards}>
-        <article className={styles.toolCard}>
-          <h3>Turn your speech into editable text</h3>
-          <p>Upload a recording and get a written transcript you can read, search and edit. Download it as plain text, or as timed SRT or VTT subtitles for your video.</p>
-          <Link className={styles.primary} href="/free-audio-to-text-converter-online">Try Audio to Text <span aria-hidden="true">→</span></Link>
-        </article>
-        <article className={styles.toolCard}>
-          <h3>Fix your subtitles without starting over</h3>
-          <p>Open an SRT or VTT file, fix a line, shift the timing and save it again. No install, no account — edit right in your browser.</p>
-          <Link className={styles.primary} href="/tools/srt-editor">Try SRT Editor <span aria-hidden="true">→</span></Link>
-        </article>
-      </div>
-    </section>
-
-    {/* 3. Dark feature section — AI Eye Contact */}
-    <section className={styles.darkFeature} aria-labelledby="home-eye-contact-heading">
-      <div className={styles.featureInner}>
-        <div className={styles.featureCopy}>
-          <span className={styles.darkPill}>New feature</span>
-          <h2 id="home-eye-contact-heading">Look at the camera, always</h2>
-          <p>AI keeps your gaze on the lens, naturally.</p>
-          <div className={styles.actions}>
-            <Link className={styles.primary} href="/tools/ai-eye-contact">Try AI Eye Contact <span aria-hidden="true">→</span></Link>
-            <Link className={styles.darkSecondary} href="/tools/ai-tools">See all AI tools <span aria-hidden="true">→</span></Link>
-          </div>
-          <p className={styles.smallNote}>Free tool. No account needed.</p>
-          <Link className={styles.darkTextLink} href="/auto-caption-generator">Also try Auto Caption Generator <span aria-hidden="true">→</span></Link>
+    {/* (a) Free Online Subtitle Editor and SRT Tools */}
+    <section className={`${styles.section} ${styles.proseSection}`} aria-labelledby="home-subtitle-heading">
+      <div className={styles.wrap}>
+        <h2 id="home-subtitle-heading">Free Online Subtitle Editor and SRT Tools</h2>
+        <p>Fix subtitle timing, edit dialogue, and prepare subtitle files without retyping everything.</p>
+        <p>Use the online subtitle editor to open SRT or VTT files, correct spelling, rewrite dialogue, and adjust when subtitles appear. If an entire subtitle track is out of sync, shift all its timestamps together.</p>
+        <p>Working with longer projects? Split a large SRT file into smaller sections or merge separate subtitle files into one.</p>
+        <p>With AENural&apos;s subtitle tools, you can:</p>
+        <ul className={styles.checkList}>
+          <li>Edit SRT and VTT subtitle files.</li>
+          <li>Adjust subtitle timing.</li>
+          <li>Fix subtitles that appear too early or too late.</li>
+          <li>Merge multiple SRT files.</li>
+          <li>Split long subtitle files.</li>
+          <li>Convert SRT to VTT and VTT to SRT.</li>
+        </ul>
+        <div className={styles.actions}>
+          <Link className={styles.primary} href="/tools/srt-editor">Open Online Subtitle Editor <span aria-hidden="true">→</span></Link>
+          <Link className={styles.secondary} href="/tools/subtitle-tools">Explore All Subtitle Tools <span aria-hidden="true">→</span></Link>
         </div>
-        <figure className={styles.darkVisual} aria-label="Illustration of the AI Eye Contact tool">
-          <figcaption className={styles.visualLabel}><Icon name="video" size={17} />AI EYE CONTACT</figcaption>
-          <div className={styles.darkVisualBody}>
-            <span className={styles.darkVisualIcon} aria-hidden="true">◉</span>
-            <p>Look at the camera</p>
-            <span>Your gaze, on the lens</span>
-          </div>
-          <div className={styles.visualFoot}><span>AI Eye Contact</span><strong>Free tool</strong></div>
-        </figure>
       </div>
     </section>
 
-    {/* 4. How it works */}
-    <section className={styles.howItWorks} aria-labelledby="home-how-heading">
-      <header className={styles.centerHead}>
-        <h2 id="home-how-heading">Three steps from file to finished edit</h2>
-        <p>Pick a tool, make the change, download it.</p>
-      </header>
-      <div className={styles.howRow}>
-        <div className={styles.howCopy}>
-          <span className={styles.stepNumber}>01</span>
-          <h3>Choose your tool</h3>
-          <p>Start with the task in front of you. Every tool does one job well, so pick the one that matches what you need to fix.</p>
+    {/* (b) Free Audio to Text Converter for MP3, WAV and M4A */}
+    <section className={`${styles.section} ${styles.proseSection} ${styles.tintedSection}`} aria-labelledby="home-audio-heading">
+      <div className={styles.wrap}>
+        <h2 id="home-audio-heading">Free Audio to Text Converter for MP3, WAV and M4A</h2>
+        <p>Turn interviews, voice recordings, and other audio files into editable text.</p>
+        <p>Upload an MP3, WAV, or M4A recording to the free audio to text converter and choose the spoken language. Review the generated transcript while listening to the recording, especially when checking names, numbers, and technical terms.</p>
+        <p>Download your transcript in the format that fits your workflow:</p>
+        <ul className={styles.checkList}>
+          <li>TXT for searchable notes and written content.</li>
+          <li>SRT for timed subtitles.</li>
+          <li>VTT for web video players.</li>
+        </ul>
+        <p>Whether you&apos;re preparing interview notes, creating subtitles, or extracting quotes from a recording, AENural makes audio transcription easier.</p>
+        <div className={styles.actions}>
+          <Link className={styles.primary} href="/free-audio-to-text-converter-online">Convert Audio to Text Online <span aria-hidden="true">→</span></Link>
         </div>
-        <figure className={styles.visual} aria-label="Illustrative subtitle timing example">
-          <figcaption className={styles.visualLabel}><Icon name="subtitle" size={17} />A SMALL TIMING FIX</figcaption>
-          <div className={styles.subtitleLine}><span>00:01</span><p>Let’s make the next edit</p></div>
-          <div className={styles.subtitleLine}><span>00:03</span><p>a little easier.</p></div>
-          <div className={styles.timeline} aria-hidden="true"><i /><i /><i /><b /><b /></div>
-          <div className={styles.visualFoot}><span>Example subtitles</span><strong>Words + timing</strong></div>
-        </figure>
+        <p className={styles.note}>Need to transcribe a video? Export its soundtrack as an audio file first, then upload it to the audio to text converter.</p>
       </div>
-      <div className={`${styles.howRow} ${styles.howRowReverse}`}>
-        <div className={styles.howCopy}>
-          <span className={styles.stepNumber}>02</span>
-          <h3>Make the adjustment</h3>
-          <p>Add your file and make the change. Edit text, shift timing, crop the frame or compress the file, then review the result.</p>
+    </section>
+
+    {/* (c) Free Online Video Tools for Everyday Editing */}
+    <section className={styles.section} aria-labelledby="home-video-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-video-heading">Free Online Video Tools for Everyday Editing</h2>
+          <p>Prepare videos for different platforms, reduce file sizes, and adjust footage before sharing or editing.</p>
+        </header>
+        <div className={styles.toolGrid}>
+          {videoTools.map(tool => (
+            <article key={tool.href} className={styles.toolCard}>
+              <h3>{tool.title}</h3>
+              {tool.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              <Link className={styles.cardLink} href={tool.href}>{tool.button} <span aria-hidden="true">→</span></Link>
+            </article>
+          ))}
         </div>
-        <figure className={styles.visual} aria-label="Illustrative audio-to-transcript workflow">
-          <figcaption className={styles.visualLabel}><Icon name="audio" size={17} />AUDIO → TRANSCRIPT</figcaption>
-          <div className={styles.wave} aria-hidden="true">{[18,30,22,46,60,38,70,48,24,52,68,40,58,32,18,44,28,16].map((height,index)=><i key={index} style={{height}} />)}</div>
-          <div className={styles.transcript}><span>EXAMPLE TRANSCRIPT</span><p>“Let’s make the next edit a little easier.”</p></div>
-          <div className={styles.files}><span>TXT</span><span>SRT</span><span>VTT</span></div>
-        </figure>
       </div>
-      <div className={styles.howRow}>
-        <div className={styles.howCopy}>
-          <span className={styles.stepNumber}>03</span>
-          <h3>Download your file</h3>
-          <p>Save the finished file and move on. It downloads straight to your device, ready for your edit, your post or your player.</p>
+    </section>
+
+    {/* (d) Source Window: Your Premiere Pro Editing Assistant */}
+    <section className={`${styles.section} ${styles.tintedSection}`} aria-labelledby="home-assistant-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-assistant-heading">Source Window: Your Premiere Pro Editing Assistant</h2>
+          <p>Spend less time handling repetitive editing tasks and more time working on your timeline.</p>
+          <p>Source Window brings three practical tools into your Adobe Premiere Pro workspace on Windows.</p>
+        </header>
+        <div className={styles.featureGrid}>
+          {assistantFeatures.map(feature => (
+            <article key={feature.title} className={styles.featureCard}>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </article>
+          ))}
         </div>
-        <figure className={styles.visual} aria-label="Illustration of a vertical crop within a landscape frame">
-          <figcaption className={styles.visualLabel}><Icon name="video" size={17} />MAKE ROOM FOR YOUR FRAME</figcaption>
-          <div className={styles.cropScene} aria-hidden="true"><div className={styles.sceneSun} /><div className={styles.sceneHill} /><div className={styles.cropFrame}><i /><i /><i /><i /><span>9:16</span></div></div>
-          <div className={styles.visualFoot}><span>Example framing</span><strong>Landscape → portrait</strong></div>
-        </figure>
-      </div>
-      <p className={styles.howDone}><strong>Done.</strong> That is the whole workflow — no install, no account, no waiting around. New to subtitles? Start with our guides on <Link href="/blog/convert-audio-to-text-online-free">converting audio to text</Link> and <Link href="/blog/srt-vs-vtt-subtitle-formats">choosing between SRT and VTT</Link>.</p>
-    </section>
-
-    {/* 5. "We do it for you" panel + language wall */}
-    <section className={styles.doItPanel} aria-labelledby="home-do-it-heading">
-      <span className={styles.eyebrow}>Captions, transcripts and subtitles, done for you in your browser</span>
-      <h2 id="home-do-it-heading">Let us do the caption work</h2>
-      <p>Drop in your file.</p>
-      <p>Get captions back fast.</p>
-      <div className={styles.actions}>
-        <Link className={styles.primary} href="/tools">Get started <span aria-hidden="true">→</span></Link>
-        <Link className={styles.secondary} href="/source-window">Watch how it works <span aria-hidden="true">→</span></Link>
-      </div>
-      <p className={styles.smallNote}>Free tools. No account needed.</p>
-      <div className={styles.langWall} aria-label="Languages you can transcribe in">
-        {wallLanguages.map(language => <span key={language} className={styles.langChip}>{language}</span>)}
+        <p className={styles.centerNote}>Source Window is free for Windows and supports Premiere Pro 14.0 or later. A free AENural account is required.</p>
+        <div className={`${styles.actions} ${styles.centerActions}`}>
+          <Link className={styles.primary} href="/source-window">Download Source Window for Windows <span aria-hidden="true">→</span></Link>
+        </div>
       </div>
     </section>
 
-    {/* 6. FAQ */}
-    <section className={styles.faq} id="faq" aria-labelledby="home-faq-heading">
-      <header>
-        <span className={styles.eyebrow}>Frequently asked questions</span>
-        <h2 id="home-faq-heading">What to know before you start</h2>
-        <p>More questions? Visit <Link href="/help">Help</Link> or read our <Link href="/privacy">privacy policy</Link>.</p>
-      </header>
-      <div>{questions.map(([question,answer])=><details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
-    </section>
-
-    {/* 7. Pill-link row */}
-    <section className={styles.pillLinks} aria-labelledby="home-start-heading">
-      <h2 id="home-start-heading">Start with these tools</h2>
-      <p>Nine useful starting points for your next edit.</p>
-      <div className={styles.pillRow}>
-        {pillLinks.map(([label,href])=><Link key={href} className={styles.pillLink} href={href}><span className={styles.pillChevron} aria-hidden="true">›</span>{label}</Link>)}
+    {/* (e) Find the Right Free Tool for Your Next Edit */}
+    <section className={styles.section} aria-labelledby="home-right-tool-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-right-tool-heading">Find the Right Free Tool for Your Next Edit</h2>
+        </header>
+        <div className={styles.quoteGrid}>
+          {quoteCards.map(card => (
+            <article key={card.href} className={styles.quoteCard}>
+              <p className={styles.quote}>{card.quote}</p>
+              <p>{card.text}</p>
+              <Link className={styles.cardLink} href={card.href}>{card.button} <span aria-hidden="true">→</span></Link>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
 
-    {/* 8. All tools (29 real tools, tabs + search) */}
-    <AllToolsTabs />
-
-    {/* 9. Supported languages */}
-    <section className={styles.supportedLanguages} aria-labelledby="home-languages-heading">
-      <h2 id="home-languages-heading">Languages we support</h2>
-      <p>Transcribe your audio in the language you speak. Pick a language below and open Audio to Text to get started.</p>
-      <div className={styles.langCards}>
-        {supportedLanguages.map(language => (
-          <article key={language} className={styles.langCard}>
-            <h3>{language}</h3>
-            <p>Transcribe {language} audio into text, then download it as plain text or timed subtitles.</p>
-            <Link href="/free-audio-to-text-converter-online">Transcribe in {language} <span aria-hidden="true">→</span></Link>
-          </article>
-        ))}
+    {/* (f) How to Use AENural's Free Online Tools */}
+    <section className={`${styles.section} ${styles.tintedSection}`} aria-labelledby="home-how-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-how-heading">How to Use AENural&apos;s Free Online Tools</h2>
+          <p>Getting started is simple.</p>
+        </header>
+        <ol className={styles.steps}>
+          {howSteps.map((step, index) => (
+            <li key={step.title} className={styles.stepCard}>
+              <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
 
-    {/* 10. Community — omitted. AENural has no Discord and no real community link. */}
+    {/* (g) Practical Guides for Video Editors and Content Creators */}
+    <section className={styles.section} aria-labelledby="home-guides-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-guides-heading">Practical Guides for Video Editors and Content Creators</h2>
+          <p>Learn how to solve common editing problems with straightforward tutorials and practical workflows.</p>
+        </header>
+        <div className={styles.guideGrid}>
+          {guides.map(guide => (
+            <article key={guide.title} className={styles.guideCard}>
+              <h3>{guide.title}</h3>
+              <p>{guide.text}</p>
+            </article>
+          ))}
+        </div>
+        <div className={`${styles.actions} ${styles.centerActions}`}>
+          <Link className={styles.primary} href="/blog">Explore All Editing Guides <span aria-hidden="true">→</span></Link>
+        </div>
+      </div>
+    </section>
 
-    {/* 11. Final CTA */}
+    {/* (h) Frequently Asked Questions */}
+    <section className={`${styles.section} ${styles.faq}`} id="faq" aria-labelledby="home-faq-heading">
+      <div className={styles.wrap}>
+        <header className={styles.centerHead}>
+          <h2 id="home-faq-heading">Frequently Asked Questions</h2>
+        </header>
+        <div className={styles.faqList}>
+          {faqs.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<span aria-hidden="true">+</span></summary>
+              {answer.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* (i) Find the Right Tool for Your Next Edit — final CTA */}
     <section className={styles.finalCta} aria-labelledby="home-final-heading">
-      <h2 id="home-final-heading">Ready to fix your edit?</h2>
-      <p>Open a free tool, make the change and download your file. No account, no install.</p>
-      <div className={styles.actions}><Link className={styles.primary} href="/tools">Get started <span aria-hidden="true">→</span></Link></div>
-      <p className={styles.smallNote}>Free tools. No account needed.</p>
+      <h2 id="home-final-heading">Find the Right Tool for Your Next Edit</h2>
+      <p>Spend less time fixing files and handling repetitive editing tasks.</p>
+      <p>Download Source Window for Premiere Pro or explore AENural&apos;s free online subtitle, audio transcription, and video editing tools.</p>
+      <div className={styles.actions}>
+        <Link className={styles.primary} href="/source-window">Download Source Window <span aria-hidden="true">→</span></Link>
+        <Link className={styles.secondary} href="/tools">Explore All Free Tools <span aria-hidden="true">→</span></Link>
+      </div>
     </section>
   </div>;
 }

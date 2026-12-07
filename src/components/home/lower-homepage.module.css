@@ -1,299 +1,106 @@
 .lower { background: var(--page-surface); color: var(--foreground); }
-.wrap { max-width: 1000px; margin-inline: auto; padding-inline: 32px; }
+.wrap { max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
 .lower :is(h2,h3,p,figure) { margin: 0; }
 .lower a { text-decoration: none; }
 .lower :is(a,summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 5px; }
-.lower h2 { font: 700 clamp(36px,4vw,49px)/1.1 var(--font-heading); letter-spacing: -.055em; }
-.lower em { font-family: Georgia,"Times New Roman",serif; font-weight: 500; font-style: normal; letter-spacing: -.055em; color: var(--accent); }
+.lower h2 { font: 700 clamp(30px,3.4vw,42px)/1.12 var(--font-heading); letter-spacing: -.04em; color: var(--foreground); }
+.lower h3 { font: 700 20px/1.3 var(--font-heading); letter-spacing: -.02em; color: var(--foreground); }
 .lower p { font-size: 16px; line-height: 1.65; color: var(--muted); }
-.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.eyebrow { display: inline-flex; align-items: center; gap: 6px; font: 600 10px/1.5 var(--font-heading); color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb,var(--accent) 22%,transparent); border-radius: 99px; padding: 3px 9px; margin-bottom: 18px; }
-.eyebrow i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-.smallNote { font-size: 11px; line-height: 1.7; margin-top: 16px; }
-.featureInner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 96px; align-items: center; max-width: 1000px; margin: 0 auto; padding: 80px 32px; }
-.featureCopy { max-width: 420px; }
-.featureCopy > p { margin-top: 20px; max-width: 36ch; font-size: 17px; line-height: 1.6; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.primary,.secondary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 11px 18px; border-radius: 99px; font: 600 12px/1.5 var(--font-heading); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.primary,.secondary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 11px 18px; border-radius: 99px; font: 600 12px/1.5 var(--font-heading); transition: background .2s ease, border-color .2s ease, transform .2s ease; }
 .primary { background: var(--action); color: var(--on-action); border: 1px solid var(--action-border); }
-.primary:hover { background: var(--action-hover); }
+.primary:hover { background: var(--action-hover); transform: translateY(-1px); }
 .secondary { color: var(--foreground); border: 1px solid var(--border-strong); background: var(--surface); }
-.secondary:hover { border-color: var(--accent); background: var(--accent-soft); }
-.visual { width: 300px; max-width: 100%; justify-self: center; border: 1px solid var(--accent-border); border-radius: 12px; padding: 20px; background: var(--surface); box-shadow: 0 18px 55px rgba(0,0,0,.04); }
-.visualLabel { display: flex; align-items: center; gap: 8px; color: var(--accent); font: 600 9px/1.5 var(--font-heading); letter-spacing: .05em; margin-bottom: 23px; }
-.visualFoot { display: flex; justify-content: space-between; gap: 12px; font-size: 9px; color: var(--muted); margin-top: 20px; }
-.visualFoot strong { font-weight: 500; color: var(--accent); }
-.subtitleLine { display: flex; align-items: center; gap: 12px; border-top: 1px solid var(--border); padding: 15px 0; }
-.subtitleLine > span { color: var(--accent); font: 9px var(--font-code); }
-.subtitleLine p { font-size: 12px; line-height: 1.5; color: var(--foreground); }
-.timeline { height: 51px; border: 1px solid var(--border-strong); background: var(--surface-soft); border-radius: 6px; position: relative; margin-top: 12px; overflow: hidden; }
-.timeline i { position: absolute; inset-block: 0; width: 1px; background: var(--border-strong); left: 25%; }
-.timeline i:nth-child(2) { left: 50%; }
-.timeline i:nth-child(3) { left: 75%; }
-.timeline b { position: absolute; height: 12px; top: 9px; left: 13%; width: 42%; border-radius: 3px; background: var(--accent-fill); }
-.timeline b:last-child { top: 29px; left: 57%; width: 30%; background: var(--action); }
-.wave { height: 80px; display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0 0 21px; }
-.wave i { display: block; flex: 1 1 5px; max-width: 6px; max-height: 56px; border-radius: 5px; background: var(--accent); }
-.wave i:nth-child(3n) { background: var(--accent-fill); }
-.transcript { border-top: 1px solid var(--border); padding-top: 17px; }
-.transcript > span { color: var(--muted); font-size: 8px; letter-spacing: .07em; }
-.transcript p { color: var(--foreground); font: 500 16px/1.5 var(--font-heading); letter-spacing: -.025em; margin-top: 10px; }
-.files { display: flex; gap: 7px; margin-top: 20px; }
-.files span { font: 10px/1.5 var(--font-code); border: 1px solid var(--border-strong); border-radius: 5px; color: var(--accent-pressed); padding: 5px 13px; }
-.cropScene { height: 176px; position: relative; overflow: hidden; background: #0b1220; border-radius: 6px; }
-.sceneSun { width: 65px; height: 65px; border-radius: 50%; background: var(--accent); position: absolute; top: 21px; left: 91px; }
-.sceneHill { width: 300px; height: 180px; position: absolute; border-radius: 50% 50% 0 0; left: -60px; top: 100px; transform: rotate(-18deg); background: var(--action-pressed); }
-.sceneHill::after { content: ''; width: 220px; height: 130px; position: absolute; right: -93px; top: 0; border-radius: 50%; background: var(--accent); }
-.cropFrame { position: absolute; width: 92px; inset-block: 7px; left: calc(50% - 46px); border: 1px solid #f1f7f4; box-shadow: 0 0 0 150px rgba(0,0,0,.35); background: linear-gradient(90deg,transparent 32%,#ffffff40 33%,transparent 34%,transparent 65%,#ffffff40 66%,transparent 67%),linear-gradient(transparent 32%,#ffffff40 33%,transparent 34%,transparent 65%,#ffffff40 66%,transparent 67%); }
-.cropFrame i { width: 6px; height: 6px; border: 1px solid #fff; background: var(--accent-fill); position: absolute; top: -3px; left: -3px; }
-.cropFrame i:nth-child(2) { left: auto; right: -3px; }
-.cropFrame i:nth-child(3) { top: auto; bottom: -3px; }
-.cropFrame i:nth-child(4) { top: auto; bottom: -3px; left: auto; right: -3px; }
-.cropFrame span { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); padding: 3px 7px; border-radius: 4px; background: #0b1220; color: #fff; font: 9px/1.5 var(--font-code); }
+.secondary:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
 
-/* 1. Press strip — label only, no fake logos. */
-.pressStrip { padding: 36px 24px 8px; text-align: center; }
-.pressStrip p { font: 600 11px/1.5 var(--font-heading); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* Generic section rhythm — clean minimal, blue/white. */
+.section { padding: 72px 0; }
+.tintedSection { background: var(--surface-soft); }
+.centerHead { text-align: center; max-width: 720px; margin: 0 auto 40px; }
+.centerHead h2 { margin-bottom: 16px; }
+.centerHead p { margin-top: 12px; }
+.centerHead p + p { margin-top: 8px; }
+.centerNote { text-align: center; max-width: 640px; margin: 32px auto 0; }
+.centerActions { justify-content: center; }
 
-/* 2. Two browser-tool cards on a pale blue section. */
-.browserTools { background: var(--accent-soft); padding: 56px 24px 64px; }
-.toolCards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 1000px; margin: 0 auto; }
-.toolCard { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px 32px; box-shadow: 0 10px 30px rgba(15,23,42,.05); }
-.toolCard h3 { font: 700 24px/1.25 var(--font-heading); letter-spacing: -.03em; color: var(--foreground); }
-.toolCard > p { margin-top: 14px; font-size: 16px; line-height: 1.65; }
-.toolCard .primary { margin-top: 24px; }
+/* (a)(b) Prose sections — narrow readable column, left aligned. */
+.proseSection .wrap { max-width: 800px; }
+.proseSection h2 { margin-bottom: 20px; }
+.proseSection p { margin-top: 16px; }
+.checkList { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.checkList li { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 1.6; color: var(--foreground); }
+.checkList li::before { content: "✓"; color: var(--accent); font-weight: 700; flex: none; }
+.note { margin-top: 24px; padding: 14px 16px; background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 12px; font-size: 14px; line-height: 1.6; color: var(--foreground); }
 
-/* 3. Dark feature section — AI Eye Contact, blue glow (not purple). */
-.darkFeature { background: #0b1220; color: var(--nav-text); }
-.darkFeature .featureInner { padding-block: 76px; }
-.darkFeature h2 { color: #ffffff; }
-.darkFeature .featureCopy > p { color: #c3d4e8; }
-.darkFeature .smallNote { color: #94a3b8; }
-.darkPill { display: inline-flex; align-items: center; gap: 6px; font: 600 10px/1.5 var(--font-heading); color: #93c5fd; background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 99px; padding: 3px 9px; margin-bottom: 18px; }
-.darkSecondary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 11px 18px; border-radius: 99px; font: 600 12px/1.5 var(--font-heading); color: #ffffff; border: 1px solid #64748b; background: transparent; }
-.darkSecondary:hover { border-color: #93c5fd; background: #1e3a5f; }
-.darkTextLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #93c5fd; font-size: 12px; font-weight: 600; }
-.darkTextLink:hover { text-decoration: underline; text-underline-offset: 5px; }
-.darkFeature a:focus-visible { outline-color: var(--focus-on-dark); }
-.darkVisual { width: 300px; max-width: 100%; justify-self: center; border: 1px solid #3b82f6; border-radius: 16px; padding: 20px; background: #101c30; box-shadow: 0 0 0 1px rgba(96,165,250,.12), 0 0 48px -8px rgba(59,130,246,.45); }
-.darkVisual .visualLabel { color: #93c5fd; }
-.darkVisualBody { text-align: center; padding: 28px 0 20px; }
-.darkVisualIcon { display: block; font-size: 44px; line-height: 1; color: #93c5fd; }
-.darkVisualBody p { color: #ffffff; font: 600 17px/1.5 var(--font-heading); letter-spacing: -.02em; margin-top: 16px; }
-.darkVisualBody > span { display: block; color: #94a3b8; font-size: 12px; margin-top: 6px; }
-.darkVisual .visualFoot { color: #94a3b8; }
-.darkVisual .visualFoot strong { color: #93c5fd; }
+/* Cards — shared clean minimal card with a soft hover lift. */
+.toolGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.featureGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.quoteGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.guideGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.toolCard,.featureCard,.quoteCard,.guideCard { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.toolCard:hover,.featureCard:hover,.quoteCard:hover,.guideCard:hover { transform: translateY(-3px); border-color: var(--accent-border); box-shadow: 0 14px 28px -18px rgba(15,23,42,.18); }
+.toolCard h3,.featureCard h3,.quoteCard h3,.guideCard h3 { margin-bottom: 10px; }
+.toolCard p,.featureCard p,.quoteCard p,.guideCard p { font-size: 15px; line-height: 1.6; }
+.toolCard p + p,.featureCard p + p,.quoteCard p + p,.guideCard p + p { margin-top: 8px; }
+.cardLink { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 16px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.cardLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.cardLink span { transition: transform .2s ease; }
+.toolCard:hover .cardLink span,.quoteCard:hover .cardLink span { transform: translateX(3px); }
+.quote { font: 700 19px/1.4 var(--font-heading); letter-spacing: -.02em; color: var(--foreground); margin-bottom: 12px; }
 
-/* 4. How it works — alternating rows, light-blue step numbers. */
-.howItWorks { max-width: 1000px; margin: 0 auto; padding: 84px 32px; }
-.centerHead { text-align: center; margin-bottom: 56px; }
-.centerHead h2 { font-size: clamp(32px,3.6vw,44px); }
-.centerHead p { margin-top: 16px; font-size: 17px; }
-.howRow { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 96px; align-items: center; padding: 40px 0; }
-.howRowReverse .howCopy { order: 2; }
-.howRowReverse .visual { order: 1; }
-.howCopy { max-width: 420px; }
-.stepNumber { display: block; color: var(--accent); font: 700 44px/1 var(--font-heading); letter-spacing: -.03em; margin-bottom: 16px; }
-.howCopy h3 { font: 700 24px/1.3 var(--font-heading); letter-spacing: -.03em; color: var(--foreground); }
-.howCopy p { margin-top: 12px; font-size: 16px; line-height: 1.65; }
-.howDone { max-width: 640px; margin: 48px auto 0; text-align: center; font-size: 16px; line-height: 1.7; }
-.howDone strong { color: var(--foreground); font-weight: 700; }
-.howDone a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+/* (f) How to use — three numbered steps. */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.stepCard { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.stepCard:hover { transform: translateY(-3px); border-color: var(--accent-border); box-shadow: 0 14px 28px -18px rgba(15,23,42,.18); }
+.stepNumber { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent); font: 700 16px/1 var(--font-heading); margin-bottom: 16px; }
+.stepCard h3 { margin-bottom: 8px; }
+.stepCard p { font-size: 15px; line-height: 1.6; }
 
-/* 5. "We do it for you" panel + static language wall. */
-.doItPanel { max-width: 1080px; margin: 0 auto 84px; padding: 64px 32px 56px; text-align: center; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 24px; }
-.doItPanel h2 { font-size: clamp(32px,3.6vw,44px); margin-top: 4px; }
-.doItPanel > p { margin-top: 12px; font-size: 17px; }
-.doItPanel > p + p { margin-top: 4px; }
-.doItPanel .actions { justify-content: center; }
-.doItPanel .smallNote { margin-top: 20px; }
-.langWall { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 36px; padding-top: 36px; border-top: 1px solid var(--border-strong); }
-.langChip { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 16px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border-strong); font: 600 13px/1.5 var(--font-heading); color: var(--foreground); }
-
-/* 6. FAQ — centred header, answers hidden until clicked. */
-.faq { max-width: 760px; margin-inline: auto; padding: 15px 32px 75px; }
-.faq header { margin-bottom: 32px; text-align: center; }
-.faq h2 { font-size: clamp(28px,3vw,35px); }
-.faq header > p { font-size: 12px; margin-top: 16px; }
-.faq header a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+/* (h) FAQ — single column accordion, answers hidden until clicked. */
+.faq .wrap { max-width: 800px; }
+.faqList { max-width: 760px; margin: 0 auto; }
 .faq details { border-bottom: 1px solid var(--border-strong); }
 .faq details:first-child { border-top: 1px solid var(--border-strong); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; list-style: none; cursor: pointer; padding: 21px 0; font: 600 14px/1.6 var(--font-heading); text-align: left; }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; list-style: none; cursor: pointer; padding: 21px 0; font: 600 15px/1.6 var(--font-heading); text-align: left; color: var(--foreground); }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary > span { font-size: 22px; line-height: 1; color: var(--accent); transition: transform .2s; }
+.faq summary > span { font-size: 22px; line-height: 1; color: var(--accent); transition: transform .2s ease; flex: none; }
 .faq details[open] summary > span { transform: rotate(45deg); }
-.faq details p { font-size: 13px; line-height: 1.8; padding: 0 28px 24px 0; }
+.faq details p { font-size: 15px; line-height: 1.7; padding: 0 28px 20px 0; }
+.faq details p + p { margin-top: 12px; padding-top: 0; }
 
-/* 7. Pill-link row. */
-.pillLinks { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; text-align: center; }
-.pillLinks h2 { font-size: clamp(28px,3vw,36px); }
-.pillLinks > p { margin-top: 14px; }
-.pillRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
-.pillLink { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--foreground); font: 600 13px/1.5 var(--font-heading); text-align: left; }
-.pillLink:hover { border-color: var(--accent); color: var(--accent); }
-.pillLink span { color: var(--accent); }
-.pillChevron { font-size: 16px; line-height: 1; flex: none; }
-
-/* 9. Supported languages. */
-.supportedLanguages { max-width: 1280px; margin: 0 auto; padding: 0 32px 84px; }
-.supportedLanguages h2 { font-size: clamp(28px,3vw,36px); text-align: center; }
-.supportedLanguages > p { margin: 14px auto 0; max-width: 560px; text-align: center; }
-.langCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-.langCard { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 24px; }
-.langCard:hover { border-color: var(--accent); }
-.langCard h3 { font: 700 18px/1.3 var(--font-heading); letter-spacing: -.02em; color: var(--foreground); }
-.langCard p { margin-top: 8px; font-size: 14px; line-height: 1.6; }
-.langCard a { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--accent); font-size: 13px; font-weight: 600; }
-.langCard a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-/* 11. Final CTA — dark navy, centred. */
-.finalCta { padding: 64px 24px 68px; text-align: center; background: #0b1220; color: #f1f7f4; }
-.finalCta h2 { font-size: clamp(38px,4vw,49px); color: #ffffff; }
-.finalCta p { font-size: 14px; margin-top: 18px; color: #c3d4e8; }
+/* (i) Final CTA — dark navy, centred. */
+.finalCta { padding: 72px 24px; text-align: center; background: #0b1220; color: #f1f7f4; }
+.finalCta h2 { font-size: clamp(32px,3.6vw,44px); color: #ffffff; }
+.finalCta p { font-size: 16px; margin-top: 16px; color: #c3d4e8; max-width: 640px; margin-inline: auto; }
+.finalCta p + p { margin-top: 8px; }
 .finalCta .actions { justify-content: center; }
-.finalCta .smallNote { color: #94a3b8; }
+.finalCta .secondary { color: #ffffff; border-color: #64748b; background: transparent; }
+.finalCta .secondary:hover { border-color: #93c5fd; background: #1e3a5f; }
 .finalCta a:focus-visible { outline-color: var(--focus-on-dark); }
 
-/* Tool highlight strip (review-strip.tsx) — marquee kept, colours blue/white. */
-.highlightsSection { padding: 65px 0; background: var(--surface-soft); border-block: 1px solid var(--border); }
-.highlightsHead { text-align: center; margin-bottom: 34px; padding-inline: 24px; }
-.highlightsHead .eyebrow { font-size: 12px; padding: 6px 12px; letter-spacing: .08em; text-transform: uppercase; }
-/* NOTE: selectors are .highlightsSection .highlightsTitle / .highlightsLead (not plain
-   class names) on purpose: .lower :is(h2,h3,p,figure) { margin: 0; } has
-   higher specificity (0,1,1) than a single class (0,1,0), so it would kill
-   the centred margins here. (0,2,0) wins, like .allTools .allToolsLead. */
-.highlightsSection .highlightsTitle { font-size: clamp(32px,3.6vw,44px); text-align: center; }
-.highlightsSection .highlightsLead { margin-top: 20px; max-width: 480px; margin-inline: auto; text-align: center; }
-/* Full-width strip: the section sits outside .wrap, so the cards bleed off
-   both screen edges. The pale band is the section background. */
-.highlightsScroller { position: relative; overflow: hidden; padding: 6px 0; }
-.highlightsScroller::before,.highlightsScroller::after { content: ""; position: absolute; top: 0; bottom: 0; width: 64px; z-index: 1; pointer-events: none; }
-.highlightsScroller::before { left: 0; background: linear-gradient(to right,var(--surface-soft),transparent); }
-.highlightsScroller::after { right: 0; background: linear-gradient(to left,var(--surface-soft),transparent); }
-/* Marquee speed: one card is 22rem (352px) + 16px margin = 368px; 29 cards =
-   10,672px per copy. 10,672px ÷ 126s ≈ 85px/s, about one card every 4.3s. */
-.highlightsTrack { display: flex; width: max-content; padding: 6px 0; animation: highlights-marquee 126s linear infinite; }
-.highlightsScroller:hover .highlightsTrack,.highlightsScroller:focus-within .highlightsTrack { animation-play-state: paused; }
-.highlightCard { display: flex; align-items: flex-start; gap: 12px; flex: 0 0 auto; width: min(84vw,22rem); margin-right: 16px; padding: 18px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); color: var(--foreground); }
-.highlightCard:hover { border-color: var(--accent); }
-.highlightCard :global(.icon-tile) { flex: none; width: 34px; height: 34px; border-radius: 9px; border: 0; box-shadow: none; background: var(--accent-soft); color: var(--accent-pressed); --icon-foreground: var(--accent-pressed); --icon-accent: var(--accent-pressed); }
-.highlightCard :global(.icon-tile svg) { width: 19px; height: 19px; }
-.highlightBody { display: block; min-width: 0; flex: 1; }
-.highlightName { display: block; font: 700 14.5px/1.3 var(--font-heading); letter-spacing: -.01em; }
-.highlightDesc { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-.highlightArrow { flex: none; padding-top: 2px; color: var(--accent); font-size: 14px; transition: transform .18s; }
-.highlightCard:hover .highlightArrow { transform: translateX(2px); }
-@keyframes highlights-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Subtle scroll reveal — fade + slight rise, fast and professional.
+   Content is visible by default; the animation only runs where the browser
+   supports scroll-driven animations, so nothing is ever hidden. */
+@keyframes lower-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@supports (animation-timeline: view()) {
+  .proseSection .wrap, .toolCard, .featureCard, .quoteCard, .guideCard, .stepCard, .faqList, .finalCta { animation: lower-rise .5s ease-out both; animation-timeline: view(); animation-range: entry 0% cover 18%; }
+}
 
-/* All tools tabs (all-tools-tabs.tsx) — blue/white restyle. */
-.allTools { border-top: 1px solid var(--border-strong); padding: 84px 0; }
-.allTools .wrap { max-width: 1280px; padding-inline: 24px; }
-.allTools h2 { margin-top: 0; font-weight: 900; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.02; letter-spacing: -.035em; text-align: center; }
-.allTools .eyebrow { font-size: 12.5px; padding: 6px 12px; display: flex; width: fit-content; margin-inline: auto; }
-/* NOTE: selector is .allTools .allToolsLead (not plain .allToolsLead) on purpose:
-   .lower :is(h2,h3,p,figure) { margin: 0; } has higher specificity (0,1,1) than
-   a single class (0,1,0), so it killed margin-inline: auto AND margin-top here
-   and left the lead pinned to the left. (0,2,0) wins, so the lead is centred. */
-.allTools .allToolsLead { margin-top: 20px; max-width: 480px; margin-inline: auto; text-align: center; }
-.allToolsSearch { display: block; width: 100%; max-width: 520px; min-height: 52px; margin-top: 30px; margin-inline: auto; padding: 15px 18px; font: 500 15.5px/1.5 var(--font-heading); color: var(--foreground); background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; }
-.allToolsSearch::placeholder { color: var(--muted); }
-.allToolsSearch:focus { outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--accent); background: var(--surface); }
-.allToolsCount { margin-top: 14px; font-size: 13px; text-align: center; }
-.allToolsTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; border-bottom: 2px solid var(--border-strong); }
-.allToolsTab { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 13px 18px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: transparent; color: var(--muted); font: 700 15px/1.5 var(--font-heading); cursor: pointer; }
-.allToolsTab:hover { color: var(--foreground); }
-.allToolsTab:focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 5px; }
-.allToolsTabActive { color: var(--accent-pressed); border-bottom-color: var(--accent); }
-.allToolsTabCount { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; padding: 2px 7px; border-radius: 99px; font: 700 12px/1.5 var(--font-heading); background: var(--surface-soft); border: 1px solid var(--border-strong); color: var(--muted); }
-.allToolsTabActive .allToolsTabCount { background: var(--accent); border-color: var(--accent); color: var(--background); }
-.allToolsPanel { margin-top: 22px; }
-.allToolsGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.allToolsCard { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 15px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; color: var(--foreground); }
-.allToolsCard:hover { border-color: var(--accent); }
-.allToolsCard :global(.icon-tile) { width: 34px; height: 34px; border-radius: 9px; border: 0; box-shadow: none; background: var(--accent-soft); color: var(--accent-pressed); --icon-foreground: var(--accent-pressed); --icon-accent: var(--accent-pressed); }
-.allToolsCard :global(.icon-tile svg) { width: 19px; height: 19px; }
-.allToolsCardBody { display: block; min-width: 0; flex: 1; }
-.allToolsCardName { display: block; font: 700 14.5px/1.3 var(--font-heading); letter-spacing: -.01em; }
-.allToolsCardDesc { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
-.allToolsCardArrow { flex: none; padding-top: 2px; color: var(--accent); font-size: 14px; transition: transform .18s; }
-.allToolsCard:hover .allToolsCardArrow { transform: translateX(2px); }
-.allToolsEmpty { padding: 22px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: 13px; line-height: 1.7; }
-/* Dark mode only: on the dark surface the cards read flat and dull, so they get
-   a blue-tinted glow, a lifted surface and a smooth hover lift. Light mode is
-   untouched — everything in this block lives inside prefers-color-scheme: dark. */
-@media (prefers-color-scheme: dark) {
-  .allToolsCard {
-    background: linear-gradient(180deg, #1a2740, #141d33);
-    border-color: #2b3f66;
-    box-shadow: 0 0 0 1px rgba(96, 165, 250, .07), 0 10px 28px -14px rgba(0, 0, 0, .6), 0 0 26px -10px rgba(96, 165, 250, .22);
-    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
-  }
-  .allToolsCard:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(96, 165, 250, .28), 0 18px 36px -14px rgba(0, 0, 0, .65), 0 0 34px -6px rgba(96, 165, 250, .38);
-  }
-  .allToolsCard :global(.icon-tile) {
-    box-shadow: 0 0 0 1px rgba(96, 165, 250, .2), 0 0 16px rgba(96, 165, 250, .3);
-  }
-  .allToolsCard:hover :global(.icon-tile) {
-    box-shadow: 0 0 0 1px rgba(96, 165, 250, .38), 0 0 22px rgba(96, 165, 250, .5);
-  }
-  .allToolsCardArrow { transition: transform .25s ease, color .25s ease; }
-  .allToolsCard:hover .allToolsCardArrow { transform: translateX(3px); color: var(--accent-pressed); }
-  .allToolsTabActive {
-    text-shadow: 0 0 18px rgba(96, 165, 250, .4);
-    box-shadow: 0 4px 16px -4px rgba(96, 165, 250, .55);
-  }
+@media (max-width: 900px) {
+  .toolGrid, .featureGrid, .guideGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quoteGrid, .steps { grid-template-columns: 1fr; }
+  .section { padding: 56px 0; }
 }
-@media (max-width:1000px) {
-  .featureInner { gap: 48px; padding: 65px 32px; }
-  .howRow { gap: 48px; }
+@media (max-width: 560px) {
+  .wrap { padding-inline: 16px; }
+  .toolGrid, .featureGrid, .guideGrid { grid-template-columns: 1fr; }
+  .section { padding: 44px 0; }
+  .lower h2 { font-size: 30px; }
+  .finalCta { padding: 48px 20px; }
+  .faq summary { font-size: 14px; }
 }
-@media (max-width:900px) {
-  .allTools { padding-block: 60px; }
-  .allToolsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .langCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pillRow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width:700px) {
-  .wrap { padding-inline: 24px; }
-  .lower h2 { font-size: 38px; }
-  .featureInner { grid-template-columns: 1fr; gap: 36px; padding: 50px 24px; }
-  .featureCopy { max-width: 440px; }
-  .featureCopy > p { font-size: 16px; }
-  .visual { width: 290px; }
-  .darkFeature .featureInner { padding-block: 50px; }
-  .toolCards { grid-template-columns: 1fr; }
-  .browserTools { padding: 40px 24px 48px; }
-  .howItWorks { padding: 56px 24px; }
-  .howRow { grid-template-columns: 1fr; gap: 36px; padding: 32px 0; }
-  .howRowReverse .howCopy { order: 1; }
-  .howRowReverse .visual { order: 2; }
-  .doItPanel { margin: 0 16px 56px; padding: 44px 20px 40px; }
-  .highlightsSection { padding-block: 44px; }
-  .highlightsSection .highlightsTitle,.faq h2 { font-size: 29px; }
-  .highlightsScroller::before,.highlightsScroller::after { display: none; }
-  .faq { padding-bottom: 44px; }
-  .faq summary { font-size: 13px; }
-  .pillLinks { padding: 0 24px 56px; }
-  .supportedLanguages { padding: 0 24px 56px; }
-  .langCards { grid-template-columns: 1fr; }
-  .finalCta { padding-block: 44px; }
-}
-@media (max-width:560px) {
-  .allTools .wrap { padding-inline: 16px; }
-  .allToolsGrid { grid-template-columns: 1fr; }
-  .pillRow { grid-template-columns: 1fr; }
-  .allToolsTab { padding: 12px; font-size: 14px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .highlightsTrack { animation: none; width: 100%; flex-wrap: wrap; justify-content: center; }
-  .highlightsScroller { overflow: visible; }
-  .highlightsScroller::before,.highlightsScroller::after { display: none; }
-  .highlightArrow { transition: none; }
-  .faq summary > span { transition: none; }
-  .allToolsCardArrow { transition: none; }
-  .allToolsCard { transition: none; }
-  .allToolsCard:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .proseSection .wrap, .toolCard, .featureCard, .quoteCard, .guideCard, .stepCard, .faqList, .finalCta { animation: none; }
+  .primary, .secondary, .toolCard, .featureCard, .quoteCard, .guideCard, .stepCard, .cardLink span, .faq summary > span { transition: none; }
+  .primary:hover, .secondary:hover, .toolCard:hover, .featureCard:hover, .quoteCard:hover, .guideCard:hover, .stepCard:hover { transform: none; }
 }
