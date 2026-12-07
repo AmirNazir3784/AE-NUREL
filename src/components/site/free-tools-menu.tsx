@@ -100,11 +100,11 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
     </div>
-    {groups.map((group, gi) => (
+    {groups.map(group => (
       <section key={group.id} className={styles.gridSection} aria-labelledby={`free-tools-${group.id}`}>
         <h2 id={`free-tools-${group.id}`} className={styles.gridHeading}>{group.label}</h2>
         <div className={styles.grid}>
-          {group.tools.map((tool, index) => <Link key={tool.href} href={tool.href} className={styles.gridItem} style={{ "--i": groupOffsets[gi] + index } as CSSProperties} onClick={onNavigate} aria-current={pathname === tool.href ? "page" : undefined}>
+          {group.tools.map((tool, index) => <Link key={tool.href} href={tool.href} className={styles.gridItem} style={{ "--i": groupOffsets[groups.indexOf(group)] + index } as CSSProperties} onClick={onNavigate} aria-current={pathname === tool.href ? "page" : undefined}>
             <span className={`${styles.gridIcon} ${gradients[index % gradients.length]}`}><ToolIcon name={tool.icon} compact /></span>
             <span className={styles.gridLabel}>{tool.title}</span>
           </Link>)}
