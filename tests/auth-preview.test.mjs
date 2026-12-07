@@ -58,7 +58,7 @@ describe('real Header and AuthPreviewModal component interactions', () => {
 
   it('opens the real dialog with labels, initial focus and scroll lock under Strict Mode',async()=>{
     assert.match(query('.aen-topbar').textContent,/ — /);assert.match(query('.aen-topbar').textContent,/→/);
-    assert.match(query('.aen-mega-product small').textContent,/AENural’s/);
+    assert.match(query('.aen-free-menu').textContent,/AENural Source Window/);
     await open();assert.ok(query('dialog[open]'));assert.equal(query('#auth-title').textContent,'Welcome to AENural');
     assert.match(query('#auth-preview-note').textContent,/Use sample details only/);assert.equal(document.activeElement.id,'auth-email');
     assert.equal(document.documentElement.style.overflow,'hidden');assert.equal(document.body.style.overflow,'hidden');assert.deepEqual(errors,[]);

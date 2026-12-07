@@ -5,11 +5,10 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import React,{act} from 'react';
 import {tools} from '../src/lib/tools.ts';
-import {autoCaptionVisible} from '../src/lib/caption-release.ts';
 const bootstrap=new JSDOM('<html><body></body></html>');globalThis.window=bootstrap.window;globalThis.document=bootstrap.window.document;
 const {createRoot}=await import('react-dom/client');
 const {Header}=await import('../src/components/site/header.tsx');
-describe('combined product and AI navigation alongside free tools',()=>{
+describe('single Tools navigation with all released free utilities',()=>{
  let dom,root;
  const q=s=>document.querySelector(s);
  const click=async s=>act(()=>q(s).click());
@@ -22,22 +21,25 @@ describe('combined product and AI navigation alongside free tools',()=>{
   root=createRoot(q('#root'));await act(()=>root.render(React.createElement(Header)));
  });
  afterEach(async()=>{await act(()=>root.unmount());dom.window.close();});
- it('groups products and available AI tools alongside all released free utilities',()=>{
-  const product=q('.aen-product-menu'),free=q('.aen-free-menu');
-  assert.equal(product.querySelector('summary').textContent,'Tools');assert.equal(free.querySelector('summary').textContent,'Free Tools');
-  assert.deepEqual([...product.querySelectorAll('a')].map(a=>a.getAttribute('href')),['/source-window','/free-audio-to-text-converter-online',...(autoCaptionVisible()?['/auto-caption-generator']:[]),'/tools/ai-eye-contact','/tools/lyrics-to-captions','/tools/ai-tools','/premium-tools']);
+ it('groups all released free utilities under a single Tools menu',()=>{
+  const free=q('.aen-free-menu');
+  assert.equal(document.querySelector('.aen-product-menu'),null);
+  assert.equal(free.querySelector('summary').textContent,'Tools');
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
-  assert.deepEqual([...product.querySelectorAll('h2')].map(h=>h.textContent),['AENural products','AI tools']);
-  assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),tools.map(t=>t.href).sort());
+  assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),[...new Set([...tools.map(t=>t.href),'/free-audio-to-text-converter-online','/auto-caption-generator'])].sort());
+  assert.equal(free.querySelectorAll('section a').length,29);
+  assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Subtitle tools','Video tools','AI & Audio','Images & more']);
+  assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-ai-audio"]').querySelectorAll('a')].map(a=>a.textContent.trim()),['Audio to Text','AI Eye Contact','Auto Caption Generator','Lyrics to Captions']);
   assert.equal(free.querySelector('.aen-mega-footer a').getAttribute('href'),'/tools');
-  assert.equal(free.querySelectorAll('section a').length,27);
+  assert.match(free.textContent,/29 free tools/);
+  assert.equal(free.querySelector('input[type="search"]'),null);
+  assert.equal(free.querySelectorAll('[role="tab"]').length,0);
   assert.doesNotMatch(document.body.textContent,/Speech to Captions|Podcast to Captions/);
  });
- it('pins click, closes the other menu, supports outside click and restores Escape focus',async()=>{
-  await click('.aen-product-menu summary');assert.equal(q('.aen-product-menu').open,true);
-  await click('.aen-free-menu summary');assert.equal(q('.aen-product-menu').open,false);assert.equal(q('.aen-free-menu').open,true);
+ it('pins click, supports outside click and restores Escape focus',async()=>{
+  await click('.aen-free-menu summary');assert.equal(q('.aen-free-menu').open,true);
   await key(q('.aen-free-menu summary'),'Escape');assert.equal(q('.aen-free-menu').open,false);assert.equal(document.activeElement,q('.aen-free-menu summary'));
-  await click('.aen-product-menu summary');await act(()=>document.body.dispatchEvent(new dom.window.Event('pointerdown',{bubbles:true})));assert.equal(q('.aen-product-menu').open,false);
+  await click('.aen-free-menu summary');await act(()=>document.body.dispatchEvent(new dom.window.Event('pointerdown',{bubbles:true})));assert.equal(q('.aen-free-menu').open,false);
  });
  it('provides arrow/Home/End traversal without trapping ordinary Tab navigation',async()=>{
   const menu=q('.aen-free-menu'),summary=menu.querySelector('summary');summary.focus();
@@ -47,11 +49,11 @@ describe('combined product and AI navigation alongside free tools',()=>{
   await key(document.activeElement,'ArrowUp');assert.equal(document.activeElement,menu.querySelector('.aen-mega-footer a'));
  });
  it('opens on hover, closes only after a grace period on leave, and keeps a pinned menu open',async()=>{
-  const menu=q('.aen-product-menu');await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseover',{bubbles:true})));assert.equal(menu.open,true);
+  const menu=q('.aen-free-menu');await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseover',{bubbles:true})));assert.equal(menu.open,true);
   await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:document.body})));assert.equal(menu.open,true);
   await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseover',{bubbles:true})));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,450));});assert.equal(menu.open,true);
   await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:document.body})));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,450));});assert.equal(menu.open,false);
-  await click('.aen-product-menu summary');await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:document.body})));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,450));});assert.equal(menu.open,true);
+  await click('.aen-free-menu summary');await act(()=>menu.dispatchEvent(new dom.window.MouseEvent('mouseout',{bubbles:true,relatedTarget:document.body})));await act(async()=>{await new Promise(resolve=>setTimeout(resolve,450));});assert.equal(menu.open,true);
  });
  it('shows no tool list for an empty search and filters while typing',async()=>{
   await click('[aria-label="Search tools"]');assert.ok(q('[data-search-panel]'));
@@ -75,3 +77,4 @@ it('reuses the retired URL for a focused development-only podcast workflow witho
  assert.ok(read('src/features/local-asr/asr.worker.ts').length>0);assert.ok(read('src/features/local-asr/caption-review.tsx').length>0);
  assert.match(read('src/app/premium-tools/page.tsx'),/products.map/);
 });
+

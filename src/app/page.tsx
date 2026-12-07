@@ -1,14 +1,10 @@
-import { pricingAvailable } from "@/lib/pricing-visibility";
-import { autoCaptionVisible } from "@/lib/caption-release";
-import { PricingLink } from "@/components/site/pricing-link";
-import { accountPreviewAvailable } from "@/lib/account-preview";
 import Link from "@/components/site/page-link";
 import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { LowerHomepage } from "@/components/home/lower-homepage";
 import { pageMetadata } from "@/lib/site-metadata";
-const homepageMetadata = pageMetadata("Free Subtitle Tools & Source Window for Editors", "Free online subtitle tools to edit, fix timing, merge, split, and convert SRT and VTT files — with no signup. Plus Source Window, AENural's upcoming tool for After Effects.", "/");
-const homepageTitle = "AENural | Free Subtitle Tools & Source Window for Editors";
+const homepageMetadata = pageMetadata("AI Captions & Silence Removal for Adobe Premiere Pro", "Download Source Window for AI captions and silence removal in Premiere Pro. Explore free online subtitle, audio transcription and video editing tools.", "/");
+const homepageTitle = "AI Captions & Silence Removal for Adobe Premiere Pro";
 export const metadata = {
   ...homepageMetadata,
   title: { absolute: homepageTitle },
@@ -17,8 +13,7 @@ export const metadata = {
 };
 export default function Home() {
   return <HomeVideoProvider><main id="main-content" className="aen-home">
-    <section className="aen-hero"><div className="aen-wrap aen-hero-inner"><p className="aen-hero-audience">Built for editors &amp; motion designers</p><h1>Finally, someone heard editors’ pain<br /><span>and built a toolkit.</span></h1><p className="aen-lede">AENural builds focused tools that take the friction out of editing in After Effects — plus free online utilities anyone can use. One home for all of it.</p><div className="aen-hero-actions"><Link className="aen-btn aen-btn-primary aen-btn-lg" href={autoCaptionVisible() ? "/auto-caption-generator" : "/tools/ai-tools"}>Try Auto Caption Generator <span aria-hidden="true">↗</span></Link><Link className="aen-btn aen-btn-ghost aen-btn-lg" href="/tools">Browse free tools</Link></div><p className="aen-hero-sub">Browser-first caption editing　 Styled video + SRT / VTT</p><p className="aen-hero-sub"><Link href="/source-window">Working in After Effects? Meet Source Window ↗</Link></p>{accountPreviewAvailable() && pricingAvailable() && <p className="aen-hero-sub"><PricingLink href="/pricing">Compare plans &amp; pricing</PricingLink></p>}<HomeVideo hero src="/videos/source-window.mp4" poster="/videos/source-window-poster.jpg" label="Source Window overview" /></div></section>
-    <section className="aen-band aen-alt"><div className="aen-wrap"><article className="aen-feature"><div className="aen-feature-copy"><span className="aen-tag">Upcoming · After Effects</span><h2>Source Window</h2><p>AENural’s main product for After Effects. Source Window sits at the heart of AENural, alongside a collection of focused online tools for everyday editing tasks.</p><Link className="aen-btn aen-btn-primary" href="/source-window">Meet Source Window</Link></div><HomeVideo src="/videos/source-window-feature.mp4" poster="/videos/source-window-feature-poster.jpg" label="Source Window features" /></article></div></section>
+    <section className="aen-hero"><div className="aen-wrap aen-hero-inner"><div className="aen-hero-copy"><span className="aen-hero-pill">Source Window · Adobe Premiere Pro</span><h1>AI Captions &amp; Silence Removal in <em>Premiere Pro</em></h1><p className="aen-lede">Generate captions from dialogue, remove silent gaps, and convert OBS recordings from MKV to MP4 without re-encoding.</p><p className="aen-lede-note">Download Source Window, a free Premiere Pro extension for Windows that brings practical AI-powered editing tools directly into your editing workflow.</p><div className="aen-hero-actions"><Link className="aen-btn aen-btn-primary aen-btn-lg" href="/source-window"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2h5.7v5.7H1.5zM8.8 2H14.5v5.7H8.8zM1.5 8.8h5.7V14.5H1.5zM8.8 8.8H14.5v5.7H8.8z"/></svg>Download for Windows</Link><Link className="aen-btn aen-btn-ghost aen-btn-lg" href="/tools">Explore Free Online Tools <span aria-hidden="true">→</span></Link><Link className="aen-hero-inline-link" href="/auto-caption-generator">Auto Caption Generator <span aria-hidden="true">→</span></Link></div><p className="aen-hero-sub">Free for Windows · Premiere Pro 14.0 or later · Free AENural account required.</p></div><HomeVideo hero src="/videos/source-window.mp4" poster="/videos/source-window-poster.jpg" label="AENural introduction" /></div></section>
     <LowerHomepage />
   </main></HomeVideoProvider>;
 }

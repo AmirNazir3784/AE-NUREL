@@ -31,7 +31,29 @@ export type BlogPost = {
   author?: { name: string; url?: string; type: "Person" | "Organization" };
   sections: readonly { id: string; title: string }[];
   relatedIds: readonly string[];
+  // Estimated reading time in minutes, from the article's own words at
+  // ~200 words per minute (same counting convention as inspectArticle in
+  // scripts/blog/autopilot.mjs: title, introduction, body and FAQ answers).
+  readMinutes: number;
 };
+
+// Whitespace-delimited word count over plain values, following the repo's
+// article counting convention (title, introduction, body blocks, FAQ answers).
+function wordsOf(value: unknown): number {
+  if (typeof value === "string") return value.split(/\s+/).filter(Boolean).length;
+  if (Array.isArray(value)) return value.reduce((total, item) => total + wordsOf(item), 0);
+  if (value && typeof value === "object") return Object.values(value).reduce((total, item) => total + wordsOf(item), 0);
+  return 0;
+}
+
+function readMinutesForArticle(article: (typeof batchDrafts)[number]): number {
+  const faq = questionsForSlug(article.slug);
+  const words = wordsOf(article.sections.map(section => section.blocks))
+    + wordsOf(article.introduction)
+    + wordsOf(article.title)
+    + (faq ? wordsOf(faq.items.map(item => [item.question, item.answer, item.discussion])) : 0);
+  return Math.max(1, Math.round(words / 200));
+}
 
 export const blogPosts: readonly BlogPost[] = [{
   id: "audio-to-text-guide",
@@ -52,6 +74,8 @@ export const blogPosts: readonly BlogPost[] = [{
     { id: "start-transcribing", title: "Start transcribing" },
   ],
   relatedIds: [],
+  // Measured Dec 5, 2026 from the article text (~618 words at ~200 wpm).
+  readMinutes: 3,
 }, {
   id: "subtitle-sync-guide",
   slug: "fix-subtitles-out-of-sync",
@@ -72,6 +96,8 @@ export const blogPosts: readonly BlogPost[] = [{
     { id: "subtitle-sync-questions", title: "Subtitle sync questions" },
   ],
   relatedIds: [],
+  // Measured Dec 5, 2026 from the article text (~1,454 words at ~200 wpm).
+  readMinutes: 7,
 }, {
   id: "subtitle-formats-guide",
   slug: "srt-vs-vtt-subtitle-formats",
@@ -92,6 +118,8 @@ export const blogPosts: readonly BlogPost[] = [{
     { id: "format-questions", title: "Format questions" },
   ],
   relatedIds: ["subtitle-sync-guide"],
+  // Measured Dec 5, 2026 from the article text (~627 words at ~200 wpm).
+  readMinutes: 3,
 }, ...batchDrafts.map(article => ({
   id: `draft-${article.slug}`,
   slug: article.slug,
@@ -107,6 +135,7 @@ export const blogPosts: readonly BlogPost[] = [{
     ...(questionsForSlug(article.slug) ? [{ id: "reader-questions", title: "Reader questions" }] : []),
   ],
   relatedIds: contextualRelatedIds(article),
+  readMinutes: readMinutesForArticle(article),
 }))];
 
 export function publishedPosts(posts: readonly BlogPost[] = blogPosts): BlogPost[] {
