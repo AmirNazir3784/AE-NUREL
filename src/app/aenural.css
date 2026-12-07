@@ -223,6 +223,7 @@
 .aen-footer-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
 .aen-footer-brand p { color: var(--muted); font-size: 14px; max-width: 30ch; margin-top: 14px; line-height: 1.6; }
 .aen-footer-brand .aen-footer-copyright { margin-top: 20px; font-size: 13px; }
+.aen-footer-brand .aen-official-logo { width: 176px; height: 88px; }
 .aen-footer nav h2 { font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 15px; }
 .aen-footer nav h2:not(:first-child) { margin-top: 22px; }
 .aen-footer nav h3 { font-family: var(--font-heading); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--foreground); margin: 22px 0 2px; }
