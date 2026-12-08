@@ -110,11 +110,13 @@ export default function Page() {
   const related = (relevantRoutes[tool.href] ?? []).map((href) => tools.find((t) => t.href === href)!);
   return (
     <ToolLayout title="Video Compressor" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero
-        title="Video Compressor for MP4, MOV, WebM and MKV"
-        description=""
-        kicker="VIDEO TOOLS · VIDEO COMPRESSOR"
-      />
+      <div className={styles.heroWrap}>
+        <ToolHero
+          title="Video Compressor for MP4, MOV, WebM and MKV"
+          description=""
+          kicker="VIDEO TOOLS · VIDEO COMPRESSOR"
+        />
+      </div>
       <VideoCompressor minimal />
       <p className={styles.heroIntro}>
         Use AENural&apos;s free video compressor to make large MP4, MOV, M4V, WebM and MKV files easier to share, store or upload. Choose quality and resolution settings, enter a target file size when you have a limit, then preview a separate compressed copy before downloading. Your original file is not overwritten.

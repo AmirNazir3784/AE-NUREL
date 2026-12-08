@@ -423,7 +423,7 @@
 
 /* ToolHero still renders its (now empty) description paragraph; hide it
    rather than leaving a gap under the H1. */
-:global(.aen-tool-hero p:empty) {
+.heroWrap :global(.aen-tool-hero p:empty) {
   display: none;
 }
 
