@@ -112,16 +112,19 @@ export default function Page() {
     <ToolLayout title="Video Compressor" category="Video Tools" categoryHref="/tools#video-tools">
       <ToolHero
         title="Video Compressor for MP4, MOV, WebM and MKV"
-        description="Use AENural's free video compressor to make large MP4, MOV, M4V, WebM and MKV files easier to share, store or upload. Choose quality and resolution settings, enter a target file size when you have a limit, then preview a separate compressed copy before downloading. Your original file is not overwritten."
+        description=""
         kicker="VIDEO TOOLS · VIDEO COMPRESSOR"
       />
       <VideoCompressor minimal />
+      <p className={styles.heroIntro}>
+        Use AENural&apos;s free video compressor to make large MP4, MOV, M4V, WebM and MKV files easier to share, store or upload. Choose quality and resolution settings, enter a target file size when you have a limit, then preview a separate compressed copy before downloading. Your original file is not overwritten.
+      </p>
       <ToolShowcase ticks={["MP4 or WebM", "Keep sound", "Free — no signup"]} />
       <p className={styles.lead}>
         Start with the <a href="#how-to-use-the-video-compressor">quick compression steps</a> below, then use the compressor at the top of this page to create your smaller copy.
       </p>
 
-      <section className={styles.section} aria-labelledby="what-a-video-compressor-does">
+      <section className={`${styles.section} ${styles.band}`} aria-labelledby="what-a-video-compressor-does">
         <div className={styles.whatGrid}>
           <div>
             <SectionHead num="02" id="what-a-video-compressor-does" title="What a video compressor does" />
@@ -140,7 +143,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="how-to-use-the-video-compressor">
+      <section className={`${styles.section} ${styles.band} ${styles.bandTint}`} aria-labelledby="how-to-use-the-video-compressor">
         <SectionHead num="03" id="how-to-use-the-video-compressor" title="How to use the video compressor" center />
         <p className={styles.prose}>The workflow has three stages: choose a file, set the output preferences, then review and download the result. These are the three steps to get started with a smaller copy. To compress your video, follow these steps:</p>
         <ol className={styles.steps}>
@@ -156,7 +159,7 @@ export default function Page() {
         <p className={styles.prose}>The target-size option checks the actual output rather than relying only on an estimate. It reserves space for audio and container information and can make a second pass at a lower video bitrate if the first export is too large. If the file still cannot meet the target, the page explains what to change instead of treating an oversized result as a successful fit.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="choose-quality-resolution-and-target-file-size">
+      <section className={`${styles.section} ${styles.band}`} aria-labelledby="choose-quality-resolution-and-target-file-size">
         <SectionHead num="04" id="choose-quality-resolution-and-target-file-size" title="Choose quality, resolution and target file size" center />
         <p className={styles.prose}>Video compressor settings affect both the final file size and the amount of detail retained. A lower bitrate usually means fewer bits are available for each second of footage, which can soften fine textures, text and fast movement. A smaller resolution reduces the number of pixels in every frame, while a larger target gives the encoder more room to preserve detail.</p>
         <div className={styles.tableWrap}>
@@ -175,7 +178,7 @@ export default function Page() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="how-to-reduce-video-file-size-without-unnecessary-quality-loss">
+      <section className={`${styles.section} ${styles.band} ${styles.bandTint}`} aria-labelledby="how-to-reduce-video-file-size-without-unnecessary-quality-loss">
         <SectionHead num="05" id="how-to-reduce-video-file-size-without-unnecessary-quality-loss" title="How to reduce video file size without unnecessary quality loss" level={3} />
         <ul className={styles.checklist}>
           {qualityTips.map((tip) => (
@@ -184,7 +187,7 @@ export default function Page() {
         </ul>
       </section>
 
-      <section className={styles.section} aria-labelledby="supported-video-formats-and-browser-compatibility">
+      <section className={`${styles.section} ${styles.band}`} aria-labelledby="supported-video-formats-and-browser-compatibility">
         <SectionHead num="06" id="supported-video-formats-and-browser-compatibility" title="Supported video formats and browser compatibility" center />
         <p className={styles.prose}>Formats it handles include these input types, when the browser can decode the video and audio codecs inside them:</p>
         <div className={styles.formats}>
@@ -201,7 +204,7 @@ export default function Page() {
         <p className={styles.prose}>If you need to compress MP4, choose MP4 output and review the supported audio option before exporting. For Apple footage, the dedicated <a href="/tools/mov-compressor">MOV compressor</a> explains the MOV-to-MP4 workflow and its limitations.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="free-and-premium-file-limits">
+      <section className={`${styles.section} ${styles.band} ${styles.bandDark}`} aria-labelledby="free-and-premium-file-limits">
         <SectionHead num="07" id="free-and-premium-file-limits" title="Free and Premium file limits" />
         <p className={styles.prose}>At a glance, the page&apos;s headline mentions the largest supported input, while the plan details set different limits for Free and Premium. These are input limits, not the separate export cap.</p>
         <div className={styles.tableWrap}>
@@ -222,7 +225,7 @@ export default function Page() {
         <p className={styles.prose}>A source can be within its input limit and still produce an export that cannot fit the output cap, depending on duration and settings. Check the plan limit and target-size message before relying on the result.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="original-file-audio-and-export-details">
+      <section className={`${styles.section} ${styles.band}`} aria-labelledby="original-file-audio-and-export-details">
         <SectionHead num="08" id="original-file-audio-and-export-details" title="Original file, audio and export details" />
         <p className={styles.prose}>The compressor creates a separate output and does not overwrite your source file. Preview and download the new copy before leaving the page; reloading clears the current workspace. Preserving the source file is different from preserving every embedded item in the export.</p>
         <p className={styles.prose}>Before downloading, use this export checklist:</p>
@@ -236,7 +239,7 @@ export default function Page() {
         <p className={styles.prose}>The current public Privacy page describes AENural&apos;s subtitle tools, but does not document the Video Compressor&apos;s file-processing location. It does not confirm whether selected videos are uploaded or processed locally, and it does not publish server retention details for this tool. Do not make a zero-upload or instant-deletion promise until the product owner confirms the processing method and updates the relevant privacy information. The page also does not advertise a five-second test preview or a batch ZIP queue, so avoid promising those features.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="use-cases-for-smaller-videos">
+      <section className={`${styles.section} ${styles.band} ${styles.bandTint}`} aria-labelledby="use-cases-for-smaller-videos">
         <SectionHead num="09" id="use-cases-for-smaller-videos" title="Use cases for smaller videos" />
         <p className={styles.prose}>A target size is useful when a form, chat or platform gives you a specific maximum. To compress video to 10 MB, enter a target slightly below 10 MB and check the measured output before attaching it. The dedicated <a href="/compress-video-to-10mb">10 MB compressor</a> is available when that is the exact task.</p>
         <p className={styles.prose}>Use a target below the recipient&apos;s stated upload ceiling, then check the measured output rather than relying on a generic platform limit. This is useful for a short screen recording or a video sent with an application form.</p>
@@ -253,7 +256,7 @@ export default function Page() {
         <p className={styles.prose}>The current page offers a custom target-size workflow rather than named presets for every social platform. Check where you are posting the video, enter that destination&apos;s current size limit and leave a small margin for a reliable upload.</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="compare-browser-desktop-and-cloud-compression">
+      <section className={`${styles.section} ${styles.band}`} aria-labelledby="compare-browser-desktop-and-cloud-compression">
         <SectionHead num="10" id="compare-browser-desktop-and-cloud-compression" title="Compare browser, desktop and cloud compression" />
         <p className={styles.prose}>Different tools suit different jobs. AENural is a browser-accessed utility with stated input limits and controls for quality, resolution, target size and sound; a desktop encoder or cloud service may be a better fit when a project exceeds those limits.</p>
         <div className={styles.tableWrap}>

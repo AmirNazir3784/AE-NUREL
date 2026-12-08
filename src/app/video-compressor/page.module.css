@@ -410,3 +410,61 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Hero description, moved below the tool: centred intro block. */
+.heroIntro {
+  max-width: 720px;
+  margin: 28px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* ToolHero still renders its (now empty) description paragraph; hide it
+   rather than leaving a gap under the H1. */
+:global(.aen-tool-hero p:empty) {
+  display: none;
+}
+
+/* Full-bleed bands, Caption-x style: the band spans the viewport while the
+   content stays at the container width. Negative margins pull the section
+   to the page edges; matching horizontal padding brings the content back
+   in line with the other sections. */
+.section.band {
+  margin-top: 0;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border: 0;
+  border-radius: 0;
+  padding: 56px calc(50vw - 50% + 36px);
+  background: var(--surface);
+}
+
+.section.bandTint {
+  background: var(--accent-soft);
+}
+
+.section.bandDark {
+  background: #0a2540;
+}
+
+.section.bandDark .head h2 {
+  color: #fff;
+}
+
+.section.bandDark .prose {
+  color: #dbeafe;
+}
+
+@media (prefers-color-scheme: dark) {
+  .section.bandDark {
+    background: #122c52;
+  }
+}
+
+@media (max-width: 760px) {
+  .section.band {
+    padding: 40px calc(50vw - 50% + 20px);
+  }
+}
