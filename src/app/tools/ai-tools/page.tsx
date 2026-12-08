@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { autoCaptionVisible } from "@/lib/caption-release";
 import { mediaTools } from "@/lib/media-tools";
 
-export const metadata = pageMetadata("AI Tools — Video, Audio & Captions", "Explore AENural AI tools for speech transcription, video eye contact and editable captions.", "/tools/ai-tools");
+export const metadata = pageMetadata("AI Tools", "Explore AENural AI tools for speech transcription, video eye contact and editable captions.", "/tools/ai-tools");
 
 export default function AiToolsPage() {
   return <main id="main-content" className="aen-directory-page">

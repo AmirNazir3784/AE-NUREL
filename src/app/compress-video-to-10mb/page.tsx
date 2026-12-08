@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { VideoCompressor } from "@/features/video-compressor/video-compressor";
 
 export const metadata = {
-  ...pageMetadata("Compress Video to 10MB — Free, No Watermark", "Make a video fit a 10 MB limit. Compress MP4, MOV or WebM, choose resolution, retain sound and download a size-checked result.", "/compress-video-to-10mb")
+  ...pageMetadata("Compress to 10MB", "Make a video fit a 10 MB limit. Compress MP4, MOV or WebM, choose resolution, retain sound and download a size-checked result.", "/compress-video-to-10mb")
 };
 
 const questions: readonly (readonly [string, string])[] = [

@@ -4,7 +4,7 @@ import { BlogDirectory } from "@/components/blog/blog-directory";
 import styles from "@/components/blog/blog.module.css";
 
 export const metadata = {
-  ...pageMetadata("Blog", "Practical guides to audio transcription, captions, and subtitle workflows.", "/blog"),
+  ...pageMetadata("AENural Blog", "Practical guides to audio transcription, captions, and subtitle workflows.", "/blog"),
   robots: { index: publishedPosts().length > 0 && process.env.NODE_ENV !== "development", follow: true },
 };
 

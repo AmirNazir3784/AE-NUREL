@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { ToolFaq, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
 
 export const metadata = {
-  ...pageMetadata("Lyrics to Captions — Song to SRT or VTT", "Generate lyric captions from MP3 or WAV, add optional written lyrics, review synced timing and download SRT or VTT. Free plan: 1 song a day with phrase captions. Premium: unlimited songs with word-level captions.", "/tools/lyrics-to-captions"),
+  ...pageMetadata("Lyrics to Captions", "Generate lyric captions from MP3 or WAV, add optional written lyrics, review synced timing and download SRT or VTT. Free plan: 1 song a day with phrase captions. Premium: unlimited songs with word-level captions.", "/tools/lyrics-to-captions"),
 };
 export const dynamic = "force-dynamic";
 const questions = [

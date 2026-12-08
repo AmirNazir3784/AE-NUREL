@@ -4,7 +4,7 @@ import { blogPosts } from "@/content/blog/registry";
 import { batchDrafts } from "@/content/blog/batch-drafts";
 import styles from "@/components/blog/blog.module.css";
 
-export const metadata = { title: "Local article review", robots: { index: false, follow: false } };
+export const metadata = { title: "Local blog drafts", openGraph: { title: "Local blog drafts | AENural" }, twitter: { title: "Local blog drafts | AENural" }, robots: { index: false, follow: false } };
 
 export default function ReviewPage() {
   if (process.env.NODE_ENV !== "development") notFound();

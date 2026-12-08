@@ -8,16 +8,16 @@ import { VideoCompressor } from "@/features/video-compressor/video-compressor";
 import styles from "./page.module.css";
 
 const baseMetadata = pageMetadata(
-  "Video Compressor Online Free: Compress MP4 MOV",
+  "Video Compressor for MP4, MOV, WebM and MKV",
   "Video compressor online free: compress MP4 or MOV, reduce file size, set a target size, preview the result.",
   "/video-compressor",
 );
 
 export const metadata: Metadata = {
   ...baseMetadata,
-  title: { absolute: "Video Compressor Online Free: Compress MP4 MOV | AENural" },
-  openGraph: { ...baseMetadata.openGraph, title: "Video Compressor Online Free: Compress MP4 MOV | AENural" },
-  twitter: { ...baseMetadata.twitter, title: "Video Compressor Online Free: Compress MP4 MOV | AENural" },
+  title: { absolute: "Video Compressor for MP4, MOV, WebM and MKV | AENural" },
+  openGraph: { ...baseMetadata.openGraph, title: "Video Compressor for MP4, MOV, WebM and MKV | AENural" },
+  twitter: { ...baseMetadata.twitter, title: "Video Compressor for MP4, MOV, WebM and MKV | AENural" },
   robots: { index: true, follow: true },
 };
 

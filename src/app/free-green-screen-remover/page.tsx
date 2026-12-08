@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { GreenScreenRemover } from "@/features/green-screen-remover/green-screen-remover";
 
 export const metadata = {
-  ...pageMetadata("Free Green Screen Remover — Change Your Video Background", "Remove a green screen, refine edges and replace the background with a color, gradient or image. Export MP4 or WebM. Free plan: green screen only. Premium: blue screen, edge refinement and transparent PNG frames. No watermark.", "/free-green-screen-remover"),
+  ...pageMetadata("Free Green Screen Remover", "Remove a green screen, refine edges and replace the background with a color, gradient or image. Export MP4 or WebM. Free plan: green screen only. Premium: blue screen, edge refinement and transparent PNG frames. No watermark.", "/free-green-screen-remover"),
   robots: { index: true, follow: true },
 };
 const questions: readonly (readonly [string, string])[] = [
