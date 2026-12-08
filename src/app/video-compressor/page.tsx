@@ -33,11 +33,11 @@ const questions: readonly (readonly [string, string])[] = [
   ["Can I use it on a phone?", "The page recommends an updated desktop Chrome or Edge browser as a good starting point. Mobile performance and codec support can vary by device, so use a desktop for large or high-resolution files when possible. For a quick test, choose a short supported clip first and check whether the browser can decode it."],
 ];
 
-const steps: readonly { icon: "upload" | "file" | "expand" | "wrench" | "download"; title: string; text: string }[] = [
+const steps: readonly { icon: "upload" | "video" | "expand" | "file" | "download"; title: string; text: string }[] = [
   { icon: "upload", title: "Choose your video.", text: "Select a supported file from your device or drag it into the upload area. The page accepts MP4, MOV, M4V, WebM and MKV input, subject to browser codec support." },
-  { icon: "file", title: "Choose an output format.", text: "Select MP4 or WebM, depending on the option that suits the file and where you plan to play it." },
+  { icon: "video", title: "Choose an output format.", text: "Select MP4 or WebM, depending on the option that suits the file and where you plan to play it." },
   { icon: "expand", title: "Set quality and resolution.", text: "Start with a quality setting that keeps the picture clear. If the file is still too large, consider a lower resolution or a smaller target." },
-  { icon: "wrench", title: "Enter a target size if needed.", text: "Choose the target-size option and enter the number of megabytes you need. Leave room below the recipient's stated limit rather than aiming at the exact ceiling." },
+  { icon: "file", title: "Enter a target size if needed.", text: "Choose the target-size option and enter the number of megabytes you need. Leave room below the recipient's stated limit rather than aiming at the exact ceiling." },
   { icon: "download", title: "Compress, preview and download.", text: "Let the export finish, compare it with the source, check the sound and download the new file." },
 ];
 
@@ -82,17 +82,23 @@ const exportChecklist: readonly string[] = [
   "Zoom in on text or fine detail if the clip is a screen recording.",
 ];
 
-const useCases: readonly { icon: "file" | "user" | "image" | "monitor"; text: string }[] = [
-  { icon: "file", text: "Email attachments and application forms with a maximum file size." },
-  { icon: "user", text: "WhatsApp or other messaging conversations where the app sets a size limit." },
-  { icon: "image", text: "Social uploads where a smaller source file is easier to send." },
-  { icon: "monitor", text: "Website, course and cloud-storage uploads where smaller files are more convenient." },
+const safeCards: readonly { icon: "shield" | "lock" | "monitor"; lead: string; text: string }[] = [
+  { icon: "shield", lead: "Separate output", text: "The compressor creates a separate output and does not overwrite your source file." },
+  { icon: "lock", lead: "Keep the original", text: "Keep the original if you need those elements for editing or archiving." },
+  { icon: "monitor", lead: "Preview and download", text: "Preview and download the new copy before leaving the page; reloading clears the current workspace." },
 ];
 
-const compareRows: readonly (readonly [string, string, string])[] = [
-  ["Browser-based compressor", "A quick, single-file sharing copy", "Supported codecs, file limits, browser memory and whether the tool states where files are processed"],
-  ["Desktop encoder", "Long recordings, large projects and advanced export control", "Installation, available presets, codec options and export time"],
-  ["Cloud compression service", "Files that exceed browser limits or jobs that need remote processing", "Upload requirements, file retention, privacy terms, account limits and output quality"],
+const useCases: readonly { icon: "file" | "user" | "image" | "monitor"; label: string; text: string }[] = [
+  { icon: "file", label: "Email attachments", text: "and application forms with a maximum file size." },
+  { icon: "user", label: "WhatsApp or other messaging conversations", text: "where the app sets a size limit." },
+  { icon: "image", label: "Social uploads", text: "where a smaller source file is easier to send." },
+  { icon: "monitor", label: "Website, course and cloud-storage uploads", text: "where smaller files are more convenient." },
+];
+
+const compareRows: readonly { icon: "search" | "monitor" | "upload"; cells: readonly [string, string, string] }[] = [
+  { icon: "search", cells: ["Browser-based compressor", "A quick, single-file sharing copy", "Supported codecs, file limits, browser memory and whether the tool states where files are processed"] },
+  { icon: "monitor", cells: ["Desktop encoder", "Long recordings, large projects and advanced export control", "Installation, available presets, codec options and export time"] },
+  { icon: "upload", cells: ["Cloud compression service", "Files that exceed browser limits or jobs that need remote processing", "Upload requirements, file retention, privacy terms, account limits and output quality"] },
 ];
 
 function SectionHead({ num, id, title, center = false, level = 2 }: { num: string; id: string; title: string; center?: boolean; level?: 2 | 3 }) {
@@ -135,12 +141,14 @@ export default function Page() {
             <p className={styles.prose}>Compression does not guarantee that every export will be smaller. If a source is already efficiently encoded, re-encoding it can produce little change or even a larger file. Compare the measured result with the original before downloading.</p>
           </div>
           <div className={styles.visual} aria-hidden="true">
-            <span className={styles.bigFile}><Icon name="file" size={72} /></span>
-            <Icon name="arrow" size={30} className={styles.visualArrow} />
-            <span className={styles.smallFile}>
-              <Icon name="file" size={44} />
-              <span className={styles.visualCheck}><Icon name="check" size={12} /></span>
-            </span>
+            <div className={styles.clap}>
+              <span className={styles.clapTop} />
+              <span className={styles.clapBody}>
+                <span className={styles.clapPlay} />
+              </span>
+              <span className={styles.clapSparkOne}><Icon name="spark" size={18} /></span>
+              <span className={styles.clapSparkTwo}><Icon name="spark" size={14} /></span>
+            </div>
           </div>
         </div>
       </section>
@@ -152,7 +160,7 @@ export default function Page() {
           {steps.map((step, index) => (
             <li className={styles.step} key={step.title}>
               <span className={styles.stepNum}>{index + 1}</span>
-              <span className={styles.stepIcon}><Icon name={step.icon} size={24} /></span>
+              <span className={styles.stepIcon}><Icon name={step.icon} size={30} /></span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
             </li>
@@ -182,11 +190,21 @@ export default function Page() {
 
       <section className={`${styles.section} ${styles.band} ${styles.bandTint}`} aria-labelledby="how-to-reduce-video-file-size-without-unnecessary-quality-loss">
         <SectionHead num="05" id="how-to-reduce-video-file-size-without-unnecessary-quality-loss" title="How to reduce video file size without unnecessary quality loss" level={3} />
-        <ul className={styles.checklist}>
-          {qualityTips.map((tip) => (
-            <li key={tip}><span className={styles.check}><Icon name="check" size={13} /></span><span>{tip}</span></li>
-          ))}
-        </ul>
+        <div className={styles.tipsGrid}>
+          <ul className={styles.checklist}>
+            {qualityTips.map((tip) => (
+              <li key={tip}><span className={styles.check}><Icon name="check" size={13} /></span><span>{tip}</span></li>
+            ))}
+          </ul>
+          <div className={styles.filmVisual} aria-hidden="true">
+            <div className={styles.filmStrip}>
+              <span className={styles.filmHoles} />
+              <span className={styles.filmPlay} />
+              <span className={styles.filmHoles} />
+              <span className={styles.filmBadge}><Icon name="download" size={16} /></span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className={`${styles.section} ${styles.band}`} aria-labelledby="supported-video-formats-and-browser-compatibility">
@@ -195,7 +213,10 @@ export default function Page() {
         <div className={styles.formats}>
           {formats.map((format) => (
             <article className={styles.format} key={format.name}>
-              <span className={styles.formatIcon} style={{ color: format.color, background: `color-mix(in srgb, ${format.color} 12%, transparent)` }}><Icon name="file" size={28} /></span>
+              <span className={styles.formatDoc} style={{ color: format.color }}>
+                <Icon name="file" size={64} />
+                <span className={styles.formatTag} style={{ background: format.color }}>{format.name}</span>
+              </span>
               <h3>{format.name}</h3>
               <p>{format.text}</p>
             </article>
@@ -210,7 +231,7 @@ export default function Page() {
         <SectionHead num="07" id="free-and-premium-file-limits" title="Free and Premium file limits" />
         <p className={styles.prose}>At a glance, the page&apos;s headline mentions the largest supported input, while the plan details set different limits for Free and Premium. These are input limits, not the separate export cap.</p>
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.limitsTable}`}>
             <thead><tr><th>Limit</th><th>Free</th><th>Premium</th></tr></thead>
             <tbody>
               {limitsRows.map((row) => (
@@ -229,6 +250,24 @@ export default function Page() {
 
       <section className={`${styles.section} ${styles.band}`} aria-labelledby="original-file-audio-and-export-details">
         <SectionHead num="08" id="original-file-audio-and-export-details" title="Original file, audio and export details" />
+        <div className={styles.safeGrid}>
+          <div className={styles.safeCards}>
+            {safeCards.map((card) => (
+              <article className={styles.safeCard} key={card.lead}>
+                <span className={styles.safeCardIcon}><Icon name={card.icon} size={24} /></span>
+                <div>
+                  <h3>{card.lead}</h3>
+                  <p>{card.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className={styles.shieldVisual} aria-hidden="true">
+            <span className={styles.shieldIcon}><Icon name="shield" size={110} /></span>
+            <span className={styles.shieldSparkOne}><Icon name="spark" size={20} /></span>
+            <span className={styles.shieldSparkTwo}><Icon name="spark" size={14} /></span>
+          </div>
+        </div>
         <p className={styles.prose}>The compressor creates a separate output and does not overwrite your source file. Preview and download the new copy before leaving the page; reloading clears the current workspace. Preserving the source file is different from preserving every embedded item in the export.</p>
         <p className={styles.prose}>Before downloading, use this export checklist:</p>
         <ul className={styles.checklist}>
@@ -249,8 +288,9 @@ export default function Page() {
         <p className={styles.prose}>Common use cases include:</p>
         <div className={styles.useCases}>
           {useCases.map((useCase) => (
-            <article className={styles.useCase} key={useCase.text}>
+            <article className={styles.useCase} key={useCase.label}>
               <span className={styles.useCaseIcon}><Icon name={useCase.icon} size={22} /></span>
+              <h3>{useCase.label}</h3>
               <p>{useCase.text}</p>
             </article>
           ))}
@@ -266,10 +306,10 @@ export default function Page() {
             <thead><tr><th>Workflow</th><th>Best suited to</th><th>What to check</th></tr></thead>
             <tbody>
               {compareRows.map((row) => (
-                <tr key={row[0]}>
-                  <td>{row[0]}</td>
-                  <td>{row[1]}</td>
-                  <td>{row[2]}</td>
+                <tr key={row.cells[0]}>
+                  <td><span className={styles.setting}><Icon name={row.icon} size={18} />{row.cells[0]}</span></td>
+                  <td>{row.cells[1]}</td>
+                  <td>{row.cells[2]}</td>
                 </tr>
               ))}
             </tbody>

@@ -140,7 +140,7 @@
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 24px 16px 20px;
+  padding: 30px 16px 20px;
   text-align: center;
 }
 
@@ -151,11 +151,15 @@
   right: -19px;
   transform: translateY(-50%);
   color: var(--action);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
 }
 
 .stepNum {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -165,17 +169,17 @@
   background: var(--action);
   color: #fff;
   font: 700 14px/1 var(--font-platform);
-  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
 }
 
 .stepIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   margin: 0 auto 12px;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--action);
@@ -186,7 +190,7 @@
   font-weight: 700;
   line-height: 1.35;
   margin: 0 0 8px;
-  color: var(--foreground);
+  color: var(--action);
   font-family: var(--font-heading);
 }
 
@@ -297,14 +301,25 @@
   text-align: center;
 }
 
-.formatIcon {
-  width: 56px;
-  height: 56px;
+/* Format tile: a real file document (folded corner from the file glyph)
+   with the format letters on a coloured band at its foot, like the mockup. */
+.formatDoc {
+  position: relative;
+  display: inline-flex;
   margin: 0 auto 12px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+}
+
+.formatTag {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  color: #fff;
+  font: 700 11px/1.3 var(--font-platform);
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
 }
 
 .format h3 {
@@ -348,11 +363,19 @@
   margin-bottom: 12px;
 }
 
+.useCase h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--foreground);
+  font-family: var(--font-heading);
+}
+
 .useCase p {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.6;
-  color: var(--foreground);
+  color: var(--muted);
 }
 
 .faqWrap {
@@ -393,6 +416,14 @@
   }
 
   .whatGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .tipsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .safeGrid {
     grid-template-columns: 1fr;
   }
 }
@@ -467,4 +498,226 @@
   .section.band {
     padding: 40px calc(50vw - 50% + 20px);
   }
+}
+
+/* Section 02: clapperboard illustration, built from CSS shapes + Icon. */
+.clap {
+  position: relative;
+  width: 190px;
+  height: 148px;
+}
+
+.clapTop {
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  right: 8px;
+  height: 22px;
+  border-radius: 6px;
+  transform: rotate(-6deg);
+  transform-origin: left center;
+  background: repeating-linear-gradient(45deg, #ffffff 0 10px, #2563eb 10px 20px);
+  border: 1px solid #1d4ed8;
+}
+
+.clapBody {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 32px -16px rgba(29, 78, 216, 0.55);
+}
+
+.clapPlay {
+  width: 0;
+  height: 0;
+  border-left: 30px solid #fff;
+  border-top: 18px solid transparent;
+  border-bottom: 18px solid transparent;
+  margin-left: 8px;
+}
+
+.clapSparkOne {
+  position: absolute;
+  top: -6px;
+  right: 6px;
+  color: #93c5fd;
+}
+
+.clapSparkTwo {
+  position: absolute;
+  bottom: 6px;
+  left: -4px;
+  color: #bfdbfe;
+}
+
+/* Section 05: checklist left, film-strip illustration right. */
+.tipsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.tipsGrid .checklist {
+  margin-top: 0;
+}
+
+.filmVisual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filmStrip {
+  position: relative;
+  width: 250px;
+  height: 168px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 16px 32px -16px rgba(29, 78, 216, 0.55);
+}
+
+.filmHoles {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  width: 12px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.9) 0 10px, transparent 10px 22px);
+}
+
+.filmHoles:first-child {
+  left: 12px;
+}
+
+.filmHoles:last-child {
+  right: 12px;
+}
+
+.filmPlay {
+  width: 0;
+  height: 0;
+  border-left: 34px solid #fff;
+  border-top: 21px solid transparent;
+  border-bottom: 21px solid transparent;
+  margin-left: 10px;
+}
+
+.filmBadge {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--action);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.25);
+}
+
+/* Section 08: feature cards left, blue shield visual right. */
+.safeGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: center;
+  margin: 24px 0 20px;
+}
+
+.safeCards {
+  display: grid;
+  gap: 14px;
+}
+
+.safeCard {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.safeCardIcon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.safeCard h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: var(--foreground);
+  font-family: var(--font-heading);
+}
+
+.safeCard p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.shieldVisual {
+  position: relative;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 20px;
+  padding: 48px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--action);
+}
+
+.shieldIcon {
+  display: flex;
+  filter: drop-shadow(0 12px 20px rgba(29, 78, 216, 0.35));
+}
+
+.shieldSparkOne {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  color: #93c5fd;
+}
+
+.shieldSparkTwo {
+  position: absolute;
+  bottom: 20px;
+  left: 24px;
+  color: #bfdbfe;
+}
+
+/* Section 07: Free/Premium table — Premium column emphasis, values verbatim. */
+.limitsTable thead th:nth-child(3) {
+  background: #1e40af;
+}
+
+.limitsTable tbody tr td:nth-child(3) {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
