@@ -5,11 +5,13 @@
    Colours are blue and white only (Faisal, Dec 10, 2026): no dark panels,
    no beige/cream panels, no teal. The old dark code/preview panels and the
    warm unsaved-changes panel are all white with blue borders and accents.
-   Sections are full page width: the content block breaks out of the
-   1200px <main> container with negative margins (same pattern as the
-   Video Compressor bands), so the bands are full-bleed and the text
-   stretches edge to edge with only the inner container's side padding
-   instead of sitting in a narrow centered column. The intro has no
+   Width strategy is Caption-X's (Faisal, Dec 10, 2026): each section
+   breaks out of the 1200px <main> container with negative margins
+   (same pattern as the Video Compressor bands), so the band BACKGROUNDS
+   are full-bleed, while the content stays contained in a centered
+   1200px container — never stretched edge to edge. The intro is a
+   centered 860px text block, like Caption-X's centered text blocks.
+   The intro has no
    kicker and no links (Faisal, Dec 10, 2026): the hero kicker pill
    already says it, and the intro links to the same tool page twice.
    Bands (sections 01, 03, 05, 07) use --srt-band, a clear visible light
@@ -30,14 +32,11 @@
   --srt-danger-soft: var(--error-soft);
   --srt-radius: 18px;
   --srt-shadow: var(--shadow-card);
-  /* Full-bleed breakout (same pattern as the Video Compressor bands):
-     the <main> wrapper is a 1200px .container, so without this the
-     sections sit in a narrow centered column. Negative margins pull
-     this block to the viewport edges; width stays auto so the margins
-     stretch it to exactly 100vw. The inner .container padding keeps
-     the text off the edges. */
-  margin-inline: calc(50% - 50vw);
-  overflow: clip;
+  /* The content block itself stays inside the 1200px <main> container.
+     The full-bleed effect lives on .section below (same pattern as the
+     Video Compressor bands): each section breaks out so its background
+     spans the viewport, while .container keeps the content contained.
+     No overflow clip here — it would clip the sections' breakout. */
   color: var(--srt-ink);
   font-family: var(--font-platform);
   -webkit-font-smoothing: antialiased;
@@ -51,12 +50,12 @@
 .content a { color: var(--srt-accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
 .content a:hover { color: var(--srt-ink); }
 .content button, .content summary { font: inherit; }
-.container { width: 100%; padding-inline: clamp(20px, 4vw, 56px); }
-.section { position: relative; padding: clamp(68px, 8vw, 108px) 0; background: var(--srt-bg); }
+.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--srt-bg); }
 .sectionSoft { background: var(--srt-band); }
 .sectionBorder { border-top: 1px solid var(--srt-line); }
 .intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); }
-.introInner { text-align: center; }
+.introInner { max-width: 860px; margin-inline: auto; text-align: center; }
 .intro p { margin: 0 0 16px; color: var(--srt-muted); font-size: 17px; line-height: 1.8; }
 
 .sectionHead { margin-bottom: 42px; }
