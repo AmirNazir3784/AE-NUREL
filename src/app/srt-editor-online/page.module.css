@@ -17,7 +17,13 @@
    Bands (sections 01, 03, 05, 07) use --srt-band, a clear visible light
    blue (#dbeafe), stronger than the pale --accent-soft (#eff6ff), so the
    coloured bands read clearly against the white sections, like Caption-X.
-   In dark mode the band is the site's dark --accent-soft navy (#1e3a5f). */
+   In dark mode the band is the site's dark --accent-soft navy (#1e3a5f).
+   Card colours (Faisal, Dec 10, 2026): the cards used very pale tints
+   with pale grey text — dull and barely readable. Secondary text is now
+   the darker blue-grey below, and the key emphasis panels (the
+   "Not advertised" box and the diagnostics chrome) use the homepage
+   final CTA's dark navy with white text, so the cards look as bold and
+   readable as that CTA. The light-blue section bands are unchanged. */
 
 .content {
   --srt-accent: var(--accent-fill);
@@ -25,7 +31,19 @@
   --srt-accent-soft: var(--accent-soft);
   --srt-band: #dbeafe;
   --srt-ink: var(--foreground);
-  --srt-muted: var(--muted);
+  /* Secondary text is a darker blue-grey, not the site's pale grey-green
+     --muted (#5c6b69), so it stays readable on white and on the light blue
+     bands and cards (Faisal, Dec 10, 2026). */
+  --srt-muted: #334155;
+  /* Dark navy from the homepage final CTA ("Find the Right Tool for Your
+     Next Edit", lower-homepage.module.css .finalCta): #0d1422 with the
+     same radial blue glow, white headings, #cbd5e1 body text and #93c5fd
+     accents. Used for the key emphasis panels only. */
+  --srt-navy: #0d1422;
+  --srt-navy-bg: radial-gradient(640px 280px at 50% 0%, rgba(37, 99, 235, .16), transparent 70%), #0d1422;
+  --srt-navy-text: #cbd5e1;
+  --srt-navy-accent: #93c5fd;
+  --srt-navy-border: rgba(96, 165, 250, .35);
   --srt-line: var(--border);
   --srt-bg: var(--background);
   --srt-danger: var(--error);
@@ -44,7 +62,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .content { --srt-band: #1e3a5f; }
+  .content { --srt-band: #1e3a5f; --srt-muted: #cbd5e1; }
 }
 
 .content a { color: var(--srt-accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
@@ -73,15 +91,15 @@
 .pill { display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 7px 10px; border: 1px solid var(--srt-line); border-radius: 999px; color: var(--srt-muted); background: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .pillAccent { border-color: color-mix(in srgb, var(--accent-fill) 18%, transparent); color: var(--srt-accent-strong); background: var(--srt-accent-soft); }
 .panel { border: 1px solid var(--srt-line); border-radius: var(--srt-radius); background: var(--surface); box-shadow: var(--srt-shadow); }
-.note { display: flex; align-items: flex-start; gap: 12px; padding: 17px 19px; border: 1px solid color-mix(in srgb, var(--accent-fill) 16%, transparent); border-radius: 14px; background: var(--srt-accent-soft); color: var(--accent-pressed); font-size: 14px; line-height: 1.65; }
+.note { display: flex; align-items: flex-start; gap: 12px; padding: 17px 19px; border: 1px solid color-mix(in srgb, var(--accent-fill) 35%, transparent); border-radius: 14px; background: var(--surface); color: var(--accent-pressed); font-size: 14px; line-height: 1.65; }
 .note .icon { margin-top: 1px; color: var(--srt-accent-strong); }
 .tableWrap { overflow-x: auto; border: 1px solid var(--srt-line); border-radius: 15px; background: var(--surface); }
 .table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.6; }
-.table th { padding: 15px 18px; color: var(--srt-muted); background: var(--srt-accent-soft); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.table th { padding: 15px 18px; color: var(--srt-ink); background: var(--srt-band); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 .table td { padding: 15px 18px; border-top: 1px solid var(--srt-line); color: var(--srt-muted); vertical-align: top; }
 .table td:first-child { color: var(--srt-ink); font-weight: 650; }
 .table tr:hover td { background: var(--hover-surface); }
-.table code, .copy code { padding: 2px 5px; border: 1px solid var(--srt-line); border-radius: 5px; background: var(--srt-accent-soft); color: var(--srt-ink); font-size: .9em; }
+.table code, .copy code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-band); color: var(--srt-ink); font-size: .9em; }
 .check { display: inline-flex; align-items: center; gap: 7px; color: var(--srt-accent-strong); font-weight: 700; white-space: nowrap; }
 .mutedLabel { color: var(--srt-muted); font-size: 12px; }
 .inlineLink { font-weight: 700; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, transparent); }
@@ -115,8 +133,8 @@
 .previewFile { display: flex; align-items: center; gap: 9px; color: var(--srt-ink); font-size: 12px; }
 .previewFile .icon { color: var(--srt-accent-strong); }
 .previewActions { display: flex; flex-wrap: wrap; gap: 7px; }
-.previewActions span { padding: 7px 9px; border: 1px solid var(--accent-border); border-radius: 7px; color: var(--srt-accent-strong); background: var(--surface); font-size: 10px; }
-.previewStatus { color: var(--srt-accent-strong); font-size: 11px; }
+.previewActions span { padding: 7px 9px; border: 1px solid transparent; border-radius: 7px; color: #fff; background: var(--accent-fill); font-size: 10px; font-weight: 700; }
+.previewStatus { color: var(--srt-accent-strong); font-size: 11px; font-weight: 700; }
 
 /* Section 02 — capabilities */
 .capabilityLayout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .75fr); gap: 24px; align-items: stretch; }
@@ -128,17 +146,25 @@
 .capabilityItem:hover { background: var(--srt-accent-soft); }
 .capabilityItem .icon { color: var(--srt-accent-strong); }
 .capabilityItemCheck { margin-left: auto; color: var(--srt-accent-strong); }
-.capabilityLimit { display: flex; flex-direction: column; justify-content: space-between; padding: 25px; border: 1px solid var(--accent-border); border-radius: var(--srt-radius); background: var(--srt-accent-soft); }
-.capabilityLimit h3 { margin: 13px 0 12px; font-family: var(--font-heading); font-size: 18px; letter-spacing: -.025em; }
-.capabilityLimit p { margin: 0 0 17px; color: var(--srt-muted); font-size: 13px; line-height: 1.7; }
+/* Dark-navy "Not advertised" box (Faisal, Dec 10, 2026): the homepage
+   final CTA's navy with white heading and light body text, so the box
+   reads as bold as the CTA instead of a dull pale tint. */
+.capabilityLimit { display: flex; flex-direction: column; justify-content: space-between; padding: 25px; border: 1px solid var(--srt-navy-border); border-radius: var(--srt-radius); background: var(--srt-navy-bg); color: var(--srt-navy-text); }
+.capabilityLimit h3 { margin: 13px 0 12px; font-family: var(--font-heading); font-size: 18px; letter-spacing: -.025em; color: #fff; }
+.capabilityLimit p { margin: 0 0 17px; color: var(--srt-navy-text); font-size: 13px; line-height: 1.7; }
 .capabilityTags { display: flex; flex-wrap: wrap; gap: 7px; }
 .capabilityTags span { padding: 7px 9px; border: 1px solid var(--srt-line); border-radius: 7px; color: var(--srt-muted); background: var(--surface); font-size: 11px; }
+/* Navy box pill and tags use the CTA's eyebrow / secondary-button
+   treatment so they read on navy. */
+.capabilityLimit .pill { color: var(--srt-navy-accent); background: rgba(37, 99, 235, .14); border-color: rgba(96, 165, 250, .3); }
+.capabilityLimit .capabilityTags span { color: var(--srt-navy-text); background: rgba(255, 255, 255, .06); border-color: rgba(148, 163, 184, .4); }
+.capabilityLimit .mutedLabel { color: var(--srt-navy-text); }
 .capabilityAfter { margin-top: 27px; }
 
 /* Section 03 — formats */
 .formatGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px; margin-bottom: 30px; }
 .codeCard { overflow: hidden; border: 1px solid var(--accent-border); border-radius: 16px; color: var(--srt-ink); background: var(--surface); box-shadow: var(--srt-shadow); }
-.codeCardHead { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid var(--accent-border); background: var(--srt-accent-soft); }
+.codeCardHead { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid var(--accent-border); background: var(--srt-band); }
 .codeCardHead strong { font-size: 15px; letter-spacing: .02em; }
 .codeCardHead span { color: var(--srt-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .codeCardBody { min-height: 170px; padding: 21px 20px 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 2; }
@@ -193,15 +219,20 @@
 
 /* Section 05 — diagnostics */
 .diagnostic { overflow: hidden; border: 1px solid var(--srt-line); border-radius: var(--srt-radius); background: var(--surface); box-shadow: var(--srt-shadow); }
-.diagnosticTop { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 22px; border-bottom: 1px solid var(--srt-line); background: var(--srt-accent-soft); }
-.diagnosticTop strong { font-size: 14px; }
+/* Diagnostics chrome uses the same dark navy as the CTA (Faisal,
+   Dec 10, 2026): navy top bar and sidebar with light text, while the
+   detail area stays white so the red incorrect example and the blue
+   pattern box stay readable. */
+.diagnosticTop { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 22px; border-bottom: 1px solid rgba(96, 165, 250, .25); background: var(--srt-navy); color: var(--srt-navy-text); }
+.diagnosticTop strong { color: #fff; font-size: 14px; }
+.diagnosticTop .pill { color: var(--srt-navy-accent); background: rgba(37, 99, 235, .14); border-color: rgba(96, 165, 250, .3); }
 .diagnosticBody { display: grid; grid-template-columns: 260px minmax(0,1fr); }
-.issueList { padding: 12px; border-right: 1px solid var(--srt-line); background: var(--srt-accent-soft); }
-.issue { display: flex; align-items: center; gap: 10px; padding: 13px 11px; border: 1px solid transparent; border-radius: 9px; color: var(--srt-muted); font-size: 12px; font-weight: 620; transition: background-color .2s ease, border-color .2s ease; }
-.issue:hover { background: var(--srt-accent-soft); }
-.issueActive { color: var(--srt-ink); background: var(--srt-band); border-color: var(--accent-border); }
-.issueActive:hover { background: var(--srt-band); }
-.issueActive .icon { color: var(--srt-accent-strong); }
+.issueList { padding: 12px; border-right: 1px solid rgba(96, 165, 250, .25); background: var(--srt-navy); }
+.issue { display: flex; align-items: center; gap: 10px; padding: 13px 11px; border: 1px solid transparent; border-radius: 9px; color: var(--srt-navy-text); font-size: 12px; font-weight: 620; transition: background-color .2s ease, border-color .2s ease; }
+.issue:hover { background: rgba(37, 99, 235, .18); }
+.issueActive { color: #fff; background: var(--accent-fill); border-color: transparent; }
+.issueActive:hover { background: var(--accent-fill); }
+.issueActive .icon { color: #fff; }
 .issueDetail { min-width: 0; padding: 25px; }
 .issueDetail h3 { margin: 0 0 17px; font-family: var(--font-heading); font-size: 16px; }
 .issueExample { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
@@ -318,7 +349,7 @@
   .cpsEquation strong { font-size: 25px; }
   .cpsEquation span { font-size: 9px; }
   .diagnosticBody { grid-template-columns: 1fr; }
-  .issueList { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-right: 0; border-bottom: 1px solid var(--srt-line); }
+  .issueList { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; border-right: 0; border-bottom: 1px solid rgba(96, 165, 250, .25); }
   .issue { padding: 10px 8px; font-size: 10px; }
   .issueDetail { padding: 18px; }
   .issueExample { grid-template-columns: 1fr; }
