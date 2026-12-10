@@ -85,10 +85,8 @@ export function SrtContent() {
           intro has no H2 (the page must have exactly one H1). */}
       <section className={`${styles.section} ${styles.intro}`}>
         <div className={`${styles.container} ${styles.introInner} ${styles.reveal}`}>
-          <p className={styles.kicker}>AENural · Subtitle tools</p>
           <p>Use our SRT editor online to correct subtitle wording and individual timestamps in an existing SRT or VTT file. AENural’s free SRT editor tool also lets you start a subtitle file from scratch, undo or redo changes, and find and replace repeated text.</p>
           <p>To edit now, open the editor, choose an SRT or VTT file in the upload area, make the corrections, then download the edited file before leaving the page.</p>
-          <a className={styles.introAction} href="https://aenural.com/tools/srt-editor">Open the SRT editor <Icon id="srt-i-arrow" /></a>
         </div>
       </section>
 
