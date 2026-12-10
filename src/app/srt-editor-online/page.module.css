@@ -68,9 +68,14 @@
 .section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--srt-wash); }
 .sectionSoft { background: var(--srt-wash); }
 .sectionBorder { border-top: 1px solid var(--srt-line); }
-.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); }
+/* Intro on a full-bleed AENural blue band with white text (Faisal,
+   Dec 10, 2026): the band background spans the viewport (the .section
+   breakout), while the text stays centered and contained in the 860px
+   .introInner — never stretched edge to edge. White on #2563eb reads
+   in light and dark mode. */
+.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); background: #2563eb; }
 .introInner { max-width: 860px; margin-inline: auto; text-align: center; }
-.intro p { margin: 0 0 16px; color: var(--srt-muted); font-size: 17px; line-height: 1.8; }
+.intro p { margin: 0 0 16px; color: #fff; font-size: 17px; line-height: 1.8; }
 
 .sectionHead { margin-bottom: 42px; }
 .sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
@@ -173,7 +178,10 @@
 .capabilityLimit h3 { margin: 13px 0 12px; font-family: var(--font-heading); font-size: 18px; letter-spacing: -.025em; color: var(--srt-ink); }
 .capabilityLimit p { margin: 0 0 17px; color: var(--srt-muted); font-size: 13px; line-height: 1.7; }
 .capabilityTags { display: flex; flex-wrap: wrap; gap: 7px; }
-.capabilityTags span { padding: 7px 9px; border: 1px solid var(--srt-line); border-radius: 7px; color: var(--srt-muted); background: var(--surface); font-size: 11px; }
+/* "Not advertised" tags are solid AENural blue with white text (Faisal,
+   Dec 10, 2026). The box itself stays light; only the 5 tag pills change.
+   White on #2563eb reads in light and dark mode. */
+.capabilityTags span { padding: 7px 9px; border: 1px solid #2563eb; border-radius: 7px; color: #fff; background: #2563eb; font-size: 11px; }
 .capabilityAfter { margin-top: 27px; }
 
 /* Section 03 — formats */
@@ -294,12 +302,17 @@
 .unsavedFoot { display: flex; align-items: center; gap: 9px; margin-top: 24px; padding-top: 17px; border-top: 1px solid var(--accent-border); color: var(--srt-accent-strong); font-size: 11px; font-weight: 700; }
 
 /* Section 07 — comparison */
-/* AENural column highlight is a touch stronger/bluer than the old
-   #eff6ff (AI design image, Dec 10, 2026): the --srt-band blue, with a
-   blue top accent on the header cell. */
+/* AENural column is a distinct blue tab with a blue-framed column (AI
+   design image, Dec 10, 2026; header fix, Dec 10, 2026): the header cell
+   is the --srt-band blue with blue text, a blue top edge, blue side edges
+   and the "✦" star, while the other header cells stay white like the
+   image. The body cells are a paler tint so the header tab stands out,
+   and the blue side edges frame the whole column. */
+.compareTable .table th { background: var(--surface); }
 .compareTable .table th:nth-child(2), .compareTable .table td:nth-child(2) { background: var(--srt-band); }
-.compareTable .table th:nth-child(2) { color: var(--srt-accent-strong); box-shadow: inset 0 3px 0 var(--accent-fill); }
-.compareTable .table td:nth-child(2) { color: var(--srt-accent-strong); font-weight: 650; }
+.compareTable .table th:nth-child(2) { color: var(--srt-accent-strong); box-shadow: inset 0 3px 0 var(--accent-fill), inset 2px 0 0 var(--accent-fill), inset -2px 0 0 var(--accent-fill); }
+.compareTable .table td:nth-child(2) { background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-weight: 650; box-shadow: inset 2px 0 0 var(--accent-fill), inset -2px 0 0 var(--accent-fill); }
+.compareHeadStar { margin-left: 4px; color: var(--accent-fill); font-size: 11px; }
 .compareTable .table td:nth-child(3) { color: var(--srt-muted); }
 /* Pill badges inside the comparison table (AI design image, Dec 10, 2026).
    The cell words are unchanged — the badges only wrap them. */
