@@ -14,11 +14,12 @@
    The intro has no
    kicker and no links (Faisal, Dec 10, 2026): the hero kicker pill
    already says it, and the intro links to the same tool page twice.
-   Bands (Faisal's AI design images, Dec 10, 2026): the sections sit on a
-   uniform pale blue-grey wash (--srt-wash), NOT the strong alternating
-   #dbeafe bands vs white. The wash is the same across sections 01-08, so
-   the white cards and panels read clearly against it.
-   In dark mode the wash is a dark blue-grey.
+   Bands alternate (Faisal, Dec 10, 2026 — the AI design's uniform wash
+   made the sections run together with no visible separation): sections
+   01, 03, 05 and 07 sit on the clearly visible light-blue #dbeafe band
+   (--srt-band), sections 02, 04, 06 and 08 on white, so each section is
+   clearly separated. The bands are full-bleed; the content stays
+   contained. In dark mode the band is a dark blue-grey.
    Card colours (Faisal, Dec 10, 2026 — "use the AI images as shown"):
    the emphasis panels are LIGHT, like the AI images. The dark navy
    "Not advertised" box and navy diagnostics chrome from commit 70ba60e4
@@ -33,8 +34,9 @@
   --srt-accent-strong: var(--accent);
   --srt-accent-soft: var(--accent-soft);
   --srt-band: #dbeafe;
-  /* Uniform pale blue-grey wash for every section band (AI design images,
-     Dec 10, 2026): paler and more uniform than the old #dbeafe bands. */
+  /* Pale blue-grey wash (--srt-wash), now only for table headers and step
+     numbers — no longer the section background (Faisal, Dec 10, 2026:
+     sections alternate #dbeafe bands vs white instead). */
   --srt-wash: #edf2f8;
   --srt-ink: var(--foreground);
   /* Secondary text is a darker blue-grey, not the site's pale grey-green
@@ -65,8 +67,11 @@
 .content a:hover { color: var(--srt-ink); }
 .content button, .content summary { font: inherit; }
 .container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
-.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--srt-wash); }
-.sectionSoft { background: var(--srt-wash); }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--surface); }
+/* Alternating bands (Faisal, Dec 10, 2026): 01, 03, 05, 07 on the tinted
+   #dbeafe band, 02, 04, 06, 08 on white. The intro keeps its blue band
+   (.intro below overrides this) and the footer is separate. */
+.sectionSoft { background: var(--srt-band); }
 .sectionBorder { border-top: 1px solid var(--srt-line); }
 /* Intro on a full-bleed AENural blue band with white text (Faisal,
    Dec 10, 2026): the band background spans the viewport (the .section
