@@ -1,9 +1,11 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Sign in to continue download — AENural Source Window",
+  title: "Sign in to continue download",
   description:
     "Sign in with your free AENural account to download Source Window for Premiere Pro.",
+  openGraph: { title: "Sign in to continue download | AENural" },
+  twitter: { title: "Sign in to continue download | AENural" },
 };
 
 export default function SignInRequiredPage() {

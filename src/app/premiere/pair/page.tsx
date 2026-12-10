@@ -27,9 +27,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Pair Premiere Pro | AENural",
+  title: "Connect Premiere Pro",
   description:
     "Approve the pairing code from Premiere Pro to connect the AE Nural extension to your AENural account.",
+  openGraph: { title: "Connect Premiere Pro | AENural" },
+  twitter: { title: "Connect Premiere Pro | AENural" },
   robots: { index: false, follow: false },
 };
 

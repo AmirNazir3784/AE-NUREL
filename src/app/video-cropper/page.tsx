@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 import { VideoCropper } from "@/features/video-cropper/video-cropper";
 
 export const metadata = {
-  ...pageMetadata("Free Video Cropper — Precise Framing, Easy Export", "Crop videos with exact pixel controls, aspect ratio presets and a live preview. Export MP4 or WebM, with optional audio. Free, no watermark or signup.", "/video-cropper"),
+  ...pageMetadata("Video Cropper", "Crop videos with exact pixel controls, aspect ratio presets and a live preview. Export MP4 or WebM, with optional audio. Free, no watermark or signup.", "/video-cropper"),
   robots: { index: true, follow: true },
 };
 const questions: readonly (readonly [string, string])[] = [

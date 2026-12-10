@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/site-metadata";
 // from the sitemap and from indexing (robots index: false) while it is
 // in this state. Restore the full page when the new setup file is ready.
 export const metadata = {
-  ...pageMetadata("Source Window — Coming Soon", "AENural Source Window for Premiere Pro is coming soon. We're updating the setup file — the new version will be available shortly.", "/source-window"),
+  ...pageMetadata("Coming Soon", "AENural Source Window for Premiere Pro is coming soon. We're updating the setup file — the new version will be available shortly.", "/source-window"),
   robots: { index: false, follow: false },
 };
 

@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = postForSlug(slug);
   if (!post || !articleContent[post.id]) notFound();
-  const base = pageMetadata(post.seoTitle, post.description, `/blog/${post.slug}`);
+  const base = pageMetadata(post.title, post.description, `/blog/${post.slug}`);
   return {
     ...base,
     robots: { index: post.status === "published", follow: post.status === "published" },

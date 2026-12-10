@@ -8,7 +8,7 @@ import { paymentConfiguration } from "../../../server/membership/payments.mjs";
 import { membershipEnabled } from "@/lib/membership-config";
 import { purchaseProduct } from "@/features/membership/plans";
 import "@/features/membership/membership.css";
-export const metadata = { title: "Review Your Plan", robots: { index: false, follow: false } };
+export const metadata = { title: "A clear choice. A secure next step.", openGraph: { title: "A clear choice. A secure next step. | AENural" }, twitter: { title: "A clear choice. A secure next step. | AENural" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 export default async function Page({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
   if (!accountPreviewAvailable()) notFound(); const { product: id } = await searchParams, product = purchaseProduct(id); if (!product) notFound(); const configured = membershipEnabled() ? paymentConfiguration() : null;const payment=configured?.salesEnabled?configured:null;

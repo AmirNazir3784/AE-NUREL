@@ -11,7 +11,7 @@ import { AUTO_CAPTION_FREE_FEATURES } from "@/lib/auto-caption-features";
 import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = {
-  ...pageMetadata("Auto Caption Generator — Create Styled Video Captions", "Generate timed captions from video speech, edit text and timing, customize the style, and export captioned video or SRT/VTT subtitles.", "/auto-caption-generator"),
+  ...pageMetadata("Auto Caption Generator", "Generate timed captions from video speech, edit text and timing, customize the style, and export captioned video or SRT/VTT subtitles.", "/auto-caption-generator"),
   robots: { index: autoCaptionReleased(), follow: autoCaptionReleased() },
 };
 export const dynamic = "force-dynamic";
