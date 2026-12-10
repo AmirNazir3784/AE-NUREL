@@ -30,7 +30,7 @@ export const subtitleFileQuestions: ArticleQuestionSet[] = [
       q("Why are characters correct in the text file but displayed as empty boxes?", "Check that the receiving player has a font covering that script. Test another suitable font or player. A display problem is different from text that was already replaced before the file reached the player.", "encoding-questions", "reported-problem"),
       q("Does adding a UTF-8 BOM solve every subtitle encoding problem?", "No. Some applications handle the marker differently, and it cannot restore missing text. First establish the original encoding and the destination's requirements. Test the new copy there before replacing your working subtitle master.", "encoding-spanish"),
       q("Will correcting the encoding change my subtitle timings?", "A proper text re-encoding should preserve cue numbers, times and wording. Compare those fields afterward. If you also delete or rearrange lines, you are making a separate structural edit that needs its own review.", "encoding-nonstandard", "reported-problem"),
-      q("What should I check after opening the recovered file in AENural?", "Use [Subtitle Editor](/tools/srt-editor) to inspect known accented names, the first and last cues, and any reported issues. Download a new copy, then test that exact file with the matching video.", "encoding-japanese"),
+      q("What should I check after opening the recovered file in AENural?", "Use [Subtitle Editor](/srt-editor-online) to inspect known accented names, the first and last cues, and any reported issues. Download a new copy, then test that exact file with the matching video.", "encoding-japanese"),
     ],
   },
   {
@@ -158,7 +158,7 @@ export const subtitleFileQuestions: ArticleQuestionSet[] = [
       q("Will YouTube's subtitle styling survive an SBV-to-SRT conversion?", "Basic SBV and SRT uploads do not carry every visual treatment. Compare words and timing first, then style the captions in the receiving editor. Keep an approved reference if appearance matters to the handoff.", "ass-loss"),
       q("Can SBV conversion translate my captions into another language?", "No. It changes the file representation, not the language. Translate and review the text separately, keep each language track labeled, and check reading time in the translated version.", "sbv-filename"),
       q("What should I check when YouTube captions look right but my exported file does not?", "Confirm the video, language, manual/automatic track and latest saved revision. Compare a deliberately corrected phrase. Downloading a similarly named track can give you different words or timing from the version you reviewed.", "youtube-disappeared"),
-      q("How do I verify the SRT before sending it on?", "Open it in [Subtitle Editor](/tools/srt-editor), compare cue count and boundary times with the SBV, and replay a few known lines. Test the actual saved SRT in the receiving app, not only the conversion preview.", "sbv-filename"),
+      q("How do I verify the SRT before sending it on?", "Open it in [Subtitle Editor](/srt-editor-online), compare cue count and boundary times with the SBV, and replay a few known lines. Test the actual saved SRT in the receiving app, not only the conversion preview.", "sbv-filename"),
     ],
   },
 ];

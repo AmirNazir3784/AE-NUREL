@@ -124,7 +124,7 @@ export function LowerHomepage() {
             <li>Convert SRT to VTT and VTT to SRT.</li>
           </ul>
           <div className={styles.actions}>
-            <Link className={styles.primary} href="/tools/srt-editor">Open Online Subtitle Editor <span aria-hidden="true">→</span></Link>
+            <Link className={styles.primary} href="/srt-editor-online">Open Online Subtitle Editor <span aria-hidden="true">→</span></Link>
             <Link className={styles.secondary} href="/tools/subtitle-tools">Explore All Subtitle Tools <span aria-hidden="true">→</span></Link>
           </div>
         </div>

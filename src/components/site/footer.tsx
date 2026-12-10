@@ -39,7 +39,7 @@ export function Footer() {
         <div className="aen-footer-links">
           <nav aria-label="Footer free subtitle tools">
             <h2>Free Subtitle Tools</h2>
-            <Link href="/tools/srt-editor">SRT Editor</Link>
+            <Link href="/srt-editor-online">SRT Editor</Link>
             <Link href="/srt-timing-adjuster">SRT Timing Adjuster</Link>
             <Link href="/srt-merger">SRT Merger</Link>
             <Link href="/srt-splitter">SRT Splitter</Link>

@@ -27,7 +27,7 @@ const groups: ToolGroup[] = [
     id: "subtitle-tools",
     label: "Subtitle tools",
     tools: [
-      { title: "SRT Editor", description: "Subtitle editor, edit text and timing.", href: "/tools/srt-editor", icon: "srt-editor", keywords: "srt vtt edit text timing subtitle" },
+      { title: "SRT Editor", description: "Subtitle editor, edit text and timing.", href: "/srt-editor-online", icon: "srt-editor", keywords: "srt vtt edit text timing subtitle" },
       { title: "SRT Timing Adjuster", description: "Subtitle timing adjuster, shift every subtitle at once.", href: "/srt-timing-adjuster", icon: "srt-timing", keywords: "srt timing shift delay sync" },
       { title: "SRT Merger", description: "Combine SRT files into one file.", href: "/srt-merger", icon: "srt-merge", keywords: "srt merge combine join" },
       { title: "SRT Splitter", description: "Split SRT files into smaller parts.", href: "/srt-splitter", icon: "srt-split", keywords: "srt split divide parts" },
