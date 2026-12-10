@@ -81,11 +81,11 @@ export function SrtContent() {
         <symbol id="srt-i-encoding" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8-4v4M8 10v4m8-4v4M8 17v4m8-4v4" /></symbol>
       </svg>
 
-      {/* Intro — the content heading below is H2; the page H1 stays in the hero. */}
-      <section className={`${styles.section} ${styles.intro}`} aria-labelledby="srt-content-title">
+      {/* Intro — the content heading is the page H1 in the hero now, so the
+          intro has no H2 (the page must have exactly one H1). */}
+      <section className={`${styles.section} ${styles.intro}`}>
         <div className={`${styles.container} ${styles.introInner} ${styles.reveal}`}>
           <p className={styles.kicker}>AENural · Subtitle tools</p>
-          <h2 id="srt-content-title">SRT editor online: Edit SRT and VTT Subtitle Files</h2>
           <p>Use our SRT editor online to correct subtitle wording and individual timestamps in an existing SRT or VTT file. AENural’s free SRT editor tool also lets you start a subtitle file from scratch, undo or redo changes, and find and replace repeated text.</p>
           <p>To edit now, <a href="https://aenural.com/tools/srt-editor">open the editor</a>, choose an SRT or VTT file in the upload area, make the corrections, then download the edited file before leaving the page.</p>
           <a className={styles.introAction} href="https://aenural.com/tools/srt-editor">Open the SRT editor <Icon id="srt-i-arrow" /></a>

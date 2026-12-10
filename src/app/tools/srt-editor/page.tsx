@@ -4,5 +4,13 @@ import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
 import { SrtContent } from "./srt-content";
-export const metadata = pageMetadata("Subtitle Editor", "SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.", "/tools/srt-editor");
-export default function ToolPage() { return <ToolLayout title="Subtitle Editor" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="Subtitle Editor" description="Edit SRT or VTT subtitle text and timing, with undo and redo." /><ToolWorkspace label="Subtitle Editor"><SrtEditor /></ToolWorkspace><ToolShowcase ticks={["Edit subtitles online", "Text and timing, with undo", "Free — no signup"]} chipA="draft.srt" chipB={null} chipC="edited.srt" art="edit" /><SrtContent /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/tools/srt-editor"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
+// Meta title and description are Faisal's supplied content (SRT_Editor.md),
+// word for word. The tab title IS the content's Meta Title (Faisal,
+// Dec 10, 2026): absoluteTitle keeps the " | AENural" suffix off, because
+// the Meta Title already ends with it. The hero H1 is the content's
+// heading and the hero subtitle is the meta description. ToolLayout keeps
+// title="Subtitle Editor" so the tools-registry lookup (JSON-LD) still
+// matches; ToolHero gets the explicit kicker because the registry lookup
+// by the new H1 would not find the tool.
+export const metadata = pageMetadata("SRT editor online: free SRT file editor | AENural", "SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.", "/tools/srt-editor", { absoluteTitle: true });
+export default function ToolPage() { return <ToolLayout title="Subtitle Editor" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="SRT editor online: Edit SRT and VTT Subtitle Files" description="SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too." kicker="SUBTITLE TOOLS · SUBTITLE EDITOR" /><ToolWorkspace label="Subtitle Editor"><SrtEditor /></ToolWorkspace><ToolShowcase ticks={["Edit subtitles online", "Text and timing, with undo", "Free — no signup"]} chipA="draft.srt" chipB={null} chipC="edited.srt" art="edit" /><SrtContent /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/tools/srt-editor"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
