@@ -80,7 +80,7 @@ export default function SubtitleSyncArticle() {
     <section id="fix-a-sudden-jump" className={shared.section}>
       <h2>Fix a sudden timing jump after a cut</h2>
       <p>When subtitles match until one scene and then become consistently early or late, inspect the video around that transition. An inserted intro, removed passage or different cut can change the required offset for only part of the file. Do not stretch correct earlier captions to compensate.</p>
-      <p>Find the first incorrect cue and compare it with the last correct one. If the dialogue still matches, shift only the affected range in an editor that supports selection-based timing changes. AENural&apos;s <a href="/tools/srt-editor">Subtitle Editor</a> lets you inspect and correct individual cue times. For a large selected range, Aegisub&apos;s documented shift operation is another option.</p>
+      <p>Find the first incorrect cue and compare it with the last correct one. If the dialogue still matches, shift only the affected range in an editor that supports selection-based timing changes. AENural&apos;s <a href="/srt-editor-online">Subtitle Editor</a> lets you inspect and correct individual cue times. For a large selected range, Aegisub&apos;s documented shift operation is another option.</p>
       <p>If dialogue is missing, reordered or belongs to a different version, obtain subtitles for the matching cut or rebuild that section against your final video. Subtitle Edit&apos;s <a href="https://www.nikse.dk/se/">synchronization help</a> specifically discusses added or removed scenes and adjusting smaller parts. No single global offset can recreate missing dialogue.</p>
     </section>
 

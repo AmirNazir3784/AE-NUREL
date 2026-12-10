@@ -1,7 +1,7 @@
 import { tools } from "./tools";
 export const toolGroups = ["Timing & Editing", "Format Conversion"] as const;
 export const allToolGroups = ["Video Tools", "Image Tools", "Caption Generation", ...toolGroups] as const;
-export const curatedToolRoutes = ["/tools/srt-editor", "/srt-timing-adjuster", "/srt-to-vtt", "/srt-merger"] as const;
+export const curatedToolRoutes = ["/srt-editor-online", "/srt-timing-adjuster", "/srt-to-vtt", "/srt-merger"] as const;
 export const curatedTools = curatedToolRoutes.map((href) => tools.find((tool) => tool.href === href)!);
 export const menuNames: Record<string, string> = {
   "/tools/ai-eye-contact": "AI Eye Contact",
@@ -21,7 +21,7 @@ export const menuNames: Record<string, string> = {
   "/tools/vtt-to-txt": "VTT to TXT",
   "/vtt-to-srt": "VTT to SRT", "/srt-to-txt": "SRT to TXT",
   "/ass-to-srt": "ASS / SSA to SRT", "/srt-to-ass": "SRT to ASS", "/tools/srt-to-json": "SRT to JSON",
-  "/tools/srt-editor": "Subtitle Editor", "/srt-timing-adjuster": "Adjust SRT Timing",
+  "/srt-editor-online": "Subtitle Editor", "/srt-timing-adjuster": "Adjust SRT Timing",
   "/subtitle-sync-fixer": "Fix Subtitle Drift", "/subtitle-overlap-fixer": "Fix Overlaps",
   "/srt-merger": "Merge SRT", "/srt-splitter": "Split SRT", "/srt-to-vtt": "SRT to VTT",
 };
@@ -30,7 +30,7 @@ export const subtitleTasks = [
   { label: "Convert SRT subtitles to SBV", href: "/srt-to-sbv" },
   { label: "Convert SBV captions to SRT", href: "/sbv-to-srt" },
   { label: "Extract VTT transcript text", href: "/tools/vtt-to-txt" },
-  { label: "Edit words or times", href: "/tools/srt-editor" },
+  { label: "Edit words or times", href: "/srt-editor-online" },
   { label: "Same delay through the whole file", href: "/srt-timing-adjuster" },
   { label: "Gradually goes out of sync", href: "/subtitle-sync-fixer" },
   { label: "Overlapping subtitles", href: "/subtitle-overlap-fixer" },
@@ -45,7 +45,7 @@ export const subtitleTasks = [
 ] as const;
 export const relevantRoutes: Record<string, readonly string[]> = {
   "/tools/ai-eye-contact": ["/video-cropper", "/video-compressor"],
-  "/tools/lyrics-to-captions": ["/tools/srt-editor", "/srt-to-vtt"],
+  "/tools/lyrics-to-captions": ["/srt-editor-online", "/srt-to-vtt"],
   "/compress-video-to-10mb": ["/video-compressor", "/compress-video-for-whatsapp"],
   "/tools/compress-mp4": ["/reduce-video-file-size", "/compress-video-to-10mb"],
   "/reduce-video-file-size": ["/tools/compress-mp4", "/compress-video-to-10mb"],
@@ -59,16 +59,16 @@ export const relevantRoutes: Record<string, readonly string[]> = {
   "/srt-to-sbv": ["/sbv-to-srt", "/srt-to-txt"],
   "/sbv-to-srt": ["/vtt-to-srt", "/srt-to-txt"],
   "/tools/vtt-to-txt": ["/vtt-to-srt", "/srt-to-txt"],
-  "/vtt-to-srt": ["/srt-to-vtt", "/tools/srt-editor", "/srt-to-txt"],
-  "/srt-to-txt": ["/tools/srt-to-json", "/tools/srt-editor"],
-  "/ass-to-srt": ["/srt-to-ass", "/tools/srt-editor", "/srt-to-vtt"],
-  "/srt-to-ass": ["/ass-to-srt", "/tools/srt-editor"],
+  "/vtt-to-srt": ["/srt-to-vtt", "/srt-editor-online", "/srt-to-txt"],
+  "/srt-to-txt": ["/tools/srt-to-json", "/srt-editor-online"],
+  "/ass-to-srt": ["/srt-to-ass", "/srt-editor-online", "/srt-to-vtt"],
+  "/srt-to-ass": ["/ass-to-srt", "/srt-editor-online"],
   "/tools/srt-to-json": ["/srt-to-txt", "/srt-to-vtt"],
-  "/srt-timing-adjuster": ["/subtitle-sync-fixer", "/tools/srt-editor"],
+  "/srt-timing-adjuster": ["/subtitle-sync-fixer", "/srt-editor-online"],
   "/srt-merger": ["/srt-splitter", "/srt-timing-adjuster"],
-  "/srt-splitter": ["/srt-merger", "/tools/srt-editor"],
-  "/tools/srt-editor": ["/subtitle-overlap-fixer", "/srt-to-vtt", "/srt-timing-adjuster"],
-  "/subtitle-sync-fixer": ["/srt-timing-adjuster", "/tools/srt-editor"],
-  "/subtitle-overlap-fixer": ["/tools/srt-editor", "/subtitle-sync-fixer"],
-  "/srt-to-vtt": ["/vtt-to-srt", "/tools/srt-editor", "/tools/srt-to-json"],
+  "/srt-splitter": ["/srt-merger", "/srt-editor-online"],
+  "/srt-editor-online": ["/subtitle-overlap-fixer", "/srt-to-vtt", "/srt-timing-adjuster"],
+  "/subtitle-sync-fixer": ["/srt-timing-adjuster", "/srt-editor-online"],
+  "/subtitle-overlap-fixer": ["/srt-editor-online", "/subtitle-sync-fixer"],
+  "/srt-to-vtt": ["/vtt-to-srt", "/srt-editor-online", "/tools/srt-to-json"],
 };

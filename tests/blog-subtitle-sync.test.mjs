@@ -22,7 +22,7 @@ it('article navigation, accessible table and limited public tool references are 
  assert.equal(d.querySelectorAll('table th[scope="col"]').length,4);
  assert.equal(d.querySelectorAll('table th[scope="row"]').length,3);
  assert.equal(d.querySelectorAll('details').length,3);
- const publicTargets=new Set(['/tools/srt-timing-adjuster','/tools/subtitle-sync-fixer','/tools/srt-editor']);
+ const publicTargets=new Set(['/tools/srt-timing-adjuster','/tools/subtitle-sync-fixer']);
  for(const link of d.querySelectorAll('a[href^="/tools/"]'))assert.ok(publicTargets.has(link.getAttribute('href')));
  const images=[...d.querySelectorAll('img')];
  assert.equal(images.length,4);

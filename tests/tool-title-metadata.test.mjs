@@ -7,7 +7,7 @@ source=source.replace('"./site-origin"',JSON.stringify(new URL('../src/lib/site-
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {pageMetadata}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 it('uses H1 | AENural titles and social previews without changing their URLs',()=>{
- for(const route of ['/tools','/tools/srt-editor','/tools/subtitle-tools','/free-audio-to-text-converter-online']){
+ for(const route of ['/tools','/srt-editor-online','/tools/subtitle-tools','/free-audio-to-text-converter-online']){
   const m=pageMetadata('Editing Tools','Original description',route);
   assert.deepEqual(m.title,{absolute:'Editing Tools | AENural'});
   assert.equal(m.openGraph.title,'Editing Tools | AENural');assert.equal(m.twitter.title,m.openGraph.title);
@@ -22,15 +22,15 @@ it('uses the same H1 | AENural convention for non-tool pages',()=>{
  const home=pageMetadata('Home','Original description','/');assert.deepEqual(home.title,{absolute:'Home | AENural'});
 });
 it('uses a supplied Meta Title verbatim for redesigned pages with absoluteTitle',async()=>{
- const m=pageMetadata('SRT editor online: free SRT file editor | AENural','SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.','/tools/srt-editor',{absoluteTitle:true});
+ const m=pageMetadata('SRT editor online: free SRT file editor | AENural','SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.','/srt-editor-online',{absoluteTitle:true});
  assert.deepEqual(m.title,{absolute:'SRT editor online: free SRT file editor | AENural'});
  assert.equal(m.openGraph.title,'SRT editor online: free SRT file editor | AENural');assert.equal(m.twitter.title,m.openGraph.title);
  assert.equal(m.description,'SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.');
  assert.equal(m.openGraph.description,m.description);assert.equal(m.twitter.description,m.description);
- assert.equal(new URL(m.alternates.canonical).pathname,'/tools/srt-editor');
+ assert.equal(new URL(m.alternates.canonical).pathname,'/srt-editor-online');
  // The SRT Editor page itself must wire the Meta Title through absoluteTitle.
- const page=await readFile(new URL('../src/app/tools/srt-editor/page.tsx',import.meta.url),'utf8');
- assert.match(page,/pageMetadata\("SRT editor online: free SRT file editor \| AENural", "SRT editor online to edit subtitles and file text, check timing, and download a free SRT file\. Check VTT too\.", "\/tools\/srt-editor", \{ absoluteTitle: true \}\)/);
+ const page=await readFile(new URL('../src/app/srt-editor-online/page.tsx',import.meta.url),'utf8');
+ assert.match(page,/pageMetadata\("SRT editor online: free SRT file editor \| AENural", "SRT editor online to edit subtitles and file text, check timing, and download a free SRT file\. Check VTT too\.", "\/srt-editor-online", \{ absoluteTitle: true \}\)/);
  assert.match(page,/title="SRT editor online: Edit SRT and VTT Subtitle Files"/);
  assert.match(page,/description="SRT editor online to edit subtitles and file text, check timing, and download a free SRT file\. Check VTT too\."/);
 });

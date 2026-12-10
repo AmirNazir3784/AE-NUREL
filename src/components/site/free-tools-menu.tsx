@@ -28,7 +28,7 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
     id: "subtitle-tools",
     label: "Subtitle tools",
     tools: [
-      { title: "SRT Editor", href: "/tools/srt-editor", icon: "srt-editor" },
+      { title: "SRT Editor", href: "/srt-editor-online", icon: "srt-editor" },
       { title: "SRT Timing Adjuster", href: "/srt-timing-adjuster", icon: "srt-timing" },
       { title: "SRT Merger", href: "/srt-merger", icon: "srt-merge" },
       { title: "SRT Splitter", href: "/srt-splitter", icon: "srt-split" },
