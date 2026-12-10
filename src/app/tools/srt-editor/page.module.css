@@ -5,8 +5,13 @@
    Colours are blue and white only (Faisal, Dec 10, 2026): no dark panels,
    no beige/cream panels, no teal. The old dark code/preview panels and the
    warm unsaved-changes panel are all white with blue borders and accents.
-   Sections are full page width: the container spans the viewport with
-   comfortable side padding instead of a narrow centered column.
+   Sections are full page width: the content block breaks out of the
+   1200px <main> container with negative margins (same pattern as the
+   Video Compressor bands), so the bands are full-bleed and the text
+   stretches edge to edge with only the inner container's side padding
+   instead of sitting in a narrow centered column. The intro has no
+   kicker and no links (Faisal, Dec 10, 2026): the hero kicker pill
+   already says it, and the intro links to the same tool page twice.
    Bands (sections 01, 03, 05, 07) use --srt-band, a clear visible light
    blue (#dbeafe), stronger than the pale --accent-soft (#eff6ff), so the
    coloured bands read clearly against the white sections, like Caption-X.
@@ -25,7 +30,13 @@
   --srt-danger-soft: var(--error-soft);
   --srt-radius: 18px;
   --srt-shadow: var(--shadow-card);
-  width: 100%;
+  /* Full-bleed breakout (same pattern as the Video Compressor bands):
+     the <main> wrapper is a 1200px .container, so without this the
+     sections sit in a narrow centered column. Negative margins pull
+     this block to the viewport edges; width stays auto so the margins
+     stretch it to exactly 100vw. The inner .container padding keeps
+     the text off the edges. */
+  margin-inline: calc(50% - 50vw);
   overflow: clip;
   color: var(--srt-ink);
   font-family: var(--font-platform);
@@ -45,17 +56,8 @@
 .sectionSoft { background: var(--srt-band); }
 .sectionBorder { border-top: 1px solid var(--srt-line); }
 .intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); }
-.introInner { max-width: 860px; margin-inline: auto; text-align: center; }
-.kicker {
-  display: inline-flex; align-items: center; gap: 9px;
-  margin: 0 0 17px; color: var(--srt-accent-strong);
-  font-size: 11px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase;
-}
-.kicker::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+.introInner { text-align: center; }
 .intro p { margin: 0 0 16px; color: var(--srt-muted); font-size: 17px; line-height: 1.8; }
-.introAction { display: inline-flex; align-items: center; gap: 9px; margin-top: 5px; font-weight: 700; text-decoration: none; }
-.introAction svg { width: 17px; height: 17px; transition: transform .2s ease; }
-.introAction:hover svg { transform: translateX(4px); }
 
 .sectionHead { margin-bottom: 42px; }
 .sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
