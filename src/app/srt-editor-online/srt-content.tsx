@@ -129,7 +129,7 @@ export function SrtContent() {
             <div className={styles.editorPreviewBody}>
               <div className={styles.editorPreviewRows}>
                 <div className={styles.previewRow}><span className={styles.previewRowIndex}>12</span><span className={styles.previewRowTime}>00:00:16,200 → 00:00:18,500</span><span className={styles.previewRowText}>The next scene starts here.</span></div>
-                <div className={styles.previewRow}><span className={styles.previewRowIndex}>13</span><span className={styles.previewRowTime}>00:00:18,700 → 00:00:20,100</span><span className={styles.previewRowText}>Check the timing against the audio.</span></div>
+                <div className={styles.previewRow}><span className={styles.previewRowIndex}>13</span><span className={styles.previewRowTime}>00:00:18,700 → 00:00:20,100</span><span className={styles.previewRowText}>Check the timing against the audio.</span><span className={styles.previewRowPill}>Editing cue...</span></div>
                 <div className={styles.previewRow}><span className={styles.previewRowIndex}>14</span><span className={styles.previewRowTime}>00:00:20,300 → 00:00:22,000</span><span className={styles.previewRowText}>Then download your corrected file.</span></div>
               </div>
               <aside className={styles.editorPreviewSide}>
@@ -199,6 +199,8 @@ export function SrtContent() {
           </header>
 
           <div className={`${styles.formatGrid} ${styles.reveal}`}>
+            <span className={`${styles.decoChip} ${styles.decoChipMono} ${styles.formatChipSrt}`} aria-hidden="true">.srt</span>
+            <span className={`${styles.decoChip} ${styles.decoChipMono} ${styles.formatChipVtt}`} aria-hidden="true">.vtt</span>
             <article className={styles.codeCard}>
               <div className={styles.codeCardHead}><strong>SubRip Subtitle</strong><span>.srt</span></div>
               <div className={styles.codeCardBody} aria-label="Example SRT file syntax">
@@ -242,9 +244,9 @@ export function SrtContent() {
             <p>Choose the format requested by your platform. YouTube supports both SRT and VTT as basic caption formats, but does not recognize all styling markup in those files; see <a href="https://support.google.com/youtube/answer/2734698?hl=en" target="_blank" rel="noopener noreferrer">YouTube&apos;s supported caption formats</a>. See the <a href="https://aenural.com/blog/srt-vs-vtt-subtitle-formats">SRT vs VTT guide</a> for a closer format comparison.</p>
           </div>
           <div className={`${styles.sourceLinks} ${styles.reveal}`}>
-            <a className={styles.inlineLink} href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml" target="_blank" rel="noopener noreferrer">Library of Congress SRT description</a>
-            <a className={styles.inlineLink} href="https://www.w3.org/TR/webvtt1/" target="_blank" rel="noopener noreferrer">W3C WebVTT specification</a>
-            <a className={styles.inlineLink} href="https://support.google.com/youtube/answer/2734698?hl=en" target="_blank" rel="noopener noreferrer">YouTube caption formats</a>
+            <a className={styles.inlineLink} href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml" target="_blank" rel="noopener noreferrer">Library of Congress SRT description <span aria-hidden="true">→</span></a>
+            <a className={styles.inlineLink} href="https://www.w3.org/TR/webvtt1/" target="_blank" rel="noopener noreferrer">W3C WebVTT specification <span aria-hidden="true">→</span></a>
+            <a className={styles.inlineLink} href="https://support.google.com/youtube/answer/2734698?hl=en" target="_blank" rel="noopener noreferrer">YouTube caption formats <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
@@ -266,6 +268,8 @@ export function SrtContent() {
           </div>
 
           <aside className={`${styles.panel} ${styles.timingVisual} ${styles.reveal} ${styles.delay1}`} aria-label="Illustration of subtitle timing and characters per second">
+            <span className={`${styles.decoChip} ${styles.timingChipCps}`} aria-hidden="true"><Icon id="srt-i-clock" />20 CPS</span>
+            <span className={`${styles.decoChip} ${styles.timingChipCue}`} aria-hidden="true"><Icon id="srt-i-wave" />Cue 01:24</span>
             <div className={styles.visualHead}><strong>Subtitle timing example</strong><span className={`${styles.pill} ${styles.pillAccent}`}>Example cue</span></div>
             <div className={styles.ruler}><span>00:00:02</span><span>00:00:03</span><span>00:00:04</span></div>
             <div className={styles.track}><span className={styles.trackCue}></span><span className={styles.playhead}></span></div>
@@ -298,23 +302,26 @@ export function SrtContent() {
             <p>SRT is plain text, but its cue structure must remain readable to the receiving player. Check these common issues before sharing the file.</p>
           </header>
 
-          <div className={`${styles.diagnostic} ${styles.reveal}`}>
-            <div className={styles.diagnosticTop}><strong>Common file checks</strong><span className={styles.pill}>5 things to review</span></div>
-            <div className={styles.diagnosticBody}>
-              <div className={styles.issueList} aria-label="Common SRT issues">
-                <div className={styles.issue}><Icon id="srt-i-file" />File will not open</div>
-                <div className={`${styles.issue} ${styles.issueActive}`}><Icon id="srt-i-clock" />Timestamp error</div>
-                <div className={styles.issue}><Icon id="srt-i-list" />Cues run together</div>
-                <div className={styles.issue}><Icon id="srt-i-encoding" />Garbled characters</div>
-                <div className={styles.issue}><Icon id="srt-i-wave" />Overlapping or misplaced text</div>
-              </div>
-              <div className={styles.issueDetail}>
-                <h3>Timestamp format: SRT uses a comma before milliseconds</h3>
-                <div className={styles.issueExample}>
-                  <div className={`${styles.issueExampleItem} ${styles.issueExampleBad}`}><small>Incorrect example</small><code>00:00:02.500 --&gt; 00:00:04.000</code></div>
-                  <div className={`${styles.issueExampleItem} ${styles.issueExampleGood}`}><small>SRT timestamp pattern</small><code>00:00:02,500 --&gt; 00:00:04,000</code></div>
+          <div className={`${styles.diagnosticWrap} ${styles.reveal}`}>
+            <span className={`${styles.decoChip} ${styles.decoChipMono} ${styles.diagnosticChip}`} aria-hidden="true">.srt</span>
+            <div className={styles.diagnostic}>
+              <div className={styles.diagnosticTop}><strong>Common file checks</strong><span className={styles.pill}>5 things to review</span></div>
+              <div className={styles.diagnosticBody}>
+                <div className={styles.issueList} aria-label="Common SRT issues">
+                  <div className={styles.issue}><Icon id="srt-i-file" />File will not open</div>
+                  <div className={`${styles.issue} ${styles.issueActive}`}><Icon id="srt-i-clock" />Timestamp error</div>
+                  <div className={styles.issue}><Icon id="srt-i-list" />Cues run together</div>
+                  <div className={styles.issue}><Icon id="srt-i-encoding" />Garbled characters</div>
+                  <div className={styles.issue}><Icon id="srt-i-wave" />Overlapping or misplaced text</div>
                 </div>
-                <p className={styles.mutedLabel} style={{ margin: "15px 0 0" }}>Illustrative format example. Check the complete file structure as well as individual timestamps.</p>
+                <div className={styles.issueDetail}>
+                  <h3>Timestamp format: SRT uses a comma before milliseconds</h3>
+                  <div className={styles.issueExample}>
+                    <div className={`${styles.issueExampleItem} ${styles.issueExampleBad}`}><small>Incorrect example</small><code>00:00:02.500 --&gt; 00:00:04.000</code></div>
+                    <div className={`${styles.issueExampleItem} ${styles.issueExampleGood}`}><small>SRT timestamp pattern</small><code>00:00:02,500 --&gt; 00:00:04,000</code></div>
+                  </div>
+                  <p className={styles.mutedLabel} style={{ margin: "15px 0 0" }}>Illustrative format example. Check the complete file structure as well as individual timestamps.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -397,24 +404,24 @@ export function SrtContent() {
             <table className={styles.table}>
               <thead><tr><th>Need</th><th>AENural editor</th><th>Desktop Subtitle Edit</th></tr></thead>
               <tbody>
-                <tr><td>SRT/VTT text and timing edits</td><td>Yes</td><td>Yes</td></tr>
-                <tr><td>Undo, redo, find and replace</td><td>Available</td><td>Available</td></tr>
-                <tr><td>Video and waveform workflow</td><td>Not advertised</td><td>Supported</td></tr>
-                <tr><td>Large range of subtitle formats</td><td>SRT and VTT</td><td>300+ formats listed by its official site</td></tr>
-                <tr><td>Frame-rate and advanced sync tools</td><td>Not advertised</td><td>Available</td></tr>
-                <tr><td>Installation</td><td>Browser-based</td><td>Desktop version requires installation</td></tr>
+                <tr><td>SRT/VTT text and timing edits</td><td><span className={styles.badgeBlue}>✓ Yes</span></td><td><span className={styles.badgeGrey}>Yes</span></td></tr>
+                <tr><td>Undo, redo, find and replace</td><td><span className={styles.badgeBlue}>✓ Available</span></td><td><span className={styles.badgeGrey}>Available</span></td></tr>
+                <tr><td>Video and waveform workflow</td><td><span className={styles.badgeGrey}>Not advertised</span></td><td><span className={styles.badgeGrey}>Supported</span></td></tr>
+                <tr><td>Large range of subtitle formats</td><td><span className={styles.badgeSoft}>SRT and VTT</span></td><td>300+ formats listed by its official site</td></tr>
+                <tr><td>Frame-rate and advanced sync tools</td><td><span className={styles.badgeGrey}>Not advertised</span></td><td><span className={styles.badgeGrey}>Available</span></td></tr>
+                <tr><td>Installation</td><td><span className={styles.badgeBlue}><Icon id="srt-i-download" className={`${styles.icon} ${styles.iconSm}`} /> Browser-based</span></td><td>Desktop version requires installation</td></tr>
               </tbody>
             </table>
           </div>
 
           <div className={`${styles.compareContext} ${styles.reveal}`}>
-            <article className={styles.context}>
+            <article className={`${styles.context} ${styles.contextTint}`}>
               <span className={styles.contextIcon}><Icon id="srt-i-globe" className={`${styles.icon} ${styles.iconLg}`} /></span>
-              <div><h3>Browser-based editing</h3><p>Choose AENural for a direct SRT or VTT correction and a downloadable result.</p></div>
+              <div><h3>Browser-based editing</h3><p>Choose AENural for a direct SRT or VTT correction and a downloadable result.</p><span className={styles.contextPill}>Instant access</span></div>
             </article>
             <article className={styles.context}>
               <span className={styles.contextIcon}><Icon id="srt-i-monitor" className={`${styles.icon} ${styles.iconLg}`} /></span>
-              <div><h3>Desktop production</h3><p>Choose desktop software for complex production work and advanced subtitle workflows.</p></div>
+              <div><h3>Desktop production</h3><p>Choose desktop software for complex production work and advanced subtitle workflows.</p><span className={styles.contextPill}>Heavy workflows</span></div>
             </article>
           </div>
           <div className={`${styles.copy} ${styles.reveal}`} style={{ marginTop: 22 }}>
@@ -435,7 +442,7 @@ export function SrtContent() {
 
           <div className={`${styles.faqList} ${styles.reveal} ${styles.delay1}`}>
             {faqItems.map((item, index) => (
-              <details className={styles.faqItem} key={item.q}>
+              <details className={styles.faqItem} key={item.q} open={index === 0}>
                 <summary><span className={styles.faqNumber}>{String(index + 1).padStart(2, "0")}</span><span className={styles.faqQuestion}>{item.q}</span><span className={styles.faqToggle}>+</span></summary>
                 <div className={styles.faqAnswer}><p>{item.a}</p></div>
               </details>

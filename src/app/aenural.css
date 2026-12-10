@@ -219,20 +219,30 @@
 .aen-product-copy { max-width: 680px; margin: auto; text-align: center; }
 .aen-product-copy h2 { font-size: 32px; }
 .aen-product-copy p { margin: 18px 0 24px; color: var(--muted); }
-.aen-footer { border-top: 1px solid var(--border); padding: 64px 0 30px; margin-top: 40px; background: var(--footer); }
-.aen-footer-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; }
+/* Footer: single white rounded card on the pale page background (AI design
+   image, Dec 10, 2026) — brand column + 5 link columns in one row, with
+   the copyright bar inside the card. The card is var(--surface) in both
+   themes; the outer footer keeps the pale var(--footer) background. */
+.aen-footer { padding: 48px 0 40px; margin-top: 40px; background: var(--footer); }
+.aen-footer-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 24px 60px -32px rgba(15, 23, 42, .22), 0 4px 16px -8px rgba(15, 23, 42, .08); padding: 44px 44px 28px; }
+.aen-footer-top { display: grid; grid-template-columns: minmax(190px, 1.15fr) repeat(5, minmax(0, 1fr)); gap: 32px; }
 .aen-footer-brand p { color: var(--muted); font-size: 14px; max-width: 30ch; margin-top: 14px; line-height: 1.6; }
-.aen-footer-brand .aen-footer-copyright { margin-top: 20px; font-size: 13px; }
 .aen-footer-brand .aen-official-logo { width: 176px; height: 88px; }
-.aen-footer nav h2 { font-family: var(--font-heading); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 15px; }
-.aen-footer nav h2:not(:first-child) { margin-top: 22px; }
-.aen-footer nav h3 { font-family: var(--font-heading); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--foreground); margin: 22px 0 2px; }
-.aen-footer nav h2 + h3 { margin-top: 0; }
-.aen-footer nav a { display: flex; align-items: center; min-height: 44px; color: var(--foreground); font-size: 13.5px; transition: color .16s; }
+.aen-footer-social { display: flex; align-items: center; gap: 14px; margin-top: 20px; color: var(--muted); }
+.aen-footer-social svg { width: 20px; height: 20px; display: block; }
+.aen-footer-status { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 7px 12px; border: 1px solid #bbf7d0; border-radius: 999px; background: #dcfce7; color: #15803d; font-size: 12px; font-weight: 600; }
+.aen-footer-status i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex: none; }
+@media (prefers-color-scheme: dark) { .aen-footer-status { background: rgba(34, 197, 94, .14); border-color: rgba(74, 222, 128, .35); color: #4ade80; } .aen-footer-status i { background: #4ade80; } }
+.aen-footer nav h2 { display: flex; align-items: center; gap: 8px; position: relative; font-family: var(--font-heading); font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--foreground); margin: 0 0 18px; padding-bottom: 10px; }
+.aen-footer nav h2 svg { width: 15px; height: 15px; color: var(--accent-fill); flex: none; }
+.aen-footer nav h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 26px; height: 2px; border-radius: 2px; background: var(--accent-fill); }
+.aen-footer nav a { display: flex; align-items: center; gap: 7px; min-height: 32px; color: var(--foreground); font-size: 13px; transition: color .16s; }
 .aen-footer nav a:hover { color: var(--action); }
-.aen-footer-links { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr 1fr 1fr; gap: 34px; margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border); }
-.aen-footer-bottom { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-top: 44px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-.aen-footer-bottom > :last-child { font-family: var(--font-heading); font-weight: 600; }
+.aen-footer-new { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; background: var(--accent-fill); color: #fff; font-size: 9.5px; font-weight: 800; letter-spacing: .05em; }
+.aen-footer nav a.aen-footer-help { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 0; margin-top: 14px; padding: 8px 13px; border: 1px solid var(--accent-border); border-radius: 999px; background: var(--surface); color: var(--accent-strong); font-size: 12px; font-weight: 700; }
+.aen-footer nav a.aen-footer-help:hover { background: var(--accent-soft); color: var(--accent-strong); }
+.aen-footer-bottom { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+.aen-footer-bottom > :last-child { font-family: var(--font-heading); font-weight: 600; font-style: italic; }
 .aen-home section[id] { scroll-margin-top: 90px; }
 .skip-link { z-index: 100; }
 @media (max-width: 1100px) { .aen-nav-inner { gap: 16px; } .aen-nav-links > a, .aen-tools-menu > summary { padding-inline: 10px; } .aen-nav-right { gap: 4px; } }
@@ -246,11 +256,11 @@
   .aen-nav-links { display: none; } .aen-mobile-menu { display: block; }
   .aen-feature { grid-template-columns: 1fr; gap: 28px; } .aen-feature:nth-child(even) > :last-child { order: 0; }
   .aen-tools-grid, .aen-steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .aen-footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); } .aen-footer-brand { grid-column: 1/-1; } .aen-footer-links { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .aen-footer-card { padding: 32px 28px 24px; } .aen-footer-top { grid-template-columns: repeat(3,minmax(0,1fr)); } .aen-footer-brand { grid-column: 1/-1; }
 }
 @media (max-width: 560px) {
   .aen-band { padding: 54px 0; } .aen-tools-grid, .aen-steps { grid-template-columns: 1fr; }
-  .aen-cta { padding: 38px 22px; } .aen-footer-top, .aen-footer-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .aen-cta { padding: 38px 22px; } .aen-footer-card { padding: 28px 20px 20px; } .aen-footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 30px; }
   .aen-wrap { padding-inline: 16px; } .aen-hero { padding-top: 54px; } .aen-hero h1 { font-size: clamp(32px,8vw,40px); }
   .aen-lede { font-size: 17px; } .aen-preview { padding: 8px; } .aen-screen-label { font-size: 10px; left: 10px; bottom: 10px; } .aen-screen-note { font-size: 10px; }
