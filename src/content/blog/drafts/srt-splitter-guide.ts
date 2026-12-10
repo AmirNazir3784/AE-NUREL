@@ -28,7 +28,7 @@ export const srtSplitterGuide: EditorialDraft = {
     ] },
     { id: "crossing-a-boundary", title: "Watch captions that cross an interval", blocks: [
       note("AENural keeps each cue whole", "The sample's third caption runs from 59 to 62 seconds. With one-minute intervals, it stays entirely in Part 01 because it starts before 60 seconds. It is neither trimmed nor duplicated into Part 02."),
-      p("If your video is cut exactly at 60 seconds, review that spoken sentence in both clips. Adjust the affected cue in the [Subtitle Editor](/tools/srt-editor) if necessary. The splitter divides subtitle files; it does not cut video or automatically rebuild dialogue across an edit.")
+      p("If your video is cut exactly at 60 seconds, review that spoken sentence in both clips. Adjust the affected cue in the [Subtitle Editor](/srt-editor-online) if necessary. The splitter divides subtitle files; it does not cut video or automatically rebuild dialogue across an edit.")
     ] },
     { id: "split-errors", title: "If the expected parts do not appear", blocks: [
       p("Read the message beside the value field before changing the file. If all cues fall within one interval, choose a shorter interval. For this sample, two minutes would produce only one group and is rejected. If you request more parts than there are cues, reduce the number; five captions cannot become six non-empty files."),

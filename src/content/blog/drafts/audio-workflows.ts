@@ -24,7 +24,7 @@ export const audioWorkflowDrafts: EditorialDraft[] = [
     },
     {
       "type": "p",
-      "text": "Download your corrections before replacing the recording or generating again. A new recognition pass is another draft, not a reliable way to preserve your manual changes. For an existing subtitle file, open the [Subtitle Editor](/tools/srt-editor) instead of transcribing the same audio unnecessarily."
+      "text": "Download your corrections before replacing the recording or generating again. A new recognition pass is another draft, not a reliable way to preserve your manual changes. For an existing subtitle file, open the [Subtitle Editor](/srt-editor-online) instead of transcribing the same audio unnecessarily."
     }
   ]
 },

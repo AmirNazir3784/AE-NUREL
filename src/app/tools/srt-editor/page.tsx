@@ -1,16 +1,11 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
-import { SrtEditor } from "@/features/srt-editor/srt-editor";
-import { tools } from "@/lib/tools";
-import { relevantRoutes } from "@/lib/discovery";
-import { pageMetadata } from "@/lib/site-metadata";
-import { SrtContent } from "./srt-content";
-// Meta title and description are Faisal's supplied content (SRT_Editor.md),
-// word for word. The tab title IS the content's Meta Title (Faisal,
-// Dec 10, 2026): absoluteTitle keeps the " | AENural" suffix off, because
-// the Meta Title already ends with it. The hero H1 is the content's
-// heading and the hero subtitle is the meta description. ToolLayout keeps
-// title="Subtitle Editor" so the tools-registry lookup (JSON-LD) still
-// matches; ToolHero gets the explicit kicker because the registry lookup
-// by the new H1 would not find the tool.
-export const metadata = pageMetadata("SRT editor online: free SRT file editor | AENural", "SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too.", "/tools/srt-editor", { absoluteTitle: true });
-export default function ToolPage() { return <ToolLayout title="Subtitle Editor" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="SRT editor online: Edit SRT and VTT Subtitle Files" description="SRT editor online to edit subtitles and file text, check timing, and download a free SRT file. Check VTT too." kicker="SUBTITLE TOOLS · SUBTITLE EDITOR" /><ToolWorkspace label="Subtitle Editor"><SrtEditor /></ToolWorkspace><ToolShowcase ticks={["Edit subtitles online", "Text and timing, with undo", "Free — no signup"]} chipA="draft.srt" chipB={null} chipC="edited.srt" art="edit" /><SrtContent /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/tools/srt-editor"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
+import { notFound } from "next/navigation";
+
+// The SRT Editor moved to /srt-editor-online (Faisal, Dec 10, 2026).
+// NO redirects ever: the old URL returns a 404. This file replaces the
+// old page so the old route cannot serve duplicate content at two URLs.
+// The old srt-content.tsx and page.module.css next to this file are dead
+// code — delete the whole src/app/tools/srt-editor/ folder locally once
+// this is confirmed (push-files cannot delete files).
+export default function ToolPage() {
+  notFound();
+}

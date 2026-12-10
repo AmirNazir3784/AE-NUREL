@@ -29,7 +29,7 @@ export const mergerGuide: EditorialDraft = {
       p("A file already timed against the full assembled video needs a different operation. Appending it here adds another offset. Likewise, two language tracks for the same film should not be joined end-to-end. AENural's merger is a sequential chapter workflow, not bilingual interleaving.")
     ]},
     {id:"download-merged",title:"4. Download and test the joined captions",blocks:[
-      p("Select **Download merged SRT**. The output has consecutive cue numbers. Open it in the [Subtitle Editor](/tools/srt-editor) if you need to inspect individual words or times, then load it with the final video."),
+      p("Select **Download merged SRT**. The output has consecutive cue numbers. Open it in the [Subtitle Editor](/srt-editor-online) if you need to inspect individual words or times, then load it with the final video."),
       checklist("Check the opening line and the first line after every chapter boundary.","Compare total caption count with the sum of your source files.","Verify the last line and any caption near a transition."),
       p("Keep the source chapters until delivery is approved. A valid merged subtitle file can still be mistimed against a different video cut.")
     ]}
@@ -97,7 +97,7 @@ export const overlapGuide: EditorialDraft = {
     {id:"exclude-and-apply",title:"3. Exclude intentional cases and apply",blocks:[
       steps("Review each issue's text and times. Uncheck **Fix this overlap** on any case you want to retain for manual treatment.","Enter your chosen **Minimum gap**, or use a quick setting such as **0s** or **0.1s**. The field accepts up to ten seconds; that is a control limit, not a readability recommendation.","Select **Fix selected overlaps**, whose button count reflects your selection. Read the repaired and remaining totals, then compare **Before** with **After fix** on each changed card."),
       note("A move can create a neighboring conflict","Moving a later caption preserves its duration, so it may now reach the next cue. Read remaining issues and any New conflict card. Do not treat the first successful repair as proof that the rest of the sequence is clear."),
-      p("Use **Undo fixes** to restore the original timing if a trial shortens an important line too much or moves speech out of sync. For an individual exception, use the [Subtitle Editor](/tools/srt-editor) to edit its Start and End fields deliberately.")
+      p("Use **Undo fixes** to restore the original timing if a trial shortens an important line too much or moves speech out of sync. For an individual exception, use the [Subtitle Editor](/srt-editor-online) to edit its Start and End fields deliberately.")
     ]},
     {id:"when-not-to-remove",title:"When an overlap is not a file error",blocks:[
       p("[WebVTT's cue-timing rules](https://www.w3.org/TR/webvtt1/#webvtt-cue-timings) allow overlapping cues. That does not guarantee your destination displays them clearly, but it means every overlap is not automatically invalid. Follow the destination's specification and preserve necessary dialogue or sound information."),

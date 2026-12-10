@@ -58,7 +58,7 @@ export const tools: readonly Tool[] = [
   {
     title: "Subtitle Editor",
     description: "Edit SRT or VTT subtitle text and timing, with undo and redo.",
-    href: "/tools/srt-editor",
+    href: "/srt-editor-online",
     category: "Subtitle Tools",
     categoryId: "subtitle-tools",
     group: "Timing & Editing",
