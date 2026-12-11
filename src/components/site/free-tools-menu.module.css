@@ -71,14 +71,15 @@
   display: block; margin: auto;
 }
 
-/* Icon design from Faisal's reference image (Dec 11, 2026): dark tile,
-   white glyph centred, soft coloured glow behind the tile. Same in light
-   and dark mode. The Premiere Pro icon is untouched. */
+/* Icon design from Faisal's reference image (Dec 11, 2026): glyph
+   centred, soft coloured glow behind the tile. Light mode: light tile,
+   dark glyph. Dark mode: dark tile, white glyph. The Premiere Pro icon
+   is untouched. */
 .gridIcon, .featuredIcon {
-  background: #17181d;
-  border: 1px solid rgba(255, 255, 255, .09);
-  color: #f4f4f5;
-  --icon-foreground: #f4f4f5;
+  background: #eef2f7;
+  border: 1px solid rgba(15, 23, 42, .08);
+  color: #17181d;
+  --icon-foreground: #17181d;
   box-shadow:
     0 4px 14px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 45%, transparent),
     0 0 20px -4px color-mix(in srgb, var(--icon-accent, #2563EB) 40%, transparent);
@@ -89,4 +90,13 @@
   box-shadow:
     0 6px 18px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 60%, transparent),
     0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  .gridIcon, .featuredIcon {
+    background: #17181d;
+    border-color: rgba(255, 255, 255, .09);
+    color: #f4f4f5;
+    --icon-foreground: #f4f4f5;
+  }
 }
