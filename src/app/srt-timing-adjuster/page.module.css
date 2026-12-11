@@ -101,8 +101,8 @@
 .pill { display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 7px 10px; border: 1px solid var(--srt-line); border-radius: 999px; color: var(--srt-muted); background: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .panel { border: 1px solid var(--srt-line); border-radius: var(--srt-radius); background: var(--surface); box-shadow: var(--srt-shadow); }
 /* Cards are solid white, with a light shadow that grows on hover (Faisal, Dec 11, 2026). */
-.directionCard, .syncCard, .codePanel, .calcPanel, .checkpoint, .checklist, .stepMini, .codeExplain article { transition: box-shadow .25s ease; }
-.directionCard:hover, .syncCard:hover, .codePanel:hover, .calcPanel:hover, .checkpoint:hover, .checklist:hover, .stepMini:hover, .codeExplain article:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, .13); }
+.directionCard, .syncCard, .codePanel, .calcPanel, .checkpoint, .checklist, .stepMini, .step, .codeExplain article { transition: box-shadow .25s ease; }
+.directionCard:hover, .syncCard:hover, .codePanel:hover, .calcPanel:hover, .checkpoint:hover, .checklist:hover, .stepMini:hover, .step:hover, .codeExplain article:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, .13); }
 .tableWrap { overflow-x: auto; border: 1px solid var(--srt-line); border-radius: 15px; background: var(--surface); }
 .table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.6; }
 .table th { padding: 15px 18px; color: var(--srt-ink); background: var(--srt-wash); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
@@ -119,14 +119,12 @@
 
 /* Section 01 — workflow */
 .workflow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; isolation: isolate; }
-/* Dashed connector line between the step numbers. It sits behind the
-   number boxes (z-index -1, and each step is above it), so it never runs
-   through a label or a number — the SRT Editor fix (Faisal, Dec 10, 2026). */
-.workflow::before { content: ""; position: absolute; top: 29px; left: 8%; right: 8%; height: 0; border-top: 2px dashed var(--border-strong); z-index: -1; }
-.step { position: relative; z-index: 1; min-width: 0; }
-.stepTop { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
-.stepNumber { flex: 0 0 auto; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 17px; background: var(--surface); border: 1px solid var(--srt-line); color: var(--srt-accent-strong); font-size: 15px; font-weight: 800; box-shadow: 0 5px 18px rgba(15, 23, 42, .05); }
-.stepIcon { width: 21px; height: 21px; flex: 0 0 auto; color: var(--srt-muted); }
+/* Workflow steps are white cards (Faisal's screenshot design, Dec 11, 2026):
+   number pill left, icon right, title, text, mini panel. No connector line. */
+.step { position: relative; min-width: 0; background: var(--surface); border: 1px solid var(--srt-line); border-radius: 18px; padding: 24px; box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
+.stepTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.stepNumber { flex: 0 0 auto; display: inline-grid; place-items: center; min-width: 44px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--srt-line); color: var(--srt-accent-strong); font-size: 13px; font-weight: 800; }
+.stepIcon { width: 21px; height: 21px; flex: 0 0 auto; color: var(--srt-accent-strong); }
 .step h3 { margin: 0 0 8px; font-family: var(--font-heading); font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
 .step p { margin: 0; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
 .stepMini { margin-top: 17px; min-height: 74px; padding: 12px; border: 1px solid var(--srt-line); border-radius: 13px; background: var(--surface); display: flex; align-items: center; gap: 10px; }
@@ -285,7 +283,6 @@
 @media (max-width: 900px) {
   .container { padding-inline: 20px; }
   .workflow { grid-template-columns: repeat(3, 1fr); row-gap: 28px; }
-  .workflow::before { display: none; }
   .calcLayout { grid-template-columns: 1fr; gap: 30px; }
   .checkLayout { grid-template-columns: 1fr; gap: 24px; }
   .faqLayout { grid-template-columns: 1fr; gap: 28px; }
@@ -300,12 +297,10 @@
   .sectionHead { margin-bottom: 30px; }
   .sectionHead p { font-size: 14px; }
   .workflow { grid-template-columns: 1fr; gap: 20px; }
-  .step { display: grid; grid-template-columns: 48px 1fr; column-gap: 13px; align-items: start; }
-  .stepTop { grid-row: span 3; margin: 0; }
-  .stepNumber { width: 46px; height: 46px; border-radius: 13px; }
+  .step { padding: 20px; }
+  .stepTop { margin-bottom: 14px; }
   .stepIcon { display: none; }
-  .step h3 { padding-top: 2px; }
-  .stepMini { grid-column: 2; margin-top: 10px; min-height: 55px; }
+  .stepMini { margin-top: 14px; min-height: 55px; }
   .workflowNote { margin-top: 24px; }
   .directionGrid, .syncGrid, .codeGrid { grid-template-columns: 1fr; }
   .directionCard { padding: 21px; }
