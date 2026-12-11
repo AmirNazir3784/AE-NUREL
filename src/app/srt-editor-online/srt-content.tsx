@@ -456,8 +456,7 @@ export function SrtContent() {
       <section className={`${styles.section} ${styles.sectionBorder}`} aria-labelledby="srt-faq-title">
         <div className={`${styles.container} ${styles.faqLayout}`}>
           <aside className={`${styles.faqAside} ${styles.reveal}`}>
-            <span className={styles.faqMark}><Icon id="srt-i-help" style={{ width: 30, height: 30 }} /></span>
-            <div className={styles.eyebrow}><span className={styles.eyebrowNumber}>08</span> Help &amp; answers</div>
+            <span className={styles.faqEyebrow}>08 / Help &amp; answers</span>
             <h2 id="srt-faq-title">Frequently asked questions</h2>
             <p>Find answers about editing SRT and VTT files, saving your changes, and working with subtitle formats.</p>
           </aside>
@@ -465,7 +464,7 @@ export function SrtContent() {
           <div className={`${styles.faqList} ${styles.reveal} ${styles.delay1}`}>
             {faqItems.map((item, index) => (
               <details className={styles.faqItem} key={item.q} open={index === 0}>
-                <summary><span className={styles.faqNumber}>{String(index + 1).padStart(2, "0")}</span><span className={styles.faqQuestion}>{item.q}</span><span className={styles.faqToggle}>+</span></summary>
+                <summary><span className={styles.faqQuestion}>{item.q}</span><span className={styles.faqToggle} aria-hidden="true" /></summary>
                 <div className={styles.faqAnswer}><p>{item.a}</p></div>
               </details>
             ))}

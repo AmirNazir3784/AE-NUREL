@@ -275,10 +275,12 @@
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary > span {
   display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
-  background: var(--surface-soft); color: var(--accent); font-size: 20px; line-height: 1;
-  transition: transform .2s ease, background .2s ease, color .2s ease; flex: none;
+  background: var(--surface-soft); color: var(--accent); font-size: 0; line-height: 1;
+  transition: background .2s ease, color .2s ease; flex: none;
 }
-.faq details[open] summary > span { transform: rotate(45deg); background: var(--action); color: var(--on-action); }
+.faq summary > span::before { content: "+"; font-size: 20px; line-height: 1; }
+.faq details[open] summary > span { background: var(--action); color: var(--on-action); }
+.faq details[open] summary > span::before { content: "\2212"; }
 .faqAnswer { padding: 0 22px 20px; }
 .faqAnswer p { font-size: 15px; line-height: 1.7; }
 .faqAnswer p + p { margin-top: 10px; }
