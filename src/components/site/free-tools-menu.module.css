@@ -97,3 +97,12 @@
       0 0 24px -2px color-mix(in srgb, #9999FF 75%, transparent);
   }
 }
+
+/* Centre the glyph inside its tile (Faisal, Dec 11, 2026): the icon sat
+   above centre because the inner tile/svg followed text baseline flow. */
+.gridIcon :global(.icon-tile), .featuredIcon :global(.icon-tile) {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.gridIcon :global(.icon-tile) svg, .featuredIcon :global(.icon-tile) svg {
+  display: block; margin: auto;
+}
