@@ -42,12 +42,22 @@
 .gridIcon :global(.icon-tile) { width: 36px; height: 36px; background: transparent; border: 0; box-shadow: none; }
 .gridIcon :global(.icon-tile) svg { width: 20px; height: 20px; }
 .menu .gridLabel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 14px/1.35 var(--font-platform); color: var(--foreground); }
-.gradBlue { background: #DBEAFE; color: #2563EB; --icon-foreground: #2563EB; --icon-accent: #2563EB; }
-.gradGreen { background: #D1FAE5; color: #059669; --icon-foreground: #059669; --icon-accent: #059669; }
-.gradPurple { background: #EDE9FE; color: #7C3AED; --icon-foreground: #7C3AED; --icon-accent: #7C3AED; }
-.gradOrange { background: #FFEDD5; color: #EA580C; --icon-foreground: #EA580C; --icon-accent: #EA580C; }
-.gradTeal { background: #CCFBF1; color: #0D9488; --icon-foreground: #0D9488; --icon-accent: #0D9488; }
-.gradPink { background: #FCE7F3; color: #DB2777; --icon-foreground: #DB2777; --icon-accent: #DB2777; }
+/* Saturated tile colours for light mode (Faisal's reference image,
+   Dec 11, 2026). Each tool keeps its own colour; --icon-accent is the
+   same colour, used for the dark-mode glow. */
+.gradBlue { background: linear-gradient(135deg, #3B82F6, #2563EB); --icon-accent: #2563EB; }
+.gradIndigo { background: linear-gradient(135deg, #6366F1, #4338CA); --icon-accent: #4F46E5; }
+.gradPurple { background: linear-gradient(135deg, #A855F7, #7C3AED); --icon-accent: #7C3AED; }
+.gradTeal { background: linear-gradient(135deg, #14B8A6, #0D9488); --icon-accent: #0D9488; }
+.gradCyan { background: linear-gradient(135deg, #06B6D4, #0891B2); --icon-accent: #0891B2; }
+.gradSky { background: linear-gradient(135deg, #0EA5E9, #0284C7); --icon-accent: #0284C7; }
+.gradGreen { background: linear-gradient(135deg, #22C55E, #16A34A); --icon-accent: #16A34A; }
+.gradEmerald { background: linear-gradient(135deg, #10B981, #059669); --icon-accent: #059669; }
+.gradOrange { background: linear-gradient(135deg, #F59E0B, #F97316); --icon-accent: #F97316; }
+.gradCoral { background: linear-gradient(135deg, #FB7185, #F43F5E); --icon-accent: #F43F5E; }
+.gradRed { background: linear-gradient(135deg, #F97316, #EF4444); --icon-accent: #EF4444; }
+.gradPink { background: linear-gradient(135deg, #EC4899, #DB2777); --icon-accent: #DB2777; }
+.gradSunset { background: linear-gradient(135deg, #F97316, #EC4899); --icon-accent: #EC4899; }
 .premiereIcon { flex: none; width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
 .menu .footer { margin: 6px 0 0; padding: 4px 14px 8px; border-top: 1px solid var(--border); background: transparent; }
 .menu .footer a { width: 100%; justify-content: flex-start; min-height: 36px; padding: 8px 12px; color: var(--muted); font: 500 14px/1.5 var(--font-platform); }
@@ -71,15 +81,15 @@
   display: block; margin: auto;
 }
 
-/* Icon design from Faisal's reference image (Dec 11, 2026): glyph
-   centred, soft coloured glow behind the tile. Light mode: light tile,
-   dark glyph. Dark mode: dark tile, white glyph. The Premiere Pro icon
-   is untouched. */
+/* Icon design from Faisal's reference images (Dec 11, 2026): glyph
+   centred. Light mode: saturated coloured tile (the .grad* class above),
+   white glyph, no glow, no colour behind the tool-name text. Dark mode:
+   black tile, white glyph, coloured glow. The Premiere Pro icon is
+   untouched. */
 .gridIcon, .featuredIcon {
-  background: #eef2f7;
-  border: 1px solid rgba(15, 23, 42, .08);
-  color: #17181d;
-  --icon-foreground: #17181d;
+  border: 1px solid rgba(15, 23, 42, .06);
+  color: #fff;
+  --icon-foreground: #fff;
 }
 .gridIcon svg, .featuredIcon svg { display: block; margin: auto; }
 
