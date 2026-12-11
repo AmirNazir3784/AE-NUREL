@@ -402,7 +402,7 @@ export function SrtContent() {
 
           <div className={`${styles.tableWrap} ${styles.compareTable} ${styles.reveal}`}>
             <table className={styles.table}>
-              <thead><tr><th>Need</th><th>AENural editor</th><th>Desktop Subtitle Edit</th></tr></thead>
+              <thead><tr><th>Need</th><th>AENural editor <span className={styles.compareHeadStar} aria-hidden="true">✦</span></th><th>Desktop Subtitle Edit</th></tr></thead>
               <tbody>
                 <tr><td>SRT/VTT text and timing edits</td><td><span className={styles.badgeBlue}>✓ Yes</span></td><td><span className={styles.badgeGrey}>Yes</span></td></tr>
                 <tr><td>Undo, redo, find and replace</td><td><span className={styles.badgeBlue}>✓ Available</span></td><td><span className={styles.badgeGrey}>Available</span></td></tr>
