@@ -293,7 +293,7 @@
 .aen-hero .aen-hero-actions .aen-btn-ghost:hover { border-color: var(--foreground); background: var(--page-surface); }
 .aen-hero .aen-hero-actions .aen-btn-lg { padding: 12px 22px; font-size: 14.5px; min-height: 46px; }
 .aen-hero .aen-btn { font-weight: 700; }
-.aen-hero-inline-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; font-family: var(--font-heading); font-size: 14px; font-weight: 600; color: var(--foreground); border-radius: 10px; transition: color .18s ease, background .18s ease; }
+.aen-hero-inline-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; font-family: var(--font-heading); font-size: 14.5px; font-weight: 700; color: var(--foreground); border-radius: 10px; transition: color .18s ease, background .18s ease; }
 .aen-hero-inline-link span { transition: transform .18s ease; }
 .aen-hero-inline-link:hover { color: var(--accent); background: var(--accent-soft); }
 .aen-hero-inline-link:hover span { transform: translateX(3px); }
