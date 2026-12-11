@@ -4,7 +4,7 @@ import { categories, tools, toolsInCategory, searchTools, relatedTools } from ".
 
 describe("released tool discovery", () => {
   it("lists released subtitle tools including Lyrics, without other previews", () => {
-    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/ass-to-srt", "/srt-to-ass", "/tools/srt-to-json", "/tools/vtt-to-txt", "/sbv-to-srt", "/srt-to-sbv", "/srt-to-mp4", "/tools/lyrics-to-captions"]);
+    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt-converter", "/vtt-to-srt-converter", "/srt-to-txt-converter", "/ass-to-srt-converter", "/srt-to-ass-converter", "/srt-to-json-converter", "/vtt-to-txt-converter", "/sbv-to-srt-converter", "/srt-to-sbv-converter", "/srt-to-mp4-converter", "/lyrics-to-captions"]);
     assert.ok(tools.every((tool) => tool.processing === "local"));
   });
   it("derives category availability from released tools", () => {
@@ -14,7 +14,7 @@ describe("released tool discovery", () => {
     assert.equal(categories.reduce((count, category) => count + toolsInCategory(category.id).length, 0), tools.length);
   });
   it("handles case, whitespace, and multiple search terms", () => {
-    assert.deepEqual(searchTools("  SRT   TIMING  "), [tools[0], tools[1], tools[3], tools[5], tools[6], tools.find(t=>t.href==='/tools/lyrics-to-captions')]);
+    assert.deepEqual(searchTools("  SRT   TIMING  "), [tools[0], tools[1], tools[3], tools[5], tools[6], tools.find(t=>t.href==='/lyrics-to-captions')]);
     assert.deepEqual(searchTools("earlier subtitle"), [tools[0]]);
     assert.deepEqual(searchTools("merger subtitle"), [tools[1]]);
     assert.deepEqual(searchTools("splitter subtitle"), [tools[2]]);

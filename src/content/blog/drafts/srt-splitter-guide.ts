@@ -32,7 +32,7 @@ export const srtSplitterGuide: EditorialDraft = {
     ] },
     { id: "split-errors", title: "If the expected parts do not appear", blocks: [
       p("Read the message beside the value field before changing the file. If all cues fall within one interval, choose a shorter interval. For this sample, two minutes would produce only one group and is rejected. If you request more parts than there are cues, reduce the number; five captions cannot become six non-empty files."),
-      p("Enter decimal minutes, rather than a clock timestamp, in **Split every**. For example, **0.5** means thirty seconds. A VTT file needs conversion through [VTT to SRT](/vtt-to-srt) before this SRT-only workflow.")
+      p("Enter decimal minutes, rather than a clock timestamp, in **Split every**. For example, **0.5** means thirty seconds. A VTT file needs conversion through [VTT to SRT](/vtt-to-srt-converter) before this SRT-only workflow.")
     ] },
     { id: "download-and-check", title: "4. Download the parts and check playback", blocks: [
       p("Return to your intended settings. Select **Download all parts (ZIP)**, or use **Download part 01** and the other individual buttons. Each output restarts cue numbering at 1 and receives a numbered filename."),

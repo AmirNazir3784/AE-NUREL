@@ -1,27 +1,7 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
-import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
-import { AssToSrtConverter } from "@/features/ass-to-srt/ass-to-srt";
-import { tools } from "@/lib/tools";
-import { relevantRoutes } from "@/lib/discovery";
-import { pageMetadata } from "@/lib/site-metadata";
-import { content } from "./content-data";
-// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
-// title IS the content's Meta Title (absoluteTitle, no suffix added), the
-// hero H1 is the content's heading and the hero subtitle is the meta
-// description. URL unchanged — no slug change, no redirect. ToolLayout
-// keeps title="ASS / SSA to SRT Converter" so the tools-registry lookup (JSON-LD)
-// still matches; the hero gets the explicit kicker. The tool box is
-// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("ASS to SRT converter online for SSA subtitle files | AENural", "ASS to SRT converter online for SSA subtitle files, with Advanced SubStation Alpha to SubRip conversion.", "/ass-to-srt", { absoluteTitle: true });
+import { notFound } from "next/navigation";
 
-export default function ToolPage() {
-  return (
-    <ToolLayout title="ASS / SSA to SRT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-      <ToolHero title="ASS to SRT converter for ASS and SSA subtitles" description="ASS to SRT converter online for SSA subtitle files, with Advanced SubStation Alpha to SubRip conversion." kicker="SUBTITLE TOOLS · ASS / SSA TO SRT" />
-      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="ASS / SSA to SRT Converter"><AssToSrtConverter /></ToolWorkspace></div>
-      <ToolShowcase ticks={["Convert ASS / SSA to SRT online", "Just the dialogue", "Free — no signup"]} />
-      <DesignedContent data={content} route="/ass-to-srt" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/ass-to-srt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
-    </ToolLayout>
-  );
+// Moved to /ass-to-srt-converter (Faisal, Dec 11, 2026). No redirect — this old
+// address returns 404 on purpose, same as the SRT Editor move.
+export default function MovedToolPage() {
+  notFound();
 }
