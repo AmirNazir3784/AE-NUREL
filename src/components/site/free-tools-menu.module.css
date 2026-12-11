@@ -80,17 +80,8 @@
   border: 1px solid rgba(15, 23, 42, .08);
   color: #17181d;
   --icon-foreground: #17181d;
-  box-shadow:
-    0 4px 14px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 45%, transparent),
-    0 0 20px -4px color-mix(in srgb, var(--icon-accent, #2563EB) 40%, transparent);
 }
 .gridIcon svg, .featuredIcon svg { display: block; margin: auto; }
-.menu .gridItem:hover .gridIcon,
-.menu .featuredRow:hover .featuredIcon {
-  box-shadow:
-    0 6px 18px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 60%, transparent),
-    0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent);
-}
 
 @media (prefers-color-scheme: dark) {
   .gridIcon, .featuredIcon {
@@ -98,5 +89,15 @@
     border-color: rgba(255, 255, 255, .09);
     color: #f4f4f5;
     --icon-foreground: #f4f4f5;
+    /* Glow only in dark mode (Faisal, Dec 11, 2026). */
+    box-shadow:
+      0 4px 14px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 45%, transparent),
+      0 0 20px -4px color-mix(in srgb, var(--icon-accent, #2563EB) 40%, transparent);
+  }
+  .menu .gridItem:hover .gridIcon,
+  .menu .featuredRow:hover .featuredIcon {
+    box-shadow:
+      0 6px 18px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 60%, transparent),
+      0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent);
   }
 }
