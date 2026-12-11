@@ -91,13 +91,34 @@ export function SrtContent() {
         <symbol id="srt-i-wave" viewBox="0 0 24 24"><path d="M2 12h2l2-7 4 14 4-14 4 14 2-7h2" /></symbol>
       </svg>
 
-      {/* Intro — the content heading is the page H1 in the hero now, so the
-          intro has no H2 (the page must have exactly one H1). The anchor
-          link below is a jump to section 01, not a link to the page itself. */}
+      {/* Intro — Faisal's idea image (Dec 11, 2026): light two-column
+          section replacing the solid blue band. Kicker, heading and feature
+          cards from the idea image; the two paragraphs are the original
+          text, kept word for word. */}
       <section className={`${styles.section} ${styles.intro}`}>
-        <div className={`${styles.container} ${styles.introInner} ${styles.reveal}`}>
-          <p>Our SRT timing adjuster corrects a subtitle file when every caption appears too early or too late by roughly the same amount. AENural SRT Timing adjuster moves all SRT timestamps together, so you can correct a fixed offset without editing each cue. Our subtitle shifter is designed for one consistent offset, not growing drift.</p>
-          <p>To use it, <a href="#how-to-use-the-srt-timing-adjuster">open the tool steps</a>, enter the offset in seconds, review the preview, and download the adjusted file. Use a positive shift to move subtitles later and a negative shift to move them earlier.</p>
+        <div className={`${styles.container} ${styles.introGrid} ${styles.reveal}`}>
+          <div className={styles.introCopy}>
+            <span className={styles.introKicker}>✦ About the tool</span>
+            <h2>Precise, instant subtitle timing adjustment</h2>
+            <p>Our SRT timing adjuster corrects a subtitle file when every caption appears too early or too late by roughly the same amount. AENural SRT Timing adjuster moves all SRT timestamps together, so you can correct a fixed offset without editing each cue. Our subtitle shifter is designed for one consistent offset, not growing drift.</p>
+            <p>To use it, <a href="#how-to-use-the-srt-timing-adjuster">open the tool steps</a>, enter the offset in seconds, review the preview, and download the adjusted file. Use a positive shift to move subtitles later and a negative shift to move them earlier.</p>
+          </div>
+          <div className={styles.introCards}>
+            <article className={styles.introCard}>
+              <span className={styles.introCardIcon}><Icon id="srt-i-clock" className={styles.icon} /></span>
+              <div>
+                <h3>Consistent Fixed Offset</h3>
+                <p>Adjusts all timestamps by the exact same duration across the entire file—no progressive drift.</p>
+              </div>
+            </article>
+            <article className={styles.introCard}>
+              <span className={styles.introCardIcon}><Icon id="srt-i-sliders" className={styles.icon} /></span>
+              <div>
+                <h3>Positive &amp; Negative Shifts</h3>
+                <p>Use a positive shift to move subtitles later, or a negative shift to move them earlier in seconds.</p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 

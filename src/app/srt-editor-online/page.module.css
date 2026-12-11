@@ -69,18 +69,27 @@
 .container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
 .section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--surface); }
 /* Alternating bands (Faisal, Dec 10, 2026): 01, 03, 05, 07 on the tinted
-   #dbeafe band, 02, 04, 06, 08 on white. The intro keeps its blue band
-   (.intro below overrides this) and the footer is separate. */
+   #dbeafe band, 02, 04, 06, 08 on white. The intro is a light two-column
+   section (.intro below) and the footer is separate. */
 .sectionSoft { background: var(--srt-band); }
 .sectionBorder { border-top: 1px solid var(--srt-line); }
-/* Intro on a full-bleed AENural blue band with white text (Faisal,
-   Dec 10, 2026): the band background spans the viewport (the .section
-   breakout), while the text stays centered and contained in the 860px
-   .introInner — never stretched edge to edge. White on #2563eb reads
-   in light and dark mode. */
-.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); background: #2563eb; }
-.introInner { max-width: 860px; margin-inline: auto; text-align: center; }
-.intro p { margin: 0 0 16px; color: #fff; font-size: 17px; line-height: 1.8; }
+/* Intro (Faisal's idea image, Dec 11, 2026): light section, two columns —
+   kicker pill, heading and the original paragraphs on the left, two
+   feature cards on the right. Replaces the solid blue band; the original
+   text is kept word for word. */
+.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); }
+.introGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+.introKicker { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.introCopy h2 { margin: 18px 0 16px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
+.introCopy p { margin: 0 0 16px; color: var(--srt-muted); font-size: 16.5px; line-height: 1.8; }
+.introCopy p:last-child { margin-bottom: 0; }
+.introCopy a { color: var(--srt-accent-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.introCards { display: grid; gap: 16px; }
+.introCard { display: flex; gap: 16px; align-items: flex-start; padding: 22px; background: var(--surface); border: 1px solid var(--srt-line); border-radius: var(--srt-radius); box-shadow: 0 8px 28px rgba(15, 23, 42, .05); transition: box-shadow .25s ease; }
+.introCard:hover { box-shadow: 0 16px 38px rgba(15, 23, 42, .13); }
+.introCardIcon { display: grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--srt-accent-soft); color: var(--srt-accent-strong); }
+.introCard h3 { margin: 2px 0 6px; font-family: var(--font-heading); font-size: 16.5px; letter-spacing: -.02em; }
+.introCard p { margin: 0; color: var(--srt-muted); font-size: 14.5px; line-height: 1.7; }
 
 .sectionHead { margin-bottom: 42px; }
 .sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
@@ -375,6 +384,7 @@
   .decoChip { display: none; }
   .workflow { gap: 14px; }
   .step p { font-size: 12px; }
+  .introGrid { grid-template-columns: 1fr; }
   .capabilityLayout, .timingLayout, .privacyLayout { grid-template-columns: 1fr; }
   .capabilityLimit { min-height: 210px; }
   .timingCopy .copy { max-width: none; }
@@ -386,7 +396,7 @@
   .container { padding-inline: 18px; }
   .section { padding: 62px 0; }
   .intro { padding-top: 35px; padding-bottom: 45px; }
-  .intro p { font-size: 15px; }
+  .introCopy p { font-size: 15px; }
   .sectionHead { margin-bottom: 30px; }
   .sectionHead p { font-size: 14px; }
   .workflow { grid-template-columns: 1fr 1fr; row-gap: 27px; }
