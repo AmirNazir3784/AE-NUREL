@@ -81,12 +81,34 @@ export function SrtContent() {
         <symbol id="srt-i-encoding" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M8 3v4m8-4v4M8 10v4m8-4v4M8 17v4m8-4v4" /></symbol>
       </svg>
 
-      {/* Intro — the content heading is the page H1 in the hero now, so the
-          intro has no H2 (the page must have exactly one H1). */}
+      {/* Intro — Faisal's idea image (Dec 11, 2026): light two-column
+          section replacing the solid blue band. Kicker, heading and feature
+          cards from the idea image; the two paragraphs are the original
+          text, kept word for word. */}
       <section className={`${styles.section} ${styles.intro}`}>
-        <div className={`${styles.container} ${styles.introInner} ${styles.reveal}`}>
-          <p>Use our SRT editor online to correct subtitle wording and individual timestamps in an existing SRT or VTT file. AENural’s free SRT editor tool also lets you start a subtitle file from scratch, undo or redo changes, and find and replace repeated text.</p>
-          <p>To edit now, open the editor, choose an SRT or VTT file in the upload area, make the corrections, then download the edited file before leaving the page.</p>
+        <div className={`${styles.container} ${styles.introGrid} ${styles.reveal}`}>
+          <div className={styles.introCopy}>
+            <span className={styles.introKicker}>✦ About the tool</span>
+            <h2>Correct subtitle wording and timestamps</h2>
+            <p>Use our SRT editor online to correct subtitle wording and individual timestamps in an existing SRT or VTT file. AENural’s free SRT editor tool also lets you start a subtitle file from scratch, undo or redo changes, and find and replace repeated text.</p>
+            <p>To edit now, open the editor, choose an SRT or VTT file in the upload area, make the corrections, then download the edited file before leaving the page.</p>
+          </div>
+          <div className={styles.introCards}>
+            <article className={styles.introCard}>
+              <span className={styles.introCardIcon}><Icon id="srt-i-edit" className={styles.icon} /></span>
+              <div>
+                <h3>Wording &amp; Timestamps</h3>
+                <p>Correct subtitle wording and individual timestamps in an existing SRT or VTT file.</p>
+              </div>
+            </article>
+            <article className={styles.introCard}>
+              <span className={styles.introCardIcon}><Icon id="srt-i-undo" className={styles.icon} /></span>
+              <div>
+                <h3>Undo, Redo &amp; Find/Replace</h3>
+                <p>Start a subtitle file from scratch, undo or redo changes, and find and replace repeated text.</p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
