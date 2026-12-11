@@ -38,7 +38,7 @@
 .finalSecondary:hover { border-color: #93c5fd; background: rgba(37, 99, 235, .18); transform: translateY(-1px); }
 
 /* Section cadence */
-.section { padding: 84px 0; }
+.section { padding: 56px 0; }
 .tintedSection { background: var(--page-surface); border-block: 1px solid var(--border); }
 .centerHead { text-align: center; max-width: 720px; margin: 0 auto 44px; }
 .centerHead h2 { margin-bottom: 14px; }
@@ -325,12 +325,12 @@
   .quoteGrid { grid-template-columns: 1fr; }
   .faqLayout { grid-template-columns: 1fr; gap: 32px; }
   .faqHead { position: static; }
-  .section { padding: 64px 0; }
+  .section { padding: 48px 0; }
 }
 @media (max-width: 600px) {
   .wrap { padding-inline: 16px; }
   .checkGrid,.bentoGrid,.featureGrid,.guideGrid,.steps { grid-template-columns: 1fr; }
-  .section { padding: 48px 0; }
+  .section { padding: 40px 0; }
   .lower h2 { font-size: 28px; }
   .finalCta { padding: 56px 16px; }
   .faq summary { font-size: 14.5px; padding: 16px; }
