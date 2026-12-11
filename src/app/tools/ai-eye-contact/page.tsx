@@ -1,7 +1,31 @@
-import { pageMetadata } from "@/lib/site-metadata";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { EyeContact } from "@/features/eye-contact/eye-contact";
-import { ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
-export const metadata = pageMetadata("AI Eye Contact", "Adjust eye contact in talking-head videos. Compare the original, refine your gaze and export MP4 or WebM. Free plan: 30-second clips with automatic correction. Premium: clips up to 2 minutes with strength fine-tuning.", "/tools/ai-eye-contact");
-export default function EyeContactPage() {
-  return <ToolLayout title="AI Eye Contact" category="Video Tools" categoryHref="/tools#video-tools"><ToolHero title="AI Eye Contact" description="Adjust your gaze, compare the result and export your video." kicker="VIDEO TOOLS · AI EYE CONTACT" /><EyeContact /><ToolShowcase ticks={["Automatic correction", "MP4 or WebM", "Original resolution"]} chipA={null} chipB={null} chipC={null} art="plain" visual={<div className="aen-hero-merge" aria-hidden="true"><svg viewBox="0 0 320 140"><path d="M48 70q46-58 92 0-46 58-92 0Zm132 0q46-58 92 0-46 58-92 0Z" fill="var(--surface)" stroke="var(--accent)" strokeWidth="2"/><circle cx="86" cy="72" r="15" fill="var(--accent)"/><circle cx="226" cy="70" r="15" fill="var(--action)"/><path d="M147 70h26m-7-7 7 7-7 7" fill="none" stroke="var(--muted)" strokeWidth="2"/></svg></div>} /></ToolLayout>;
+import { tools } from "@/lib/tools";
+import { relevantRoutes } from "@/lib/discovery";
+import { pageMetadata } from "@/lib/site-metadata";
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="AI Eye Contact" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("AI Eye Contact Correction Tool for Video, MP4 and WebM Export", "AI eye contact correction for video. Compare original frames, adjust gaze strength, export MP4 or WebM.", "/tools/ai-eye-contact", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="AI Eye Contact" category="Video Tools" categoryHref="/tools#video-tools">
+      <ToolHero title="AI Eye Contact" description="AI eye contact correction for video. Compare original frames, adjust gaze strength, export MP4 or WebM." kicker="VIDEO TOOLS · AI EYE CONTACT" />
+      <EyeContact />
+      <ToolShowcase ticks={[
+  "Automatic correction",
+  "MP4 or WebM",
+  "Original resolution"
+]} />
+      <DesignedContent data={content} route="/tools/ai-eye-contact" />
+      <RelatedTools title="More video tools" tools={(relevantRoutes["/tools/ai-eye-contact"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

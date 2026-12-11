@@ -1,14 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToJsonConverter } from "@/features/srt-to-json/srt-to-json";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT to JSON Converter", "Convert SRT subtitle cues into a clean, structured JSON array — index, start and end times, and text — ready for apps and scripts. Free, no signup.", "/tools/srt-to-json");
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT to JSON Converter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT to JSON Converter", "SRT to JSON Converter online for developers: subtitle cues, JSON array, milliseconds, copy and download.", "/tools/srt-to-json", { absoluteTitle: true });
+
 export default function ToolPage() {
-  return <ToolLayout title="SRT to JSON Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-    <ToolHero title="SRT to JSON Converter" description="Convert SRT cues into a structured JSON array." />
-    <ToolWorkspace label="SRT to JSON Converter"><SrtToJsonConverter /></ToolWorkspace><ToolShowcase ticks={["Convert SRT to JSON online", "Structured, with milliseconds", "Free — no signup"]} chipA="movie.srt" chipB={null} chipC="movie.json" art="json" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6" /><path d="m16 6 6 6-6 6" /></svg>, title: "Structured cues", text: "Index, times and text for every cue." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6" /><path d="m16 6 6 6-6 6" /></svg>, title: "Millisecond fields", text: "startMs and endMs, ready for code." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "A standard JSON array", text: "Drop it into any project." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z" /></svg>, title: "Ready on upload", text: "Converted the moment your file lands." }]} />
-    
-    <ToolFaq href="/tools/srt-to-json" items={[{"q": "Who is this for?", "a": "Developers and anyone feeding subtitle data into an app, script, or another tool — the output is a structured JSON array of the SRT cues."}, {"q": "What does each item in the array contain?", "a": "Exactly six fields: index (cue number, from 1), start and end (timestamp strings like “00:01:23,456”), startMs and endMs (the same times in whole milliseconds), and text (line breaks kept). The JSON is pretty-printed with two-space indentation."}, {"q": "Is it free?", "a": "Yes — free, with no signup needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/tools/srt-to-json"].map(href => tools.find(tool => tool.href === href)!)} />
-  </ToolLayout>;
+  return (
+    <ToolLayout title="SRT to JSON Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT to JSON Converter" description="SRT to JSON Converter online for developers: subtitle cues, JSON array, milliseconds, copy and download." kicker="SUBTITLE TOOLS · SRT TO JSON" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to JSON Converter"><SrtToJsonConverter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Convert SRT to JSON online", "Structured, with milliseconds", "Free — no signup"]} />
+      <DesignedContent data={content} route="/tools/srt-to-json" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/tools/srt-to-json"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

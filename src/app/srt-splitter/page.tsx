@@ -1,7 +1,27 @@
-import { RelatedTools, ToolBenefits, ToolFaq, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtSplitter } from "@/features/srt-splitter/srt-splitter";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT Splitter", "Split one SRT file into smaller files by number of parts, subtitles per file, or time interval — keeping or resetting each part's times. Free, no signup.", "/srt-splitter");
-export default function ToolPage() { return <ToolLayout title="SRT Splitter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="SRT Splitter" description="Split one SRT into smaller files by parts, subtitle count, or time." /><ToolWorkspace label="SRT Splitter"><SrtSplitter /></ToolWorkspace><ToolShowcase ticks={["Split SRT files online", "By parts, count or time", "Free — no signup"]} chipA="movie.srt" chipB="Part 1.srt" chipC="Part 2.srt" art="split" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5" /><circle cx="6" cy="18" r="2.5" /><path d="M8.2 7.8 20 19" /><path d="M8.2 16.2 20 5" /></svg>, title: "Three ways to split", text: "By parts, subtitles per file, or time." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>, title: "Keep or reset times", text: "Parts keep their times, or start fresh." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6z" /><path d="m9 11.5 2.2 2.2 4.3-4.7" /></svg>, title: "Subtitles stay intact", text: "A subtitle is never cut in half." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v10" /><path d="m7 10.5 5 5 5-5" /><path d="M4.5 19.5h15" /></svg>, title: "One ZIP or part by part", text: "Download all at once, or one by one." }]} /><ToolFaq href="/srt-splitter" items={[{"q": "What ways can I split a file?", "a": "Three: into a chosen number of parts, by how many subtitles go in each file, or by time interval."}, {"q": "Will the split files still work in my player?", "a": "Yes — each part is saved as a normal SRT file. By default, later parts keep the timestamps they had in the full file; if you choose “Reset times for each part”, each part is re-based so it starts from its first subtitle (with the time-interval split, each part is re-based to the start of its interval)."}, {"q": "Is there a cost or signup?", "a": "No — it is free and no signup is needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/srt-splitter"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT Splitter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT splitter online, split SRT by time or subtitle count | AENural", "SRT splitter online: split files by time or subtitle count, keep or reset times, download split parts as ZIP.", "/srt-splitter", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="SRT Splitter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT Splitter: Split Subtitle Files by Parts, Count, or Time" description="SRT splitter online: split files by time or subtitle count, keep or reset times, download split parts as ZIP." kicker="SUBTITLE TOOLS · SRT SPLITTER" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT Splitter"><SrtSplitter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Split SRT files online", "By parts, count or time", "Free — no signup"]} />
+      <DesignedContent data={content} route="/srt-splitter" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-splitter"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
+}

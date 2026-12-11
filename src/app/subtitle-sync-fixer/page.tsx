@@ -1,8 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SubtitleSyncFixer } from "@/features/subtitle-sync-fixer/subtitle-sync-fixer";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-import "@/features/subtitle-sync-fixer/subtitle-sync.css";
-export const metadata = pageMetadata("Subtitle Sync Fixer", "Fix subtitles that gradually drift out of sync using two reference times — one near the start, one near the end. Free online, no signup required.", "/subtitle-sync-fixer");
-export default function ToolPage() { return <ToolLayout title="Subtitle Sync Fixer" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="Subtitle Sync Fixer" description="Fix subtitles that gradually drift out of sync, using two reference times." /><ToolWorkspace label="Subtitle Sync Fixer"><SubtitleSyncFixer /></ToolWorkspace><ToolShowcase ticks={["Fix drifting subtitles online", "Two reference times", "Free — no signup"]} chipA="drifting.srt" chipB={null} chipC="in-sync.srt" art="sync" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h12" /><path d="m12.5 4 4 4-4 4" /><path d="M20 16H8" /><path d="m11.5 12-4 4 4 4" /></svg>, title: "Made for drift", text: "A gradual fix, not a plain shift." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>, title: "Two reference times", text: "One near the start, one near the end." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "SRT and VTT", text: "Your file keeps its own format." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" /></svg>, title: "Check before you save", text: "Preview the correction first." }]} /><ToolFaq href="/subtitle-sync-fixer" items={[{"q": "What does “two reference times” mean?", "a": "You pick one subtitle near the start and one near the end, and give the time each should appear. The tool stretches the timing between those two points so subtitles that gradually drift are pulled back into sync."}, {"q": "My subtitles are off by the same amount everywhere. Is this the right tool?", "a": "No — that is a simple shift; use the SRT Timing Adjuster. This fixer is for drift that grows over time."}, {"q": "Is it free?", "a": "Yes — free, with no signup needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/subtitle-sync-fixer"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="Subtitle Sync Fixer" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("subtitle sync fixer online, SRT and VTT two point tool | AENural", "subtitle sync fixer online: free SRT and VTT timing correction, two point sync and preview for drift.", "/subtitle-sync-fixer", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="Subtitle Sync Fixer" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="Subtitle Sync Fixer: Correct Gradual Subtitle Drift" description="subtitle sync fixer online: free SRT and VTT timing correction, two point sync and preview for drift." kicker="SUBTITLE TOOLS · SUBTITLE SYNC FIXER" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Subtitle Sync Fixer"><SubtitleSyncFixer /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Fix drifting subtitles online", "Two reference times", "Free — no signup"]} />
+      <DesignedContent data={content} route="/subtitle-sync-fixer" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/subtitle-sync-fixer"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
+}

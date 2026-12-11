@@ -1,14 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToTxtConverter } from "@/features/srt-to-txt/srt-to-txt";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT to TXT Converter", "Turn an SRT file into a readable plain-text transcript — one subtitle per line, or joined as paragraphs — no timestamps or cue numbers. Free, no signup.", "/srt-to-txt");
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT to TXT Converter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT to TXT converter online free subtitle text file download", "SRT to TXT converter online free: convert subtitles to text, remove timestamps, download a transcript.", "/srt-to-txt", { absoluteTitle: true });
+
 export default function ToolPage() {
-  return <ToolLayout title="SRT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-    <ToolHero title="SRT to TXT Converter" description="Extract a readable transcript from SRT subtitles." />
-    <ToolWorkspace label="SRT to TXT Converter"><SrtToTxtConverter /></ToolWorkspace><ToolShowcase ticks={["Convert SRT to TXT online", "A readable transcript", "Free — no signup"]} chipA="movie.srt" chipB={null} chipC="transcript.txt" art="text" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9" /></svg>, title: "A clean transcript", text: "The words, without the timestamps." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9" /></svg>, title: "Lines or paragraphs", text: "One line per subtitle, or flowing text." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "Plain .txt file", text: "Opens in any editor." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z" /></svg>, title: "Ready on upload", text: "Converted the moment your file lands." }]} />
-    
-    <ToolFaq href="/srt-to-txt" items={[{"q": "What do I get from the TXT file?", "a": "The subtitle dialogue as readable plain text — a transcript you can read, copy, quote, or reuse, without timestamps or cue numbers."}, {"q": "Does it remove the timing completely?", "a": "Yes — the output is the text only, in subtitle order. By default you get one subtitle per line (if a subtitle had several lines, they are joined into that one line); or choose “Paragraph text” to join all the subtitles into flowing paragraphs."}, {"q": "Is it free?", "a": "Yes — free, with no signup needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/srt-to-txt"].map(href => tools.find(tool => tool.href === href)!)} />
-  </ToolLayout>;
+  return (
+    <ToolLayout title="SRT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT to TXT Converter: Extract a Readable Subtitle Transcript" description="SRT to TXT converter online free: convert subtitles to text, remove timestamps, download a transcript." kicker="SUBTITLE TOOLS · SRT TO TXT" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to TXT Converter"><SrtToTxtConverter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Convert SRT to TXT online", "A readable transcript", "Free — no signup"]} />
+      <DesignedContent data={content} route="/srt-to-txt" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-txt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }
