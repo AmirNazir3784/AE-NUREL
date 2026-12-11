@@ -121,13 +121,13 @@
 .workflow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; isolation: isolate; }
 /* Workflow steps are white cards (Faisal's screenshot design, Dec 11, 2026):
    number pill left, icon right, title, text, mini panel. No connector line. */
-.step { position: relative; min-width: 0; background: var(--surface); border: 1px solid var(--srt-line); border-radius: 18px; padding: 24px; box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
+.step { position: relative; min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--srt-line); border-radius: 18px; padding: 24px; box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
 .stepTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
 .stepNumber { flex: 0 0 auto; display: inline-grid; place-items: center; min-width: 44px; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--srt-line); color: var(--srt-accent-strong); font-size: 13px; font-weight: 800; }
 .stepIcon { width: 21px; height: 21px; flex: 0 0 auto; color: var(--srt-accent-strong); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .step h3 { margin: 0 0 8px; font-family: var(--font-heading); font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
-.step p { margin: 0; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
-.stepMini { margin-top: 17px; min-height: 74px; padding: 12px; border: 1px solid var(--srt-line); border-radius: 13px; background: var(--surface); display: flex; align-items: center; gap: 10px; }
+.step p { margin: 0 0 17px; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
+.stepMini { margin-top: auto; min-height: 74px; padding: 12px; border: 1px solid var(--srt-line); border-radius: 13px; background: var(--surface); display: flex; align-items: center; gap: 10px; }
 .miniFile { width: 32px; height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; display: grid; place-items: center; color: var(--srt-accent-strong); background: var(--surface); }
 .miniLines { flex: 1; display: grid; gap: 6px; }
 .miniLines i { height: 5px; display: block; border-radius: 5px; background: var(--srt-wash); }
@@ -318,7 +318,7 @@
   .step { padding: 20px; }
   .stepTop { margin-bottom: 14px; }
   .stepIcon { display: none; }
-  .stepMini { margin-top: 14px; min-height: 55px; }
+  .stepMini { margin-top: 0; min-height: 55px; }
   .workflowNote { margin-top: 24px; }
   .directionGrid, .syncGrid, .codeGrid { grid-template-columns: 1fr; }
   .directionCard { padding: 21px; }
