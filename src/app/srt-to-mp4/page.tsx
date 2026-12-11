@@ -1,14 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToMp4Converter } from "@/features/srt-to-mp4/srt-to-mp4";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT to MP4 Converter", "Turn an SRT file into a new silent MP4 caption video — subtitle text on a black or white background, up to 500 cues and a 2-minute timeline on the Free plan (5 minutes with Premium). Free, no signup.", "/srt-to-mp4");
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT to MP4 Converter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT to MP4 converter online silent caption video generator", "SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues.", "/srt-to-mp4", { absoluteTitle: true });
+
 export default function ToolPage() {
-  return <ToolLayout title="SRT to MP4 Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-    <ToolHero title="SRT to MP4 Converter" description="Render subtitle text as a silent MP4 video." />
-    <ToolWorkspace label="SRT to MP4 Converter"><SrtToMp4Converter /></ToolWorkspace><ToolShowcase ticks={["Convert SRT to MP4 online", "A silent caption video", "Free — no signup"]} chipA="movie.srt" chipB={null} chipC="captions.mp4" art="video" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M3.5 9.5h17M8 5v14M16 5v14" /></svg>, title: "Captions as video", text: "Your subtitles, rendered as MP4." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "Black or white backdrop", text: "Black on the Free plan; black or white with Premium." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9" /></svg>, title: "Up to 500 subtitles", text: "A two-minute caption video on the Free plan; up to five minutes with Premium." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M3.5 9.5h17M8 5v14M16 5v14" /></svg>, title: "Silent video", text: "No audio track — captions only." }]} />
-    
-    <ToolFaq href="/srt-to-mp4" items={[{"q": "What does this tool actually make?", "a": "A brand-new silent MP4 that shows your subtitle text on a solid black or white background — a caption video made from the SRT file alone. It does not add subtitles to an existing video, and no audio is included."}, {"q": "Does it work in every browser?", "a": "No. Rendering needs a browser that can encode H.264 video (WebCodecs) on a secure (HTTPS) page — in practice, an updated Chrome or Edge. The tool tests your browser when you press Render; if it cannot encode at the chosen size it stops with a clear message (choosing 480p may help)."}, {"q": "Is it free, and are there limits?", "a": "Yes — free, with no signup. Free plan: 1 video a day, black backdrop only, up to 500 subtitles and a 2-minute timeline, at 480p or 720p. Premium: unlimited videos, black or white backdrop, and up to a 5-minute timeline."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/srt-to-mp4"].map(href => tools.find(tool => tool.href === href)!)} />
-  </ToolLayout>;
+  return (
+    <ToolLayout title="SRT to MP4 Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT to MP4 converter for silent caption videos" description="SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues." kicker="SUBTITLE TOOLS · SRT TO MP4" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to MP4 Converter"><SrtToMp4Converter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Convert SRT to MP4 online", "A silent caption video", "Free — no signup"]} />
+      <DesignedContent data={content} route="/srt-to-mp4" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-mp4"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

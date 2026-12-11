@@ -1,6 +1,31 @@
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
+import { VideoCompressor } from "@/features/video-compressor/video-compressor";
+import { tools } from "@/lib/tools";
+import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-import { CompressorLanding } from "@/features/video-compressor/compressor-landing";
-export const metadata = { ...pageMetadata("Reduce Video File Size", "Make videos smaller with quality, resolution and file-size controls. Compare measured results and download MP4 or WebM without a watermark.", "/reduce-video-file-size") };
-export default function Page() {
-  return <CompressorLanding profile="reduce" content={{name:"Reduce Video File Size",eyebrow:"FREE VIDEO SIZE REDUCER",headline:"More room to share.",accent:"Less space to store.",intro:"Make a large recording easier to send. Start with a smaller-file preset, control the resolution independently, and compare real file sizes before you keep the result.",note:"A shorter clip or a lower bitrate saves space. Lower resolution can help, too. None of these guarantees an invisible quality change—check the details you care about.",steps:[["Choose what needs shrinking.","Add a supported video and check the original size and duration. Keep the original for future edits."],["Try the smaller preset.","480p and Smaller file are selected to prioritize size. Raise the resolution or quality for readable screen recordings and fine detail."],["Check the real savings.","Compare previews and the measured size difference. Use Target a size for a specific upload limit, or choose WebM when it suits the destination."]],questions:[["How is this different from changing a file extension?","The video is re-encoded at a calculated bitrate and selected resolution. Renaming a file does not reduce its media data or change the codec."],["Which setting reduces size most?","Lower video bitrate, lower resolution, removing unneeded sound, or shortening the original can all help. The right balance depends on duration, motion and required detail."],["Will it shorten my video?","No. The complete timeline is retained and checked after export. To share only part of a recording, trim it in your editor before compression."],["Can I keep the original dimensions?","Yes. Choose Keep source size — Premium supports 4K; Free plan inputs are limited to 1080p. The default is 480p to prioritize size; sources smaller than the selected resolution are never enlarged."],["Why is the result larger?","The original may already use an efficient codec or low bitrate. The tool reports the measured result honestly. Try a lower preset, different format or target budget, and keep the original if the result is worse."],["Are there limits or lost features?","Free plan: inputs up to 100 MB, 20 minutes, one video track and at most one audio track, 1080p, and 3 videos a day across the video tools. Premium: unlimited videos, up to 500 MB and 4K. Codec support is checked. Embedded subtitles, HDR and specialist metadata are not preserved. Output is capped at 256 MB."]]}} />;
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="Reduce Video File Size" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("Reduce Video File Size Online | Video Compressor MP4", "Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original.", "/reduce-video-file-size", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="Reduce Video File Size" category="Video Tools" categoryHref="/tools#video-tools">
+      <ToolHero title="Reduce Video File Size Without Cutting Your Clip" description="Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original." kicker="VIDEO TOOLS · REDUCE VIDEO FILE SIZE" />
+      <VideoCompressor profile="reduce" />
+      <ToolShowcase ticks={[
+  "MP4 or WebM",
+  "Original preserved",
+  "Free — no signup"
+]} />
+      <DesignedContent data={content} route="/reduce-video-file-size" />
+      <RelatedTools title="More video tools" tools={(relevantRoutes["/reduce-video-file-size"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

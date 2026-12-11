@@ -14,8 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/subtitle-tools",
     "/tools/ai-tools",
     "/free-audio-to-text-converter-online",
-    // /auto-caption-generator joins the sitemap when indexing resumes
-    // (paused Dec 11, 2026 until new page content is set).
+    // Auto Caption Generator indexing resumed with its new content
+    // (Faisal, Dec 11, 2026).
+    "/auto-caption-generator",
     "/about",
     "/help",
     "/privacy",

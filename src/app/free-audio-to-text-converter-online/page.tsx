@@ -1,27 +1,31 @@
-import { RelatedTools } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SubtitleWorkspace } from "@/features/local-asr/subtitle-workspace";
-import { AudioBenefits, AudioEditorial, AudioHero, AudioTrust } from "@/features/audio-to-text/audio-editorial";
-import { pageMetadata } from "@/lib/site-metadata";
 import { tools } from "@/lib/tools";
-import "@/features/audio-to-text/audio-page.css";
+import { relevantRoutes } from "@/lib/discovery";
+import { pageMetadata } from "@/lib/site-metadata";
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="Free Audio to Text Converter Online" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("free audio to text converter online | AENural", "free audio to text converter online for MP3, WAV, M4A, AAC, FLAC and OGG. Edit and export SRT or VTT.", "/free-audio-to-text-converter-online", { absoluteTitle: true });
 
-export const metadata = pageMetadata(
-  "Free Audio to Text Converter Online – Turn Speech into Text",
-  "Convert MP3 recordings and spoken audio into editable text online. Free plan: Fast transcription, 30 minutes a day, no translation. Premium: Accurate transcription, translation in about 100 languages, recordings up to 5 hours.",
-  "/free-audio-to-text-converter-online",
-);
-
-export default function AudioToTextPage() {
-  return <main id="main-content" className="aen-audio-page">
-    <section className="tool-area" id="top">
-      <div className="narrow">
-        <AudioHero />
-        <section className="upload-panel live-transcription" id="tool" aria-label="Audio to text converter"><SubtitleWorkspace transcript /></section>
-        <AudioTrust />
-      </div>
-      <AudioBenefits />
-    </section>
-    <AudioEditorial />
-    <div className="wide audio-related"><RelatedTools title="More subtitle tools" tools={tools.filter(tool => ["/tools/srt-editor", "/srt-to-txt", "/srt-to-sbv"].includes(tool.href))} /></div>
-  </main>;
+export default function ToolPage() {
+  return (
+    <ToolLayout title="Free Audio to Text Converter Online" category="Caption Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="Free Audio to Text Converter Online for Editable Subtitles" description="free audio to text converter online for MP3, WAV, M4A, AAC, FLAC and OGG. Edit and export SRT or VTT." kicker="CAPTION TOOLS · AUDIO TO TEXT" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Free Audio to Text Converter Online"><SubtitleWorkspace transcript /></ToolWorkspace></div>
+      <ToolShowcase ticks={[
+  "MP3, WAV, M4A, AAC, FLAC, OGG",
+  "Edit every cue before download",
+  "Free — no signup"
+]} />
+      <DesignedContent data={content} route="/free-audio-to-text-converter-online" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/free-audio-to-text-converter-online"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

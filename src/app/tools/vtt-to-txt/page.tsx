@@ -1,14 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { VttToTxtConverter } from "@/features/vtt-to-txt/vtt-to-txt";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("VTT to TXT Converter", "Extract readable transcript text from WebVTT subtitles, then copy it or download it as a UTF-8 TXT file to read, quote, or reuse. Free, no signup.", "/tools/vtt-to-txt");
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="VTT to TXT Converter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("VTT to TXT converter free online for a WebVTT subtitle file", "VTT to TXT converter online free: convert WebVTT to plain text and remove timestamps from captions.", "/tools/vtt-to-txt", { absoluteTitle: true });
+
 export default function ToolPage() {
-  return <ToolLayout title="VTT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-    <ToolHero title="VTT to TXT Converter" description="Extract a readable transcript from VTT subtitles." />
-    <ToolWorkspace label="VTT to TXT Converter"><VttToTxtConverter /></ToolWorkspace><ToolShowcase ticks={["Convert VTT to TXT online", "A readable transcript", "Free — no signup"]} chipA="movie.vtt" chipB={null} chipC="transcript.txt" art="vtxt" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9" /></svg>, title: "A clean transcript", text: "The words, without the timestamps." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14M5 10h14M5 15h9" /></svg>, title: "Lines or paragraphs", text: "One line per subtitle, or flowing text." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "Plain .txt file", text: "Opens in any editor." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z" /></svg>, title: "Ready on upload", text: "Converted the moment your file lands." }]} />
-    
-    <ToolFaq href="/tools/vtt-to-txt" items={[{"q": "How is this different from the SRT to TXT tool?", "a": "This one starts from a WebVTT (.vtt) file; the result is the same kind of clean, readable transcript text."}, {"q": "How do I save the result?", "a": "You can copy the text, or download it as a UTF-8 TXT file."}, {"q": "Is it free?", "a": "Yes — free, with no signup needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/tools/vtt-to-txt"].map(href => tools.find(tool => tool.href === href)!)} />
-  </ToolLayout>;
+  return (
+    <ToolLayout title="VTT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="VTT to TXT Converter: Turn WebVTT Captions into Plain Text" description="VTT to TXT converter online free: convert WebVTT to plain text and remove timestamps from captions." kicker="SUBTITLE TOOLS · VTT TO TXT" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="VTT to TXT Converter"><VttToTxtConverter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Convert VTT to TXT online", "A readable transcript", "Free — no signup"]} />
+      <DesignedContent data={content} route="/tools/vtt-to-txt" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/tools/vtt-to-txt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

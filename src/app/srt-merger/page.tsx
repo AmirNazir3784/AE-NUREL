@@ -1,9 +1,27 @@
-import { RelatedTools, ToolBenefits, ToolFaq, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
-import { Icon } from "@/components/ui/icon";
-import { ToolIcon } from "@/components/ui/icon-tile";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtMerger } from "@/features/srt-merger/srt-merger";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT Merger", "Combine up to 3 SRT files on the Free plan (10 with Premium) into one, in the order you choose, and check the timing at each join before you save. Free online, no signup required.", "/srt-merger");
-export default function ToolPage() { return <ToolLayout title="SRT Merger" category="Subtitle Tools" categoryHref="/tools/subtitle-tools"><ToolHero title="SRT Merger" description="Combine multiple SRT files into one, in the right order." /><ToolWorkspace label="SRT Merger"><SrtMerger /></ToolWorkspace><ToolShowcase ticks={["Combine SRT files into one", "Check timing at every join", "Free online — no signup"]} /><ToolBenefits items={[{ icon: <ToolIcon name="srt-merge" compact />, title: "Combine multiple files", text: "Separate parts join into one clean SRT file — up to 3 on the Free plan, 10 with Premium." }, { icon: <ToolIcon name="srt-timing" compact />, title: "Arrange in any order", text: "Drag the rows or use the arrows — the joins adjust." }, { icon: <Icon name="check" size={18} />, title: "Consistent numbering", text: "Captions are renumbered automatically, 1 to N." }, { icon: <Icon name="download" size={18} />, title: "Check every join first", text: "See exactly where files meet before you download." }]} /><ToolFaq href="/srt-merger" items={[{"q": "How many SRT files can I combine?", "a": "Free plan: up to 3 files in one merge. Premium: up to 10 files. Files are placed in the order you choose, with the timing at each join shown so you can check it."}, {"q": "Does merging change my subtitles' timing?", "a": "Each following file is placed after the previous one; the tool shows where files join so you can review before saving."}, {"q": "Is it free, and do I need an account?", "a": "Yes — merging up to 3 files is free, and no account or signup is needed. Premium raises the limit to 10 files."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/srt-merger"].map((href) => tools.find((t) => t.href === href)!)} /></ToolLayout>; }
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT Merger" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT merger: merge SRT files online, combine subtitle files", "SRT merger to merge SRT files online, combine subtitle files, and join multiple SRT files.", "/srt-merger", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="SRT Merger" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT Merger: Merge SRT Files Online" description="SRT merger to merge SRT files online, combine subtitle files, and join multiple SRT files." kicker="SUBTITLE TOOLS · SRT MERGER" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT Merger"><SrtMerger /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Combine SRT files into one", "Check timing at every join", "Free online — no signup"]} />
+      <DesignedContent data={content} route="/srt-merger" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-merger"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
+}

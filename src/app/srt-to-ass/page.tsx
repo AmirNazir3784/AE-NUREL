@@ -1,14 +1,27 @@
-import { RelatedTools, ToolFaq, ToolBenefits, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToAssConverter } from "@/features/srt-to-ass/srt-to-ass";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-export const metadata = pageMetadata("SRT to ASS Converter", "Convert SRT subtitles to ASS format with a ready-to-use default style included, so the file is ready to use right away in ASS players. Free, no signup.", "/srt-to-ass");
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="SRT to ASS Converter" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("SRT to ASS converter online SubRip subtitle format | AENural", "SRT to ASS converter online for SubRip subtitle files, default style, subtitle timing, and Aegisub styling.", "/srt-to-ass", { absoluteTitle: true });
+
 export default function ToolPage() {
-  return <ToolLayout title="SRT to ASS Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
-    <ToolHero title="SRT to ASS Converter" description="Convert SRT subtitles to ASS with a default style." />
-    <ToolWorkspace label="SRT to ASS Converter"><SrtToAssConverter /></ToolWorkspace><ToolShowcase ticks={["Convert SRT to ASS online", "A clean default style", "Free — no signup"]} chipA="movie.srt" chipB={null} chipC="movie.ass" art="style" /><ToolBenefits items={[{ icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4" /><path d="M9 12h6M9 16h6" /></svg>, title: "A clean default style", text: "Arial, white with a black outline." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M3.5 9.5h17M8 5v14M16 5v14" /></svg>, title: "Bottom-center placement", text: "Sized for 1920 × 1080 video." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6z" /><path d="m9 11.5 2.2 2.2 4.3-4.7" /></svg>, title: "Standard ASS output", text: "Restyle it later in your editor." }, { icon: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z" /></svg>, title: "Ready on upload", text: "Converted the moment your file lands." }]} />
-    
-    <ToolFaq href="/srt-to-ass" items={[{"q": "What do I get?", "a": "An ASS subtitle file built from your SRT, with a default style included so it is ready to use in players that support ASS."}, {"q": "Can I customise the style?", "a": "No — there are no style options. The file always uses one fixed default style: Arial, size 48, white text with a black outline, centred at the bottom of a 1920×1080 frame. For a different look, edit the style afterwards in an ASS editor such as Aegisub. (ASS stores hundredths of a second, so times are rounded to the nearest 10 milliseconds.)"}, {"q": "Is it free?", "a": "Yes — free, with no signup needed."}]} /><RelatedTools title="More subtitle tools" tools={relevantRoutes["/srt-to-ass"].map(href => tools.find(tool => tool.href === href)!)} />
-  </ToolLayout>;
+  return (
+    <ToolLayout title="SRT to ASS Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+      <ToolHero title="SRT to ASS Converter: Create Styled Subtitle Files" description="SRT to ASS converter online for SubRip subtitle files, default style, subtitle timing, and Aegisub styling." kicker="SUBTITLE TOOLS · SRT TO ASS" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to ASS Converter"><SrtToAssConverter /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Convert SRT to ASS online", "A clean default style", "Free — no signup"]} />
+      <DesignedContent data={content} route="/srt-to-ass" />
+      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-ass"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }

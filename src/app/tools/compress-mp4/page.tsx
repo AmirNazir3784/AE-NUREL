@@ -1,6 +1,31 @@
+import { RelatedTools, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
+import { VideoCompressor } from "@/features/video-compressor/video-compressor";
+import { tools } from "@/lib/tools";
+import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
-import { CompressorLanding } from "@/features/video-compressor/compressor-landing";
-export const metadata = { ...pageMetadata("Compress MP4", "Reduce MP4 file size, choose quality and resolution, keep sound and preview the measured result. Free, no watermark.", "/tools/compress-mp4") };
-export default function Page() {
-  return <CompressorLanding profile="mp4" content={{name:"Compress MP4",eyebrow:"FREE MP4 COMPRESSOR",headline:"Keep the moment.",accent:"Shrink the MP4.",intro:"Make an MP4 easier to upload without changing its familiar format. Compare quality presets, pick a size budget, and review the actual file before downloading.",note:"MP4 is a container. H.264 output works widely, but your input codec must be supported. Compression may reduce detail; always preview the result.",steps:[["Choose your MP4.","Add an MP4, M4V, MOV, WebM or MKV — Free plan: up to 100 MB, 20 minutes and 1080p; Premium: up to 500 MB and 4K. The tool checks the codec and selected tracks."],["Decide what to keep.","Use Balanced for a starting point, Higher quality for detail (Premium), or Target a size for an upload budget. Keep sound unless you need a silent clip."],["Compare before sharing.","Switch between original and compressed previews, check measured file sizes and download the separate H.264 MP4."]],questions:[["Will the output still be MP4?","Yes. This workspace keeps MP4 output selected and encodes H.264 video. Compatible AAC sound is retained; other supported sound can be converted to AAC."],["Can I upload HEVC or AV1 inside an MP4?","Only if your browser can decode the input codec. The tool checks support before starting; a .mp4 extension does not guarantee compatibility."],["Can I keep 4K?","Premium: choose Keep source size for supported 4K inputs. Free plan inputs are limited to 1080p. Smaller resolutions can reduce file size more effectively. No source is upscaled."],["Will this make every file smaller?","No. Efficiently encoded footage can grow after re-encoding. The result shows its measured size and warns if it is larger. Try a smaller resolution or target budget."],["What is preserved?","The full duration, aspect ratio and selected sound are checked after export. Embedded subtitles, HDR and specialist metadata are not preserved. Keep the original for editing or archival use."]]}} />;
+import { content } from "./content-data";
+// New content supplied by Faisal (Dec 11, 2026), word for word: the tab
+// title IS the content's Meta Title (absoluteTitle, no suffix added), the
+// hero H1 is the content's heading and the hero subtitle is the meta
+// description. URL unchanged — no slug change, no redirect. ToolLayout
+// keeps title="Compress MP4" so the tools-registry lookup (JSON-LD)
+// still matches; the hero gets the explicit kicker. The tool box is
+// widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
+export const metadata = pageMetadata("Compress MP4 Online Free", "Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings.", "/tools/compress-mp4", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="Compress MP4" category="Video Tools" categoryHref="/tools#video-tools">
+      <ToolHero title="Compress MP4 Online Free with AENural" description="Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings." kicker="VIDEO TOOLS · COMPRESS MP4" />
+      <VideoCompressor profile="mp4" />
+      <ToolShowcase ticks={[
+  "MP4 output",
+  "Keep sound",
+  "Free — no signup"
+]} />
+      <DesignedContent data={content} route="/tools/compress-mp4" />
+      <RelatedTools title="More video tools" tools={(relevantRoutes["/tools/compress-mp4"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
 }
