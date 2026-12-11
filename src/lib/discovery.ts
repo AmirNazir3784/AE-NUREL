@@ -64,7 +64,7 @@ export const relevantRoutes: Record<string, readonly string[]> = {
   "/ass-to-srt": ["/srt-to-ass", "/srt-editor-online", "/srt-to-vtt"],
   "/srt-to-ass": ["/ass-to-srt", "/srt-editor-online"],
   "/tools/srt-to-json": ["/srt-to-txt", "/srt-to-vtt"],
-  "/srt-timing-adjuster": ["/subtitle-sync-fixer", "/srt-editor-online"],
+  "/srt-timing-adjuster": ["/subtitle-sync-fixer", "/srt-editor-online", "/subtitle-overlap-fixer"],
   "/srt-merger": ["/srt-splitter", "/srt-timing-adjuster"],
   "/srt-splitter": ["/srt-merger", "/srt-editor-online"],
   "/srt-editor-online": ["/subtitle-overlap-fixer", "/srt-to-vtt", "/srt-timing-adjuster"],
