@@ -20,10 +20,34 @@ function PremiereProIcon() {
   );
 }
 
-// Tool lists copied verbatim from the homepage tabs
-// (src/components/home/all-tools-tabs.tsx), the source of truth for the 29
-// free tools. Kept here so every href in this menu can be checked against it.
+// Menu order and grouping set by Faisal (Dec 11, 2026): Video tools first,
+// then Audio tools, Subtitle tools and Images & more, with the Auto Caption
+// Generator and Premiere Pro Captions featured at the top.
 const groups: { id: string; label: string; tools: MenuTool[] }[] = [
+  {
+    id: "video-tools",
+    label: "Video tools",
+    tools: [
+      { title: "Video Compressor", href: "/video-compressor", icon: "video" },
+      { title: "Video Cropper", href: "/video-cropper", icon: "video" },
+      { title: "Compress Video to 10MB", href: "/compress-video-to-10mb", icon: "video" },
+      { title: "AI Eye Contact", href: "/ai-eye-contact", icon: "video" },
+      { title: "Compress MP4", href: "/compress-mp4", icon: "video" },
+      { title: "Reduce Video File Size", href: "/reduce-video-file-size", icon: "video" },
+      { title: "Green Screen Remover", href: "/free-green-screen-remover", icon: "video" },
+      { title: "Compress Video for WhatsApp", href: "/compress-video-for-whatsapp", icon: "video" },
+      { title: "MOV Compressor", href: "/mov-compressor", icon: "video" },
+    ],
+  },
+  {
+    id: "audio-tools",
+    label: "Audio tools",
+    tools: [
+      { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "subtitle" },
+      { title: "Podcast to Captions", href: "/tools/podcast-to-captions", icon: "subtitle" },
+      { title: "Lyrics to Captions", href: "/lyrics-to-captions", icon: "subtitle" },
+    ],
+  },
   {
     id: "subtitle-tools",
     label: "Subtitle tools",
@@ -34,47 +58,23 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
       { title: "SRT Splitter", href: "/srt-splitter", icon: "srt-split" },
       { title: "Subtitle Sync Fixer", href: "/subtitle-sync-fixer", icon: "subtitle-sync" },
       { title: "Subtitle Overlap Fixer", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap" },
-      { title: "SRT to VTT", href: "/srt-to-vtt", icon: "srt-to-vtt" },
-      { title: "VTT to SRT", href: "/vtt-to-srt", icon: "vtt-to-srt" },
-      { title: "SRT to TXT", href: "/srt-to-txt", icon: "srt-to-txt" },
-      { title: "ASS to SRT", href: "/ass-to-srt", icon: "ass-to-srt" },
-      { title: "SRT to ASS", href: "/srt-to-ass", icon: "srt-to-ass" },
-      { title: "SBV to SRT", href: "/sbv-to-srt", icon: "vtt-to-srt" },
-      { title: "SRT to SBV", href: "/srt-to-sbv", icon: "srt-to-vtt" },
-      { title: "SRT to MP4", href: "/srt-to-mp4", icon: "video" },
-      { title: "SRT to JSON", href: "/tools/srt-to-json", icon: "srt-to-json" },
-      { title: "VTT to TXT", href: "/tools/vtt-to-txt", icon: "srt-to-txt" },
-    ],
-  },
-  {
-    id: "video-tools",
-    label: "Video tools",
-    tools: [
-      { title: "Video Compressor", href: "/video-compressor", icon: "video" },
-      { title: "Video Cropper", href: "/video-cropper", icon: "video" },
-      { title: "Compress Video to 10MB", href: "/compress-video-to-10mb", icon: "video" },
-      { title: "Compress MP4", href: "/tools/compress-mp4", icon: "video" },
-      { title: "Reduce Video File Size", href: "/reduce-video-file-size", icon: "video" },
-      { title: "Compress Video for WhatsApp", href: "/compress-video-for-whatsapp", icon: "video" },
-      { title: "MOV Compressor", href: "/tools/mov-compressor", icon: "video" },
-    ],
-  },
-  {
-    id: "ai-audio",
-    label: "AI & Audio",
-    tools: [
-      { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "subtitle" },
-      { title: "AI Eye Contact", href: "/tools/ai-eye-contact", icon: "video" },
-      { title: "Auto Caption Generator", href: "/auto-caption-generator", icon: "video" },
-      { title: "Lyrics to Captions", href: "/tools/lyrics-to-captions", icon: "subtitle" },
+      { title: "SRT to VTT", href: "/srt-to-vtt-converter", icon: "srt-to-vtt" },
+      { title: "VTT to SRT", href: "/vtt-to-srt-converter", icon: "vtt-to-srt" },
+      { title: "SRT to TXT", href: "/srt-to-txt-converter", icon: "srt-to-txt" },
+      { title: "ASS to SRT", href: "/ass-to-srt-converter", icon: "ass-to-srt" },
+      { title: "SRT to ASS", href: "/srt-to-ass-converter", icon: "srt-to-ass" },
+      { title: "SBV to SRT", href: "/sbv-to-srt-converter", icon: "vtt-to-srt" },
+      { title: "SRT to SBV", href: "/srt-to-sbv-converter", icon: "srt-to-vtt" },
+      { title: "SRT to MP4", href: "/srt-to-mp4-converter", icon: "video" },
+      { title: "SRT to JSON", href: "/srt-to-json-converter", icon: "srt-to-json" },
+      { title: "VTT to TXT", href: "/vtt-to-txt-converter", icon: "srt-to-txt" },
     ],
   },
   {
     id: "images-more",
     label: "Images & more",
     tools: [
-      { title: "Compress Image to 20KB", href: "/tools/compress-image-to-20kb", icon: "image" },
-      { title: "Green Screen Remover", href: "/free-green-screen-remover", icon: "video" },
+      { title: "Compress Image to 20KB", href: "/compress-image-to-20kb", icon: "image" },
     ],
   },
 ];
@@ -89,14 +89,14 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
   );
   return <NavigationMenu label="Tools" className={`aen-free-menu ${styles.menu}`}>
     <div className={styles.featured}>
-      <Link href="/tools" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/tools" ? "page" : undefined}>
-        <span className={`${styles.featuredIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>
-        <span className={styles.featuredText}><b>All 29 free tools</b><small>Every free tool, in one place.</small></span>
+      <Link href="/auto-caption-generator" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/auto-caption-generator" ? "page" : undefined}>
+        <span className={`${styles.featuredIcon} ${styles.gradPurple}`}><ToolIcon name="video" compact /></span>
+        <span className={styles.featuredText}><b>Auto Caption Generator</b><small>Auto caption generator, styled video captions.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
       <Link href="/source-window" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
         <span className={styles.premiereIcon}><PremiereProIcon /></span>
-        <span className={styles.featuredText}><b>AENural Source Window</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
+        <span className={styles.featuredText}><b>Premiere Pro Captions</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
     </div>

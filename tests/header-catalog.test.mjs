@@ -26,15 +26,15 @@ describe('single Tools navigation with all released free utilities',()=>{
   assert.equal(document.querySelector('.aen-product-menu'),null);
   assert.equal(free.querySelector('summary').textContent,'Tools');
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
-  assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),[...new Set([...tools.map(t=>t.href),'/free-audio-to-text-converter-online','/auto-caption-generator'])].sort());
+  assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),[...new Set([...tools.map(t=>t.href).filter(h=>h!=='/auto-caption-generator'),'/free-audio-to-text-converter-online','/tools/podcast-to-captions'])].sort());
   assert.equal(free.querySelectorAll('section a').length,29);
-  assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Subtitle tools','Video tools','AI & Audio','Images & more']);
-  assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-ai-audio"]').querySelectorAll('a')].map(a=>a.textContent.trim()),['Audio to Text','AI Eye Contact','Auto Caption Generator','Lyrics to Captions']);
+  assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Video tools','Audio tools','Subtitle tools','Images & more']);
+  assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-audio-tools"]').querySelectorAll('a')].map(a=>a.textContent.trim()),['Audio to Text','Podcast to Captions','Lyrics to Captions']);
   assert.equal(free.querySelector('.aen-mega-footer a').getAttribute('href'),'/tools');
-  assert.match(free.textContent,/29 free tools/);
+  assert.match(free.textContent,/Auto Caption Generator/);assert.match(free.textContent,/Premiere Pro Captions/);
   assert.equal(free.querySelector('input[type="search"]'),null);
   assert.equal(free.querySelectorAll('[role="tab"]').length,0);
-  assert.doesNotMatch(document.body.textContent,/Speech to Captions|Podcast to Captions/);
+  assert.doesNotMatch(document.body.textContent,/Speech to Captions/);
  });
  it('pins click, supports outside click and restores Escape focus',async()=>{
   await click('.aen-free-menu summary');assert.equal(q('.aen-free-menu').open,true);

@@ -71,8 +71,8 @@ describe('eye-contact correction safeguards', () => {
     assert.deepEqual(vectorCorrection([0,0,1],{...settings,vertical:5,horizontal:-3}),[5,-3]);
   });
   it('publishes the completed route without opening other preview tools', () => {
-    const route=readFileSync(new URL('../src/app/tools/ai-eye-contact/page.tsx',import.meta.url),'utf8');
+    const route=readFileSync(new URL('../src/app/ai-eye-contact/page.tsx',import.meta.url),'utf8');
     assert.doesNotMatch(route,/notFound\(|index: false/);
-    const registry=readFileSync(new URL('../src/lib/media-tools.ts',import.meta.url),'utf8'); assert.ok(registry.includes('/tools/ai-eye-contact'));assert.ok(!registry.includes('podcast'));
+    const registry=readFileSync(new URL('../src/lib/media-tools.ts',import.meta.url),'utf8'); assert.ok(registry.includes('/ai-eye-contact'));assert.ok(!registry.includes('podcast'));
   });
 });

@@ -58,34 +58,34 @@ export function Footer() {
           </nav>
           <nav aria-label="Footer subtitle converters">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 21l-4-4 4-4" /></svg>Subtitle Converters</h2>
-            <Link href="/srt-to-vtt">SRT to VTT</Link>
-            <Link href="/vtt-to-srt">VTT to SRT</Link>
-            <Link href="/srt-to-txt">SRT to TXT</Link>
-            <Link href="/ass-to-srt">ASS to SRT</Link>
-            <Link href="/srt-to-ass">SRT to ASS</Link>
-            <Link href="/sbv-to-srt">SBV to SRT</Link>
-            <Link href="/srt-to-sbv">SRT to SBV</Link>
-            <Link href="/srt-to-mp4">SRT to MP4</Link>
-            <Link href="/tools/srt-to-json">SRT to JSON</Link>
-            <Link href="/tools/vtt-to-txt">VTT to TXT</Link>
+            <Link href="/srt-to-vtt-converter">SRT to VTT</Link>
+            <Link href="/vtt-to-srt-converter">VTT to SRT</Link>
+            <Link href="/srt-to-txt-converter">SRT to TXT</Link>
+            <Link href="/ass-to-srt-converter">ASS to SRT</Link>
+            <Link href="/srt-to-ass-converter">SRT to ASS</Link>
+            <Link href="/sbv-to-srt-converter">SBV to SRT</Link>
+            <Link href="/srt-to-sbv-converter">SRT to SBV</Link>
+            <Link href="/srt-to-mp4-converter">SRT to MP4</Link>
+            <Link href="/srt-to-json-converter">SRT to JSON</Link>
+            <Link href="/vtt-to-txt-converter">VTT to TXT</Link>
           </nav>
           <nav aria-label="Footer video and audio tools">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12h2l2-7 4 14 4-14 4 14 2-7h2" /></svg>Video &amp; Audio Tools</h2>
             <Link href="/video-compressor">Video Compressor</Link>
             <Link href="/video-cropper">Video Cropper</Link>
             <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
-            <Link href="/tools/compress-mp4">Compress MP4</Link>
+            <Link href="/compress-mp4">Compress MP4</Link>
             <Link href="/reduce-video-file-size">Reduce Video File Size</Link>
             <Link href="/compress-video-for-whatsapp">Compress Video for WhatsApp</Link>
-            <Link href="/tools/mov-compressor">MOV Compressor</Link>
+            <Link href="/mov-compressor">MOV Compressor</Link>
             <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
-            <Link href="/tools/ai-eye-contact">AI Eye Contact</Link>
+            <Link href="/ai-eye-contact">AI Eye Contact</Link>
             <Link href="/auto-caption-generator">Auto Caption Generator</Link>
-            <Link href="/tools/lyrics-to-captions">Lyrics to Captions</Link>
+            <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
           </nav>
           <nav aria-label="Footer images and guides">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8M8 11h8M8 15h5" /></svg>Images &amp; Guides</h2>
-            <Link href="/tools/compress-image-to-20kb">Compress Image to 20KB</Link>
+            <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
             <Link href="/free-green-screen-remover">Green Screen Remover</Link>
             <Link href="/blog/srt-vs-vtt-subtitle-formats">SRT vs VTT subtitle formats</Link>
             <Link href="/blog/fix-subtitles-out-of-sync">Fix subtitles out of sync</Link>
