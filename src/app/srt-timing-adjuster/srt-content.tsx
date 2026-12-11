@@ -35,6 +35,10 @@ function Icon({ id, className, style }: { id: string; className?: string; style?
 // destination per section). The section 06 guides row keeps only the
 // Invalid SRT guide link — the overlapping-subtitles link already appears
 // once in the section's final paragraph.
+// Dec 11, 2026 fixes (Faisal's local check): the five workflow step icons
+// use the base .icon class too — with .stepIcon alone they rendered as
+// huge black blobs (no size, no stroke). All cards are solid white with a
+// light shadow on hover. The FAQ waveform mark ("M" icon) is removed.
 export function SrtContent() {
   const ref = useRef<HTMLDivElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -98,31 +102,31 @@ export function SrtContent() {
 
           <div className={`${styles.workflow} ${styles.stagger}`}>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 0 } as CSSProperties}>
-              <div className={styles.stepTop}><span className={styles.stepNumber}>01</span><Icon id="srt-i-upload" className={styles.stepIcon} /></div>
+              <div className={styles.stepTop}><span className={styles.stepNumber}>01</span><Icon id="srt-i-upload" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Choose the original SRT file</h3>
               <p>Select the file made for the exact video version. AENural accepts SRT files up to 10 MB without signup.</p>
               <div className={styles.stepMini}><span className={styles.miniFile}><Icon id="srt-i-file" className={`${styles.icon} ${styles.iconSm}`} /></span><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>.SRT</span></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 1 } as CSSProperties}>
-              <div className={styles.stepTop}><span className={styles.stepNumber}>02</span><Icon id="srt-i-wave" className={styles.stepIcon} /></div>
+              <div className={styles.stepTop}><span className={styles.stepNumber}>02</span><Icon id="srt-i-wave" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Find a clear line</h3>
               <p>Choose a short spoken phrase, not music, silence, or overlapping dialogue.</p>
               <div className={styles.stepMini}><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>Spoken line</span></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 2 } as CSSProperties}>
-              <div className={styles.stepTop}><span className={styles.stepNumber}>03</span><Icon id="srt-i-clock" className={styles.stepIcon} /></div>
+              <div className={styles.stepTop}><span className={styles.stepNumber}>03</span><Icon id="srt-i-clock" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Measure the difference</h3>
               <p>Compare the spoken time with the matching subtitle&apos;s start timestamp.</p>
               <div className={styles.stepMini}><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>Timecode</span></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 3 } as CSSProperties}>
-              <div className={styles.stepTop}><span className={styles.stepNumber}>04</span><Icon id="srt-i-sliders" className={styles.stepIcon} /></div>
+              <div className={styles.stepTop}><span className={styles.stepNumber}>04</span><Icon id="srt-i-sliders" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Enter the offset</h3>
               <p>Type seconds, using up to three decimal places for 0.001-second precision. The available time units are seconds, with decimal fractions representing milliseconds.</p>
               <div className={styles.stepMini}><span className={styles.miniPill}>+ / −</span><strong style={{ fontSize: 15, fontVariantNumeric: "tabular-nums" }}>1.500 s</strong></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 4 } as CSSProperties}>
-              <div className={styles.stepTop}><span className={styles.stepNumber}>05</span><Icon id="srt-i-download" className={styles.stepIcon} /></div>
+              <div className={styles.stepTop}><span className={styles.stepNumber}>05</span><Icon id="srt-i-download" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Preview and download</h3>
               <p>Review the timestamps, download the corrected SRT, and keep the original until playback is checked.</p>
               <div className={styles.stepMini}><span className={styles.miniFile}><Icon id="srt-i-check" className={`${styles.icon} ${styles.iconSm}`} /></span><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>Ready</span></div>
@@ -376,7 +380,6 @@ export function SrtContent() {
             <div className={styles.eyebrow}><span className={styles.eyebrowNumber}>07</span> Help center</div>
             <h2 id="srt-timing-faq-title">Frequently asked questions</h2>
             <p>Quick answers about shifting subtitle timing, choosing an offset, and correcting subtitle delay.</p>
-            <span className={styles.faqMark}><Icon id="srt-i-wave" style={{ width: 34, height: 34 }} /></span>
           </div>
 
           <div className={`${styles.faqList} ${styles.reveal}`}>
