@@ -24,13 +24,8 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
   const results = query.trim() ? searchTools(query) : [];
   const [authOpen, setAuthOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [condensed, setCondensed] = useState(false);
-  useEffect(() => {
-    function onScroll() { setCondensed(window.scrollY > 80); }
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // The header always stays full while scrolling (Faisal, Dec 11, 2026):
+  // no auto-hide state hiding the nav links and search.
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const [toolsOpen, setToolsOpen] = useState(true);
   const [panelQuery, setPanelQuery] = useState("");
@@ -62,8 +57,8 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
     else if (event.key === "Enter") { const link = resultsList.current?.querySelectorAll("a")[activeIndex]; if (link) { event.preventDefault(); link.click(); } }
   }
   return <>
-    <div className={condensed ? "aen-topbar aen-topbar-hidden" : "aen-topbar"}><b>Source Window</b> — a new Premiere Pro &amp; After Effects tool from AENural. <Link href="/source-window">Explore →</Link></div>
-    <header className={condensed ? "aen-nav aen-nav-condensed" : "aen-nav"}><div className="aen-wrap aen-nav-inner">
+    <div className="aen-topbar"><b>Source Window</b> — a new Premiere Pro &amp; After Effects tool from AENural. <Link href="/source-window">Explore →</Link></div>
+    <header className="aen-nav"><div className="aen-wrap aen-nav-inner">
       <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><span>AENural</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
