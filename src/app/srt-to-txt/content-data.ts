@@ -433,7 +433,7 @@ export const content: ToolContentData = {
           "This page accepts SRT. For WebVTT, use AENural's separate ",
           {
             "a": "VTT to TXT tool",
-            "href": "https://aenural.com/tools/vtt-to-txt"
+            "href": "https://aenural.com/vtt-to-txt"
           },
           ", not a renamed extension."
         ]
