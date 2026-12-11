@@ -1,0 +1,336 @@
+/* SRT Timing Adjuster content sections — converted from Faisal's supplied
+   design file (aenural-srt-timing-adjuster-design.html).
+   Accent is the site blue, NOT the teal fallback in the supplied file: the
+   design file itself says to match the brand accent before publishing, so
+   teal #159b80 / #087b65 / #e9f6f2 map to the site's --accent-fill /
+   --accent / --accent-soft, and dark mode follows the site theme.
+   Colours are blue and white only (Faisal, Dec 10, 2026): no dark panels,
+   no beige/cream panels, no teal. Two deliberate changes from the design
+   file: section 04 is LIGHT (the design file renders it dark, #14201e
+   background with dark panels) and the section 05 code panels are LIGHT
+   (the design file renders them dark, #17221f) with dark text and blue
+   changed times. The cream warning strip (#fff7eb) is a light-blue tint.
+   Width strategy is Caption-X's (Faisal, Dec 10, 2026): each section
+   breaks out of the 1200px <main> container with negative margins
+   (same pattern as the SRT Editor and Video Compressor bands), so the
+   band BACKGROUNDS are full-bleed, while the content stays contained in
+   a centered 1200px container — never stretched edge to edge. The intro
+   is a full-bleed AENural-blue band with white centered text (SRT Editor
+   pattern). Bands alternate: sections 01, 03, 05 and the FAQ sit on the
+   clearly visible light-blue #dbeafe band (--srt-band), sections 02, 04
+   and 06 on white, so each section is clearly separated. In dark mode
+   the band is a dark blue-grey.
+   The intro has no kicker (Faisal, Dec 10, 2026): the hero kicker pill
+   already says it. The intro keeps the in-page anchor link to section 01
+   ("open the tool steps") — it is a jump link, not a link to the page
+   itself. At most one link to each destination per section (Faisal,
+   Dec 10, 2026): the section 04 related-link box from the design file
+   is dropped (the Subtitle Sync Fixer link already appears once in the
+   section's own paragraph), and the section 06 guides row keeps only the
+   Invalid SRT guide link (the overlapping-subtitles link already appears
+   once in the section's final paragraph). */
+
+.content {
+  --srt-accent: var(--accent-fill);
+  --srt-accent-strong: var(--accent);
+  --srt-accent-soft: var(--accent-soft);
+  --srt-band: #dbeafe;
+  /* Pale blue-grey wash (--srt-wash), only for table headers and small
+     time boxes — never the section background. */
+  --srt-wash: #edf2f8;
+  --srt-ink: var(--foreground);
+  /* Secondary text is a darker blue-grey, not the site's pale grey-green
+     --muted (#5c6b69), so it stays readable on white and on the pale band
+     and cards. */
+  --srt-muted: #334155;
+  --srt-line: var(--border);
+  --srt-radius: 18px;
+  --srt-shadow: var(--shadow-card);
+  /* Muted blue for the "negative shift" card and the second ruler point
+     (kept from the design file — both are blues, not teal). */
+  --srt-negative: #5579bd;
+  --srt-negative-soft: #7899d9;
+  /* The content block itself stays inside the 1200px <main> container.
+     The full-bleed effect lives on .section below (same pattern as the
+     SRT Editor bands): each section breaks out so its background spans
+     the viewport, while .container keeps the content contained.
+     No overflow clip here — it would clip the sections' breakout. */
+  color: var(--srt-ink);
+  font-family: var(--font-platform);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  .content { --srt-band: #1e3a5f; --srt-muted: #cbd5e1; --srt-wash: #152029; }
+}
+
+.content a { color: var(--srt-accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
+.content a:hover { color: var(--srt-ink); }
+.content button, .content summary { font: inherit; }
+.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--surface); }
+/* Alternating bands (Faisal, Dec 10, 2026): 01, 03, 05 and the FAQ on the
+   tinted #dbeafe band, 02, 04 and 06 on white. The intro keeps its blue
+   band (.intro below overrides this). */
+.sectionSoft { background: var(--srt-band); }
+.section.compact { padding-block: 78px; }
+/* Intro on a full-bleed AENural blue band with white text (SRT Editor
+   pattern): the band background spans the viewport (the .section
+   breakout), while the text stays centered and contained in the 860px
+   .introInner — never stretched edge to edge. White on #2563eb reads
+   in light and dark mode. The anchor link stays white on the blue band. */
+.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); background: #2563eb; }
+.introInner { max-width: 860px; margin-inline: auto; text-align: center; }
+.intro p { margin: 0 0 16px; color: #fff; font-size: 17px; line-height: 1.8; }
+.intro p:last-child { margin-bottom: 0; }
+.intro a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.intro a:hover { color: #dbeafe; }
+
+.sectionHead { max-width: 780px; margin-bottom: 42px; }
+.sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
+.sectionHead p { margin: 0; color: var(--srt-muted); font-size: 16px; line-height: 1.8; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--srt-accent-strong); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrowNumber { display: inline-grid; place-items: center; width: 27px; height: 27px; border: 1px solid transparent; border-radius: 50%; background: var(--accent-fill); color: #fff; font-size: 10px; letter-spacing: 0; }
+.copy { color: var(--srt-muted); font-size: 15px; line-height: 1.82; }
+.copy p { margin: 0 0 16px; }
+.copy p:last-child { margin-bottom: 0; }
+.icon { width: 21px; height: 21px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.iconSm { width: 17px; height: 17px; }
+.iconLg { width: 25px; height: 25px; }
+.pill { display: inline-flex; align-items: center; gap: 7px; width: fit-content; padding: 7px 10px; border: 1px solid var(--srt-line); border-radius: 999px; color: var(--srt-muted); background: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.panel { border: 1px solid var(--srt-line); border-radius: var(--srt-radius); background: var(--surface); box-shadow: var(--srt-shadow); }
+.tableWrap { overflow-x: auto; border: 1px solid var(--srt-line); border-radius: 15px; background: var(--surface); }
+.table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 1.6; }
+.table th { padding: 15px 18px; color: var(--srt-ink); background: var(--srt-wash); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.table td { padding: 15px 18px; border-top: 1px solid var(--srt-line); color: var(--srt-muted); vertical-align: top; }
+.table td:first-child { color: var(--srt-ink); font-weight: 650; }
+.table tr:hover td { background: var(--hover-surface); }
+.table code, .copy code, .afterTable code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-band); color: var(--srt-ink); font-size: .9em; }
+.mutedLabel { color: var(--srt-muted); font-size: 12px; }
+.afterTable { margin: 18px 0 0; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
+
+/* Hero tool card wrapper: same 960px centered box as the tool frame, so
+   the tool is wider than the old 760px (same pattern as the SRT Editor). */
+.heroTool { position: relative; width: 100%; max-width: 960px; margin-inline: auto; }
+
+/* Section 01 — workflow */
+.workflow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; isolation: isolate; }
+/* Dashed connector line between the step numbers. It sits behind the
+   number boxes (z-index -1, and each step is above it), so it never runs
+   through a label or a number — the SRT Editor fix (Faisal, Dec 10, 2026). */
+.workflow::before { content: ""; position: absolute; top: 29px; left: 8%; right: 8%; height: 0; border-top: 2px dashed var(--border-strong); z-index: -1; }
+.step { position: relative; z-index: 1; min-width: 0; }
+.stepTop { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.stepNumber { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 17px; background: var(--surface); border: 1px solid var(--srt-line); color: var(--srt-accent-strong); font-size: 15px; font-weight: 800; box-shadow: 0 5px 18px rgba(15, 23, 42, .05); }
+.stepIcon { color: var(--srt-muted); }
+.step h3 { margin: 0 0 8px; font-family: var(--font-heading); font-size: 16px; line-height: 1.3; letter-spacing: -.02em; }
+.step p { margin: 0; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
+.stepMini { margin-top: 17px; min-height: 74px; padding: 12px; border: 1px solid var(--srt-line); border-radius: 13px; background: var(--surface); display: flex; align-items: center; gap: 10px; }
+.miniFile { width: 32px; height: 38px; border: 1px solid var(--border-strong); border-radius: 7px; display: grid; place-items: center; color: var(--srt-accent-strong); background: var(--surface); }
+.miniLines { flex: 1; display: grid; gap: 6px; }
+.miniLines i { height: 5px; display: block; border-radius: 5px; background: var(--srt-wash); }
+.miniLines i:nth-child(2) { width: 68%; }
+.miniPill { display: inline-flex; padding: 4px 7px; border-radius: 6px; background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-size: 10px; font-weight: 800; white-space: nowrap; }
+.workflowNote { margin-top: 28px; padding: 17px 20px; border-left: 3px solid var(--srt-accent); background: var(--surface); border-radius: 0 12px 12px 0; color: var(--srt-muted); font-size: 14px; line-height: 1.65; }
+
+/* Section 02 — direction */
+.directionGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 34px; }
+.directionCard { padding: 27px; border: 1px solid var(--srt-line); border-radius: 19px; background: var(--surface); box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
+.directionPositive { border-top: 3px solid var(--srt-accent); }
+.directionNegative { border-top: 3px solid var(--srt-negative-soft); }
+.directionLabel { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--srt-muted); }
+.directionValue { margin: 15px 0 2px; font-size: clamp(34px, 4vw, 48px); line-height: 1; letter-spacing: -.05em; font-weight: 780; font-variant-numeric: tabular-nums; }
+.directionPositive .directionValue { color: var(--srt-accent-strong); }
+.directionNegative .directionValue { color: var(--srt-negative); }
+.directionCard h3 { margin: 8px 0 5px; font-family: var(--font-heading); font-size: 19px; }
+.directionCard > p { margin: 0; max-width: 420px; color: var(--srt-muted); font-size: 14px; line-height: 1.65; }
+.timeTransform { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 10px; margin-top: 24px; }
+.timeTransform .icon { color: var(--srt-muted); justify-self: center; }
+.timeBox { padding: 12px; border-radius: 11px; background: var(--srt-accent-soft); min-width: 0; }
+.timeBox small { display: block; margin-bottom: 4px; color: var(--srt-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.timeBox strong { font-size: clamp(13px, 1.7vw, 17px); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.directionPositive .timeBox:last-child strong { color: var(--srt-accent-strong); }
+.directionNegative .timeBox:last-child strong { color: var(--srt-negative); }
+
+/* Section 03 — calculation */
+.calcLayout { display: grid; grid-template-columns: .92fr 1.08fr; gap: 55px; align-items: center; }
+.calcCopy h2 { margin: 11px 0 17px; font-family: var(--font-heading); font-size: clamp(29px, 4vw, 42px); line-height: 1.13; letter-spacing: -.04em; }
+.calcPanel { padding: 26px; border-radius: 21px; border: 1px solid var(--accent-border); background: var(--surface); box-shadow: var(--srt-shadow); }
+.panelTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.panelTitle { font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; color: var(--srt-muted); }
+.tag { padding: 5px 9px; border-radius: 100px; background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-size: 10px; font-weight: 800; }
+.equation { display: grid; grid-template-columns: 1fr 20px 1fr 20px 1fr; align-items: center; gap: 8px; }
+.equationCell { min-width: 0; padding: 15px 10px; border-radius: 12px; background: var(--srt-wash); text-align: center; }
+.equationCell small { display: block; color: var(--srt-muted); font-size: 10px; margin-bottom: 7px; }
+.equationCell strong { font-size: clamp(13px, 1.65vw, 19px); font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; }
+.equationResult { background: var(--srt-accent-soft); }
+.equationResult strong { color: var(--srt-accent-strong); }
+.equationSymbol { color: var(--srt-muted); text-align: center; font-size: 19px; font-weight: 600; }
+.ruler { position: relative; height: 76px; margin: 23px 5px 8px; }
+.rulerLine { position: absolute; top: 31px; left: 3%; right: 3%; height: 2px; background: var(--border-strong); }
+.rulerLine::before, .rulerLine::after { content: ""; position: absolute; top: -5px; width: 1px; height: 12px; background: var(--srt-muted); }
+.rulerLine::before { left: 0; }
+.rulerLine::after { right: 0; }
+.rulerGap { position: absolute; top: 24px; left: 35%; width: 30%; height: 16px; border-top: 2px dashed var(--srt-accent); }
+.rulerPoint { position: absolute; top: 19px; width: 12px; height: 12px; border: 3px solid var(--surface); border-radius: 50%; box-shadow: 0 0 0 2px var(--srt-accent); background: var(--srt-accent); }
+.rulerPointOne { left: 35%; }
+.rulerPointTwo { left: 65%; background: var(--srt-negative-soft); box-shadow: 0 0 0 2px var(--srt-negative-soft); }
+.rulerCaption { position: absolute; top: 47px; font-size: 10px; color: var(--srt-muted); transform: translateX(-50%); white-space: nowrap; }
+.rulerCaptionOne { left: 35%; }
+.rulerCaptionTwo { left: 65%; }
+.calcResult { margin-top: 13px; padding: 15px 17px; border-radius: 12px; background: var(--srt-accent-soft); display: flex; gap: 12px; align-items: flex-start; }
+.calcResult .icon { color: var(--srt-accent-strong); margin-top: 1px; }
+.calcResult strong { display: block; font-size: 14px; }
+.calcResult p { margin: 3px 0 0; color: var(--srt-muted); font-size: 12px; line-height: 1.6; }
+.exampleReverse { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--srt-line); color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
+.exampleReverse strong { color: var(--srt-ink); }
+.exampleReverse code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-band); color: var(--srt-ink); font-size: .9em; }
+
+/* Section 04 — fixed delay vs drift (LIGHT: the design file renders this
+   section dark; the blue/white-only rule makes it a white section with
+   light cards, blue pills and blue track bars). */
+.syncGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 36px; }
+.syncCard { padding: 25px; border: 1px solid var(--srt-line); border-radius: 19px; background: var(--surface); box-shadow: 0 8px 28px rgba(15, 23, 42, .035); }
+.syncCard h3 { margin: 11px 0 5px; font-family: var(--font-heading); font-size: 22px; letter-spacing: -.025em; }
+.syncCard > p { margin: 0 0 24px; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
+.syncPill { display: inline-flex; padding: 5px 9px; border-radius: 100px; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.syncPillGood { color: var(--srt-accent-strong); background: var(--srt-accent-soft); }
+.syncPillWarn { color: var(--accent-pressed); background: var(--srt-band); }
+.syncRow { margin: 18px 0; }
+.syncRow small { display: block; color: var(--srt-muted); font-size: 10px; margin-bottom: 8px; letter-spacing: .06em; }
+.trackPair { display: grid; gap: 7px; }
+.track { height: 8px; position: relative; border-radius: 20px; background: var(--srt-accent-soft); overflow: hidden; }
+.track span { display: block; height: 100%; border-radius: inherit; background: var(--accent-fill); }
+.trackSecond span { background: #60a5fa; }
+.syncStatus { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--srt-line); color: var(--srt-ink); font-size: 12px; font-weight: 700; }
+.syncStatus .icon { color: var(--srt-accent-strong); }
+.syncNote { margin: 21px 0 0; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
+
+/* Section 05 — SRT transformation (code panels LIGHT: the design file
+   renders them dark; the blue/white-only rule makes them white panels
+   with dark text and blue changed times. Monospace font stays.) */
+.codeGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.codePanel { min-width: 0; padding: 21px; border-radius: 17px; background: var(--surface); color: var(--srt-ink); border: 1px solid var(--accent-border); box-shadow: var(--srt-shadow); }
+.codeHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 19px; }
+.codeHead span:first-child { color: var(--srt-muted); font-size: 10px; font-weight: 850; letter-spacing: .11em; }
+.codeHead span:last-child { padding: 4px 8px; border-radius: 6px; color: var(--srt-accent-strong); background: var(--srt-accent-soft); font-size: 10px; font-weight: 700; }
+.codeLine { display: flex; gap: 13px; margin: 9px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(10px, 1.25vw, 13px); line-height: 1.7; white-space: nowrap; }
+.codeNum { color: var(--srt-muted); min-width: 12px; }
+.codeTime { color: var(--accent-fill); }
+.codeTimeChanged { color: var(--srt-accent-strong); font-weight: 700; }
+.codeText { color: var(--srt-ink); }
+.codeSeparator { height: 1px; margin: 15px 0; background: var(--srt-line); }
+.codeCaption { margin: 12px 0 0; color: var(--srt-muted); font-size: 11px; }
+.codeExplain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-top: 28px; }
+.codeExplain article { padding: 18px; border-top: 2px solid var(--srt-accent); background: var(--srt-accent-soft); border-radius: 0 0 12px 12px; }
+.codeExplain h3 { margin: 0 0 6px; font-family: var(--font-heading); font-size: 14px; }
+.codeExplain p { margin: 0; color: var(--srt-muted); font-size: 12px; line-height: 1.65; }
+.afterWarning { margin: 20px 0 0; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
+/* Warning strip is a light-blue tint, not the design file's cream. */
+.warningStrip { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 17px 19px; background: var(--srt-accent-soft); border: 1px solid var(--accent-border); border-radius: 13px; color: var(--accent-pressed); }
+.warningStrip .icon { color: var(--srt-accent-strong); margin-top: 1px; }
+.warningStrip strong { display: block; font-size: 13px; }
+.warningStrip p { margin: 3px 0 0; font-size: 12px; line-height: 1.6; }
+
+/* Section 06 — verification */
+.checkLayout { display: grid; grid-template-columns: 1.02fr .98fr; gap: 42px; align-items: start; }
+.checkpoints { position: relative; display: grid; gap: 13px; }
+.checkpoints::before { content: ""; position: absolute; top: 32px; bottom: 32px; left: 25px; width: 1px; background: var(--border-strong); }
+.checkpoint { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 15px; align-items: start; padding: 19px; border: 1px solid var(--srt-line); border-radius: 15px; background: var(--surface); }
+.checkpointIcon { position: relative; z-index: 1; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 15px; background: var(--srt-accent-soft); color: var(--srt-accent-strong); }
+.checkpoint h3 { margin: 1px 0 5px; font-family: var(--font-heading); font-size: 16px; }
+.checkpoint p { margin: 0; color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
+.checklist { padding: 26px; border-radius: 19px; background: var(--srt-accent-soft); border: 1px solid var(--srt-line); }
+.checklist h3 { margin: 0 0 5px; font-family: var(--font-heading); font-size: 19px; }
+.checklist > p { margin: 0 0 19px; color: var(--srt-muted); font-size: 13px; }
+.checklist ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.checklist li { display: grid; grid-template-columns: 19px 1fr; gap: 10px; color: var(--srt-ink); font-size: 13px; line-height: 1.6; }
+.checklist li .icon { color: var(--srt-accent-strong); margin-top: 2px; }
+.checklistNote { margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--accent-border); color: var(--srt-muted); font-size: 12px; line-height: 1.65; }
+.guides { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 27px; padding-top: 20px; border-top: 1px solid var(--srt-line); align-items: baseline; }
+.guides span { color: var(--srt-muted); font-size: 12px; }
+.guides a { font-size: 13px; font-weight: 700; }
+
+/* Section 07 — FAQ (flat hairline list, as in the supplied design file;
+   one open at a time). */
+.faqLayout { display: grid; grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr); gap: clamp(35px, 7vw, 65px); align-items: start; }
+.faqAside { position: sticky; top: 30px; }
+.faqAside h2 { margin: 12px 0 12px; font-family: var(--font-heading); font-size: clamp(30px, 4vw, 43px); line-height: 1.1; letter-spacing: -.04em; }
+.faqAside p { margin: 0; color: var(--srt-muted); font-size: 15px; line-height: 1.8; }
+.faqMark { width: 78px; height: 78px; display: grid; place-items: center; margin-top: 27px; border-radius: 22px; background: var(--surface); color: var(--srt-accent-strong); border: 1px solid var(--srt-line); box-shadow: 0 10px 30px rgba(15, 23, 42, .05); }
+.faqList { border-top: 1px solid var(--border-strong); }
+.faqItem { border-bottom: 1px solid var(--border-strong); }
+.faqItem h3 { margin: 0; }
+.faqQuestion { width: 100%; display: grid; grid-template-columns: 34px 1fr 26px; gap: 12px; align-items: center; padding: 21px 0; border: 0; background: transparent; color: var(--srt-ink); text-align: left; cursor: pointer; }
+.faqNumber { color: var(--srt-muted); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.faqQuestion strong { font-size: 15px; line-height: 1.45; font-weight: 680; font-family: var(--font-heading); }
+.faqPlus { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: var(--surface); border: 1px solid var(--srt-line); color: var(--srt-muted); transition: transform .22s ease, background .22s ease, color .22s ease; }
+.faqPlus .icon { width: 14px; height: 14px; }
+.faqItem.open .faqPlus { transform: rotate(45deg); color: #fff; background: var(--srt-accent); border-color: var(--srt-accent); }
+.faqAnswer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.faqItem.open .faqAnswer { grid-template-rows: 1fr; }
+.faqAnswerInner { overflow: hidden; }
+.faqAnswer p { margin: 0; padding: 0 38px 22px 46px; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
+.faqQuestion:focus-visible { outline: 3px solid rgba(37, 99, 235, .28); outline-offset: 4px; border-radius: 8px; }
+
+/* Scroll reveal: content stays visible when JavaScript is disabled — the
+   jsReady class is added to the wrapper by the component only when JS runs. */
+.jsReady .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.jsReady .reveal.visible { opacity: 1; transform: translateY(0); }
+.stagger > * { transition-delay: calc(var(--i, 0) * 75ms); }
+
+@media (max-width: 900px) {
+  .container { padding-inline: 20px; }
+  .workflow { grid-template-columns: repeat(3, 1fr); row-gap: 28px; }
+  .workflow::before { display: none; }
+  .calcLayout { grid-template-columns: 1fr; gap: 30px; }
+  .checkLayout { grid-template-columns: 1fr; gap: 24px; }
+  .faqLayout { grid-template-columns: 1fr; gap: 28px; }
+  .faqAside { position: static; }
+  .faqMark { display: none; }
+}
+@media (max-width: 640px) {
+  .container { padding-inline: 18px; }
+  .section { padding: 62px 0; }
+  .section.compact { padding-block: 58px; }
+  .intro { padding-top: 35px; padding-bottom: 45px; }
+  .intro p { font-size: 15px; }
+  .sectionHead { margin-bottom: 30px; }
+  .sectionHead p { font-size: 14px; }
+  .workflow { grid-template-columns: 1fr; gap: 20px; }
+  .step { display: grid; grid-template-columns: 48px 1fr; column-gap: 13px; align-items: start; }
+  .stepTop { grid-row: span 3; margin: 0; }
+  .stepNumber { width: 46px; height: 46px; border-radius: 13px; }
+  .stepIcon { display: none; }
+  .step h3 { padding-top: 2px; }
+  .stepMini { grid-column: 2; margin-top: 10px; min-height: 55px; }
+  .workflowNote { margin-top: 24px; }
+  .directionGrid, .syncGrid, .codeGrid { grid-template-columns: 1fr; }
+  .directionCard { padding: 21px; }
+  .timeTransform { grid-template-columns: 1fr 18px 1fr; gap: 6px; }
+  .timeBox { padding: 10px 8px; }
+  .timeBox strong { font-size: 12px; }
+  .calcPanel { padding: 17px; }
+  .equation { grid-template-columns: 1fr 13px 1fr 13px 1fr; gap: 3px; }
+  .equationCell { padding: 12px 4px; }
+  .equationCell strong { font-size: 12px; }
+  .equationCell small { font-size: 8px; }
+  .syncCard { padding: 20px; }
+  .codePanel { padding: 15px 12px; overflow: hidden; }
+  .codeLine { font-size: 10px; gap: 8px; }
+  .codeExplain { grid-template-columns: 1fr; }
+  .checkpoint { padding: 15px; grid-template-columns: 44px 1fr; }
+  .checkpointIcon { width: 44px; height: 44px; }
+  .checkpoints::before { left: 21px; }
+  .checklist { padding: 20px; }
+  .faqQuestion { grid-template-columns: 26px 1fr 25px; gap: 8px; padding: 18px 0; }
+  .faqQuestion strong { font-size: 14px; }
+  .faqAnswer p { padding-left: 34px; padding-right: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jsReady .reveal { opacity: 1; transform: none; transition: none; }
+  .faqAnswer { transition: none; }
+  .faqPlus { transition: none; }
+  .stagger > * { transition-delay: 0ms; }
+}

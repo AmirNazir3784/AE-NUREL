@@ -34,3 +34,16 @@ it('uses a supplied Meta Title verbatim for redesigned pages with absoluteTitle'
  assert.match(page,/title="SRT editor online: Edit SRT and VTT Subtitle Files"/);
  assert.match(page,/description="SRT editor online to edit subtitles and file text, check timing, and download a free SRT file\. Check VTT too\."/);
 });
+it('uses a supplied Meta Title verbatim for the redesigned SRT Timing Adjuster page',async()=>{
+ const m=pageMetadata('SRT timing adjuster online: subtitle shifter, shift SRT timing online | AENural','SRT timing adjuster online to shift subtitle timing, adjust subtitle delay, and fix subtitle delay with a time shift.','/srt-timing-adjuster',{absoluteTitle:true});
+ assert.deepEqual(m.title,{absolute:'SRT timing adjuster online: subtitle shifter, shift SRT timing online | AENural'});
+ assert.equal(m.openGraph.title,'SRT timing adjuster online: subtitle shifter, shift SRT timing online | AENural');assert.equal(m.twitter.title,m.openGraph.title);
+ assert.equal(m.description,'SRT timing adjuster online to shift subtitle timing, adjust subtitle delay, and fix subtitle delay with a time shift.');
+ assert.equal(m.openGraph.description,m.description);assert.equal(m.twitter.description,m.description);
+ assert.equal(new URL(m.alternates.canonical).pathname,'/srt-timing-adjuster');
+ // The SRT Timing Adjuster page itself must wire the Meta Title through absoluteTitle.
+ const page=await readFile(new URL('../src/app/srt-timing-adjuster/page.tsx',import.meta.url),'utf8');
+ assert.match(page,/pageMetadata\("SRT timing adjuster online: subtitle shifter, shift SRT timing online \| AENural", "SRT timing adjuster online to shift subtitle timing, adjust subtitle delay, and fix subtitle delay with a time shift\.", "\/srt-timing-adjuster", \{ absoluteTitle: true \}\)/);
+ assert.match(page,/title="SRT timing adjuster: fix a constant subtitle delay"/);
+ assert.match(page,/description="SRT timing adjuster online to shift subtitle timing, adjust subtitle delay, and fix subtitle delay with a time shift\."/);
+});
