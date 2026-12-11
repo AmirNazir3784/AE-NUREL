@@ -15,8 +15,12 @@ const faqItems: readonly FaqItem[] = [
 ];
 
 function Icon({ id, className, style }: { id: string; className?: string; style?: CSSProperties }) {
+  // The outline is set here as presentation attributes as well as in the
+  // .icon CSS rule, so an icon can never render as a filled black shape
+  // even if the stylesheet class is lost (Faisal's Dec 11 screenshot
+  // showed the step icons as black discs — the old code without .icon).
   return (
-    <svg className={className ?? styles.icon} style={style} aria-hidden="true">
+    <svg className={className ?? styles.icon} style={style} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       <use href={`#${id}`} />
     </svg>
   );
@@ -39,6 +43,11 @@ function Icon({ id, className, style }: { id: string; className?: string; style?
 // use the base .icon class too — with .stepIcon alone they rendered as
 // huge black blobs (no size, no stroke). All cards are solid white with a
 // light shadow on hover. The FAQ waveform mark ("M" icon) is removed.
+// Dec 11, 2026 fix 3 (his screenshot vs the original image): the step
+// icons are set as outlines on the <svg> itself too, so they can never
+// render filled black again; step 02's mini has the blue waveform bars and
+// step 03's mini has the blue time slider from his image; the note bar is
+// light blue with a blue (i) disc, as in his image.
 export function SrtContent() {
   const ref = useRef<HTMLDivElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -76,6 +85,7 @@ export function SrtContent() {
         <symbol id="srt-i-download" viewBox="0 0 24 24"><path d="M12 4v12m-5-5 5 5 5-5" /><path d="M4 19h16" /></symbol>
         <symbol id="srt-i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
         <symbol id="srt-i-alert" viewBox="0 0 24 24"><path d="m10.3 4.5-8 14A1.7 1.7 0 0 0 3.8 21h16.4a1.7 1.7 0 0 0 1.5-2.5l-8-14a1.9 1.9 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></symbol>
+        <symbol id="srt-i-info" viewBox="0 0 24 24"><path d="M12 11v5m0-8h.01" /></symbol>
         <symbol id="srt-i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4z" /></symbol>
         <symbol id="srt-i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
         <symbol id="srt-i-wave" viewBox="0 0 24 24"><path d="M2 12h2l2-7 4 14 4-14 4 14 2-7h2" /></symbol>
@@ -111,13 +121,13 @@ export function SrtContent() {
               <div className={styles.stepTop}><span className={styles.stepNumber}>02</span><Icon id="srt-i-wave" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Find a clear line</h3>
               <p>Choose a short spoken phrase, not music, silence, or overlapping dialogue.</p>
-              <div className={styles.stepMini}><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>Spoken line</span></div>
+              <div className={styles.stepMini}><span className={styles.miniWave}><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span className={styles.miniPill}>Spoken line</span></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 2 } as CSSProperties}>
               <div className={styles.stepTop}><span className={styles.stepNumber}>03</span><Icon id="srt-i-clock" className={`${styles.icon} ${styles.stepIcon}`} /></div>
               <h3>Measure the difference</h3>
               <p>Compare the spoken time with the matching subtitle&apos;s start timestamp.</p>
-              <div className={styles.stepMini}><span className={styles.miniLines}><i></i><i></i></span><span className={styles.miniPill}>Timecode</span></div>
+              <div className={styles.stepMini}><span className={styles.miniSlider}><i></i></span><span className={styles.miniPill}>Timecode</span></div>
             </article>
             <article className={`${styles.step} ${styles.reveal}`} style={{ "--i": 3 } as CSSProperties}>
               <div className={styles.stepTop}><span className={styles.stepNumber}>04</span><Icon id="srt-i-sliders" className={`${styles.icon} ${styles.stepIcon}`} /></div>
@@ -133,7 +143,7 @@ export function SrtContent() {
             </article>
           </div>
 
-          <div className={`${styles.workflowNote} ${styles.reveal}`}>An added logo, recap, or trimmed opening can create a constant offset even when the subtitle text is correct. Match the exact video release, then test a small adjustment first.</div>
+          <div className={`${styles.workflowNote} ${styles.reveal}`}><span className={styles.noteIcon}><Icon id="srt-i-info" /></span><span>An added logo, recap, or trimmed opening can create a constant offset even when the subtitle text is correct. Match the exact video release, then test a small adjustment first.</span></div>
         </div>
       </section>
 
