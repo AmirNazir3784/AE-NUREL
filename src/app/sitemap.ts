@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { tools } from "@/lib/tools";
 import { PRODUCTION_SITE_ORIGIN, validatedSiteOrigin } from "@/lib/site-origin";
 import { publishedPosts } from "@/content/blog/registry";
-import { autoCaptionReleased } from "@/lib/caption-release";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = validatedSiteOrigin(process.env.SITE_URL) ?? PRODUCTION_SITE_ORIGIN;
@@ -15,7 +14,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/subtitle-tools",
     "/tools/ai-tools",
     "/free-audio-to-text-converter-online",
-    ...(autoCaptionReleased() ? ["/auto-caption-generator"] : []),
+    // /auto-caption-generator joins the sitemap when indexing resumes
+    // (paused Dec 11, 2026 until new page content is set).
     "/about",
     "/help",
     "/privacy",

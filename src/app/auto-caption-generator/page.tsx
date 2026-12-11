@@ -12,7 +12,10 @@ import { pageMetadata } from "@/lib/site-metadata";
 
 export const metadata = {
   ...pageMetadata("Auto Caption Generator", "Generate timed captions from video speech, edit text and timing, customize the style, and export captioned video or SRT/VTT subtitles.", "/auto-caption-generator"),
-  robots: { index: autoCaptionReleased(), follow: autoCaptionReleased() },
+  // Indexing paused (Faisal, Dec 11, 2026) until the new page content is
+  // set. To resume: index back to autoCaptionReleased(), restore the
+  // sitemap entry, then request indexing in Search Console.
+  robots: { index: false, follow: autoCaptionReleased() },
 };
 export const dynamic = "force-dynamic";
 
