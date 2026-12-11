@@ -58,16 +58,16 @@ export function Footer() {
           </nav>
           <nav aria-label="Footer subtitle converters">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 21l-4-4 4-4" /></svg>Subtitle Converters</h2>
-            <Link href="/srt-to-vtt-converter">SRT to VTT</Link>
-            <Link href="/vtt-to-srt-converter">VTT to SRT</Link>
-            <Link href="/srt-to-txt-converter">SRT to TXT</Link>
-            <Link href="/ass-to-srt-converter">ASS to SRT</Link>
-            <Link href="/srt-to-ass-converter">SRT to ASS</Link>
-            <Link href="/sbv-to-srt-converter">SBV to SRT</Link>
-            <Link href="/srt-to-sbv-converter">SRT to SBV</Link>
-            <Link href="/srt-to-mp4-converter">SRT to MP4</Link>
-            <Link href="/srt-to-json-converter">SRT to JSON</Link>
-            <Link href="/vtt-to-txt-converter">VTT to TXT</Link>
+            <Link href="/srt-to-vtt">SRT to VTT</Link>
+            <Link href="/vtt-to-srt">VTT to SRT</Link>
+            <Link href="/srt-to-txt">SRT to TXT</Link>
+            <Link href="/ass-to-srt">ASS to SRT</Link>
+            <Link href="/srt-to-ass">SRT to ASS</Link>
+            <Link href="/sbv-to-srt">SBV to SRT</Link>
+            <Link href="/srt-to-sbv">SRT to SBV</Link>
+            <Link href="/srt-to-mp4">SRT to MP4</Link>
+            <Link href="/srt-to-json">SRT to JSON</Link>
+            <Link href="/vtt-to-txt">VTT to TXT</Link>
           </nav>
           <nav aria-label="Footer video and audio tools">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12h2l2-7 4 14 4-14 4 14 2-7h2" /></svg>Video &amp; Audio Tools</h2>

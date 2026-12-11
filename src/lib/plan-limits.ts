@@ -30,7 +30,7 @@ export const MAJOR_TOOL_ROUTES = [
   "/reduce-video-file-size",
   "/compress-video-for-whatsapp",
   "/mov-compressor",
-  "/srt-to-mp4-converter",
+  "/srt-to-mp4",
 ] as const;
 
 // The 17 small tools (Green Screen + Compress Image + 15 subtitle tools).
@@ -43,15 +43,15 @@ export const SMALL_TOOL_ROUTES = [
   "/srt-editor-online",
   "/subtitle-sync-fixer",
   "/subtitle-overlap-fixer",
-  "/srt-to-vtt-converter",
-  "/vtt-to-srt-converter",
-  "/srt-to-txt-converter",
-  "/ass-to-srt-converter",
-  "/srt-to-ass-converter",
-  "/srt-to-json-converter",
-  "/vtt-to-txt-converter",
-  "/sbv-to-srt-converter",
-  "/srt-to-sbv-converter",
+  "/srt-to-vtt",
+  "/vtt-to-srt",
+  "/srt-to-txt",
+  "/ass-to-srt",
+  "/srt-to-ass",
+  "/srt-to-json",
+  "/vtt-to-txt",
+  "/sbv-to-srt",
+  "/srt-to-sbv",
 ] as const;
 
 export type ToolPlan = "major" | "small";

@@ -44,8 +44,8 @@ export const transcriptGuide: EditorialDraft = {
   introduction:"To convert SRT to text in AENural, choose your SRT file, select One cue per line or Paragraph text, then copy or download the result. Paragraph text joins the extracted words into one continuous paragraph. You still need to review sentence boundaries and speaker changes before using it as a polished transcript.",
   sections:[
     {id:"open-srt-text",title:"1. Choose the subtitle file",blocks:[
-      p("Open [SRT to TXT](/srt-to-txt-converter) and select **Choose SRT file**. Use the subtitle export that matches your final recording. The tool accepts SRT up to 10 MB and 10,000 cues. When conversion succeeds, **TXT ready** shows the cue count and output filename."),
-      p("Already have a WebVTT file? Use [VTT to TXT](/vtt-to-txt-converter). Renaming its extension does not change its internal structure. If you only have an audio recording, start with the [audio-to-text converter](/free-audio-to-text-converter-online); this subtitle converter extracts existing words and does not recognize speech.")
+      p("Open [SRT to TXT](/srt-to-txt) and select **Choose SRT file**. Use the subtitle export that matches your final recording. The tool accepts SRT up to 10 MB and 10,000 cues. When conversion succeeds, **TXT ready** shows the cue count and output filename."),
+      p("Already have a WebVTT file? Use [VTT to TXT](/vtt-to-txt). Renaming its extension does not change its internal structure. If you only have an audio recording, start with the [audio-to-text converter](/free-audio-to-text-converter-online); this subtitle converter extracts existing words and does not recognize speech.")
     ]},
     {id:"choose-reading-layout",title:"2. Compare the two output formats",blocks:[
       table("Choose under Output format",["Option","Result","Useful for"],[

@@ -71,7 +71,7 @@ const quoteCards: { tag: string; quote: string; text: string; button: string; hr
   { tag: "Sync & Timing", quote: '"The subtitles appear two seconds late."', text: "Use the SRT Timing Adjuster to move subtitle timestamps earlier or later. Check a line near the end of the video to confirm that the timing remains consistent.", button: "Fix Subtitle Timing", href: "/srt-timing-adjuster" },
   { tag: "Music Captions", quote: '"We need captions for the chorus."', text: "Use Lyrics to Captions to draft timed lines for a song. Review repeated verses against the recording before exporting.", button: "Try Lyrics to Captions", href: "/lyrics-to-captions" },
   { tag: "Thumbnails", quote: '"The thumbnail must be under 20 KB."', text: "Use the Image Compressor to reduce the image to your target file size while keeping important text and visual details clear.", button: "Compress Image to 20 KB", href: "/compress-image-to-20kb" },
-  { tag: "Web Subtitles", quote: '"Our web player needs VTT subtitles."', text: "Convert your SRT subtitle file into VTT format for web video players. Need the reverse conversion? Use the VTT to SRT converter.", button: "Convert SRT to VTT", href: "/srt-to-vtt-converter" },
+  { tag: "Web Subtitles", quote: '"Our web player needs VTT subtitles."', text: "Convert your SRT subtitle file into VTT format for web video players. Need the reverse conversion? Use the VTT to SRT converter.", button: "Convert SRT to VTT", href: "/srt-to-vtt" },
 ];
 
 // (f) How to Use AENural's Free Online Tools — the three steps.

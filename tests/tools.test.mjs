@@ -4,7 +4,7 @@ import { categories, tools, toolsInCategory, searchTools, relatedTools } from ".
 
 describe("released tool discovery", () => {
   it("lists released subtitle tools including Lyrics, without other previews", () => {
-    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt-converter", "/vtt-to-srt-converter", "/srt-to-txt-converter", "/ass-to-srt-converter", "/srt-to-ass-converter", "/srt-to-json-converter", "/vtt-to-txt-converter", "/sbv-to-srt-converter", "/srt-to-sbv-converter", "/srt-to-mp4-converter", "/lyrics-to-captions"]);
+    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/ass-to-srt", "/srt-to-ass", "/srt-to-json", "/vtt-to-txt", "/sbv-to-srt", "/srt-to-sbv", "/srt-to-mp4", "/lyrics-to-captions"]);
     assert.ok(tools.every((tool) => tool.processing === "local"));
   });
   it("derives category availability from released tools", () => {
