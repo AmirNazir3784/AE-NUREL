@@ -62,42 +62,6 @@
   .gridIcon, .featuredIcon, .premiereIcon { transition: none; }
 }
 
-/* Coloured glow behind every menu icon (Faisal, Dec 11, 2026): each tile
-   glows in its own accent colour, visible in light and dark mode. */
-.gridIcon, .featuredIcon {
-  box-shadow:
-    0 4px 14px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent),
-    0 0 20px -4px color-mix(in srgb, var(--icon-accent, #2563EB) 50%, transparent);
-}
-.premiereIcon {
-  box-shadow:
-    0 4px 14px -2px color-mix(in srgb, #7C3AED 55%, transparent),
-    0 0 20px -4px color-mix(in srgb, #9999FF 55%, transparent);
-}
-.menu .gridItem:hover .gridIcon,
-.menu .featuredRow:hover .featuredIcon {
-  box-shadow:
-    0 6px 18px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 70%, transparent),
-    0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 65%, transparent);
-}
-.menu .featuredRow:hover .premiereIcon {
-  box-shadow:
-    0 6px 18px -2px color-mix(in srgb, #7C3AED 70%, transparent),
-    0 0 26px -2px color-mix(in srgb, #9999FF 70%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  .gridIcon, .featuredIcon {
-    box-shadow:
-      0 4px 16px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 75%, transparent),
-      0 0 24px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 70%, transparent);
-  }
-  .premiereIcon {
-    box-shadow:
-      0 4px 16px -2px color-mix(in srgb, #7C3AED 75%, transparent),
-      0 0 24px -2px color-mix(in srgb, #9999FF 75%, transparent);
-  }
-}
-
 /* Centre the glyph inside its tile (Faisal, Dec 11, 2026): the icon sat
    above centre because the inner tile/svg followed text baseline flow. */
 .gridIcon :global(.icon-tile), .featuredIcon :global(.icon-tile) {
@@ -105,4 +69,24 @@
 }
 .gridIcon :global(.icon-tile) svg, .featuredIcon :global(.icon-tile) svg {
   display: block; margin: auto;
+}
+
+/* Icon design from Faisal's reference image (Dec 11, 2026): dark tile,
+   white glyph centred, soft coloured glow behind the tile. Same in light
+   and dark mode. The Premiere Pro icon is untouched. */
+.gridIcon, .featuredIcon {
+  background: #17181d;
+  border: 1px solid rgba(255, 255, 255, .09);
+  color: #f4f4f5;
+  --icon-foreground: #f4f4f5;
+  box-shadow:
+    0 4px 14px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 45%, transparent),
+    0 0 20px -4px color-mix(in srgb, var(--icon-accent, #2563EB) 40%, transparent);
+}
+.gridIcon svg, .featuredIcon svg { display: block; margin: auto; }
+.menu .gridItem:hover .gridIcon,
+.menu .featuredRow:hover .featuredIcon {
+  box-shadow:
+    0 6px 18px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 60%, transparent),
+    0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent);
 }
