@@ -346,28 +346,27 @@
 .context p { margin: 0; color: var(--srt-muted); font-size: 12px; line-height: 1.7; }
 
 /* Section 08 — FAQ */
-.faqLayout { display: grid; grid-template-columns: minmax(260px,.68fr) minmax(0,1.32fr); gap: clamp(35px, 7vw, 90px); align-items: start; }
-.faqAside { position: sticky; top: 30px; }
+.faqLayout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 56px; align-items: start; }
+.faqAside { position: sticky; top: 96px; }
+.faqEyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11.5px/1.3 var(--font-code); letter-spacing: .07em; text-transform: uppercase; color: var(--srt-accent-strong); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 10px; margin-bottom: 16px; }
 .faqAside h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(30px, 3.5vw, 42px); line-height: 1.12; letter-spacing: -.045em; }
-.faqAside p { margin: 0; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
-.faqMark { display: grid; place-items: center; width: 66px; height: 66px; margin-bottom: 25px; border: 1px solid var(--accent-border); border-radius: 20px; color: var(--srt-accent-strong); background: var(--srt-band); }
+.faqAside p { margin: 0; color: var(--srt-muted); font-size: 15px; line-height: 1.75; }
 /* Section 08 — FAQ: separate white rounded cards with gaps (AI design
    image, Dec 10, 2026), not a flat hairline-separated list. */
-.faqList { display: flex; flex-direction: column; gap: 12px; }
-.faqItem { border: 1px solid var(--srt-line); border-radius: 14px; background: var(--surface); overflow: hidden; }
-.faqItem summary { display: grid; grid-template-columns: 34px 1fr 25px; align-items: center; gap: 12px; padding: 20px 18px; cursor: pointer; list-style: none; }
-.faqItem summary:hover .faqQuestion { color: var(--srt-accent-strong); }
-.faqItem summary:hover .faqToggle { border-color: var(--accent-border); color: var(--srt-accent-strong); }
+.faqList { display: flex; flex-direction: column; gap: 10px; }
+.faqItem { border: 1px solid var(--border-strong); border-radius: 14px; background: var(--surface); transition: border-color .2s ease, background .2s ease; }
+.faqItem summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 22px; cursor: pointer; list-style: none; }
 .faqItem summary::-webkit-details-marker { display: none; }
 /* Question numbers sit inside light-blue filled circles. */
-.faqNumber { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-size: 10px; font-weight: 750; letter-spacing: .08em; }
-.faqQuestion { font-size: 14px; font-weight: 680; line-height: 1.5; }
+.faqQuestion { font-family: var(--font-heading); font-size: 15.5px; font-weight: 600; line-height: 1.5; }
 /* Toggles sit inside light-blue circles. The open toggle is a filled blue
    circle with a white "+" — never a rotated "×" (AI design image). */
-.faqToggle { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid transparent; border-radius: 50%; background: var(--srt-accent-soft); color: var(--srt-accent-strong); transition: transform .2s ease, color .2s ease, background .2s ease; }
-.faqItem[open] { box-shadow: inset 3px 0 0 var(--accent-fill); }
-.faqItem[open] .faqToggle { color: #fff; border-color: transparent; background: var(--accent-fill); }
-.faqAnswer { padding: 0 18px 20px 64px; color: var(--srt-muted); font-size: 14px; line-height: 1.8; animation: faqIn .22s ease both; }
+.faqToggle { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-soft); color: var(--srt-accent-strong); flex: none; transition: background .2s ease, color .2s ease; }
+.faqToggle::before { content: "+"; font-size: 20px; line-height: 1; }
+.faqItem[open] { border-color: var(--accent-border); }
+.faqItem[open] .faqToggle { color: var(--on-action); background: var(--action); }
+.faqItem[open] .faqToggle::before { content: "\2212"; }
+.faqAnswer { padding: 0 22px 20px; font-size: 15px; line-height: 1.7; animation: faqIn .22s ease both; }
 .faqAnswer p { margin: 0; }
 @keyframes faqIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -388,9 +387,8 @@
   .capabilityLayout, .timingLayout, .privacyLayout { grid-template-columns: 1fr; }
   .capabilityLimit { min-height: 210px; }
   .timingCopy .copy { max-width: none; }
-  .faqLayout { grid-template-columns: 1fr; gap: 30px; }
+  .faqLayout { grid-template-columns: 1fr; gap: 32px; }
   .faqAside { position: static; max-width: 700px; }
-  .faqMark { width: 52px; height: 52px; margin-bottom: 18px; }
 }
 @media (max-width: 640px) {
   .container { padding-inline: 18px; }
@@ -434,10 +432,9 @@
   .metric strong { font-size: 29px; }
   .session, .unsaved { padding: 20px; }
   .compareContext { grid-template-columns: 1fr; }
-  .faqItem summary { grid-template-columns: 25px 1fr 25px; gap: 8px; padding: 16px 14px; }
-  .faqNumber { width: 25px; height: 25px; }
-  .faqQuestion { font-size: 13px; }
-  .faqAnswer { padding: 0 14px 18px 47px; font-size: 13px; }
+  .faqItem summary { padding: 16px; }
+  .faqQuestion { font-size: 14.5px; }
+  .faqAnswer { padding: 0 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jsReady .reveal { opacity: 1; transform: none; transition: none; }

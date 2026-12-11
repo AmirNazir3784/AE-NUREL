@@ -408,7 +408,7 @@ export function SrtContent() {
       <section className={`${styles.section} ${styles.sectionSoft} ${styles.compact}`} aria-labelledby="srt-timing-faq-title">
         <div className={`${styles.container} ${styles.faqLayout}`}>
           <div className={`${styles.faqAside} ${styles.reveal}`}>
-            <div className={styles.eyebrow}><span className={styles.eyebrowNumber}>07</span> Help center</div>
+            <span className={styles.faqEyebrow}>07 / Help center</span>
             <h2 id="srt-timing-faq-title">Frequently asked questions</h2>
             <p>Quick answers about shifting subtitle timing, choosing an offset, and correcting subtitle delay.</p>
           </div>
@@ -420,7 +420,7 @@ export function SrtContent() {
                 <article className={`${styles.faqItem} ${open ? styles.open : ""}`} key={item.q}>
                   <h3>
                     <button className={styles.faqQuestion} type="button" aria-expanded={open} onClick={() => setOpenFaq(open ? null : index)}>
-                      <span className={styles.faqNumber}>{String(index + 1).padStart(2, "0")}</span><strong>{item.q}</strong><span className={styles.faqPlus}><Icon id="srt-i-plus" className={`${styles.icon} ${styles.iconSm}`} /></span>
+                      <strong>{item.q}</strong><span className={styles.faqPlus} aria-hidden="true" />
                     </button>
                   </h3>
                   <div className={styles.faqAnswer}><div className={styles.faqAnswerInner}><p>{item.a}</p></div></div>
