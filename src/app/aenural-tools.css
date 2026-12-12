@@ -1422,3 +1422,10 @@ html:has(.aen-merger) body { overflow-x: clip; }
 /* Ticks close under the card, no divider line (Faisal, Dec 12, 2026). */
 .aen-tool-page .aen-tool-showcase { margin-top: 20px; padding: 0; border-top: 0; }
 .aen-tool-page .aen-tool-showcase .aen-hero-ticks { margin: 0; }
+
+/* Exact standard card (Faisal, Dec 12, 2026): outer card padding
+   around dashed box on top/sides, strip full outer width below. */
+.aen-tool-page .tool-frame:has(.upload-zone:not(.has-file)) { padding: 18px 18px 0; }
+.aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)) { padding: 0; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 84px); margin-left: -42px; margin-right: -42px; }
+.aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) .upload-note { width: 100%; margin-left: 0; margin-right: 0; }
