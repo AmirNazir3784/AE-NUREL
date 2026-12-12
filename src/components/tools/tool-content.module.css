@@ -259,3 +259,4 @@
 }
 .introSection { padding-top: 40px; }
 .intro :global(.aen-tool-kicker) { display: inline-block; margin-bottom: 18px; }
+.introHeading { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.03em; margin: 0 0 16px; color: var(--tc-ink); }

@@ -14,6 +14,7 @@
 import { useEffect, useRef } from "react";
 import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd } from "@/lib/structured-data";
+import { tools } from "@/lib/tools";
 import styles from "./tool-content.module.css";
 
 export type RichSegment =
@@ -155,6 +156,7 @@ function Block({ block }: { block: ContentBlock }) {
 }
 
 export function ToolContent({ data, route }: { data: ToolContentData; route: string }) {
+  const toolName = tools.find((tool) => tool.href === route)?.title;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -187,7 +189,7 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
       {data.intro.length ? (
         <section className={`${styles.section} ${styles.introSection}`} aria-label="About this tool">
           <div className={styles.container}>
-            <div className={`${styles.intro} ${styles.reveal}`} data-reveal><span className="aen-tool-kicker">HOW IT WORKS</span>
+            <div className={`${styles.intro} ${styles.reveal}`} data-reveal>{toolName ? <h2 className={styles.introHeading}>AENural&apos;s {toolName}</h2> : null}
               {data.intro.map((paragraph, index) => (
                 <p className={index === 0 ? styles.introLead : styles.introText} key={index}>
                   <RichText rich={paragraph} />
