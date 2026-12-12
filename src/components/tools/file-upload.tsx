@@ -12,6 +12,8 @@ type Props = {
   filename?: string;
   detail?: string;
   busy?: boolean;
+  clean?: boolean;
+  formats?: readonly string[];
   validateFile?: (file: File) => void;
   onFile: (file: File) => void;
   onError: (message: string) => void;
@@ -24,7 +26,7 @@ type UploadProps = Omit<Props, "onFile"> & (
 
 type DragFeedback = { state: "ready" | "invalid"; message: string } | null;
 
-export function FileUpload({ accept, description, title, buttonLabel, hint, filename, detail, busy, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
+export function FileUpload({ accept, description, title, buttonLabel, hint, filename, detail, busy, clean, formats, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
   const input = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const id = useId();
@@ -67,7 +69,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, file
 
   return (
     <div
-      className={`upload-zone ${filename ? "has-file" : ""} ${drag?.state === "ready" ? "dragging" : ""} ${drag?.state === "invalid" ? "drag-invalid" : ""}`}
+      className={`upload-zone ${clean ? "upload-zone-clean" : ""} ${filename ? "has-file" : ""} ${drag?.state === "ready" ? "dragging" : ""} ${drag?.state === "invalid" ? "drag-invalid" : ""}`}
       aria-busy={busy}
       onDragEnter={(event) => {
         event.preventDefault();
@@ -111,6 +113,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, file
       <div aria-live="polite" aria-atomic="true">
         <p className="upload-title">{busy ? multiple ? "Reading your files…" : "Reading your file…" : drag?.message || filename || title}</p>
         <p className="upload-description">{busy ? "Checking your file. Please wait a moment." : drag ? drag.state === "ready" ? multiple ? "Release to add these files." : "Release to use this file." : "Choose a supported file to continue." : filename ? detail : description}</p>
+        {clean && formats && !filename ? <div className="upload-formats">{formats.map((format) => <span key={format}>{format}</span>)}</div> : null}
       </div>
       <button
         type="button"

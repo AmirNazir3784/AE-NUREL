@@ -1242,3 +1242,14 @@ html { scroll-padding-top: 90px; }
 @media(prefers-reduced-motion:reduce) { .v1-tool-card { transition: none; }.v1-tool-card:hover { transform: none; } }
 
 .v1-split-workspace:not(:has(.v1-split-manifest)) { grid-template-columns: minmax(0,1fr); max-width: 760px; width: 100%; margin-inline: auto; }
+
+/* Clean centred drop box (Faisal, Dec 12, 2026): icon circle, centred
+   title, format chips, blue button, limits line underneath. */
+.upload-zone-clean:not(.has-file) { text-align: center; padding: 44px 24px 28px; background: var(--surface); border: 1.5px dashed var(--control-border); border-radius: 16px; }
+.upload-zone-clean:not(.has-file) .upload-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 18px; background: var(--accent-soft); color: var(--accent); border: 0; }
+.upload-zone-clean:not(.has-file) .upload-title { font-size: 20px; }
+.upload-zone-clean:not(.has-file) .upload-description { margin: 8px 0 16px; }
+.upload-formats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 22px; }
+.upload-formats span { padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.upload-zone-clean:not(.has-file) .button { padding: 12px 26px; font-size: 15px; }
+.upload-zone-clean:not(.has-file) .upload-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; }
