@@ -439,3 +439,9 @@
 
 .aen-home .aen-hero::before { background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 700'><path d='M-50 520 C250 380 420 640 760 560 C1050 490 1250 300 1500 180 L1500 700 L-50 700 Z' fill='%232563eb' fill-opacity='.10'/><path d='M-50 580 C300 460 520 680 900 590 C1180 525 1330 380 1500 300 L1500 700 L-50 700 Z' fill='%237c3aed' fill-opacity='.10'/></svg>") !important; background-size: cover !important; background-position: center bottom !important; opacity: 1 !important; }
 .aen-home .aen-hero h1 > em::after { height: 10px; border-radius: 50%; transform: rotate(-1.5deg); }
+
+/* Hero accent animation layers (Faisal file, Dec 12, 2026) */
+.hero-dot-matrix { position:absolute; inset:0; z-index:0; pointer-events:none; background-image: radial-gradient(rgba(37,99,235,.13) 1.2px, transparent 1.2px); background-size:28px 28px; mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 35%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 90% 85% at 50% 45%, #000 35%, transparent 100%); }
+.hero-canvas-layer { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.hero-canvas-layer canvas { width:100%; height:100%; display:block; }
+.aen-home .aen-hero-inner { position:relative; z-index:5; }
