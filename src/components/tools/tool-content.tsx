@@ -157,7 +157,7 @@ function Block({ block }: { block: ContentBlock }) {
 }
 
 export function ToolContent({ data, route }: { data: ToolContentData; route: string }) {
-  const toolName = tools.find((tool) => tool.href === route)?.title;
+  const toolName = ({ "/compress-mp4": "MP4 Compress Tool" } as Record<string,string>)[route] ?? tools.find((tool) => tool.href === route)?.title;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
