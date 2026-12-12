@@ -1472,3 +1472,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 
 /* Very mild top space only (Faisal, Dec 12, 2026). */
 .cap-website-intro { padding-top: 8px !important; }
+
+/* Auto Caption strip below dashed, full card width (Faisal, Dec 12, 2026). */
+.cap-workbench .upload-zone.upload-zone-clean:not(.has-file) { margin: 18px 18px 74px !important; }
+.cap-workbench .upload-zone.upload-zone-clean:not(.has-file) .upload-note { width: calc(100% + 84px) !important; margin: 26px -42px -28px !important; transform: translateY(46px) !important; background: var(--surface-soft) !important; border-top: 1px solid var(--border) !important; }
