@@ -195,6 +195,11 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
                   <RichText rich={paragraph} />
                 </p>
               ))}
+              <div className={styles.introSteps}>
+                <div className={styles.introStep}><strong>1. Upload your file</strong></div>
+                <div className={styles.introStep}><strong>2. Choose settings</strong></div>
+                <div className={styles.introStep}><strong>3. Download</strong></div>
+              </div>
             </div>
           </div>
         </section>
