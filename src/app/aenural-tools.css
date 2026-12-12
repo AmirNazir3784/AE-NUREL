@@ -1371,3 +1371,14 @@ html:has(.aen-merger) body { overflow-x: clip; }
 /* Tool pages: less empty space between header and hero kicker
    (Faisal, Dec 12, 2026). */
 .aen-tool-page .aen-tool-hero.aen-tool-hero-compact { padding-top: 20px; }
+
+/* Standard tool box for every tool page (Faisal, Dec 12, 2026):
+   same clean centred drop box, same height and width everywhere. */
+.aen-tool-page .upload-zone:not(.has-file) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; text-align: center; width: 100%; max-width: 920px; min-height: 330px; margin-inline: auto; padding: 44px 24px 28px; background: var(--surface); border: 1.5px dashed var(--control-border); border-radius: 16px; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 18px; background: var(--accent-soft); color: var(--accent); border: 0; }
+.aen-tool-page .upload-zone:not(.has-file) > div[aria-live] { width: 100%; min-width: 0; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-title { font-size: 20px; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-description { margin: 8px 0 16px; }
+.aen-tool-page .upload-zone:not(.has-file) .button { margin: 0; padding: 12px 26px; font-size: 15px; width: auto; justify-self: center; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; width: 100%; text-align: center; }
+@media (max-width: 640px) { .aen-tool-page .upload-zone:not(.has-file) { min-height: 280px; padding: 32px 16px 22px; } }
