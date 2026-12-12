@@ -4,8 +4,8 @@ import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { HeroAccents } from "@/components/home/hero-accents";
 import { LowerHomepage } from "@/components/home/lower-homepage";
 import { pageMetadata } from "@/lib/site-metadata";
-const homepageMetadata = pageMetadata("video to text converter, video transcript generator | AENural", "video to text converter, transcript generator and free caption generator for video transcription and captions.", "/");
-const homepageTitle = "video to text converter, video transcript generator | AENural";
+const homepageMetadata = pageMetadata("AI Captions & Silence Removal in Premiere Pro", "Download Source Window for AI captions and silence removal in Premiere Pro. Explore free online subtitle, audio transcription and video editing tools.", "/");
+const homepageTitle = "AI Captions & Silence Removal in Premiere Pro | AENural";
 export const metadata = {
   ...homepageMetadata,
   title: { absolute: homepageTitle },
