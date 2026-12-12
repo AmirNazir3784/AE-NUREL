@@ -1,0 +1,84 @@
+/* Source Window extension promo (Faisal, Dec 12, 2026): a narrower
+   centred card after the FAQ, with an eyebrow pill on a divider line,
+   two benefit cards and download buttons — the competitor pattern,
+   in AENural blue/white. */
+.wrap { margin-top: 56px; }
+.divider {
+  display: flex; align-items: center; gap: 16px;
+  max-width: 880px; margin: 0 auto 28px;
+}
+.divider::before, .divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--border-strong);
+}
+.eyebrowPill {
+  flex: none;
+  padding: 7px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 700 11.5px/1.4 var(--font-platform);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+.card {
+  max-width: 880px; margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(28px, 4vw, 44px);
+  box-shadow: 0 24px 50px -30px rgb(15 23 42 / .25);
+}
+.head { display: flex; gap: 16px; align-items: flex-start; }
+.icon { flex: none; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; display: inline-flex; }
+.head h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2; letter-spacing: -.01em;
+  color: var(--foreground);
+}
+.head p { margin: 10px 0 0; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+.benefits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+.benefit {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: #eef4fb;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px;
+}
+.benefitIcon {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  background: var(--accent-soft); color: var(--action);
+  --icon-accent: var(--action);
+}
+.benefit h3 { margin: 0; font-size: 15.5px; font-family: var(--font-heading); color: var(--foreground); }
+.benefit p { margin: 5px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 12px 20px;
+  border-radius: 14px;
+  font: 600 15.5px/1.3 var(--font-platform);
+  text-decoration: none;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s cubic-bezier(.2, .8, .2, 1), background .2s ease;
+}
+.primary { background: var(--action); color: #fff; }
+.primary:hover, .primary:focus-visible { background: var(--action-hover); transform: translateY(-2px); box-shadow: 0 14px 28px -14px rgb(37 99 235 / .55); }
+.secondary { background: var(--surface); color: var(--foreground); border: 1px solid var(--border-strong); }
+.secondary:hover, .secondary:focus-visible { transform: translateY(-2px); border-color: var(--action); color: var(--action); }
+.note { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .benefit { background: var(--surface-soft); border-color: var(--border); }
+  .eyebrowPill { color: var(--muted); }
+  .card { box-shadow: 0 24px 50px -30px rgb(0 0 0 / .7); }
+}
+@media (max-width: 700px) {
+  .benefits, .buttons { grid-template-columns: minmax(0, 1fr); }
+  .head { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary, .secondary { transition: none; }
+  .primary:hover, .secondary:hover { transform: none; }
+}
