@@ -1382,3 +1382,10 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone:not(.has-file) .button { margin: 0; padding: 12px 26px; font-size: 15px; width: auto; justify-self: center; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; width: 100%; text-align: center; }
 @media (max-width: 640px) { .aen-tool-page .upload-zone:not(.has-file) { min-height: 280px; padding: 32px 16px 22px; } }
+
+/* Standard tool box details (Faisal, Dec 12, 2026): limits line as a
+   grey footer strip, trust ticks as white outline pills. */
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 48px); margin: 26px -24px -28px; padding: 14px 24px; background: var(--surface-soft); border-top: 1px solid var(--border); border-radius: 0 0 16px 16px; }
+.aen-tool-page .aen-hero-ticks { gap: 12px; }
+.aen-tool-page .aen-hero-ticks li { padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 14px; }
+.aen-tool-page .aen-hero-ticks .aen-tick { color: #16a34a; }
