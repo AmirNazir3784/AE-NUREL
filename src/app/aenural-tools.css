@@ -1415,3 +1415,6 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 48px); margin-left: -24px; margin-right: -24px; }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) { min-height: 0; margin-bottom: 0; padding: 32px 24px; }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) .upload-note { width: 100%; margin: 18px 0 0; transform: none; background: transparent; border-top: 0; padding: 0; }
+
+/* Strip is white like the standard, not grey-filled (Faisal, Dec 12, 2026). */
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { background: var(--surface); }
