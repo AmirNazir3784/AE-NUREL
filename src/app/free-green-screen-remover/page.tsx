@@ -19,7 +19,7 @@ export const metadata = pageMetadata("Free Green Screen Remover Online for Video
 export default function ToolPage() {
   return (
     <ToolLayout title="Free Green Screen Remover" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero title="Free Green Screen Remover: Change Your Video Background Online" description="Free green screen remover online for video background removal, chroma key and transparent PNG export." kicker="VIDEO TOOLS · GREEN SCREEN REMOVER" />
+      <header className="aen-tool-hero aen-tool-hero-compact"><span className="aen-tool-kicker">VIDEO TOOLS · GREEN SCREEN REMOVER</span><h1>Free <span className="aen-hero-accent">Green Screen</span> Remover</h1><p className="aen-hero-subhead">Change Your Video Background Online</p><p>Free green screen remover online for video background removal, chroma key and transparent PNG export.</p></header>
       <GreenScreenRemover />
       <ToolShowcase ticks={[
   "Green screen",
