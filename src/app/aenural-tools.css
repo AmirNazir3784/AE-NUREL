@@ -1459,3 +1459,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .cap-website-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
 .cap-website-trust span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 600; }
 .cap-website-trust svg { color: #16a34a; }
+
+/* No big top space above hero kicker, even if a reference image
+   shows it (Faisal, Dec 12, 2026). */
+.cap-website-intro { padding-top: 20px !important; margin-top: 0 !important; }
