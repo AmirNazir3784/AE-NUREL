@@ -107,3 +107,8 @@
 .section:nth-child(odd){background:#fff}
 .section:nth-child(even){background:#dbeafe}
 @media(prefers-color-scheme:dark){.root{background:#0b1226}.section{border-top-color:#26365c}.section:nth-child(odd){background:#0b1226}.section:nth-child(even){background:#1e3a5f}}
+
+.taskGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.task .btnWide{margin:16px 0 0}
+@media(max-width:900px){.taskGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.taskGrid{grid-template-columns:1fr}}
