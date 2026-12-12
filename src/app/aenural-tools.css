@@ -1447,3 +1447,15 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(46px); }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) { margin-bottom: 0; }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) .upload-note { transform: none; }
+
+/* Auto Caption standard tool box (Faisal, Dec 12, 2026). */
+.cap-workbench { width: 100%; max-width: 960px; margin-inline: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,.08); padding: 0; }
+.cap-workbench .upload-zone:not(.has-file) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; width: auto; margin: 18px 18px 74px; min-height: 330px; padding: 44px 24px 28px; background: var(--surface); border: 1.5px dashed var(--control-border); border-radius: 16px; }
+.cap-workbench .upload-zone:not(.has-file) .upload-icon { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 18px; background: var(--accent-soft); color: var(--accent); border: 0; display: flex; align-items: center; justify-content: center; }
+.cap-workbench .upload-zone:not(.has-file) .upload-title { font-size: 20px; font-weight: 700; }
+.cap-workbench .upload-zone:not(.has-file) .upload-description { margin: 8px 0 16px; color: var(--muted); }
+.cap-workbench .upload-zone:not(.has-file) .button { margin: 0; padding: 12px 26px; font-size: 15px; }
+.cap-workbench .upload-zone:not(.has-file) .upload-note { width: calc(100% + 84px); margin: 26px -42px -28px; padding: 14px 24px; background: var(--surface); border-top: 1px solid var(--border); border-radius: 0 0 16px 16px; font-size: 13.5px; color: var(--muted); text-align: center; transform: translateY(46px); }
+.cap-website-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+.cap-website-trust span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 600; }
+.cap-website-trust svg { color: #16a34a; }

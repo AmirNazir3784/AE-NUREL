@@ -35,8 +35,8 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
     <CaptionMotion />
     <div className="cap-website-top">
       <div className="cap-tool-hero aen-wrap">
-        <header className="cap-website-intro"><span className="cap-kicker">AI Tools · Auto Caption Generator</span><h1>Auto Caption Generator for Video</h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p><div className="cap-website-links"><a className="cap-text-link" href="#how-to-use-an-auto-caption-generator">Follow the three-step workflow ↓</a></div></header>
-        <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><div className="cap-workbench-bar"><span><i />START WITH YOUR VIDEO</span><span>MP4 · MOV · WebM</span></div><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
+        <header className="cap-website-intro"><span className="cap-kicker">AI Tools · Auto Caption Generator</span><h1>Auto Caption Generator for Video</h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p></header>
+        <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
         <div className="cap-website-trust"><span><Icon name="check" size={14} />Editable transcription</span><span><Icon name="check" size={14} />Real word timing</span><span><Icon name="check" size={14} />Video + subtitle exports</span></div>
       </div>
       <div className="cap-website-footnote aen-wrap"><span>Up to 2 minutes · 200 MiB · 4K</span><span>Generate, edit and style captions for your video.</span></div>
