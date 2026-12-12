@@ -272,3 +272,5 @@
 @media (max-width: 720px) { .introSteps { grid-template-columns: 1fr; } }
 .introStepIcon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #eff6ff; color: #2563eb; margin-bottom: 14px; }
 .introStep strong { display: block; }
+.introStep { display: flex; align-items: center; gap: 16px; }
+.introStepIcon { margin-bottom: 0; flex: none; }
