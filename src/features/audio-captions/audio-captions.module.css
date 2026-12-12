@@ -61,3 +61,4 @@
 /* Lyrics page: tool card spans the standard 960px tool box, not the narrow podcast card (Faisal, Dec 12, 2026). */
 .lyricsWorkspace .card{max-width:none}
 .card { max-width: 960px; margin-inline: auto; width: 100%; }
+.workspace { max-width: 960px; margin-inline: auto; width: 100%; padding-inline: 16px; box-sizing: border-box; }
