@@ -260,3 +260,8 @@
 .introSection { padding-top: 40px; }
 .intro :global(.aen-tool-kicker) { display: inline-block; margin-bottom: 18px; }
 .introHeading { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.03em; margin: 0 0 16px; color: var(--tc-ink); }
+
+/* Intro like reference (Faisal, Dec 12, 2026). */
+.introSection { padding-top: 56px; }
+.introLead { font-size: 17px; font-weight: 400; line-height: 1.75; color: var(--tc-muted); }
+.introHeading { font-size: 34px; }

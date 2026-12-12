@@ -189,7 +189,7 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
       {data.intro.length ? (
         <section className={`${styles.section} ${styles.introSection}`} aria-label="About this tool">
           <div className={styles.container}>
-            <div className={`${styles.intro} ${styles.reveal}`} data-reveal>{toolName ? <h2 className={styles.introHeading}>AENural&apos;s {toolName}</h2> : null}
+            <div className={`${styles.intro} ${styles.reveal}`} data-reveal><span className="aen-tool-kicker">HOW IT WORKS</span>{toolName ? <h2 className={styles.introHeading}>AENural&apos;s {toolName}</h2> : null}
               {data.intro.map((paragraph, index) => (
                 <p className={index === 0 ? styles.introLead : styles.introText} key={index}>
                   <RichText rich={paragraph} />
