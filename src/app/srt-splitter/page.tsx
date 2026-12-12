@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtSplitter } from "@/features/srt-splitter/srt-splitter";
 import { tools } from "@/lib/tools";
@@ -21,7 +23,7 @@ export default function ToolPage() {
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT Splitter"><SrtSplitter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Split SRT files online", "By parts, count or time", "Free — no signup"]} />
       <DesignedContent data={content} route="/srt-splitter" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-splitter"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages" intro="Continue your subtitle workflow with the tools closest to this one." tools={(relevantRoutes["/srt-splitter"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { Icon } from "@/components/ui/icon";
 import { CaptionEntry } from "@/features/caption-studio/caption-entry";
 import { CaptionMotion } from "@/features/caption-page/caption-motion";
@@ -9,7 +11,6 @@ import { autoCaptionAvailable, autoCaptionReleased } from "@/lib/caption-release
 import { AUTO_CAPTION_FREE_FEATURES } from "@/lib/auto-caption-features";
 import { pageMetadata } from "@/lib/site-metadata";
 import { ToolContent } from "@/components/tools/tool-content";
-import { RelatedTools } from "@/components/tools/tool-layout";
 import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { content } from "./content-data";
@@ -40,6 +41,6 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
       </div>
       <div className="cap-website-footnote aen-wrap"><span>Up to 2 minutes · 200 MiB · 4K</span><span>Generate, edit and style captions for your video.</span></div>
     </div>
-    <div className="aen-wrap"><ToolContent data={content} route="/auto-caption-generator" /><RelatedTools title="More caption tools" tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
+    <div className="aen-wrap"><ToolContent data={content} route="/auto-caption-generator" /><SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
   </main>;
 }
