@@ -1,229 +1,142 @@
-import Link from "@/components/site/page-link";
-import { Icon } from "@/components/ui/icon";
-import type { ContentBlock, Rich, ToolContentData } from "@/components/tools/tool-content";
+"use client";
+import React, { useEffect, useRef } from "react";
 import styles from "./home-sections.module.css";
+import { IMG_09ccc7cc, IMG_63488541, IMG_6660f2f9, IMG_7cc3e034, IMG_7d7d9b2b, IMG_7f87e234, IMG_a856ef8e, IMG_ca6e87f0, IMG_caec6ca6, IMG_d60375ed, IMG_f14163b8 } from "./home-v4-images";
 
-// Homepage sections below the final hero (Faisal, Dec 12, 2026).
-// Design follows his supplied aenural-homepage-v4.html ideas: numbered
-// eyebrows, feature sections, CTA bands, best-tools cards, tools
-// directory category cards, FAQ accordion, support and closing CTA.
-// Words come verbatim from home-content-data.ts; hero is untouched.
+export function HomeSections() {
+  const rootRef = useRef<HTMLDivElement>(null);
 
-const eyebrows: Record<string, string> = {
-  "video-to-text": "01 / Browser captions",
-  "video-tools": "02 / Video prep",
-  "editing-tasks": "03 / Find the right tool",
-  "source-window": "04 / Premiere Pro extension",
-  "mid-cta": "Choose your workflow",
-  "best-tools": "05 / Quick start",
-  "tools-directory": "06 / 29 free tools",
-  toolkit: "The AENural toolkit",
-  support: "Help desk",
-  "final-cta": "AENural",
-};
-
-function RichText({ rich }: { rich: Rich }) {
+  useEffect(() => {
+    const root = rootRef.current; if (!root) return;
+    const preferences = matchMedia('(prefers-reduced-motion: reduce)');
+    const nodes = root.querySelectorAll('.feature-copy,.caption-proof,.proof-panel,.guide-sheet,.tool-bento,.editorial-tools,.source-inner,.mid-band,.directory-group,.faq-list,.closing-band');
+    if ('IntersectionObserver' in window && !preferences.matches) {
+      const observer = new IntersectionObserver((entries) => { for (const e of entries) if (e.isIntersecting) { e.target.classList.add('arrived'); observer.unobserve(e.target); } }, {threshold:0.16});
+      nodes.forEach(n=>observer.observe(n));
+    }
+    root.querySelectorAll('[data-proof]').forEach((proof:any)=>{
+      const controls=proof.querySelector('[data-sample-controls]'); const out=proof.querySelector('.proof-output');
+      if(!controls||!out) return; controls.hidden=false;
+      const choice=[...controls.querySelectorAll('button')];
+      choice.forEach((button:any)=>button.addEventListener('click',()=>{
+        const v=button.dataset.variant; choice.forEach((o:any)=>o.setAttribute('aria-pressed',String(button===o))); proof.dataset.variant=v;
+        const label=proof.querySelector('.sample-frame:nth-child(2) .frame-label');
+        if(proof.dataset.proof==='crop'){label.textContent=v==='square'?'AFTER · 1:1':'AFTER · 9:16';out.textContent=v==='square'?'The same subject, framed for a square post.':'The center of the shot becomes a vertical clip.';}
+        else if(proof.dataset.proof==='image'){label.textContent=v==='alpha'?'AFTER · TRANSPARENT':'AFTER · NEW BACKGROUND';out.textContent=v==='alpha'?'The checkerboard represents transparency.':'The buoy stays in place while the background changes.';}
+        else if(proof.dataset.proof==='caption'){out.textContent=button.textContent+' style · same transcript';}
+        else if(proof.dataset.proof==='film'||proof.dataset.proof==='swap'){proof.querySelector('[data-size]').textContent=button.dataset.sizeLabel;label.textContent=proof.dataset.proof==='swap'?'AFTER · MP4':'AFTER · '+button.textContent.toUpperCase()+' MP4';out.textContent='Measured sample: '+proof.dataset.sourceSize+' → '+button.dataset.sizeLabel+'.';}
+      }));
+    });
+    const finder:any=root.querySelector('.tool-workbench'); const input:any=root.querySelector('#tool-search'); const wrap:any=root.querySelector('.search-box'); const count:any=root.querySelector('#search-count');
+    if(finder&&input&&wrap&&count){
+      const nav=finder.querySelector('.finder-nav'); const buttons=[...nav.querySelectorAll('button')]; const panels=[...finder.querySelectorAll('[data-shelf-panel]')];
+      let selected=buttons[0].dataset.shelf; nav.hidden=false; wrap.hidden=false;
+      const render=()=>{const query=input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);let total=0;
+        panels.forEach((panel:any)=>{let matches=0;panel.querySelectorAll('[data-tool-name]').forEach((item:any)=>{const match=query.every((w:string)=>item.dataset.toolName.toLowerCase().includes(w));item.hidden=!match;if(match)matches++;});panel.hidden=query.length?matches===0:panel.dataset.shelfPanel!==selected;if(!panel.hidden)total+=matches;});
+        finder.classList.toggle('finder-filtering',!!query.length); finder.querySelector('.finder-empty').hidden=total>0;
+        buttons.forEach((b:any)=>b.setAttribute('aria-pressed',String(!query.length&&b.dataset.shelf===selected)));
+        count.textContent=query.length?total+(total===1?' result':' results'):total+' in this category · 29 total';};
+      buttons.forEach((b:any)=>b.addEventListener('click',()=>{input.value='';selected=b.dataset.shelf;render();}));
+      input.addEventListener('input',render); render();
+    }
+    const room:any=root.querySelector('#cutroom'); const apply:any=root.querySelector('#apply-cut'); const status:any=root.querySelector('#cut-status');
+    if(room&&apply&&status){
+      const messages:any={caption:'The spoken line becomes an editable caption.',silence:'The yellow segment marks a pause between lines.',remux:'The recording changes container, not picture or audio.'};
+      room.querySelectorAll('[data-cut-mode]').forEach((button:any)=>button.addEventListener('click',()=>{const mode=button.dataset.cutMode;room.dataset.mode=mode;room.classList.remove('cut-applied');room.querySelectorAll('[data-cut-mode]').forEach((i:any)=>i.setAttribute('aria-pressed',String(i===button)));room.querySelectorAll('[data-cut]').forEach((n:any)=>n.hidden=n.dataset.cut!==mode);apply.hidden=mode!=='silence';apply.textContent='Try the cut';status.textContent=messages[mode];}));
+      apply.addEventListener('click',()=>{const changed=room.classList.toggle('cut-applied');apply.textContent=changed?'Undo sample cut':'Try the cut';status.textContent=changed?'Quiet gap removed. The clips now meet.':messages.silence;});
+    }
+    const nav:any=root.querySelector('.answers-keyboard');
+    if(nav){nav.hidden=false;nav.querySelectorAll('button').forEach((button:any)=>button.addEventListener('click',()=>{nav.querySelectorAll('button').forEach((b:any)=>b.setAttribute('aria-pressed',String(b===button)));root.querySelectorAll('[data-answer-topic]').forEach((row:any)=>row.hidden=button.dataset.answerFilter!=='all'&&button.dataset.answerFilter!==row.dataset.answerTopic);}));}
+  }, []);
   return (
-    <>
-      {rich.map((seg, index) => {
-        if (typeof seg === "string") return <span key={index}>{seg}</span>;
-        if ("b" in seg) return <strong key={index}>{seg.b}</strong>;
-        if ("i" in seg) return <em key={index}>{seg.i}</em>;
-        if ("code" in seg) return <code key={index}>{seg.code}</code>;
-        const external = /^https?:\/\//.test(seg.href) && !seg.href.startsWith("https://aenural.com");
-        const href = seg.href.replace("https://aenural.com", "") || "/";
-        return (
-          <a key={index} href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-            {seg.a}
-          </a>
-        );
-      })}
-    </>
-  );
-}
-
-function Blocks({ blocks }: { blocks: readonly ContentBlock[] }) {
-  return (
-    <>
-      {blocks.map((block, index) => {
-        if (block.kind === "p")
-          return (
-            <p className={styles.prose} key={index}>
-              <RichText rich={block.text} />
-            </p>
-          );
-        if (block.kind === "steps")
-          return (
-            <ol className={styles.steps} key={index}>
-              {block.items.map((item, i) => (
-                <li className={styles.step} key={i}>
-                  <span className={styles.stepIcon}>
-                    <Icon name={i === 0 ? "download" : i === 1 ? "grid" : "spark"} size={22} />
-                  </span>
-                  <p>
-                    <RichText rich={item} />
-                  </p>
-                </li>
-              ))}
-            </ol>
-          );
-        if (block.kind === "checks")
-          return (
-            <ul className={styles.directoryGrid} key={index}>
-              {block.items.map((item, i) => (
-                <li className={styles.directoryCard} key={i}>
-                  <p>
-                    <RichText rich={item} />
-                  </p>
-                </li>
-              ))}
-            </ul>
-          );
-        if (block.kind === "table")
-          return (
-            <div className={styles.bestGrid} key={index}>
-              {block.rows.map((row, i) => (
-                <article className={styles.bestCard} key={i}>
-                  <span className={styles.bestNum}>{String(i + 1).padStart(2, "0")}</span>
-                  <p className={styles.bestTask}>
-                    <RichText rich={row[0]} />
-                  </p>
-                  <h3>
-                    <RichText rich={row[1]} />
-                  </h3>
-                  <p className={styles.bestResult}>
-                    <RichText rich={row[2]} />
-                  </p>
-                </article>
-              ))}
-            </div>
-          );
-        return null;
-      })}
-    </>
-  );
-}
-
-export function HomeSections({ data }: { data: ToolContentData }) {
-  const byId = new Map(data.sections.map((s) => [s.id, s]));
-  const order = [
-    "video-to-text",
-    "video-tools",
-    "editing-tasks",
-    "source-window",
-    "mid-cta",
-    "best-tools",
-    "tools-directory",
-    "toolkit",
-  ];
-  return (
-    <div className={styles.root}>
-      <section className={styles.introBand} aria-label="About AENural">
-        <div className={styles.wrap}>
-          {data.intro.map((paragraph, i) => (
-            <p className={i === 0 ? styles.introLead : styles.introText} key={i}>
-              <RichText rich={paragraph} />
-            </p>
-          ))}
-        </div>
-      </section>
-
-      {order.map((id, index) => {
-        const section = byId.get(id);
-        if (!section) return null;
-        const band = id === "source-window" || id === "tools-directory" || index % 2 === 1;
-        const cta = id === "mid-cta";
-        return (
-          <section
-            key={id}
-            id={id}
-            className={`${styles.section} ${band ? styles.band : ""} ${cta ? styles.ctaBand : ""}`}
-            aria-labelledby={`${id}-title`}
-          >
-            <div className={styles.wrap}>
-              <span className={styles.eyebrow}>{eyebrows[id]}</span>
-              <h2 id={`${id}-title`} className={styles.heading}>
-                {section.heading}
-              </h2>
-              <Blocks blocks={section.blocks} />
-              {cta ? (
-                <div className={styles.actions}>
-                  <Link className={styles.primaryBtn} href="/auto-caption-generator">
-                    Browser captions
-                  </Link>
-                  <Link className={styles.ghostBtn} href="/source-window">
-                    Source Window
-                  </Link>
-                </div>
-              ) : null}
-            </div>
-          </section>
-        );
-      })}
-
-      <section id={data.faqId} className={styles.section} aria-labelledby="faq-title">
-        <div className={`${styles.wrap} ${styles.faqGrid}`}>
-          <div className={styles.faqHead}>
-            <span className={styles.eyebrow}>07 / Help desk</span>
-            <h2 id="faq-title" className={styles.heading}>
-              {data.faqHeading}
-            </h2>
-          </div>
-          <div className={styles.faqList}>
-            {data.faq.map((item, i) => (
-              <details className={styles.faqItem} key={i}>
-                <summary>
-                  <span>{item.q}</span>
-                  <span className={styles.faqToggle} aria-hidden="true" />
-                </summary>
-                {item.a.map((paragraph, j) => (
-                  <p key={j}>
-                    <RichText rich={paragraph} />
-                  </p>
-                ))}
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {["support", "final-cta"].map((id) => {
-        const section = byId.get(id);
-        if (!section) return null;
-        const closing = id === "final-cta";
-        return (
-          <section
-            key={id}
-            id={id}
-            className={`${styles.section} ${closing ? styles.closing : styles.band}`}
-            aria-labelledby={`${id}-title`}
-          >
-            <div className={`${styles.wrap} ${styles.centered}`}>
-              <span className={styles.eyebrow}>{eyebrows[id]}</span>
-              <h2 id={`${id}-title`} className={styles.heading}>
-                {section.heading}
-              </h2>
-              <Blocks blocks={section.blocks} />
-              <div className={styles.actions}>
-                {closing ? (
-                  <>
-                    <Link className={styles.primaryBtn} href="/auto-caption-generator">
-                      Create captions
-                    </Link>
-                    <Link className={styles.ghostBtn} href="/tools">
-                      Explore all tools
-                    </Link>
-                  </>
-                ) : (
-                  <Link className={styles.primaryBtn} href="/help">
-                    Visit the Help Center
-                  </Link>
-                )}
-              </div>
-            </div>
-          </section>
-        );
-      })}
+    <div ref={rootRef} className={`${styles.homeV4} home-v4`}>
+<div className="wrap quick-jumps" aria-label="Jump to a workflow">
+  <a href="#video-to-text"><span>01</span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2m7-4h-2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2"/></svg> <b>Caption a clip</b><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+  <a href="#video-tools"><span>02</span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m-5 6h5m8-6h5m-5 6h5"/></svg> <b>Reframe a shot</b><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+  <a href="#source-window"><span>03</span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h2l2-5 3 10 3-13 3 15 2-7h3"/></svg> <b>Cut a quiet gap</b><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+</div>
+<section className="wrap section feature" id="video-to-text" aria-labelledby="video-to-text-title">
+ <div className="feature-copy"><span className="eyebrow">01 / BROWSER CAPTIONS</span><h2 id="video-to-text-title">Video to text, captions and editing tools</h2><p><a href="/auto-caption-generator">Auto Caption Generator</a> turns a supported video’s spoken audio into editable captions, with captioned-video, SRT and VTT exports.
+</p><p>Use the browser caption tool as a video transcript generator for short clips. It accepts MP4, MOV and WebM files up to 2 minutes, 200 MiB and 4K. Review the transcription, correct wording and timing, style captions, then preview. It transcribes spoken audio, not text baked into frames.</p><p>AENural’s auto caption generator, free of account requirements, includes caption styles and SRT/VTT or captioned-video export where browser encoding is supported. Get transcription free of sign-up steps for short clips. A free caption generator still needs a human review: clear speech helps, but check names, accents and specialist terms.</p><a className="text-link" href="/auto-caption-generator">Open Auto Caption Generator<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+ <div className="caption-proof" data-proof="caption">
+  <div className="cp-header"><span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2m7-4h-2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2"/></svg> CAPTION STYLE PREVIEW</span><span>00:04.60</span></div>
+  <div className="cp-shot"><img className="footage " src={IMG_caec6ca6} alt="Alpine lake reflected beneath dawn clouds" loading="lazy" decoding="async" width="960" height="540" /><span className="caption-demo-line">Morning light reaches the peaks.</span></div>
+  <div className="cp-footer"><div className="sample-controls" data-sample-controls hidden><button type="button" data-variant="clean" aria-pressed="true">Clean</button><button type="button" data-variant="bold" aria-pressed="false">Bold</button><button type="button" data-variant="ribbon" aria-pressed="false">Blue label</button></div><output className="proof-output" aria-live="polite">Clean style · same transcript</output></div>
+ </div>
+</section>
+<section className="section light-edge" id="video-tools" aria-labelledby="video-tools-title"><div className="wrap video-section-grid">
+ <div className="feature-copy"><span className="eyebrow">02 / VIDEO PREP</span><h2 id="video-tools-title">Prepare videos for sharing and editing</h2><p>Video to text is one part of the workflow; the file may need a different frame or smaller size. Use Video Cropper for vertical framing, Green Screen Remover for backgrounds, and Video Compressor or Compress MP4 for a smaller copy. A video compressor for Discord can help, but check Discord’s upload limit before sending. Compression creates a separate copy, so keep the original until you check the export.</p></div>
+ <div className="proof-gallery"><figure className="proof-panel proof-crop" data-proof="crop">
+  <div className="proof-head"><span className="proof-num">01 /</span><div><h3>Video Cropper</h3><p>Reframe a landscape shot without stretching the subject.</p></div><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3v15h15M3 6h15v15"/></svg></div>
+  <div className="sample-pair"><div className="sample-frame"><div className="sample-picture"><div className="crop-source"><img className="footage " src={IMG_a856ef8e} alt="Humpback whale in deep blue water" loading="lazy" decoding="async" width="960" height="540" /><div className="crop-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div><span className="frame-label">BEFORE · 16:9</span></div><div className="sample-frame"><div className="sample-picture"><div className="crop-viewport" data-crop><img className="footage " src={IMG_a856ef8e} alt="Humpback whale in deep blue water" loading="lazy" decoding="async" width="960" height="540" /></div></div><span className="frame-label">AFTER · 9:16</span></div></div>
+  <div className="proof-status"><div className="sample-controls" data-sample-controls hidden><button type="button" data-variant="vertical" aria-pressed="true">9:16 Vertical</button><button type="button" data-variant="square" aria-pressed="false">1:1 Square</button></div><output className="proof-output" aria-live="polite">The center of the shot becomes a vertical clip.</output></div>
+  <figcaption><a className="proof-link" href="/video-cropper">Open Video Cropper<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></figcaption>
+  </figure><figure className="proof-panel proof-image" data-proof="image">
+  <div className="proof-head"><span className="proof-num">02 /</span><div><h3>Green Screen Remover</h3><p>Keep the buoy and replace only the green background.</p></div><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L6 21"/></svg></div>
+  <div className="sample-pair"><div className="sample-frame"><div className="sample-picture"><div className="key-green"><img className="key-object" src={IMG_7cc3e034} alt="Orange buoy against a green screen" width="640" height="360" /></div></div><span className="frame-label">BEFORE · GREEN SCREEN</span></div><div className="sample-frame"><div className="sample-picture"><div className="key-composite" data-key><img className="footage" src={IMG_f14163b8} alt="Mountain lake used as the replacement background" width="1280" height="720" loading="lazy" decoding="async" /><img className="key-object" src={IMG_7cc3e034} alt="Same orange buoy" width="640" height="360" /></div></div><span className="frame-label">AFTER · NEW BACKGROUND</span></div></div>
+  <div className="proof-status"><div className="sample-controls" data-sample-controls hidden><button type="button" data-variant="replacement" aria-pressed="true">New background</button><button type="button" data-variant="alpha" aria-pressed="false">Transparent</button></div><output className="proof-output" aria-live="polite">The buoy stays in place while the background changes.</output></div>
+  <figcaption><a className="proof-link" href="/free-green-screen-remover">Open Green Screen Remover<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></figcaption>
+  </figure><figure className="proof-panel proof-film" data-proof="film" data-scene="falls" data-source-size="915.3 KiB">
+  <div className="proof-head"><span className="proof-num">03 /</span><div><h3>Video Compressor</h3><p>Compare the same sample at the same resolution, with a smaller file.</p></div><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m-5 6h5m8-6h5m-5 6h5"/></svg></div>
+  <div className="sample-pair"><div className="sample-frame"><div className="sample-picture"><img className="footage encode-frame" data-encode="source" src={IMG_d60375ed} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><span className="compare-badge">915.3 KiB</span></div><span className="frame-label">BEFORE · SOURCE MP4</span></div><div className="sample-frame"><div className="sample-picture"><img className="footage encode-frame" data-encode="balanced" src={IMG_ca6e87f0} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><img className="footage encode-frame" data-encode="smaller" src={IMG_7f87e234} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><div className="compare-badge" data-size>217.6 KiB</div></div><span className="frame-label">AFTER · BALANCED MP4</span></div></div>
+  <div className="proof-status"><div className="sample-controls" data-sample-controls hidden><button type="button" data-variant="balanced" data-size-label="217.6 KiB" aria-pressed="true">Balanced</button><button type="button" data-variant="smaller" data-size-label="68.9 KiB" aria-pressed="false">Smaller</button></div><button type="button" className="sample-play" hidden>Play both clips</button><output className="proof-output" aria-live="polite">Measured sample: 915.3 KiB → 217.6 KiB.</output></div>
+  <figcaption><a className="proof-link" href="/video-compressor">Open Video Compressor<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></figcaption>
+  </figure><figure className="proof-panel proof-swap" data-proof="swap" data-scene="coast" data-source-size="965.7 KiB">
+  <div className="proof-head"><span className="proof-num">04 /</span><div><h3>Compress MP4</h3><p>Keep the MP4 format and compare quality settings.</p></div><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/></svg></div>
+  <div className="sample-pair"><div className="sample-frame"><div className="sample-picture"><img className="footage encode-frame" data-encode="source" src={IMG_6660f2f9} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><span className="compare-badge">965.7 KiB</span></div><span className="frame-label">BEFORE · MP4</span></div><div className="sample-frame"><div className="sample-picture"><img className="footage encode-frame" data-encode="quality" src={IMG_7d7d9b2b} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><img className="footage encode-frame" data-encode="balanced" src={IMG_09ccc7cc} alt="Decoded frame from the example MP4" width="960" height="540" loading="lazy" decoding="async" /><span className="compare-badge" data-size>597.8 KiB</span></div><span className="frame-label">AFTER · MP4</span></div></div>
+  <div className="proof-status"><div className="sample-controls" data-sample-controls hidden><button type="button" data-variant="quality" data-size-label="597.8 KiB" aria-pressed="true">Higher quality</button><button type="button" data-variant="balanced" data-size-label="132.1 KiB" aria-pressed="false">Balanced</button></div><button type="button" className="sample-play" hidden>Play both clips</button><output className="proof-output" aria-live="polite">Measured sample: 965.7 KiB → 597.8 KiB.</output></div>
+  <figcaption><a className="proof-link" href="/compress-mp4">Open Compress MP4<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></figcaption>
+  </figure></div><p className="sample-disclosure">These are visual demos, not file uploaders. File sizes are measured from a short example encode; your results will vary.</p>
+</div></section>
+<section className="wrap section feature" id="editing-tasks" aria-labelledby="editing-tasks-title">
+ <div className="feature-copy"><span className="eyebrow">03 / FIND THE RIGHT TOOL</span><h2 id="editing-tasks-title">Match common editing tasks with a tool</h2><p>For interviews and lessons, transcribe extracted audio to find quotes or create notes. Use the transcript in a video to script converter workflow, then rewrite it. For music, try Lyrics to Captions; for subtitle delay, SRT Timing Adjuster; for web playback, SRT to VTT. VTT is the timed text format used by HTML video tracks.</p></div>
+<div className="editor-samples" aria-label="Tool shortcuts"><a href="/free-audio-to-text-converter-online"><span className="edit-slug">VOICE → TRANSCRIPT</span><div className="edit-snippet"><div className="edit-wave" aria-hidden="true"><i style={{"--bar":"32%"} as React.CSSProperties}></i><i style={{"--bar":"60%"} as React.CSSProperties}></i><i style={{"--bar":"28%"} as React.CSSProperties}></i><i style={{"--bar":"88%"} as React.CSSProperties}></i><i style={{"--bar":"45%"} as React.CSSProperties}></i><i style={{"--bar":"78%"} as React.CSSProperties}></i><i style={{"--bar":"31%"} as React.CSSProperties}></i><i style={{"--bar":"54%"} as React.CSSProperties}></i><i style={{"--bar":"24%"} as React.CSSProperties}></i><i style={{"--bar":"43%"} as React.CSSProperties}></i><i style={{"--bar":"80%"} as React.CSSProperties}></i><i style={{"--bar":"54%"} as React.CSSProperties}></i><i style={{"--bar":"21%"} as React.CSSProperties}></i></div><strong>“The river bends east.”</strong></div><b>Audio to Text <span aria-hidden="true">↗</span></b></a><a href="/lyrics-to-captions"><span className="edit-slug">LYRICS → TIMED CUE</span><div className="edit-snippet"><code>00:07.420</code><strong>Follow the river home</strong></div><b>Lyrics to Captions <span aria-hidden="true">↗</span></b></a><a href="/srt-timing-adjuster"><span className="edit-slug">DELAY → SYNC</span><div className="edit-snippet"><del>00:04.600</del><small>+0.5 s</small><strong>00:05.100</strong></div><b>SRT Timing Adjuster <span aria-hidden="true">↗</span></b></a><a href="/srt-to-vtt"><span className="edit-slug">SRT → WEBVTT</span><div className="edit-snippet"><code>00:04,600</code><span aria-hidden="true">→</span><strong>00:04.600</strong></div><b>SRT to VTT <span aria-hidden="true">↗</span></b></a></div>
+</section>
+<section className="section source-dark" id="source-window" aria-labelledby="source-window-title"><div className="wrap source-inner">
+ <div className="source-copy"><span className="eyebrow">04 / PREMIERE PRO EXTENSION</span><h2 id="source-window-title">Source Window for Premiere Pro</h2><p>Source Window is designed for Premiere Pro 14.0 or later on Windows. It runs speech recognition on-device, a privacy distinction; that local processing claim applies to the extension, not every browser tool. See <a href="/premium-tools">Source Window</a>.</p><a className="btn white" href="/premium-tools">Explore Source Window<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+<div className="cutroom" id="cutroom" data-mode="caption" aria-label="Illustrative Premiere Pro workflow">
+ <div className="cut-monitor">
+ <img className="footage" src={IMG_63488541} alt="Evergreen forest river: sample editing frame" width="1280" height="720" loading="lazy" decoding="async" />
+ <div className="cut-slate"><span>01 / FOREST RIVER</span><span>PROGRAM MONITOR</span></div>
+ <div className="cut-caption" data-cut="caption">The river winds through the pines.</div>
+ <div className="cut-remux" data-cut="remux" hidden><b>river.mkv</b><span>⇢</span><b>river.mp4</b><small>Same picture and audio · new container</small></div>
+ </div>
+ <div className="cut-timeline" aria-label="Illustrative editing timeline">
+ <div className="cut-ruler"><span>00:00</span><span>00:04</span><span>00:08</span><span>00:12</span></div>
+ <div className="cut-tracks"><div className="cut-track"><span>V1</span><i>river.mp4</i><i></i><i></i></div>
+ <div className="cut-track cut-audio"><span>A1</span><i></i><i className="cut-gap" title="Quiet region"></i><i></i></div><div className="cut-head"></div></div>
+ </div>
+ <div className="cut-modes" aria-label="Choose an edit"><button type="button" data-cut-mode="caption" aria-pressed="true"><i aria-hidden="true">CC</i>Generate captions</button><button type="button" data-cut-mode="silence" aria-pressed="false"><i aria-hidden="true">✂</i>Remove silence</button><button type="button" data-cut-mode="remux" aria-pressed="false"><i aria-hidden="true">⇄</i>Remux MKV to MP4</button></div>
+ <div className="cut-foot"><output id="cut-status" aria-live="polite">The spoken line becomes an editable caption.</output><button id="apply-cut" type="button" hidden>Try the cut</button></div>
+ </div><ol className="steps"><li><span>01</span><div><b>Install on Windows</b><p>Install Source Window for Windows and close Premiere Pro during setup.</p></div></li><li><span>02</span><div><b>Open the panel</b><p>Reopen Premiere Pro and launch AENural from Window &gt; Extensions.</p></div></li><li><span>03</span><div><b>Prep the timeline</b><p>Generate captions, remove silent gaps or remux an OBS MKV recording, then review the result.</p></div></li></ol>
+</div></section>
+<section className="wrap section" id="mid-cta" aria-labelledby="mid-cta-title"><div className="mid-band"><div><span className="eyebrow">CHOOSE YOUR WORKFLOW</span><h2 id="mid-cta-title">Ready for the next edit?</h2><p>Choose the browser workflow for a short clip, or use Source Window when you are already editing in Premiere Pro. Start with the task you need to finish.</p></div><div className="actions"><a className="btn primary" href="/auto-caption-generator">Browser captions<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a className="btn secondary" href="/premium-tools">Source Window<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div></section>
+<section className="wrap section compact" id="best-tools" aria-labelledby="best-tools-title">
+<span className="eyebrow">05 / QUICK START</span><h2 id="best-tools-title">Best tools to start with</h2><ol className="workflow-paths"><li><div className="route-intro"><span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2m7-4h-2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2"/></svg></span><small>WORKFLOW / 01</small></div><h3>Short video speech</h3><div className="route-output"><small>OUTPUT</small><p>Captioned video, SRT or VTT</p></div><a className="route-link" href="/auto-caption-generator">Auto Caption Generator<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></li><li><div className="route-intro"><span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h2l2-5 3 10 3-13 3 15 2-7h3"/></svg></span><small>WORKFLOW / 02</small></div><h3>Audio recording</h3><div className="route-output"><small>OUTPUT</small><p>TXT, SRT or VTT</p></div><a className="route-link" href="/free-audio-to-text-converter-online">Audio to Text converter<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></li><li><div className="route-intro"><span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m-5 6h5m8-6h5m-5 6h5"/></svg></span><small>WORKFLOW / 03</small></div><h3>Premiere Pro prep</h3><div className="route-output"><small>OUTPUT</small><p>Captions, silence removal, MKV to MP4</p></div><a className="route-link" href="/premium-tools">Source Window<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></li></ol><p>Also try Video Compressor, Video Cropper, AI Eye Contact or Green Screen Remover. A video transcriber saves typing time, but a person should check the wording and timing.</p>
+</section>
+<section className="section directory-area workbench-section" id="tools-directory" aria-labelledby="tools-directory-title"><div className="wrap">
+ <div className="directory-head"><div><span className="eyebrow">06 / 29 FREE TOOLS</span><h2 id="tools-directory-title">Explore the AENural tools directory</h2><p>AENural’s 29 free tools are grouped by task:</p></div>
+ <div className="search-box" hidden><label htmlFor="tool-search"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span className="sr-only">Find a tool</span><input id="tool-search" type="search" placeholder="Find a tool…" autoComplete="off" /></label><p id="search-count" aria-live="polite">29 tools</p></div></div>
+ <div className="tool-workbench"><nav className="finder-nav" aria-label="Tool categories" hidden><button type="button" data-shelf="video" aria-pressed="true"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m-5 6h5m8-6h5m-5 6h5"/></svg><span>Video</span><small>7</small></button><button type="button" data-shelf="audio" aria-pressed="false"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h2l2-5 3 10 3-13 3 15 2-7h3"/></svg><span>Audio &amp; AI</span><small>4</small></button><button type="button" data-shelf="subtitles" aria-pressed="false"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2m7-4h-2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2"/></svg><span>Subtitle editing</span><small>6</small></button><button type="button" data-shelf="formats" aria-pressed="false"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4m4 4H4m4-4-4 4 4 4"/></svg><span>Convert formats</span><small>10</small></button><button type="button" data-shelf="images" aria-pressed="false"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L6 21"/></svg><span>Images &amp; backgrounds</span><small>2</small></button></nav>
+ <p className="finder-empty" hidden>No matching tools. Try “SRT”, “crop”, or “caption”.</p><section className="finder-shelf" data-shelf-panel="video">
+   <div className="finder-feature"><div className="finder-shot finder-video"><img className="footage" src={IMG_a856ef8e} alt="Humpback whale in deep blue water" width="1280" height="720" loading="lazy" decoding="async" /><span className="finder-crop" aria-hidden="true"></span></div><div><span className="eyebrow">EXAMPLE / 01</span><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><a className="text-link" href="/video-cropper">Open Video Cropper<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+   <div className="finder-browser"><h3>Video</h3><ul><li data-tool-name="Video Compressor"><a className="finder-link" href="/video-compressor">Video Compressor<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Video Cropper"><a className="finder-link" href="/video-cropper">Video Cropper<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Compress Video to 10MB"><a className="finder-link" href="/compress-video-to-10mb">Compress Video to 10MB<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Compress MP4"><a className="finder-link" href="/compress-mp4">Compress MP4<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Reduce Video File Size"><a className="finder-link" href="/reduce-video-file-size">Reduce Video File Size<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Compress Video for WhatsApp"><a className="finder-link" href="/compress-video-for-whatsapp">Compress Video for WhatsApp<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="MOV Compressor"><a className="finder-link" href="/mov-compressor">MOV Compressor<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li></ul></div></section><section className="finder-shelf" data-shelf-panel="audio">
+   <div className="finder-feature"><div className="finder-shot finder-audio"><img className="footage" src={IMG_63488541} alt="River through evergreen woodland" width="1280" height="720" loading="lazy" decoding="async" /><div className="finder-sub">The river winds through the pines.</div></div><div><span className="eyebrow">EXAMPLE / 02</span><h3>Turn speech into captions</h3><p>A spoken line becomes timed text you can review and export.</p><a className="text-link" href="/auto-caption-generator">Open Auto Caption Generator<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+   <div className="finder-browser"><h3>Audio &amp; AI</h3><ul><li data-tool-name="Audio to Text"><a className="finder-link" href="/free-audio-to-text-converter-online">Audio to Text<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Auto Caption Generator"><a className="finder-link" href="/auto-caption-generator">Auto Caption Generator<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="AI Eye Contact"><a className="finder-link" href="/ai-eye-contact">AI Eye Contact<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Lyrics to Captions"><a className="finder-link" href="/lyrics-to-captions">Lyrics to Captions<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li></ul></div></section><section className="finder-shelf" data-shelf-panel="subtitles">
+   <div className="finder-feature"><div className="finder-code"><div><del>00:00:04,600</del><b>+ 0.5 s</b></div><span>00:00:05,100</span><p>Morning light reaches the peaks.</p></div><div><span className="eyebrow">EXAMPLE / 03</span><h3>Fix subtitle timing</h3><p>Move every cue forward without retyping the dialogue.</p><a className="text-link" href="/srt-timing-adjuster">Open SRT Timing Adjuster<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+   <div className="finder-browser"><h3>Subtitle editing</h3><ul><li data-tool-name="SRT Editor"><a className="finder-link" href="/srt-editor-online">SRT Editor<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT Timing Adjuster"><a className="finder-link" href="/srt-timing-adjuster">SRT Timing Adjuster<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT Merger"><a className="finder-link" href="/srt-merger">SRT Merger<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT Splitter"><a className="finder-link" href="/srt-splitter">SRT Splitter<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Subtitle Sync Fixer"><a className="finder-link" href="/subtitle-sync-fixer">Subtitle Sync Fixer<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Subtitle Overlap Fixer"><a className="finder-link" href="/subtitle-overlap-fixer">Subtitle Overlap Fixer<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li></ul></div></section><section className="finder-shelf" data-shelf-panel="formats">
+   <div className="finder-feature"><div className="finder-code finder-convert"><div><span>SRT</span><span>→</span><span>WEBVTT</span></div><p>00:00:04.600 → 00:00:07.200</p></div><div><span className="eyebrow">EXAMPLE / 04</span><h3>Switch from SRT to VTT</h3><p>Keep the dialogue and change the timed-text format for web playback.</p><a className="text-link" href="/srt-to-vtt">Open SRT to VTT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+   <div className="finder-browser"><h3>Convert formats</h3><ul><li data-tool-name="SRT to VTT"><a className="finder-link" href="/srt-to-vtt">SRT to VTT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="VTT to SRT"><a className="finder-link" href="/vtt-to-srt">VTT to SRT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT to TXT"><a className="finder-link" href="/srt-to-txt">SRT to TXT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="ASS to SRT"><a className="finder-link" href="/ass-to-srt">ASS to SRT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT to ASS"><a className="finder-link" href="/srt-to-ass">SRT to ASS<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SBV to SRT"><a className="finder-link" href="/sbv-to-srt">SBV to SRT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT to SBV"><a className="finder-link" href="/srt-to-sbv">SRT to SBV<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT to MP4"><a className="finder-link" href="/srt-to-mp4">SRT to MP4<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="SRT to JSON"><a className="finder-link" href="/srt-to-json">SRT to JSON<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="VTT to TXT"><a className="finder-link" href="/vtt-to-txt">VTT to TXT<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li></ul></div></section><section className="finder-shelf" data-shelf-panel="images">
+   <div className="finder-feature"><div className="finder-shot finder-key"><img className="footage" src={IMG_f14163b8} alt="Remote mountain lake" width="1280" height="720" loading="lazy" decoding="async" /><img className="key-object" src={IMG_7cc3e034} width="640" height="360" alt="Orange buoy composited over the lake" /><span className="key-tag">GREEN → LAKE</span></div><div><span className="eyebrow">EXAMPLE / 05</span><h3>Replace a green background</h3><p>Keep the buoy and put a different scene behind them.</p><a className="text-link" href="/free-green-screen-remover">Open Green Screen Remover<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div></div>
+   <div className="finder-browser"><h3>Images &amp; backgrounds</h3><ul><li data-tool-name="Compress Image to 20KB"><a className="finder-link" href="/compress-image-to-20kb">Compress Image to 20KB<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li><li data-tool-name="Green Screen Remover"><a className="finder-link" href="/free-green-screen-remover">Green Screen Remover<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a></li></ul></div></section></div>
+ <section id="toolkit" className="toolkit" aria-labelledby="toolkit-title"><div><span className="eyebrow">THE AENURAL TOOLKIT</span><h2 id="toolkit-title">A toolkit for the next edit</h2><p>AENural brings caption generation, audio transcription, subtitle editing, video preparation and image utilities together. Check the directory for tools available now; development plans do not imply a release date.</p></div><a className="btn secondary" href="/tools">Open live directory<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></section>
+</div></section>
+<section className="section faq-v2" id="faq" aria-labelledby="faq-title"><div className="wrap">
+ <div className="faq-heading"><span className="eyebrow">07 / HELP DESK</span><h2 id="faq-title">Frequently asked questions</h2></div>
+<div className="answers-keyboard" aria-label="Filter questions" hidden><button type="button" data-answer-filter="all" aria-pressed="true">All questions</button><button type="button" data-answer-filter="01" aria-pressed="false">Files & limits</button><button type="button" data-answer-filter="02" aria-pressed="false">Captions & text</button><button type="button" data-answer-filter="03" aria-pressed="false">Export & Premiere</button></div><div className="answer-ledger"><section className="ledger-row" data-answer-topic="01"><div className="ledger-label"><span>01 /</span><h3>Files & limits</h3><small>MP4 / MOV / WebM</small></div><dl><div><dt>Is AENural free?</dt><dd>Online tools marked free have no paid plan requirement; each page lists its current limits.</dd></div><div><dt>Which formats work?</dt><dd>The caption tool accepts MP4, MOV and WebM files your browser can decode.</dd></div><div><dt>How long can a clip be?</dt><dd>Up to 2 minutes, 200 MiB and 4K.</dd></div></dl></section><section className="ledger-row" data-answer-topic="02"><div className="ledger-label"><span>02 /</span><h3>Captions & text</h3><small>SPEECH → SUBTITLES</small></div><dl><div><dt>Can I make plain text from a video?</dt><dd>The browser tool creates timed captions. For plain text, extract the audio and use Audio to Text.</dd></div><div><dt>Does it read text inside the picture?</dt><dd>No. It transcribes speech, not words embedded in frames.</dd></div><div><dt>Will the transcript be perfect?</dt><dd>No. Review names, numbers, accents, overlapping voices and technical terms against the recording.</dd></div></dl></section><section className="ledger-row" data-answer-topic="03"><div className="ledger-label"><span>03 /</span><h3>Export & Premiere</h3><small>SRT / VTT / WINDOWS</small></div><dl><div><dt>Can I paste a YouTube link?</dt><dd>The current caption tool lists file upload, not URL import.</dd></div><div><dt>Can I download subtitles?</dt><dd>Yes. Export SRT or VTT, or render a captioned video where browser encoding is supported.</dd></div><div><dt>Does Source Window work on Mac?</dt><dd>No. It is for Windows and supports Premiere Pro 14.0 or later.</dd></div></dl></section></div>
+ <section className="support" id="support" aria-labelledby="support-title"><span className="support-icon"><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2m0 3h.01"/></svg></span><div><h3 id="support-title">Get help with your next edit</h3><p>For file-format questions, subtitle problems and download guidance, use the Help Center.</p></div><a className="btn secondary" href="/help">Visit the Help Center<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></section>
+</div></section>
+<section className="wrap section closing" id="final-cta" aria-labelledby="final-cta-title"><div className="closing-band"><div className="liquid-fields" aria-hidden="true"><i></i><i></i><i></i></div><div><span className="eyebrow">AENURAL</span><h2 id="final-cta-title">Start your next edit with AENural</h2><p>Create captions in the browser, prepare a Premiere Pro project or choose a focused utility. Review each export before publishing.</p></div><div className="actions"><a className="btn white" href="/auto-caption-generator">Create captions<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a className="btn ghost" href="#tools-directory">Explore all tools<svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div></div></section>
     </div>
   );
 }
