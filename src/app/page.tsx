@@ -3,7 +3,6 @@ import { HomeVideo } from "@/components/home/home-video";
 import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { HeroAccents } from "@/components/home/hero-accents";
 import { LowerHomepage } from "@/components/home/lower-homepage";
-import { content } from "./home-content-data";
 import { pageMetadata } from "@/lib/site-metadata";
 const homepageMetadata = pageMetadata("video to text converter, video transcript generator | AENural", "video to text converter, transcript generator and free caption generator for video transcription and captions.", "/");
 const homepageTitle = "video to text converter, video transcript generator | AENural";
