@@ -20,7 +20,7 @@ export const metadata = pageMetadata("Compress MP4 Online Free", "Compress MP4 o
 export default function ToolPage() {
   return (
     <ToolLayout title="Compress MP4" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero title="Compress MP4 Online Free with AENural" description="Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings." kicker="VIDEO TOOLS · COMPRESS MP4" />
+      <header className="aen-tool-hero aen-tool-hero-compact"><span className="aen-tool-kicker">VIDEO TOOLS · COMPRESS MP4</span><h1>Compress MP4 <span className="aen-hero-accent">Online</span></h1><p>Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings.</p></header>
       <VideoCompressor profile="mp4" />
       <ToolShowcase ticks={[
   "MP4 output",
