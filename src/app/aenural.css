@@ -431,3 +431,8 @@
 .aen-hero h1 em { position: relative; font-style: normal; color: #2563eb; }
 .aen-hero h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 8px; border-radius: 999px; background: linear-gradient(90deg,#2563eb,#7c3aed); transform: rotate(-1deg); }
 .aen-hero .aen-lede { margin-top: 34px; }
+
+.aen-home .aen-hero { background: radial-gradient(900px 520px at -10% 70%, rgba(37,99,235,.20), transparent 65%), radial-gradient(900px 520px at 110% 15%, rgba(124,58,237,.18), transparent 65%), linear-gradient(180deg,#f8fbff,#ffffff) !important; }
+.aen-home .aen-hero h1 > em { position: relative; }
+.aen-home .aen-hero h1 > em::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 8px; border-radius: 999px; background: linear-gradient(90deg,#2563eb,#7c3aed); transform: rotate(-1deg); }
+.aen-home .aen-hero .aen-lede { margin-top: 36px !important; }
