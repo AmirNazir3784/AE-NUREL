@@ -55,12 +55,11 @@ export function HomeDesignSections(){
    <p className={styles.disclaimer}>These are visual demos, not file uploaders. File sizes are measured from a short example encode; your results will vary.</p>
   </div></section>
 
-  <section className={styles.section}><div className={`${styles.wrap} ${styles.split}`}>
-   <div><Eyebrow>03 / FIND THE RIGHT TOOL</Eyebrow><h2>Match common editing tasks with a tool</h2>
+  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>03 / FIND THE RIGHT TOOL</Eyebrow><h2>Match common editing tasks with a tool</h2></div>
    <p>For interviews and lessons, transcribe extracted audio to find quotes or create notes. Use the transcript in a video to script converter workflow, then rewrite it. For music, try Lyrics to Captions; for subtitle delay, SRT Timing Adjuster; for web playback, SRT to VTT. VTT is the timed text format used by HTML video tracks.</p></div>
-   <div className={styles.grid2}>
+   <div className={styles.taskGrid}>
     {[["VOICE → TRANSCRIPT","“The river bends east.”","Audio to Text","/free-audio-to-text-converter-online"],["LYRICS → TIMED CUE","00:07.420  Follow the river home ♪","Lyrics to Captions","/lyrics-to-captions"],["DELAY → SYNC","00:04.600 +0.5 s → 00:05.100","SRT Timing Adjuster","/srt-timing-adjuster"],["SRT → WEBVTT","00:04.600  SRT → VTT","SRT to VTT","/srt-to-vtt"]].map(([k,v,t,h])=>(
-     <article key={t} className={styles.task}><span>{k}</span><div className={styles.taskDemo}>{v}</div><h3>{t}</h3><Link className={styles.btn} href={h}>Try tool →</Link></article>))}
+     <article key={t} className={styles.task}><span>{k}</span><div className={styles.taskDemo}>{v}</div><h3>{t}</h3><Link className={styles.btnWide} href={h}>Try tool →</Link></article>))}
    </div></div></section>
 
   <section className={styles.section}><div className={`${styles.wrap} ${styles.center}`}>
