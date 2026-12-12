@@ -1504,3 +1504,7 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-tool-page .tool-frame { max-width: 1100px !important; }
 .aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 72px !important; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: 100% !important; margin-inline: 0 !important; transform: translateY(44px) !important; background: transparent !important; border-top: 1px solid var(--border, #e2e8f0) !important; }
+
+/* Limits strip below dashed box (Faisal, Dec 12, 2026). */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 84px !important; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(56px) !important; padding-top: 14px !important; }
