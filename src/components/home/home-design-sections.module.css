@@ -100,3 +100,5 @@
 .closing .eyebrow{color:#bcd2ff}
 .closing .actions{flex:none;flex-wrap:nowrap}
 @media(max-width:900px){.split,.headSplit,.grid2,.grid3,.dirBody,.faqGroup,.ctaBand,.toolkit,.premiereBody{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.actions{justify-content:flex-start}.toolkit .btn{justify-self:start}.section{padding:40px 0}}
+@media(max-width:960px){.section{padding:48px 0}}
+@media(max-width:600px){.section{padding:40px 0}.closing{padding:40px 24px;flex-direction:column;align-items:flex-start}}
