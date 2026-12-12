@@ -1469,3 +1469,6 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .cap-website-intro { padding-bottom: 0 !important; margin-bottom: 24px !important; }
 .cap-website-intro p { margin-bottom: 0 !important; }
 .cap-workbench { margin-top: 0 !important; }
+
+/* Very mild top space only (Faisal, Dec 12, 2026). */
+.cap-website-intro { padding-top: 8px !important; }
