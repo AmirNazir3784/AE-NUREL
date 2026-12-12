@@ -42,7 +42,7 @@
 }
 
 .container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
-.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(40px, 4.5vw, 56px) 0; background: var(--surface); scroll-margin-top: 96px; }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: 56px 0; background: var(--surface); scroll-margin-top: 96px; }
 .sectionSoft { background: var(--tc-band); }
 
 /* Scroll-reveal (the animation Faisal approved on the redesigns). */
@@ -247,12 +247,13 @@
 .faqAnswer p:last-child { margin-bottom: 0; }
 
 @media (max-width: 900px) {
+  .section { padding: 48px 0; }
   .faq { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .faqHead { position: static; }
 }
 @media (max-width: 640px) {
   .container { padding-inline: 20px; }
-  .section { padding: 36px 0; }
+  .section { padding: 40px 0; }
   .checks { grid-template-columns: 1fr; }
   .table th, .table td { padding: 13px 16px; }
 }
