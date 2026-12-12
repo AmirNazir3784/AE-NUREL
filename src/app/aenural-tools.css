@@ -1388,4 +1388,4 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 48px); margin: 26px -24px -28px; padding: 14px 24px; background: var(--surface-soft); border-top: 1px solid var(--border); border-radius: 0 0 16px 16px; }
 .aen-tool-page .aen-hero-ticks { gap: 12px; }
 .aen-tool-page .aen-hero-ticks li { padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 14px; }
-.aen-tool-page .aen-hero-ticks .aen-tick { color: #16a34a; }
+.aen-tool-page .aen-hero-ticks .aen-tick { background: transparent; color: #16a34a; width: auto; height: auto; }
