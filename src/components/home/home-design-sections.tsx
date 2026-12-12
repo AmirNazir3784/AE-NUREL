@@ -26,7 +26,6 @@ export function HomeDesignSections(){
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
   <section className={styles.section}><div className={styles.wrap}>
-   <p className={styles.intro}>AENural Source Window brings on-device AI captions, silence removal and MKV-to-MP4 remuxing into Premiere Pro on Windows. The wider toolkit adds video to text workflows, subtitle fixes and browser-based editing tools for quick tasks.</p>
    <p className={styles.intro}><Link href="/auto-caption-generator">Auto Caption Generator</Link> turns a supported video’s spoken audio into editable captions, with captioned-video, SRT and VTT exports.</p>
    <div className={styles.split}><div><Eyebrow>01 / BROWSER CAPTIONS</Eyebrow><h2>Video to text, captions and editing tools</h2>
    <p>Use the browser caption tool as a video transcript generator for short clips. It accepts MP4, MOV and WebM files up to 2 minutes, 200 MiB and 4K. Review the transcription, correct wording and timing, style captions, then preview. It transcribes spoken audio, not text baked into frames.</p>
