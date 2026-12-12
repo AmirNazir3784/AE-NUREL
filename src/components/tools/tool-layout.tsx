@@ -36,13 +36,17 @@ function heroKicker(title: string): string | null {
 }
 
 export function ToolHero({ title, description, kicker }: { title: string; description: string; kicker?: string } & ToolShowcaseProps) {
-  const words = title.split(" ");
+  const colon = title.indexOf(": ");
+  const main = colon > 0 ? title.slice(0, colon) : title;
+  const subhead = colon > 0 ? title.slice(colon + 2) : null;
+  const words = main.split(" ");
   const last = words.length > 1 ? words[words.length - 1] : null;
-  const head = last ? words.slice(0, -1).join(" ") : title;
+  const head = last ? words.slice(0, -1).join(" ") : main;
   const pill = kicker ?? heroKicker(title);
   return <header className="aen-tool-hero aen-tool-hero-compact">
     {pill ? <span className="aen-tool-kicker">{pill}</span> : null}
     <h1>{head}{last ? <> <span className="aen-hero-accent">{last}</span></> : null}</h1>
+    {subhead ? <p className="aen-hero-subhead">{subhead}</p> : null}
     <p>{description}</p>
   </header>;
 }
