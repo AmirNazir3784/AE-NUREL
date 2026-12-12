@@ -15,6 +15,7 @@ import { useEffect, useRef } from "react";
 import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd } from "@/lib/structured-data";
 import { tools } from "@/lib/tools";
+import { Icon } from "@/components/ui/icon";
 import styles from "./tool-content.module.css";
 
 export type RichSegment =
@@ -196,9 +197,9 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
                 </p>
               ))}
               <div className={styles.introSteps}>
-                <div className={styles.introStep}><strong>1. Upload your file</strong></div>
-                <div className={styles.introStep}><strong>2. Choose settings</strong></div>
-                <div className={styles.introStep}><strong>3. Download</strong></div>
+                <div className={styles.introStep}><span className={styles.introStepIcon}><Icon name="upload" size={22} /></span><strong>1. Upload your file</strong></div>
+                <div className={styles.introStep}><span className={styles.introStepIcon}><Icon name="wrench" size={22} /></span><strong>2. Choose settings</strong></div>
+                <div className={styles.introStep}><span className={styles.introStepIcon}><Icon name="download" size={22} /></span><strong>3. Download</strong></div>
               </div>
             </div>
           </div>
