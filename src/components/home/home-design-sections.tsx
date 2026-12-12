@@ -107,8 +107,8 @@ export function HomeDesignSections(){
     <div>{g.items.map(([qq,a])=><div key={qq} className={styles.faqRow}><b>{qq}</b><p>{a}</p></div>)}</div></article>))}</div>
    <div className={styles.support}><div><h3>Get help with your next edit</h3><p>For file-format questions, subtitle problems and download guidance, use the Help Center.</p></div>
    <Link className={styles.btnGhost} href="/help">Visit the Help Center →</Link></div>
-   <div className={styles.closing}><Eyebrow>START NOW</Eyebrow><h2>Start your next edit with AENural</h2>
-   <p>Create captions in the browser, prepare a Premiere Pro project or choose a focused utility. Review each export before publishing.</p>
+   <div className={styles.closing}><div><Eyebrow>AENURAL</Eyebrow><h2>Start your next edit with AENural</h2>
+   <p>Create captions in the browser, prepare a Premiere Pro project or choose a focused utility. Review each export before publishing.</p></div>
    <div className={styles.actions}><Link className={styles.btn} href="/auto-caption-generator">Create captions →</Link><Link className={styles.btnGhost} href="/tools">Explore all tools →</Link></div></div>
   </div></section>
  </div>;
