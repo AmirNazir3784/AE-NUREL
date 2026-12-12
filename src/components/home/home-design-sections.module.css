@@ -112,3 +112,8 @@
 .task .btnWide{margin:16px 0 0}
 @media(max-width:900px){.taskGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.taskGrid{grid-template-columns:1fr}}
+.taskGrid{align-items:stretch}
+.task{display:flex;flex-direction:column;height:100%}
+.taskDemo{min-height:118px;display:flex;align-items:center;justify-content:center}
+.task h3{min-height:64px;display:flex;align-items:center}
+.task .btnWide{margin-top:auto}
