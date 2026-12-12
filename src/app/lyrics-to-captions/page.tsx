@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { AudioCaptionWorkspace } from "@/features/audio-captions/podcast-workspace";
 import { tools } from "@/lib/tools";
@@ -28,7 +30,7 @@ export default function ToolPage() {
   "Editable captions"
 ]} />
       <DesignedContent data={content} route="/lyrics-to-captions" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/lyrics-to-captions"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={(relevantRoutes["/lyrics-to-captions"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

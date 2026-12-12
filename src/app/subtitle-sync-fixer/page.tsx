@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SubtitleSyncFixer } from "@/features/subtitle-sync-fixer/subtitle-sync-fixer";
 import { tools } from "@/lib/tools";
@@ -21,7 +23,7 @@ export default function ToolPage() {
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Subtitle Sync Fixer"><SubtitleSyncFixer /></ToolWorkspace></div>
       <ToolShowcase ticks={["Fix drifting subtitles online", "Two reference times", "Free — no signup"]} />
       <DesignedContent data={content} route="/subtitle-sync-fixer" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/subtitle-sync-fixer"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages" intro="Continue your subtitle workflow with the tools closest to this one." tools={(relevantRoutes["/subtitle-sync-fixer"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

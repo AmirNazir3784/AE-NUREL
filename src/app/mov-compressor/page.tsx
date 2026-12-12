@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { VideoCompressor } from "@/features/video-compressor/video-compressor";
 import { tools } from "@/lib/tools";
@@ -26,7 +28,7 @@ export default function ToolPage() {
   "Free — no signup"
 ]} />
       <DesignedContent data={content} route="/mov-compressor" />
-      <RelatedTools title="More video tools" tools={(relevantRoutes["/mov-compressor"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More video tools and supporting pages" intro="Continue your video workflow with the tools closest to this one." tools={(relevantRoutes["/mov-compressor"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

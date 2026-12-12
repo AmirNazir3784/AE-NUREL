@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SubtitleWorkspace } from "@/features/local-asr/subtitle-workspace";
 import { tools } from "@/lib/tools";
@@ -25,7 +27,7 @@ export default function ToolPage() {
   "Free — no signup"
 ]} />
       <DesignedContent data={content} route="/free-audio-to-text-converter-online" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/free-audio-to-text-converter-online"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={(relevantRoutes["/free-audio-to-text-converter-online"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

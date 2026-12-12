@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { VttToTxtConverter } from "@/features/vtt-to-txt/vtt-to-txt";
 import { tools } from "@/lib/tools";
@@ -22,7 +24,7 @@ export default function ToolPage() {
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="VTT to TXT Converter"><VttToTxtConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert VTT to TXT online", "A readable transcript", "Free — no signup"]} />
       <DesignedContent data={content} route="/vtt-to-txt" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/vtt-to-txt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages" intro="Continue your subtitle workflow with the tools closest to this one." tools={(relevantRoutes["/vtt-to-txt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

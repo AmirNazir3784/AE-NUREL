@@ -57,7 +57,8 @@ const menuLook: Record<string, { title: string; icon: IconName; tone: IconTone }
 };
 
 export function MoreTools({ title, intro, tools = [] }: { title: string; intro?: string; tools?: readonly Tool[] }) {
-  if (!tools.length) return null;
+  const shown = tools.filter(Boolean);
+  if (!shown.length) return null;
   return (
     <section className={styles.section} aria-labelledby="more-tools-title">
       <div className={styles.head}>
@@ -69,7 +70,7 @@ export function MoreTools({ title, intro, tools = [] }: { title: string; intro?:
         <Link href="/tools" className={styles.viewAll}>View all tools<Icon name="arrow" size={15} /></Link>
       </div>
       <div className={styles.grid}>
-        {tools.map((tool) => {
+        {shown.map((tool) => {
           const look = menuLook[tool.href];
           return (
             <Link key={tool.href} href={tool.href} className={styles.card}>

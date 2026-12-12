@@ -1,4 +1,6 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToJsonConverter } from "@/features/srt-to-json/srt-to-json";
 import { tools } from "@/lib/tools";
@@ -22,7 +24,7 @@ export default function ToolPage() {
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to JSON Converter"><SrtToJsonConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to JSON online", "Structured, with milliseconds", "Free — no signup"]} />
       <DesignedContent data={content} route="/srt-to-json" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-json"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages" intro="Continue your subtitle workflow with the tools closest to this one." tools={(relevantRoutes["/srt-to-json"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }

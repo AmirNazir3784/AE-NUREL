@@ -1,4 +1,6 @@
-import { RelatedTools, ToolLayout } from "@/components/tools/tool-layout";
+import { ToolLayout } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { Icon } from "@/components/ui/icon";
 import { ImageCompressor } from "@/features/image-compressor/image-compressor";
 import { relevantRoutes } from "@/lib/discovery";
@@ -43,7 +45,7 @@ export default function Page() {
       </section>
       <div className={styles.wrap}>
         <ToolContent data={content} route="/compress-image-to-20kb" />
-        <RelatedTools title="More media tools" tools={related} />
+        <SourceWindowPromo /><MoreTools title="More media tools and supporting pages" intro="Continue with the tools closest to this one." tools={related} />
       </div>
     </ToolLayout>
   );
