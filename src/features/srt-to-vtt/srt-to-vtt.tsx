@@ -32,7 +32,7 @@ export function SrtToVttConverter() {
   return <div className="srt-converter aen-converter" ref={root}>
     <section className="conversion-station" aria-label="SRT to WebVTT conversion">
       {!conversion && <div className="conversion-format-label" aria-label="SRT to VTT">SRT<Icon name="arrow" size={18} />VTT</div>}
-      <FileUpload accept=".srt" title="Add your SRT file" description="Choose a file or drop it here." buttonLabel="Choose SRT file" hint="SRT only · up to 10 MB · 10,000 subtitles" filename={conversion?.source.filename} detail={conversion ? `SRT · ${conversion.source.cues.length} subtitles · ${(state.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={(message) => dispatch({ type: "rejected", id: ++request.current, message })} />
+      <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="SRT only · up to 10 MB · 10,000 subtitles" filename={conversion?.source.filename} detail={conversion ? `SRT · ${conversion.source.cues.length} subtitles · ${(state.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={(message) => dispatch({ type: "rejected", id: ++request.current, message })} />
       { /* This conversion goes straight to download. */ }
       {conversion && <>
         <section className="conversion-download" aria-label="Converted file download">

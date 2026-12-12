@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "@/components/site/page-link";
 import { useReducer, useRef } from "react";
 import { FileUpload } from "@/components/tools/file-upload";
 import { DownloadButton } from "@/components/tools/download-button";
@@ -8,12 +7,10 @@ import { StatusMessage } from "@/components/ui/status-message";
 import { Icon } from "@/components/ui/icon";
 import { formatEditorTime, validateSubtitleFile } from "@/lib/subtitle-editor";
 import { openSyncSubtitle, serializeSyncResult, syncFilename } from "@/lib/subtitle-sync";
-import { tools } from "@/lib/tools";
 import { initialSyncSession, syncSessionReducer } from "./session";
 import { SyncPointControl } from "./sync-point-control";
 import { SyncPreview } from "./sync-preview";
 
-const timingAdjuster = tools.find((tool) => tool.href === "/srt-timing-adjuster")!;
 export function SubtitleSyncFixer() {
   const [session, dispatch] = useReducer(syncSessionReducer, initialSyncSession);
   const request = useRef(0);
@@ -36,8 +33,8 @@ export function SubtitleSyncFixer() {
   }
   function reset() { dispatch({ type: "reset", id: ++request.current }); requestAnimationFrame(() => workspace.current?.querySelector<HTMLButtonElement>(".upload-zone button")?.focus()); }
   return <div className="subtitle-sync-tool aen-sync" ref={workspace}>
-    <div className="tool-workspace sync-workspace v1-sync-workspace"><div className="editor-panel"><div className="editor-heading"><span className="section-label">Upload your subtitles</span><span className="badge accent">SRT / VTT</span></div>
-      <FileUpload accept=".srt,.vtt" title="Drop your subtitle file here" buttonLabel="Choose subtitle file" hint="SRT or VTT · up to 10 MB · 10,000 subtitles" description="Fix subtitles that drift out of sync as the video plays." filename={document?.filename} detail={source ? `${document!.format.toUpperCase()} · ${document!.cues.length} subtitles · ${(source.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSubtitleFile} onFile={readFile} onError={showError} />
+    <div className="tool-workspace sync-workspace v1-sync-workspace"><div className="editor-panel">
+      <FileUpload clean formats={["SRT", "VTT"]} accept=".srt,.vtt" title="Drop your subtitle file here" buttonLabel="Upload Subtitle File" hint="SRT or VTT · up to 10 MB · 10,000 subtitles" description="or click to select file from your device" filename={document?.filename} detail={source ? `${document!.format.toUpperCase()} · ${document!.cues.length} subtitles · ${(source.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSubtitleFile} onFile={readFile} onError={showError} />
       {document && <p className="sync-timeline"><Icon name="clock" size={15} />Subtitle timeline: <strong>{formatEditorTime(timeline, document.format)}</strong></p>}
       {document && <form className="sync-setup" onSubmit={(event) => { event.preventDefault(); dispatch({ type: "fix" }); }}><h2 className="section-label">Set two reference times</h2><p className="sync-guidance">Pick one subtitle near the start, one near the end — and enter when each should appear.</p>
         {document && !busy ? <>{([0, 1] as const).map((index) => <SyncPointControl key={`${session.requestId}-${index}`} index={index} document={document} point={session.points[index]} errors={session.fields} onChange={(field, value) => dispatch({ type: "point", index, field, value })} onCue={(cueId, current) => dispatch({ type: "cue", index, cueId, current })} />)}<button className="button button-primary sync-fix-button" type="submit"><Icon name="subtitle-sync" size={18} />Fix sync</button><p className="field-note">Two moments, far apart, work best.</p></> : <p className="sync-setup-empty">{busy ? "Your sync controls will appear once the file is ready." : "Upload a file to choose your two points."}</p>}
@@ -49,7 +46,7 @@ export function SubtitleSyncFixer() {
       {(source || busy || session.error) && <div className="download-section"><div className="download-heading"><span className="section-label">Save fixed subtitles</span>{(source || busy || session.error) && <button className="text-button" type="button" onClick={reset}><Icon name="reset" size={14} />Start over</button>}</div>
         <DownloadButton content={valid ? () => serializeSyncResult(result) : null} filename={filename} label={`Download corrected ${document?.format.toUpperCase() ?? "subtitles"}`} mimeType={document?.format === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} disabled={!valid} onDownloaded={() => dispatch({ type: "download", filename })} onError={showError} />
         
-      </div>}<p className="sync-constant-help">Are all subtitles early or late by the same amount? <Link href={timingAdjuster.href}>Use {timingAdjuster.title}.</Link></p>
+      </div>}
     </div></div>
   </div>;
 }

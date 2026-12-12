@@ -314,7 +314,7 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-hero > p { color: var(--muted); font-size: 17px; line-height: 1.6; margin: 14px auto 0; max-width: 56ch; }
 .aen-hero-ticks { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14.5px; font-weight: 600; }
 .aen-hero-ticks li { display: inline-flex; align-items: center; gap: 8px; }
-.aen-tick { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--teal, #0d9488); color: #fff; }
+.aen-tick { display: inline-flex; align-items: center; justify-content: center; color: #16a34a; }
 .aen-tool-benefits { margin-top: 36px; }
 .aen-benefits-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .aen-benefit { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s cubic-bezier(.2,.8,.2,1), border-color .3s; }
@@ -1388,4 +1388,14 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 48px); margin: 26px -24px -28px; padding: 14px 24px; background: var(--surface-soft); border-top: 1px solid var(--border); border-radius: 0 0 16px 16px; }
 .aen-tool-page .aen-hero-ticks { gap: 12px; }
 .aen-tool-page .aen-hero-ticks li { padding: 8px 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); font-size: 14px; }
-.aen-tool-page .aen-hero-ticks .aen-tick { color: #16a34a; }
+.aen-tool-page .aen-hero-ticks .aen-tick { background: transparent; color: #16a34a; width: auto; height: auto; }
+@media (max-width: 640px) { .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 32px); margin: 22px -16px -22px; padding: 12px 16px; } }
+
+/* Footer strip sits BELOW the dashed box, full width, like the
+   standard image (Faisal, Dec 12, 2026). */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 56px; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(28px); border-radius: 0 0 16px 16px; }
+@media (max-width: 640px) {
+  .aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 50px; }
+  .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(22px); }
+}

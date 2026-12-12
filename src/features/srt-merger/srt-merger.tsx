@@ -94,11 +94,9 @@ export function SrtMerger() {
     });
   }
 
-  const progress = session.downloaded && valid ? 3 : valid ? 2 : session.files.length >= 2 ? 1 : 0;
   return <>
-    <div className="tool-workspace v1-merge-workspace aen-merger" ref={workspace}><div className={`editor-panel aen-merger-layout${session.files.length ? "" : " is-empty"}`}><ol className="aen-merger-steps" aria-label="Merge progress">{["Add files", "Check the joins", "Download"].map((label, i) => <li key={label} className={i < progress ? "is-done" : i === progress ? "is-current" : ""} aria-current={i === progress && progress < 3 ? "step" : undefined}><span className="aen-step-dot">{i < progress ? <Icon name="check" size={13} /> : i + 1}</span><span className="aen-step-label">{label}</span></li>)}</ol><div className="aen-merger-main">
-      <div className="editor-heading"><span className="section-label">Add your subtitle files</span><span className="badge accent">2–{maxFiles} files</span></div>
-      <FileUpload multiple accept=".srt" title="Add your SRT files" filename={session.files.length ? `${session.files.length} files selected` : undefined} detail="Add more files or drop them here." buttonLabel={session.files.length ? "Add more SRT files" : "Choose SRT files"} description="Choose the SRT files you want to combine." hint={`.srt only · 10 MB per file · 50 MB total${limitsApply && tier === "free" ? " · Free plan: up to 3 files" : ""}`} busy={busy} validateFile={validateSrtFile} onFiles={addFiles} onError={(message) => dispatch({ type: "error", message })} />
+    <div className="tool-workspace v1-merge-workspace aen-merger" ref={workspace}><div className={`editor-panel aen-merger-layout${session.files.length ? "" : " is-empty"}`}><div className="aen-merger-main">
+      <FileUpload clean formats={["SRT"]} multiple accept=".srt" title="Drop your SRT files here" filename={session.files.length ? `${session.files.length} files selected` : undefined} detail="Add more files or drop them here." buttonLabel={session.files.length ? "Add more SRT files" : "Upload SRT Files"} description="or click to select files from your device" hint={`.srt only · 10 MB per file · 50 MB total${limitsApply && tier === "free" ? " · Free plan: up to 3 files" : ""}`} busy={busy} validateFile={validateSrtFile} onFiles={addFiles} onError={(message) => dispatch({ type: "error", message })} />
       {limitHit && <StatusMessage tone="error">Free plan merges up to 3 files. <a href="/checkout?product=source-window">Upgrade to Premium to merge up to 10 files</a></StatusMessage>}
       <input ref={replacement} className="sr-only" tabIndex={-1} type="file" accept=".srt" aria-label="Choose replacement SRT file" disabled={busy} onChange={(event) => {
         const file = event.target.files?.[0];
