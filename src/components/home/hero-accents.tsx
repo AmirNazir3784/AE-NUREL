@@ -4,7 +4,7 @@ export function HeroAccents() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const heroRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    heroRef.current = canvasRef.current?.closest("section") ?? null;
+    heroRef.current = canvasRef.current?.closest("section, main") ?? null;
     if (!canvasRef.current || !heroRef.current) return;
     const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
