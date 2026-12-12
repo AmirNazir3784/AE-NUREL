@@ -1463,3 +1463,4 @@ html:has(.aen-merger) body { overflow-x: clip; }
 /* No big top space above hero kicker, even if a reference image
    shows it (Faisal, Dec 12, 2026). */
 .cap-website-intro { padding-top: 20px !important; margin-top: 0 !important; }
+.cap-h1-blue { color: #2563eb; }
