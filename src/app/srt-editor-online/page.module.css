@@ -67,7 +67,7 @@
 .content a:hover { color: var(--srt-ink); }
 .content button, .content summary { font: inherit; }
 .container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
-.section { position: relative; margin-inline: calc(50% - 50vw); padding: clamp(68px, 8vw, 108px) 0; background: var(--surface); }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: 56px 0; background: var(--surface); }
 /* Alternating bands (Faisal, Dec 10, 2026): 01, 03, 05, 07 on the tinted
    #dbeafe band, 02, 04, 06, 08 on white. The intro is a light two-column
    section (.intro below) and the footer is separate. */
@@ -392,7 +392,7 @@
 }
 @media (max-width: 640px) {
   .container { padding-inline: 18px; }
-  .section { padding: 62px 0; }
+  .section { padding: 40px 0; }
   .intro { padding-top: 35px; padding-bottom: 45px; }
   .introCopy p { font-size: 15px; }
   .sectionHead { margin-bottom: 30px; }
