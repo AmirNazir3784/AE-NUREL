@@ -275,3 +275,8 @@
 .introStep { display: flex; align-items: center; gap: 16px; }
 .introStepIcon { margin-bottom: 0; flex: none; }
 .introSection { padding-top: 36px; }
+
+/* Intro width/spacing like reference (Faisal, Dec 12, 2026). */
+.intro { max-width: 1100px; }
+.introSection { padding-top: 56px; }
+.introSteps { margin-top: 40px; }
