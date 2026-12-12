@@ -154,7 +154,12 @@ function Block({ block }: { block: ContentBlock }) {
   );
 }
 
-export function ToolContent({ data, route }: { data: ToolContentData; route: string }) {
+// variant="panel" (Dec 12, 2026, Caption-X strategy pilot on SRT to VTT):
+// each content section sits in a wide rounded panel with a left-aligned
+// eyebrow + heading and pale inner cards, instead of full-bleed tinted
+// bands with centred headings. Rolled out one page at a time for Faisal's
+// local check; pages without the variant keep the Dec 11 design.
+export function ToolContent({ data, route, variant, eyebrows }: { data: ToolContentData; route: string; variant?: "panel"; eyebrows?: readonly string[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -183,7 +188,7 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
   const faqItems = data.faq.map((item) => ({ q: item.q, a: item.a.map(plain).join(" ") }));
 
   return (
-    <div className={styles.content} ref={rootRef}>
+    <div className={`${styles.content} ${variant === "panel" ? styles.panelVariant : ""}`} ref={rootRef}>
       {data.intro.length ? (
         <section className={styles.section} aria-label="About this tool">
           <div className={styles.container}>
@@ -207,7 +212,7 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
         >
           <div className={styles.container}>
             <div className={`${styles.sectionHead} ${styles.reveal}`} data-reveal>
-              <span className={styles.eyebrow}>{String(index + 1).padStart(2, "0")}</span>
+              <span className={styles.eyebrow}>{eyebrows?.[index] ?? String(index + 1).padStart(2, "0")}</span>
               <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             </div>
             <div className={`${styles.sectionBody} ${styles.reveal}`} data-reveal>
