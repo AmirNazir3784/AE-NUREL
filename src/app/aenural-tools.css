@@ -1399,3 +1399,13 @@ html:has(.aen-merger) body { overflow-x: clip; }
   .aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 50px; }
   .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(22px); }
 }
+
+/* Standard tool card geometry (Faisal, Dec 12, 2026): outer card
+   960px, dashed box inset 18px, grey strip full outer-card width
+   below the dashed box, ticks right under the card. */
+.aen-tool-page .tool-frame.tool-frame { width: 100%; max-width: 960px; margin-inline: auto; }
+.aen-tool-page :is(.aen-file-converter, .srt-converter) { max-width: none; }
+.aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)) { padding: 18px 18px 0; }
+.aen-tool-page .upload-zone:not(.has-file) { max-width: none; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 84px); margin-left: -42px; margin-right: -42px; text-align: center; }
+.aen-tool-page .aen-tool-showcase .aen-hero-ticks { margin-top: 24px; }
