@@ -1441,3 +1441,9 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)) { padding: 0; }
 .aen-tool-page .upload-zone:not(.has-file) { width: auto; margin: 18px 18px 56px; }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) { margin: 0; }
+
+/* Bottom dashed line visible above strip with a gap, like standard. */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 74px; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(46px); }
+.aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) { margin-bottom: 0; }
+.aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) .upload-note { transform: none; }
