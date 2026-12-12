@@ -2,7 +2,7 @@
    centred card after the FAQ, with an eyebrow pill on a divider line,
    two benefit cards and download buttons — the competitor pattern,
    in AENural blue/white. */
-.wrap { margin-top: 56px; }
+.wrap { margin-top: 64px; }
 .divider {
   display: flex; align-items: center; gap: 16px;
   max-width: 1120px; margin: 0 auto 28px;
