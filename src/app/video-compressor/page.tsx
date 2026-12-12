@@ -19,7 +19,7 @@ export const metadata = pageMetadata("Video Compressor | AENural", "Video compre
 export default function ToolPage() {
   return (
     <ToolLayout title="Video Compressor" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero title="Free Video Compressor for MP4, MOV, WebM and MKV" description="Video compressor for MP4, MOV, M4V, WebM and MKV, with quality, resolution, sound and size controls." kicker="VIDEO TOOLS · VIDEO COMPRESSOR" />
+      <header className="aen-tool-hero aen-tool-hero-compact"><span className="aen-tool-kicker">VIDEO TOOLS · VIDEO COMPRESSOR</span><h1>Free <span className="aen-hero-accent">Video Compressor</span></h1><p>Video compressor for MP4, MOV, M4V, WebM and MKV, with quality, resolution, sound and size controls.</p></header>
       <VideoCompressor minimal />
       <ToolShowcase ticks={[
   "MP4 or WebM",
