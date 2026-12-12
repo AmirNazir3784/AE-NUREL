@@ -257,4 +257,5 @@
   .checks { grid-template-columns: 1fr; }
   .table th, .table td { padding: 13px 16px; }
 }
-
+.introSection { padding-top: 40px; }
+.intro :global(.aen-tool-kicker) { display: inline-block; margin-bottom: 18px; }
