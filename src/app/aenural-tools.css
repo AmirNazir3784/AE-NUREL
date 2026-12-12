@@ -1479,3 +1479,6 @@ html:has(.aen-merger) body { overflow-x: clip; }
 
 /* Less space between tick pills and intro text (Faisal, Dec 12, 2026). */
 .cap-website-trust { margin-bottom: 8px; }
+
+/* Intro right below ticks, no big gap (Faisal, Dec 12, 2026). */
+.cap-content > *:first-child, .cap-content > *:first-child > *:first-child { padding-top: 24px !important; margin-top: 0 !important; border-top: 0 !important; }
