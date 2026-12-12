@@ -102,3 +102,8 @@
 @media(max-width:900px){.split,.headSplit,.grid2,.grid3,.dirBody,.faqGroup,.ctaBand,.toolkit,.premiereBody{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.actions{justify-content:flex-start}.toolkit .btn{justify-self:start}.section{padding:40px 0}}
 @media(max-width:960px){.section{padding:48px 0}}
 @media(max-width:600px){.section{padding:40px 0}.closing{padding:40px 24px;flex-direction:column;align-items:flex-start}}
+.root{background:#fff}
+.section{border-top:1px solid #dbe4f5}
+.section:nth-child(odd){background:#fff}
+.section:nth-child(even){background:#dbeafe}
+@media(prefers-color-scheme:dark){.root{background:#0b1226}.section{border-top-color:#26365c}.section:nth-child(odd){background:#0b1226}.section:nth-child(even){background:#1e3a5f}}
