@@ -1429,3 +1429,9 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)) { padding: 0; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { width: calc(100% + 84px); margin-left: -42px; margin-right: -42px; }
 .aen-tool-page :is(.subtitle-editor, .aen-editor) .upload-zone:not(.has-file) .upload-note { width: 100%; margin-left: 0; margin-right: 0; }
+
+/* Single outer card only (Faisal, Dec 12, 2026): frame itself is
+   invisible, inner workspace card carries padding around dashed box. */
+.aen-tool-page .tool-frame:has(.upload-zone:not(.has-file)) { padding: 0; border: 0; box-shadow: none; background: transparent; }
+.aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)) { padding: 18px 18px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,.08); }
+.aen-tool-page .tool-frame > section:has(.upload-zone:not(.has-file)) { max-width: 960px; margin-inline: auto; }
