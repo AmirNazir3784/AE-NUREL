@@ -1516,3 +1516,16 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-tool-page .tool-frame:has(.upload-zone:not(.has-file)) > div { padding: 12px 12px 0 !important; }
 .aen-tool-page .upload-zone:not(.has-file) { margin: 0 0 72px !important; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(52px) !important; }
+
+/* Final card bottom geometry, inspected (Faisal, Dec 12, 2026):
+   zone margin-bottom = strip offset + 12px card padding. */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 56px !important; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(44px) !important; }
+.cap-workbench .upload-zone:not(.has-file) { margin-bottom: 56px !important; }
+
+/* Inspected geometry (Faisal, Dec 12, 2026): strip offset 40px,
+   zone bottom margin 52px = strip + 12px card padding. No extra space. */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 52px !important; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(40px) !important; }
+.cap-workbench .upload-zone.upload-zone-clean:not(.has-file) { margin-bottom: 52px !important; }
+.cap-workbench .upload-zone.upload-zone-clean:not(.has-file) .upload-note { transform: translateY(40px) !important; }
