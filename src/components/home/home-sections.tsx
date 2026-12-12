@@ -49,7 +49,7 @@ export function HomeSections() {
     if(nav){nav.hidden=false;nav.querySelectorAll('button').forEach((button:any)=>button.addEventListener('click',()=>{nav.querySelectorAll('button').forEach((b:any)=>b.setAttribute('aria-pressed',String(b===button)));root.querySelectorAll('[data-answer-topic]').forEach((row:any)=>row.hidden=button.dataset.answerFilter!=='all'&&button.dataset.answerFilter!==row.dataset.answerTopic);}));}
   }, []);
   return (
-    <div ref={rootRef} className={`${styles.homeV4} home-v4`}>
+    <div ref={rootRef} className={`${styles.homeV4} home-v4 revision-three revision-four`}>
 <div className="wrap quick-jumps" aria-label="Jump to a workflow">
   <a href="#video-to-text"><span>01</span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10H8a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2m7-4h-2a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2"/></svg> <b>Caption a clip</b><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
   <a href="#video-tools"><span>02</span><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m-5 6h5m8-6h5m-5 6h5"/></svg> <b>Reframe a shot</b><svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
