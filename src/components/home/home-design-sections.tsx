@@ -26,11 +26,10 @@ export function HomeDesignSections(){
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
   <section className={styles.section}><div className={styles.wrap}>
-   <p className={styles.intro}><Link href="/auto-caption-generator">Auto Caption Generator</Link> turns a supported video’s spoken audio into editable captions, with captioned-video, SRT and VTT exports.</p>
-   <div className={styles.split}><div><Eyebrow>01 / BROWSER CAPTIONS</Eyebrow><h2>Video to text, captions and editing tools</h2>
+   <div className={styles.split}><div><Eyebrow>01 / BROWSER CAPTIONS</Eyebrow><h2>Video to text, captions and editing tools</h2><p><Link href="/auto-caption-generator">Auto Caption Generator</Link> turns a supported video’s spoken audio into editable captions, with captioned-video, SRT and VTT exports.</p>
    <p>Use the browser caption tool as a video transcript generator for short clips. It accepts MP4, MOV and WebM files up to 2 minutes, 200 MiB and 4K. Review the transcription, correct wording and timing, style captions, then preview. It transcribes spoken audio, not text baked into frames.</p>
    <p>AENural’s auto caption generator, free of account requirements, includes caption styles and SRT/VTT or captioned-video export where browser encoding is supported. Get transcription free of sign-up steps for short clips. A free caption generator still needs a human review: clear speech helps, but check names, accents and specialist terms.</p>
-   <Link className={styles.btn} href="/auto-caption-generator">Open Auto Caption Generator →</Link></div>
+   <Link className={`${styles.btn} ${styles.btnSpace}`} href="/auto-caption-generator">Open Auto Caption Generator →</Link></div>
    <div className={styles.shot}><img src={IMG_caec6ca6} alt="Alpine lake reflected beneath dawn clouds"/><span className={styles.captionLine}>Morning light reaches the peaks.</span><div className={styles.txRows}><span>00:04</span><b>Morning light reaches the peaks.</b><span>00:08</span><b>Review, style, then export SRT or VTT.</b></div></div></div>
   </div></section>
 
