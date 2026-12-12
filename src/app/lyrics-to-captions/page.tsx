@@ -23,7 +23,7 @@ export default function ToolPage() {
   return (
     <ToolLayout title="Lyrics to Captions" category="Caption Tools" categoryHref="/tools/subtitle-tools">
       <ToolHero title="Lyrics to Captions: Turn a Song into Timed Subtitles" description="Lyrics to captions generator for song to SRT or VTT, MP3 to subtitles, timed lyrics and lyric video captions." kicker="CAPTION TOOLS · LYRICS TO CAPTIONS" />
-      <AudioCaptionWorkspace />
+      <AudioCaptionWorkspace kind="lyrics" />
       <ToolShowcase ticks={[
   "MP3 / WAV",
   "Phrase captions",
