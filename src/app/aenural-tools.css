@@ -1495,3 +1495,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page { background-image: none; }
 body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 260px, rgba(37,99,235,.16), transparent 70%), radial-gradient(640px 400px at 92% 200px, rgba(37,99,235,.12), transparent 70%), radial-gradient(rgba(15,23,42,.07) 1px, transparent 1px); background-size: auto, auto, 22px 22px; background-repeat: no-repeat, no-repeat, repeat; }
 .aen-tool-page .aen-tool-showcase { margin-bottom: 56px; }
+
+/* Tighter card bottom, all subtitle tools (Faisal, Dec 12, 2026). */
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 58px !important; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(38px) !important; }
