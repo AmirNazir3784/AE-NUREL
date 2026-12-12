@@ -1508,3 +1508,6 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 /* Limits strip below dashed box (Faisal, Dec 12, 2026). */
 .aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 84px !important; }
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(56px) !important; padding-top: 14px !important; }
+
+.aen-tool-page .upload-zone:not(.has-file) { margin-bottom: 96px !important; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(68px) !important; background: var(--surface, #fff) !important; padding: 12px 0 4px !important; }
