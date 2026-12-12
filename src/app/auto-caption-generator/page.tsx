@@ -39,7 +39,6 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
         <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
         <div className="cap-website-trust"><span><Icon name="check" size={14} />Editable transcription</span><span><Icon name="check" size={14} />Real word timing</span><span><Icon name="check" size={14} />Video + subtitle exports</span></div>
       </div>
-      <div className="cap-website-footnote aen-wrap"><span>Up to 2 minutes · 200 MiB · 4K</span><span>Generate, edit and style captions for your video.</span></div>
     </div>
     <div className="aen-wrap"><ToolContent data={content} route="/auto-caption-generator" /><SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
   </main>;
