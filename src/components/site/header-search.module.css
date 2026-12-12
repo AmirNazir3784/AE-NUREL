@@ -1,5 +1,5 @@
-.searchArea { position: relative; }
-.panel { position: absolute; top: calc(100% + 12px); right: 0; width: 430px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-overlay); padding: 8px 8px 12px; z-index: 80; animation: aen-menu-enter .14s ease-out; }
+.searchArea { position: relative; padding-bottom: 12px; margin-bottom: -12px; }
+.panel { position: absolute; top: 100%; right: 0; width: 430px; max-width: calc(100vw - 24px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-overlay); padding: 8px 8px 12px; z-index: 80; animation: aen-menu-enter .14s ease-out; }
 .inputRow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--accent); }
 .input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; font-size: 15px; outline: none; box-shadow: none; }
 .input::placeholder { color: var(--muted); opacity: .75; }
