@@ -1,4 +1,5 @@
-import { RelatedTools, ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtToVttConverter } from "@/features/srt-to-vtt/srt-to-vtt";
 import { tools } from "@/lib/tools";
@@ -22,7 +23,7 @@ export default function ToolPage() {
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to VTT Converter"><SrtToVttConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to VTT online", "Text and timing kept", "Free — no signup"]} />
       <DesignedContent data={content} route="/srt-to-vtt" />
-      <RelatedTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-vtt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+      <MoreTools title="More subtitle tools" tools={(relevantRoutes["/srt-to-vtt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
   );
 }
