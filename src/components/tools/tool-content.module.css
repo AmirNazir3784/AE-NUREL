@@ -274,3 +274,4 @@
 .introStep strong { display: block; }
 .introStep { display: flex; align-items: center; gap: 16px; }
 .introStepIcon { margin-bottom: 0; flex: none; }
+.introSection { padding-top: 36px; }
