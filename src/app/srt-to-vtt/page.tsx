@@ -23,7 +23,7 @@ export default function ToolPage() {
       <ToolHero title="SRT to VTT converter for web video" description="SRT to VTT converter online free: convert subtitles online from a subtitle file or SRT file to WebVTT format." kicker="SUBTITLE TOOLS · SRT TO VTT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to VTT Converter"><SrtToVttConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to VTT online", "Text and timing kept", "Free — no signup"]} />
-      <DesignedContent data={content} route="/srt-to-vtt" variant="panel" eyebrows={["Using the converter", "Why WebVTT", "Format changes", "Before you publish", "HTML5 video", "Troubleshooting"]} />
+      <DesignedContent data={content} route="/srt-to-vtt" />
       <SourceWindowPromo />
       <MoreTools title="More subtitle tools and supporting pages" intro="Continue your subtitle workflow with the tools closest to this converter." tools={(relevantRoutes["/srt-to-vtt"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
