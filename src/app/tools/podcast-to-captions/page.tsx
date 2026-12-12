@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { PodcastWorkspace } from "@/features/audio-captions/podcast-workspace";
 import { pageMetadata } from "@/lib/site-metadata";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
+import { MoreTools } from "@/components/tools/more-tools";
 
 export const metadata = { ...pageMetadata("Podcast to Captions", "Development preview of the podcast caption workflow.", "/tools/podcast-to-captions"), robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
-export default function PodcastPage() { if (process.env.NODE_ENV !== "development") notFound(); return <PodcastWorkspace />; }
+export default function PodcastPage() { if (process.env.NODE_ENV !== "development") notFound(); return <><PodcastWorkspace /><SourceWindowPromo /><MoreTools route="/tools/podcast-to-captions" /></>; }
