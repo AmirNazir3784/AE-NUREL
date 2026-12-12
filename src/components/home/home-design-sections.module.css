@@ -117,3 +117,5 @@
 .taskDemo{min-height:118px;display:flex;align-items:center;justify-content:center}
 .task h3{min-height:64px;display:flex;align-items:center}
 .task .btnWide{margin-top:auto}
+
+.btnSpace{margin-top:20px}
