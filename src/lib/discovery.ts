@@ -72,5 +72,7 @@ export const relevantRoutes: Record<string, readonly string[]> = {
   "/srt-editor-online": ["/subtitle-overlap-fixer", "/srt-to-vtt", "/srt-timing-adjuster"],
   "/subtitle-sync-fixer": ["/srt-timing-adjuster", "/srt-editor-online", "/subtitle-overlap-fixer"],
   "/subtitle-overlap-fixer": ["/srt-editor-online", "/subtitle-sync-fixer", "/srt-timing-adjuster"],
-  "/srt-to-vtt": ["/vtt-to-srt", "/srt-editor-online", "/srt-to-json"],
+  // Caption-X strategy pilot (Dec 12, 2026): 8 other tools shown on the
+  // SRT to VTT page instead of 3; other pages expand one at a time.
+  "/srt-to-vtt": ["/vtt-to-srt", "/srt-editor-online", "/srt-to-json", "/srt-to-txt", "/srt-to-ass", "/vtt-to-txt", "/srt-timing-adjuster", "/subtitle-sync-fixer"],
 };

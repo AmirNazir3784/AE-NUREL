@@ -1,0 +1,77 @@
+/* "More tools" section (Faisal, Dec 12, 2026): Caption-X style — more
+   other tools shown at the end of a tool page, with the same coloured
+   icon tiles as the header Tools dropdown. Light mode: saturated tile,
+   white glyph, no glow, no colour behind the tool name. Dark mode:
+   black tile, white glyph, coloured glow. */
+.section { margin-top: 88px; }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.head h2 { margin: 0; font-size: 24px; font-family: var(--font-heading); letter-spacing: -.01em; color: var(--foreground); }
+.viewAll { display: inline-flex; align-items: center; gap: 6px; color: var(--action); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.card {
+  display: flex; align-items: flex-start; gap: 12px; min-width: 0;
+  padding: 18px; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface); color: var(--foreground); text-decoration: none;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s cubic-bezier(.2, .8, .2, 1), border-color .25s cubic-bezier(.2, .8, .2, 1);
+}
+.card:hover, .card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 30px -14px rgb(15 23 42 / .25);
+}
+.tile {
+  flex: none; width: 42px; height: 42px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(15, 23, 42, .06);
+  color: #fff; --icon-foreground: #fff; --icon-accent: #fff;
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.tile svg { display: block; margin: auto; }
+.card:hover .tile, .card:focus-visible .tile { transform: scale(1.1) rotate(-3deg); }
+.text { flex: 1; min-width: 0; display: grid; gap: 3px; text-align: left; }
+.name { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
+.text small { color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.5; }
+.arrow { flex: none; align-self: center; display: inline-flex; color: var(--action); opacity: 0; transform: translateX(-4px); transition: opacity .18s ease-out, transform .18s ease-out; }
+.card:hover .arrow, .card:focus-visible .arrow { opacity: 1; transform: translateX(0); }
+
+/* Saturated tile colours, same values as the header Tools dropdown.
+   --tile-accent is the same colour, used only for the dark-mode glow. */
+.gradBlue { background: linear-gradient(135deg, #3B82F6, #2563EB); --tile-accent: #2563EB; }
+.gradIndigo { background: linear-gradient(135deg, #6366F1, #4338CA); --tile-accent: #4F46E5; }
+.gradPurple { background: linear-gradient(135deg, #A855F7, #7C3AED); --tile-accent: #7C3AED; }
+.gradTeal { background: linear-gradient(135deg, #14B8A6, #0D9488); --tile-accent: #0D9488; }
+.gradCyan { background: linear-gradient(135deg, #06B6D4, #0891B2); --tile-accent: #0891B2; }
+.gradSky { background: linear-gradient(135deg, #0EA5E9, #0284C7); --tile-accent: #0284C7; }
+.gradGreen { background: linear-gradient(135deg, #22C55E, #16A34A); --tile-accent: #16A34A; }
+.gradEmerald { background: linear-gradient(135deg, #10B981, #059669); --tile-accent: #059669; }
+.gradOrange { background: linear-gradient(135deg, #F59E0B, #F97316); --tile-accent: #F97316; }
+.gradCoral { background: linear-gradient(135deg, #FB7185, #F43F5E); --tile-accent: #F43F5E; }
+.gradRed { background: linear-gradient(135deg, #F97316, #EF4444); --tile-accent: #EF4444; }
+.gradPink { background: linear-gradient(135deg, #EC4899, #DB2777); --tile-accent: #DB2777; }
+.gradSunset { background: linear-gradient(135deg, #F97316, #EC4899); --tile-accent: #EC4899; }
+
+@media (prefers-color-scheme: dark) {
+  .tile {
+    background: #17181d;
+    border-color: rgba(255, 255, 255, .09);
+    color: #f4f4f5; --icon-foreground: #f4f4f5; --icon-accent: #f4f4f5;
+    box-shadow:
+      0 4px 14px -2px color-mix(in srgb, var(--tile-accent, #2563EB) 45%, transparent),
+      0 0 20px -4px color-mix(in srgb, var(--tile-accent, #2563EB) 40%, transparent);
+  }
+  .card:hover .tile, .card:focus-visible .tile {
+    box-shadow:
+      0 6px 18px -2px color-mix(in srgb, var(--tile-accent, #2563EB) 60%, transparent),
+      0 0 26px -2px color-mix(in srgb, var(--tile-accent, #2563EB) 55%, transparent);
+  }
+  .card:hover, .card:focus-visible { box-shadow: 0 14px 30px -14px rgb(0 0 0 / .6); }
+}
+@media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .section { margin-top: 56px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .tile, .arrow { transition: none; }
+  .card:hover, .card:focus-visible, .card:hover .tile, .card:focus-visible .tile { transform: none; }
+}
