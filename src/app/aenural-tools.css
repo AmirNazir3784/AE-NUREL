@@ -1529,3 +1529,6 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { transform: translateY(40px) !important; }
 .cap-workbench .upload-zone.upload-zone-clean:not(.has-file) { margin-bottom: 52px !important; }
 .cap-workbench .upload-zone.upload-zone-clean:not(.has-file) .upload-note { transform: translateY(40px) !important; }
+.aen-tool-page { position: relative; }
+.aen-tool-page .hero-canvas-layer, .aen-tool-page .hero-dot-matrix { height: 720px; bottom: auto; }
+.aen-tool-page > *:not(.hero-canvas-layer):not(.hero-dot-matrix) { position: relative; z-index: 5; }
