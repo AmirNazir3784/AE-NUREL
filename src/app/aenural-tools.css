@@ -1418,3 +1418,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 
 /* Strip is white like the standard, not grey-filled (Faisal, Dec 12, 2026). */
 .aen-tool-page .upload-zone:not(.has-file) .upload-note { background: var(--surface); }
+
+/* Ticks close under the card, no divider line (Faisal, Dec 12, 2026). */
+.aen-tool-page .aen-tool-showcase { margin-top: 20px; padding: 0; border-top: 0; }
+.aen-tool-page .aen-tool-showcase .aen-hero-ticks { margin: 0; }
