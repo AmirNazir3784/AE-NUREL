@@ -1464,3 +1464,8 @@ html:has(.aen-merger) body { overflow-x: clip; }
    shows it (Faisal, Dec 12, 2026). */
 .cap-website-intro { padding-top: 20px !important; margin-top: 0 !important; }
 .cap-h1-blue { color: #2563eb; }
+
+/* Hero spacing like reference (Faisal, Dec 12, 2026). */
+.cap-website-intro { padding-bottom: 0 !important; margin-bottom: 24px !important; }
+.cap-website-intro p { margin-bottom: 0 !important; }
+.cap-workbench { margin-top: 0 !important; }
