@@ -185,9 +185,9 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
   return (
     <div className={styles.content} ref={rootRef}>
       {data.intro.length ? (
-        <section className={styles.section} aria-label="About this tool">
+        <section className={`${styles.section} ${styles.introSection}`} aria-label="About this tool">
           <div className={styles.container}>
-            <div className={`${styles.intro} ${styles.reveal}`} data-reveal>
+            <div className={`${styles.intro} ${styles.reveal}`} data-reveal><span className="aen-tool-kicker">HOW IT WORKS</span>
               {data.intro.map((paragraph, index) => (
                 <p className={index === 0 ? styles.introLead : styles.introText} key={index}>
                   <RichText rich={paragraph} />
