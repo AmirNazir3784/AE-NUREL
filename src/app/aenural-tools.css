@@ -1367,3 +1367,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 .aen-tool-page .upload-zone.upload-zone-clean:not(.has-file) .upload-description { margin: 8px 0 16px; }
 .aen-tool-page .upload-zone.upload-zone-clean:not(.has-file) .button { margin: 0; padding: 12px 26px; font-size: 15px; width: auto; justify-self: center; }
 .aen-tool-page .upload-zone.upload-zone-clean:not(.has-file) .upload-note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; width: 100%; text-align: center; }
+
+/* Tool pages: less empty space between header and hero kicker
+   (Faisal, Dec 12, 2026). */
+.aen-tool-page .aen-tool-hero.aen-tool-hero-compact { padding-top: 20px; }
