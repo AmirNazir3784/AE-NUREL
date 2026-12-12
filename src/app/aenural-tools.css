@@ -1482,3 +1482,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 
 /* Intro right below ticks, no big gap (Faisal, Dec 12, 2026). */
 .cap-content > *:first-child, .cap-content > *:first-child > *:first-child { padding-top: 24px !important; margin-top: 0 !important; border-top: 0 !important; }
+
+/* Hero subheading line (Faisal, Dec 12, 2026). */
+.aen-tool-hero .aen-hero-subhead { font-size: 22px; font-weight: 700; color: var(--foreground); margin-top: 14px; }
+.aen-tool-hero .aen-hero-subhead + p { margin-top: 10px; }
