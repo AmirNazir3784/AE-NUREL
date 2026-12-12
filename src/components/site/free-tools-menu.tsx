@@ -125,3 +125,20 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
     </div>
   </NavigationMenu>;
 }
+
+// Same tile as the Tools dropdown, reused by header search (Faisal,
+// Dec 12, 2026): coloured tile light mode, black + glow dark mode.
+export function MenuToolTile({ href }: { href: string }) {
+  if (href === "/source-window") return <span className={styles.premiereIcon} style={{ width: 36, height: 36 }}><PremiereProIcon /></span>;
+  if (href === "/auto-caption-generator") return <span className={`${styles.gridIcon} ${styles.gradPurple}`}><Icon name="caption-spark" size={20} /></span>;
+  const tool = groups.flatMap(g => g.tools).find(tool => tool.href === href);
+  if (!tool) return <span className={`${styles.gridIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>;
+  return <span className={`${styles.gridIcon} ${tones[tool.tone]}`}><Icon name={tool.icon} size={20} /></span>;
+}
+export function menuToolCategory(href: string): string {
+  if (href === "/auto-caption-generator") return "Browser workflow";
+  if (href === "/source-window") return "Extension";
+  const group = groups.find(g => g.tools.some(tool => tool.href === href));
+  if (!group) return "Tool";
+  return { "video-tools": "Video tool", "audio-tools": "Audio tool", "subtitle-tools": "Subtitle editing", "images-more": "Image tool" }[group.id] ?? group.label;
+}
