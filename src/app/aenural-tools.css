@@ -1490,3 +1490,7 @@ html:has(.aen-merger) body { overflow-x: clip; }
 /* Blue accent glow + dot pattern background on all tool pages
    (Faisal, Dec 12, 2026). */
 .aen-tool-page { background-image: radial-gradient(560px 380px at 18% 240px, rgba(37,99,235,.16), transparent 70%), radial-gradient(520px 360px at 88% 180px, rgba(37,99,235,.10), transparent 70%), radial-gradient(rgba(15,23,42,.07) 1px, transparent 1px); background-size: auto, auto, 22px 22px; }
+
+/* Accent spans full page width in hero (Faisal, Dec 12, 2026). */
+.aen-tool-page { background-image: none; }
+body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 260px, rgba(37,99,235,.16), transparent 70%), radial-gradient(640px 400px at 92% 200px, rgba(37,99,235,.12), transparent 70%), radial-gradient(rgba(15,23,42,.07) 1px, transparent 1px); background-size: auto, auto, 22px 22px; background-repeat: no-repeat, no-repeat, repeat; }
