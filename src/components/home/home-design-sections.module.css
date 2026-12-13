@@ -276,3 +276,5 @@
 .bestCard::before{content:"";position:absolute;right:-58px;bottom:-58px;width:130px;height:130px;border-radius:50%;border:1.5px solid rgba(109,75,216,.18);pointer-events:none}
 .bestCard>*{position:relative;z-index:1}
 .bestCard:hover{box-shadow:0 28px 55px -24px rgba(35,72,187,.5);transform:translateY(-3px)}
+
+.search input:focus{outline:none!important;box-shadow:none!important;border-color:var(--border)}
