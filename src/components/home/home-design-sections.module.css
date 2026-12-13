@@ -212,3 +212,7 @@
 .btnGreen{background:linear-gradient(120deg,#0f9d8f,#14b8a6,#2563eb,#0f9d8f);background-size:220% 220%}
 @keyframes liquidBtn{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.btn,.btnWide{animation:none}}
+
+.card .btnWide{margin:18px}
+.disclaimer{font-size:.78rem;white-space:nowrap;max-width:none;width:fit-content;padding:8px 16px}
+@media(max-width:900px){.disclaimer{white-space:normal}}
