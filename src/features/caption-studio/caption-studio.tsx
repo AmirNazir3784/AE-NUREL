@@ -45,11 +45,11 @@ import { StudioAudioTools } from "./studio-audio-tools";
 import { paintStudioScene } from "./studio-visual";
 
 const INSPECTOR_GROUPS = [
-  { id: "video", label: "Video", description: "Trim, reframe and add visuals." },
-  { id: "style", label: "Style", description: "Make captions match your video." },
-  { id: "audio", label: "Audio", description: "Mix music, clean audio and label speakers." },
-  { id: "publish", label: "Publish", description: "Translate subtitles and prepare chapters." },
-  { id: "export", label: "Export", description: "Render your video or download subtitles." },
+  { id: "style", label: "Style", description: "Caption look." },
+  { id: "video", label: "Video", description: "Cuts, framing, visuals." },
+  { id: "audio", label: "Audio", description: "Music, cleanup, speakers." },
+  { id: "publish", label: "Share", description: "Translate, chapters." },
+  { id: "export", label: "Export", description: "Download video or subtitles." },
 ] as const;
 type InspectorGroup = (typeof INSPECTOR_GROUPS)[number]["id"];
 
@@ -88,7 +88,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   const [overlays,setOverlays]=useState<StudioOverlay[]>([]);
   const [audioSettings,setAudioSettings]=useState(DEFAULT_STUDIO_AUDIO);
   const locked=!!busy;
-  const [inspector, setInspector] = useState<InspectorGroup>(workflow === "burn" ? "style" : "video");
+  const [inspector, setInspector] = useState<InspectorGroup>("style");
   const inspectorGroups = workflow === "burn" ? INSPECTOR_GROUPS.filter(group => group.id === "style" || group.id === "export") : INSPECTOR_GROUPS;
   const [selectedCuts,setSelectedCuts]=useState<ReadonlySet<string>>(()=>new Set());
   const [skipPreview,setSkipPreview]=useState(true), [scanProgress,setScanProgress]=useState<number|null>(null);
@@ -401,7 +401,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
         </aside>
         <aside className={`${styles.controls} ${styles.styleSide}`} aria-label="Editing tools">
           <div className={styles.inspectorHeader}>
-            <div className={styles.sideHeading}><span className={styles.panelKicker}>EDITOR</span><strong>Editing tools</strong><span>Choose a group to get started</span></div>
+            <div className={styles.sideHeading}><span className={styles.panelKicker}>EDITOR</span><strong>Editing tools</strong></div>
             <div className={styles.inspectorNav} role="group" aria-label="Editing tool groups">
               {inspectorGroups.map(group => <button key={group.id} type="button" aria-pressed={inspector === group.id} aria-controls={`studio-${group.id}`} onClick={() => { setInspector(group.id); if (group.id !== "export") exportedVideo.current?.pause(); }}>{group.label}</button>)}
             </div>
@@ -410,7 +410,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
             <section key={group.id} id={`studio-${group.id}`} aria-label={`${group.label} tools`} className={styles.inspectorGroup} hidden={inspector !== group.id}>
               <div className={styles.inspectorIntro}><h3>{group.label}</h3><p>{group.description}</p></div>
               {group.id === "video" && <>
-                {!source && <p className={styles.toolPlaceholder}>Upload a video to unlock cleanup and framing, or make a short clip from a longer file below.</p>}
+                {!source && <p className={styles.toolPlaceholder}>Upload a video first.</p>}
                 {source && <>
                   {workflow==="captions"&&<CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/>}
                   <details className={styles.inspectorCard} open><summary>Framing</summary><div><FramingControls value={framing} onChange={value=>{setFraming(value);invalidate();}} disabled={locked}/></div></details>
@@ -419,22 +419,22 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
                 {source && <OverlayControls key={`overlays-${source.url}`} cues={document.cues} selectedCueId={selected} overlays={overlays} onChange={value=>{setOverlays(value);invalidate();}} disabled={locked}/>}
               </>}
               {group.id === "style" && (
-                source ? <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /> : <p className={styles.toolPlaceholder}>Upload a video to start styling captions.</p>
+                source ? <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
               )}
               {group.id === "audio" && (
                 source ? <>
                   <StudioAudioTools settings={audioSettings} onChange={value=>{setAudioSettings(value);invalidate();}} disabled={locked} sourceFile={source.file} sourceDuration={source.media.duration} sourceHasAudio={!!source.media.audioTracks} onPreviewStart={()=>{video.current?.pause();exportedVideo.current?.pause();}}/>
                   <SpeakerControls key={`speakers-${source.url}`} file={source.file} duration={source.media.duration} document={document} selectedCueId={selected} state={speakerState} onChange={value=>{setSpeakerState(value);invalidate();}} disabled={locked}/>
-                </> : <p className={styles.toolPlaceholder}>Upload a video to edit audio or label speakers.</p>
+                </> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
               )}
               {group.id === "publish" && (
                 source ? <>
                   <TranslationTools key={`translation-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked} onStart={()=>asr.current?.cancel()}/>
                   <ChapterTools key={`chapters-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked}/>
-                </> : <p className={styles.toolPlaceholder}>Upload a video and add captions to prepare it for publishing.</p>
+                </> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
               )}
               {group.id === "export" && <>
-                {!canExport && <p className={styles.toolPlaceholder}>Add captions or make a video edit to enable export.</p>}
+                {!canExport && <p className={styles.toolPlaceholder}>Add captions or an edit first.</p>}
                 {canExport && <div className={styles.exportBar}><label className={styles.inline}>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); setOutput(null); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />Export video</button></div>}
                 {busy === "exporting" && <div className={styles.progress} role="status"><progress max={100} value={progress} /><span>Exporting · {progress}%</span><button type="button" className="text-button" onClick={cancel}>Cancel export</button></div>}
                 {output && <div className={styles.result}><video ref={exportedVideo} src={output.url} controls playsInline preload="metadata" aria-label="Exported captioned video" onPlay={() => video.current?.pause()} /><a className="button button-primary" href={output.url} download={output.name}>{edited.document.cues.length?"Download captioned video":"Download edited video"}</a></div>}

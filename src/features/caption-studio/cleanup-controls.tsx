@@ -43,7 +43,7 @@ export function CleanupControls(props: {
         </div>
         <button type="button" className="button button-secondary" disabled={props.busy||!first.trim()||!last.trim()} onClick={()=>props.onManual(Number(first)*1000,Number(last)*1000)}>Add cut</button>
       </> : !props.hasAudio ? <p>This video has no audio track to analyze.</p> : mode==="silence" ? <>
-        <p>Find quiet stretches, then choose which pauses to cut. No change is made until you select a cut.</p>
+        <p>Pick the pauses to cut.</p>
         <div className={css.settings}>
           <label>Threshold <output>{threshold} dB</output><input aria-label="Silence threshold" type="range" min="-65" max="-22" step="1" value={threshold} disabled={props.busy} onChange={e=>setThreshold(Number(e.target.value))}/></label>
           <label>Minimum pause<select value={minimum} disabled={props.busy} onChange={e=>setMinimum(Number(e.target.value))}><option value={.3}>0.3 seconds</option><option value={.5}>0.5 seconds</option><option value={.8}>0.8 seconds</option><option value={1}>1 second</option><option value={1.5}>1.5 seconds</option></select></label>
@@ -51,15 +51,15 @@ export function CleanupControls(props: {
         </div>
         <button type="button" className="button button-secondary" disabled={props.busy} onClick={()=>props.onScan({threshold,minimum:minimum*1000,pad:pad*1000})}>{props.pauses ? "Scan again" : "Scan for pauses"}</button>
       </> : <>
-        <p>{props.hasWords?"Review every match. Words such as “like” can be intentional and are never selected automatically. The speech model can miss short sounds.":"Generate captions from the video first. Imported subtitles alone don’t contain word timings."}</p>
-        <label htmlFor={id}>Words or phrases, separated by commas</label>
+        <p>{props.hasWords?"Pick the words to cut. Short sounds like “um” may be missed.":"Generate captions first."}</p>
+        <label htmlFor={id}>Filler words</label>
         <input id={id} type="text" value={terms} maxLength={300} onChange={e=>setTerms(e.target.value)} disabled={props.busy}/>
         <button type="button" className="button button-secondary" disabled={!props.hasWords||!terms.trim()||props.busy} onClick={()=>props.onFind(terms)}>Find filler words</button>
       </>}
       {props.scanProgress!==null&&<div className={css.selection} role="status"><progress max={100} value={props.scanProgress}/><span>Scanning audio · {props.scanProgress}%</span><button type="button" onClick={props.onCancel}>Cancel scan</button></div>}
       {visible!==null&&<div className={css.matches}>
         <div className={css.selection}><strong>{group.length} {mode==="silence"?(group.length===1?"pause":"pauses"):mode==="filler"?(group.length===1?"match":"matches"):(group.length===1?"manual cut":"manual cuts")}</strong>
-          {group.length>0&&<><span>{checked} selected · {seconds(props.duration-keptDuration(makeKept(group.filter(c=>props.selected.has(c.id)),props.duration)))}</span><button type="button" disabled={props.busy} onClick={()=>props.onToggle(group,checked!==group.length)}>{checked===group.length?"Clear list selection":"Select all in list"}</button></>}
+          {group.length>0&&<><span>{checked} selected · {seconds(props.duration-keptDuration(makeKept(group.filter(c=>props.selected.has(c.id)),props.duration)))}</span><button type="button" disabled={props.busy} onClick={()=>props.onToggle(group,checked!==group.length)}>{checked===group.length?"Clear":"Select all"}</button></>}
         </div>
         {!group.length&&<p>{mode==="silence"?"No pauses match these settings.":mode==="filler"?"No matching timed words were found.":"No manual cuts yet."}</p>}
         {group.length>0&&<ul aria-label={mode==="silence"?"Detected pauses":mode==="filler"?"Detected filler words":"Manual cuts"}>{group.map(c=><li key={c.id}>
@@ -71,8 +71,8 @@ export function CleanupControls(props: {
         <p aria-live="polite"><strong>{seconds(saved)} removed</strong> · Edited duration {seconds(remaining)}</p>
         <label><input type="checkbox" checked={props.preview} onChange={e=>props.onPreview(e.target.checked)} disabled={props.busy}/>Skip cuts during preview</label>
         <button type="button" onClick={props.onReset} disabled={props.busy}>Clear cut selections</button>
-        <small>Timeline controls show source time. Video and subtitle downloads use the shorter, edited timeline.</small>
-        {props.captionWarning&&<small>Edited or imported caption text is kept where possible. Review those cues for filler words before exporting.</small>}
+        
+        {props.captionWarning&&<small>Check edited captions before exporting.</small>}
       </div>}
     </div>
   </details>;

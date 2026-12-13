@@ -24,7 +24,7 @@
 .selection button{margin-inline-start:auto}
 .matches ul{list-style:none;margin:.4rem 0 0;padding:0;max-height:17rem;overflow:auto}
 .matches li{display:flex;gap:.4rem;justify-content:space-between;align-items:center;min-height:44px;padding:.22rem 0;border-top:1px solid #e8eff8}
-.matches li label,.footer label{display:flex;align-items:center;gap:.45rem;font-size:.83rem;cursor:pointer;min-height:40px;min-width:0}
+.matches li label,.footer label{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:.45rem;font-size:.83rem;cursor:pointer;min-height:40px;min-width:0}
 .matches li span{display:grid;gap:.1rem;overflow-wrap:anywhere}
 .matches li small{color:#40597a}
 .matches li>button{white-space:nowrap}
@@ -34,3 +34,6 @@
 .body :focus-visible,.cleanup>summary:focus-visible{outline:2px solid #1858a4;outline-offset:2px}
 .body button:disabled{opacity:.5;cursor:not-allowed}
 @media(pointer:coarse){.body button,.settings select,.settings input[type=number]{min-height:44px}.matches li label,.footer label{min-height:44px}}
+
+.body p{font-size:.82rem}
+.matches li{min-height:38px}
