@@ -68,7 +68,7 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
   function change(values:Partial<StudioAudioSettings>){if(!disabled){setError(""); onChange({...settings,...values});}}
   const active=hasStudioAudioEdits(settings);
   return <details className={css.panel}>
-    <summary><strong>Audio tools</strong><span>{active?"Mix applied · included in export":"Background music and audio cleanup"}</span></summary>
+    <summary><strong>Audio tools</strong><span>{active?"Mix applied · included in export":"Music + cleanup"}</span></summary>
     <div className={css.body}>
       <section aria-label="Background music">
         <h3>Background music</h3>
@@ -91,7 +91,7 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
         </>}
       </section>
       {(sourceHasAudio||settings.music)&&<section aria-label="Listen to audio mix">
-        <p>Listen to the first {Math.min(8,Math.max(1,Math.ceil(sourceDuration)))} seconds to compare. Cuts are applied to the final export.</p>
+        <p>Preview the mix.</p>
         <div className={css.inline}>
           <button type="button" onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}>Hear original</button>
           <button type="button" onClick={()=>void playPreview(true)} disabled={disabled||!active}>Hear mix</button>

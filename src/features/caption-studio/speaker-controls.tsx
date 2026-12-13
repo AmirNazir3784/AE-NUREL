@@ -37,7 +37,7 @@ export function SpeakerControls({file,duration,document,state,onChange,disabled,
     }
   }
   return <details className={css.panel}>
-    <summary><strong>Speaker labels</strong><small>Identify voices, rename speakers and assign colors</small></summary>
+    <summary><strong>Speaker labels</strong><small>Name and colour each voice</small></summary>
     <div className={css.content}>
       <p>Auto-group voices, or label them yourself.</p>
       <div className={css.actions}>

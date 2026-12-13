@@ -39,12 +39,12 @@ export function ChapterTools({document,durationMs,busy}:{document:EditorDocument
     }catch{setError("Clipboard access was unavailable. Download the TXT file instead.");}
   }
   return <details className={css.panel}>
-    <summary><strong>YouTube chapters</strong><small>Editable titles and timestamps from the transcript</small></summary>
+    <summary><strong>YouTube chapters</strong><small>Titles + timestamps</small></summary>
     <div className={css.body}>
       <p>YouTube needs 3+ chapters, 10s each, from 00:00.</p>
-      <div className={css.fields}><label>Maximum suggested chapters<select value={count} onChange={e=>setCount(Number(e.target.value))} disabled={busy}>{Array.from({length:10},(_,i)=>i+3).map(n=><option value={n} key={n}>{n}</option>)}</select></label></div>
+      <div className={css.fields}><label>Chapters<select value={count} onChange={e=>setCount(Number(e.target.value))} disabled={busy}>{Array.from({length:10},(_,i)=>i+3).map(n=><option value={n} key={n}>{n}</option>)}</select></label></div>
       <div className={css.actions}><button type="button" className="button button-primary" disabled={busy||document.cues.length<3||durationMs<30000} onClick={generate}>{generated?"Regenerate chapters":"Suggest chapters"}</button><button type="button" className="button button-secondary" disabled={busy||rows.length>=24} onClick={add}>Add chapter</button></div>
-      {durationMs<30000?<p>This edit is shorter than YouTube’s 30-second minimum for three chapters.</p>:document.cues.length<3?<p>Need 3+ captions first.</p>:null}
+      {durationMs<30000?<p>Too short for chapters (30s min).</p>:document.cues.length<3?<p>Need 3+ captions first.</p>:null}
       {!!rows.length&&<ol className={css.chapterList}>{rows.map((row,i)=><li key={row.id}>
         <label>Time {i+1}<input aria-label={`Chapter ${i+1} time`} value={row.time} onChange={e=>change(row.id,{time:e.target.value})} disabled={busy} placeholder="00:00"/></label>
         <label>Title {i+1}<input dir="auto" value={row.title} onChange={e=>change(row.id,{title:e.target.value})} disabled={busy} maxLength={100} placeholder="Chapter title"/></label>

@@ -52,12 +52,12 @@ export function TranslationTools({document, durationMs: _durationMs, busy, onSta
     }
   }
   return <details className={css.panel}>
-    <summary><strong>Caption translation</strong><small>Keep timings and export another language</small></summary>
+    <summary><strong>Caption translation</strong><small>Same timings, new language</small></summary>
     <div className={css.body}>
-      <p>Translate the current captions on this device. The first run for this language pair downloads about {Math.round(model.size/1e6)} MB of {model.compact?"language-pair":"multilingual"} model weights plus its runtime. {model.compact?"Use a stable connection.":"Use a stable connection and a high-memory device for this language pair."}</p>
+      <p>First run downloads ~{Math.round(model.size/1e6)} MB.</p>
       <div className={css.fields}>
-        <label>Source caption language<select value={source} onChange={e=>{setSource(e.target.value);setError("");setNotice("");}} disabled={busy||!!job}>{SUBTITLE_LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.name}</option>)}</select></label>
-        <label>Translate captions to<select value={target} onChange={e=>{setTarget(e.target.value);setError("");setNotice("");}} disabled={busy||!!job}>{SUBTITLE_LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.name}</option>)}</select></label>
+        <label>From<select value={source} onChange={e=>{setSource(e.target.value);setError("");setNotice("");}} disabled={busy||!!job}>{SUBTITLE_LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.name}</option>)}</select></label>
+        <label>To<select value={target} onChange={e=>{setTarget(e.target.value);setError("");setNotice("");}} disabled={busy||!!job}>{SUBTITLE_LANGUAGES.map(l=><option value={l.code} key={l.code}>{l.name}</option>)}</select></label>
       </div>
       <div className={css.actions}><button type="button" className="button button-primary" disabled={!canStart||busy||!!job} onClick={()=>void start()}>Translate captions</button>{job&&<button type="button" className="button button-secondary" onClick={()=>{job.abort();setNotice("Translation stopped. Any completed cues are kept for retry.");}}>Cancel translation</button>}</div>
       {!document.cues.length?<p>Generate or import captions first.</p>:source===target?<p>Choose a different target language.</p>:!canStart?<p>Fix empty or invalid captions before translating.</p>:null}
