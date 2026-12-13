@@ -3,7 +3,7 @@ import { autoCaptionReleased } from "./caption-release.ts";
 import { autoCaptionTool } from "./ai-tools.ts";
 import { compressionTools } from "./compression-tools.ts";
 import { mediaTools } from "./media-tools.ts";
-import { readablePosts } from "@/content/blog/registry";
+import { readablePosts } from "../content/blog/registry.ts";
 
 export const categories = [
   { id: "subtitle-tools", title: "Subtitle Tools", icon: "subtitle", description: "Get your words in sync and ready to watch." },
