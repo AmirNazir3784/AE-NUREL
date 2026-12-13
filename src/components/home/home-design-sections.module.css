@@ -200,3 +200,11 @@
 .captionLine{bottom:182px}
 
 .captionLine{bottom:170px}
+
+.cardHead span{color:#5b3df0}
+.cardHead .labelGreen{color:#0a8a5f}
+.cardHead h3{font-size:1.05rem;margin:8px 0 0}
+.cardHead p{margin:6px 0 0}
+.card{display:flex;flex-direction:column}
+.card .btnWide{margin-top:auto}
+.note{padding-bottom:16px}
