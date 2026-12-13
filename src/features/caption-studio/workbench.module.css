@@ -480,3 +480,9 @@
 .toolBack{gap:5px}
 .toolBack svg{transform:rotate(90deg)}
 .toolHeading p{line-height:1.45}
+.timelineSection .timelineCue{height:34px;background:#eff6ff;border:1.5px solid #2563eb;border-radius:8px;z-index:3}
+.timelineSection .timelineCue[data-selected=true]{background:#dbeafe;border-color:#1d4ed8}
+.timelineSection .timelineCue button{font-size:11px;color:#102747}
+.timelineSection .timelineCue button:not([data-mode=move]){flex:0 0 12px;width:12px;background:rgba(37,99,235,.28);cursor:ew-resize;position:relative;z-index:4}
+.timelineSection .timelineCue button:not([data-mode=move]):hover{background:rgba(37,99,235,.55)}
+.timelineSection .timelineCue button[data-mode=move]{cursor:grab;padding:0 4px}
