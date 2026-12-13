@@ -68,7 +68,7 @@ export function HomeDesignSections(){
    <div className={styles.swMock}>
     <div className={styles.swBody}>
      <div className={styles.swLeft}>
-      <div className={styles.swFrame}><img src={IMG_63488541} alt="River through evergreen forest"/><span className={styles.swTime}>00:04 / 00:32</span><b className={styles.swCaption}>The river winds through the pines.</b></div>
+      <div className={styles.swFrame}><img src={IMG_63488541} alt="River through evergreen forest"/><span className={styles.swTime}>00:00:32</span><b className={styles.swCaption}>The river winds through the pines.</b></div>
       <div className={styles.swWaveRow}><span className={styles.swPlay}>▶ <b>00:04</b> / 00:32</span><div className={styles.swWave}><i className={styles.swPlayhead}/><span className={`${styles.swPause} ${styles.swPause1}`}>✕ 0.8s pause</span><span className={`${styles.swPause} ${styles.swPause2}`}>✕ 1.2s silence</span></div><span className={styles.swVol}>🔊</span></div>
      </div>
      <aside className={styles.swPanel}>
