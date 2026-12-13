@@ -3,10 +3,11 @@ import { PricingLink } from "@/components/site/pricing-link";
 
 import { useId, useRef, useState, type CSSProperties } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
-import { STUDIO_FONTS, STUDIO_PRESETS, parseStudioStyle, type StudioStyle } from "./studio-core";
-import { STUDIO_ANIMATIONS } from "./studio-motion";
+import { PORTABLE_STUDIO_FONTS, STUDIO_FONTS, STUDIO_PRESETS, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
+import { STUDIO_ANIMATIONS, STUDIO_ANIMATION_GROUPS } from "./studio-motion";
 import styles from "./studio.module.css";
 import gallery from "./style-presets.module.css";
+import "./style-fonts.module.css";
 import ui from "./workbench.module.css";
 import { InspectorDetail, ToolHeading, ToolRow } from "./inspector-ui";
 import type { CaptionAccess } from "../membership/caption-policy";
@@ -39,54 +40,37 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     requestAnimationFrame(() => focusArea.current?.focus({ preventScroll: true }));
   }
   const advancedLocked = !!access && !access.advanced;
-  const sampleStyle: CSSProperties = {
-    "--sample-x": `${Math.max(9, Math.min(91, style.x))}%`,
-    "--sample-y": `${Math.max(15, Math.min(85, style.y))}%`,
-    "--sample-rotation": `${style.rotation}deg`,
-    "--sample-width": `${style.maxWidth}%`,
-    fontFamily: style.font === "Inter" ? "var(--font-platform, Inter), sans-serif"
-      : style.font === "Sora" ? "var(--font-heading, Sora), sans-serif" : `"${style.font}", sans-serif`,
-    fontSize: `clamp(11px, ${style.size * 1.16}cqi, 32px)`,
-    fontWeight: style.weight, fontStyle: style.italic ? "italic" : undefined,
-    color: style.color, opacity: style.opacity,
-    lineHeight: style.lineHeight, textAlign: style.align,
-    letterSpacing: `${style.letterSpacing / 100}em`, wordSpacing: `${style.wordSpacing / 100}em`,
-    textTransform: style.textCase === "original" ? undefined : style.textCase === "upper" ? "uppercase" : "lowercase",
-    textDecoration: [style.underline ? "underline" : "", style.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
-    textShadow: style.shadow ? `${style.shadowX / 4}px ${style.shadowY / 4}px ${style.shadowBlur / 4}px ${style.shadowColor}${Math.round(style.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
-    WebkitTextStroke: style.outline ? `${style.outline / 6}px ${style.outlineColor}` : undefined,
-    paintOrder: "stroke fill",
-  } as CSSProperties;
-  const sample = <figure className={gallery.sample}>
-    <figcaption className={gallery.sampleHeader}><span><i aria-hidden="true" />Style preview</span><b title={style.preset}>{style.preset}</b></figcaption>
-    <div className={gallery.sampleScene}>
-      <span className={gallery.safeFrame} aria-hidden="true" />
-      <span className={gallery.sampleCaption} style={sampleStyle}>
-        <span className={gallery.sampleText} style={style.background ? {
-          backgroundColor: `${style.highlight}${Math.round(style.backgroundOpacity * 255).toString(16).padStart(2, "0")}`,
-          borderRadius: style.radius / 3, padding: `${style.paddingY / 7}px ${style.paddingX / 6}px`,
-        } : undefined}>
-          Your caption <span className={gallery.spoken} style={style.wordHighlight && wordTimingAvailable ? {
-            color: style.wordColor,
-            backgroundColor: style.wordBackground ? `${style.wordBackgroundColor}${Math.round(style.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
-          } : undefined}>goes here</span>
-        </span>
-      </span>
-    </div>
-    <small>{style.wordHighlight && !wordTimingAvailable ? "Generate captions with word timing to preview spoken-word highlights." : "Sample text · preview actual captions on your video."}</small>
-  </figure>;
   const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
   function slider(label: string, key: NumericKey, min: number, max: number, step = 1, unit = "", ratio = false) {
     return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : style[key]}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
   }
   function color(label: string, key: ColorKey) { return <label>{label}<span className={ui.colorWell}><input type="color" value={style[key]} onChange={event => onChange({ [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} /><code>{style[key].toUpperCase()}</code></span></label>; }
-  function choice(label: string, key: keyof StudioStyle, options: readonly (readonly [string,string])[]) { return <label>{label}<select disabled={key==="animation"&&!!access&&!access.advanced} value={String(style[key])} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value} disabled={key==="font"&&!!access&&!access.premium&&!["Inter","Sora","Arial"].includes(value)}>{text}{key==="font"&&!!access&&!access.premium&&!["Inter","Sora","Arial"].includes(value)?" · Premium":""}</option>)}</select></label>; }
+  function choice(label: string, key: "align" | "textCase", options: readonly (readonly [string,string])[]) { return <label>{label}<select value={style[key]} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>; }
+  function fontChoice() {
+    const groups = [
+      { label: "Built-in fonts", entries: STUDIO_FONTS.filter(font => (PORTABLE_STUDIO_FONTS as readonly string[]).includes(font)) },
+      { label: "Device fonts", entries: STUDIO_FONTS.filter(font => !(PORTABLE_STUDIO_FONTS as readonly string[]).includes(font)) },
+    ];
+    return <label>Font<select value={style.font} onChange={e => onChange({font:e.target.value as StudioStyle["font"]})}>
+      {groups.map(group => <optgroup key={group.label} label={group.label}>{group.entries.map(font => {
+        const locked = !!access && !access.premium && !["Inter", "Sora", "Arial"].includes(font);
+        return <option key={font} value={font} disabled={locked}>{font}{locked ? " · Premium" : ""}</option>;
+      })}</optgroup>)}
+    </select></label>;
+  }
+  function animationChoice() {
+    return <label>Animation<select disabled={advancedLocked} value={style.animation} onChange={e => onChange({animation:e.target.value as StudioStyle["animation"]})}>
+      <option value="none">None</option>
+      {STUDIO_ANIMATION_GROUPS.map(group => <optgroup key={group.label} label={group.label}>{group.ids.map(id =>
+        <option key={id} value={id}>{STUDIO_ANIMATIONS.find(item=>item[0]===id)?.[1] ?? id}</option>)}</optgroup>)}
+    </select></label>;
+  }
   const visiblePresets = PRESET_ORDER.slice(0, presetCount);
   function presetButton(preset: StudioStyle) {
     const locked = !!access?.presets && !access.presets.includes(preset.preset);
     const hasWordSample = preset.wordHighlight && wordTimingAvailable;
     const specimenStyle: CSSProperties = {
-      fontFamily: preset.font === "Inter" ? "var(--font-platform, Inter), sans-serif" : preset.font === "Sora" ? "var(--font-heading, Sora), sans-serif" : preset.font,
+      fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
       fontSize: Math.max(10, Math.min(17, preset.size * 2.35)), fontWeight: preset.weight,
       fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
       letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
@@ -122,10 +106,9 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         {access && !access.premium && <p className={styles.note}>Five starter styles are included free. <PricingLink href="/pricing#plans">Unlock all styles and advanced controls with the Source Window package.</PricingLink></p>}
       </section>
       <ToolHeading title="Customize captions" description="Changes apply to all captions." />
-      {sample}
       <fieldset className={ui.toolFields} aria-label="Common caption settings" disabled={disabled}>
         <div className={ui.labeledControl}><span>Position</span><div className={ui.segment} role="group" aria-label="Caption position">{(["bottom", "middle", "top"] as const).map(position => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position })}>{position}</button>)}</div></div>
-        <div className={ui.fieldPair}>{choice("Font", "font", STUDIO_FONTS.map(font => [font,font] as const))}{choice("Animation", "animation", STUDIO_ANIMATIONS)}</div>
+        <div className={ui.fieldPair}>{fontChoice()}{animationChoice()}</div>
         {slider("Text size", "size", 2.5, 12, .1, "%")}
         {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
         {toggle("Caption background", "background")}
@@ -139,7 +122,6 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       </div>
     </> : <InspectorDetail title={titles[panel]} label="Style" onBack={() => show("customize")}>
       {panel === "save" ? <><div className={styles.actions}><DownloadButton label="Save style" filename="aenural-caption-style.json" content={() => JSON.stringify({ version: 1, style }, null, 2)} disabled={disabled} variant="secondary" onDownloaded={() => {}} onError={onError} /><button type="button" className="button button-secondary" disabled={disabled} onClick={() => fileInput.current?.click()}>Load style</button><input ref={fileInput} type="file" accept=".json" className="sr-only" aria-label="Load caption style" disabled={disabled} onChange={async event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { if (file.size > 32_768) throw new Error("Choose a style file smaller than 32 KiB."); onPreset(parseStudioStyle(await file.text())); } catch (error) { onError(error instanceof Error ? error.message : "This style could not be loaded."); } }} /></div></> : <>
-        {(panel === "appearance" || panel === "typography" || panel === "position") && sample}
         {advancedLocked && <p className={ui.microcopy}>Advanced controls require the Source Window package.</p>}
         <fieldset className={ui.toolFields} aria-label={titles[panel]} disabled={disabled}>
           {panel === "appearance" && <>
@@ -148,7 +130,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           </>}
         </fieldset>
         <fieldset className={ui.toolFields} aria-label="Advanced caption controls" disabled={disabled || advancedLocked}>
-          {panel === "typography" && <>        <p className={styles.note}>Inter, Sora and five open-license fonts are built in. Other fonts use your device.</p>
+          {panel === "typography" && <>        <p className={styles.note}>Built-in fonts travel with the editor. Device fonts use a fallback if they aren’t installed.</p>
         {slider("Font weight", "weight", 100, 900, 100)}
         {toggle("Italic", "italic")}{toggle("Underline", "underline")}{toggle("Strikethrough", "strikethrough")}
         {choice("Alignment", "align", [["left","Left"],["center","Center"],["right","Right"]])}

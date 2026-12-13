@@ -7,7 +7,8 @@ import { STUDIO_ANIMATIONS, studioMotionFrame, type StudioAnimation } from "./st
 
 import { STUDIO_LIMITS } from "./studio-limits.ts";
 export { STUDIO_LIMITS, validateStudioFile } from "./studio-limits.ts";
-// Inter/Sora are bundled. Other fonts rely on locally installed device fonts.
+// Five editorial families use local WOFF2 assets, and Inter/Sora come from
+// the site fonts. System fonts keep portable serif, sans and mono fallbacks.
 export const STUDIO_FONTS = ["Inter", "Sora", "Arial", "Georgia", "Times New Roman", "Verdana", "Courier New", "Trebuchet MS", "Segoe UI", "Tahoma", "Impact", "Arial Black", "Palatino Linotype", "Cambria", "Consolas", "Franklin Gothic Medium", "Anton", "Bebas Neue", "Oswald", "Playfair Display", "DM Sans"] as const;
 export type StudioStyle = {
   preset: string; font: typeof STUDIO_FONTS[number]; size: number; weight: number;
@@ -112,8 +113,33 @@ export function mergeStudioCue(document: EditorDocument, id: string): EditorDocu
   const cues = [...document.cues]; cues.splice(index, 2, { ...cue, start: Math.min(cue.start, next.start), end: Math.max(cue.end, next.end), text: `${cue.text}\n${next.text}`, startDraft: undefined, endDraft: undefined });
   return { ...document, cues };
 }
+export const PORTABLE_STUDIO_FONTS = ["Inter", "Sora", "DM Sans", "Playfair Display", "Oswald", "Anton", "Bebas Neue"] as const;
+const SERIF_FONTS: readonly string[] = ["Georgia", "Times New Roman", "Palatino Linotype", "Cambria", "Playfair Display"];
+const MONO_FONTS: readonly string[] = ["Courier New", "Consolas"];
+export function studioFontStack(family: StudioStyle["font"], resolveCssVariable?: (key: string) => string) {
+  const base = family === "Inter" || family === "Sora"
+    ? (resolveCssVariable?.(family === "Sora" ? "--font-heading" : "--font-platform") || `"${family}"`)
+    : `"${family}"`;
+  const fallback = MONO_FONTS.includes(family) ? '"Courier New", monospace' : SERIF_FONTS.includes(family) ? 'Georgia, serif' : 'Arial, sans-serif';
+  return `${base}, "Noto Sans Arabic", ${fallback}`;
+}
 export function studioFont(style: StudioStyle): string {
-  return !["Inter", "Sora"].includes(style.font) ? `"${style.font}", ${["Courier New", "Consolas"].includes(style.font) ? "monospace" : ["Georgia", "Times New Roman", "Palatino Linotype", "Cambria", "Playfair Display"].includes(style.font) ? "serif" : "sans-serif"}` : getComputedStyle(document.documentElement).getPropertyValue(style.font === "Sora" ? "--font-heading" : "--font-platform").trim() || "Arial, sans-serif";
+  return studioFontStack(style.font, key => typeof window === "undefined" ? "" : getComputedStyle(window.document.documentElement).getPropertyValue(key).trim());
+}
+
+/** Wait for the selected face and any script fallback before capturing frames. */
+export async function loadStudioFonts(style: StudioStyle, cues: readonly Pick<EditorDocument["cues"][number], "text">[]) {
+  if (typeof window === "undefined" || !window.document.fonts) return;
+  const fonts = window.document.fonts;
+  const signature = `${style.italic ? "italic " : ""}${style.weight} 48px ${studioFont(style)}`;
+  const requested = [fonts.load(signature, "Make every word count.")];
+  for (const cue of cues) {
+    const arabic = cue.text.match(/\p{Script=Arabic}/u);
+    if (!arabic) continue;
+    requested.push(fonts.load(`${style.weight} 48px "Noto Sans Arabic"`, arabic[0]));
+    break;
+  }
+  await Promise.allSettled(requested);
 }
 
 // The preview and exporter call this same painter at original video dimensions.
@@ -124,6 +150,7 @@ export function paintStudioCaptions(ctx: CanvasRenderingContext2D, width: number
   const original = active.map(cue => plainCaption(cue.text)).join("\n");
   const transform = (value: string) => style.textCase === "upper" ? value.toLocaleUpperCase() : style.textCase === "lower" ? value.toLocaleLowerCase() : value;
   const text = transform(original);
+  const rtl = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text.match(/\p{L}/u)?.[0] ?? "");
   const highlights = style.wordHighlight ? studioWordSpans(active, alignment, time).map(span => ({ from: transform(original.slice(0, span.from)).length, to: transform(original.slice(0, span.to)).length })) : [];
   const base = Math.min(width, height), minimum = Math.max(10, base * .025);
   let size = Math.max(minimum, base * style.size / 100), lines: string[] = [];
@@ -139,27 +166,38 @@ export function paintStudioCaptions(ctx: CanvasRenderingContext2D, width: number
       if (lines.length <= style.maxLines || !style.fit) break;
     }
     if (size < minimum || lines.length > style.maxLines) throw new Error(`This caption cannot fit in ${style.maxLines} readable lines. Shorten or split it, or adjust text size and layout.`);
-    const elapsedMs = Math.max(0, time - Math.min(...active.map(c => c.start!)));
-    const motion = studioMotionFrame(style.animation, elapsedMs, style.motionDuration, reducedMotion);
+    const cueStart = Math.min(...active.map(c => c.start!));
+    const cueEnd = Math.min(...active.map(c => c.end!));
+    const elapsedMs = Math.max(0, time - cueStart);
+    // Short cues must still spend plenty of time at their final readable size.
+    const durationMs = Math.min(style.motionDuration, Math.max(1, (cueEnd - cueStart) * .55));
+    const motion = studioMotionFrame(style.animation, elapsedMs, durationMs, reducedMotion);
     ctx.globalAlpha = style.opacity * motion.opacity;
-    const lineHeight = size * style.lineHeight, widest = Math.max(...lines.map(line => ctx.measureText(line).width));
+    const lineHeight = size * (rtl ? Math.max(1.38, style.lineHeight) : style.lineHeight), widest = Math.max(...lines.map(line => ctx.measureText(line).width));
     const boxWidth = widest + size * style.paddingX / 50, boxHeight = lineHeight * lines.length + size * style.paddingY / 50;
     const angle = style.rotation * Math.PI / 180, boundWidth = Math.abs(boxWidth * Math.cos(angle)) + Math.abs(boxHeight * Math.sin(angle)), boundHeight = Math.abs(boxWidth * Math.sin(angle)) + Math.abs(boxHeight * Math.cos(angle));
     const margin = base * .03;
     if (boundWidth > width - margin * 2 || boundHeight > height - margin * 2) throw new Error("This layout extends beyond the video. Reduce size, padding or rotation.");
     const x = margin + boundWidth / 2 + (width - margin * 2 - boundWidth) * style.x / 100;
     const y = Math.min(height - margin - boundHeight / 2, Math.max(margin + boundHeight / 2, height * style.y / 100));
-    ctx.translate(x + motion.x * size, y + motion.y * size);
-    ctx.rotate(angle + motion.rotation);
-    ctx.scale(motion.scale, motion.scale);
+    const movingAngle = angle + motion.rotation;
+    const movingWidth = Math.abs(boxWidth * Math.cos(movingAngle)) + Math.abs(boxHeight * Math.sin(movingAngle));
+    const movingHeight = Math.abs(boxWidth * Math.sin(movingAngle)) + Math.abs(boxHeight * Math.cos(movingAngle));
+    const scale = Math.min(motion.scale, (width - margin * 2) / movingWidth, (height - margin * 2) / movingHeight);
+    const halfWidth = movingWidth * scale / 2, halfHeight = movingHeight * scale / 2;
+    const safeX = Math.min(width - margin - halfWidth, Math.max(margin + halfWidth, x + motion.x * size));
+    const safeY = Math.min(height - margin - halfHeight, Math.max(margin + halfHeight, y + motion.y * size));
+    ctx.translate(safeX, safeY);
+    ctx.rotate(movingAngle);
+    ctx.scale(scale, scale);
     if (motion.blur) ctx.filter = `blur(${(motion.blur * size).toFixed(2)}px)`;
-    ctx.direction = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text.match(/\p{L}/u)?.[0] ?? "") ? "rtl" : "ltr";
-    const effectProgress = reducedMotion ? 1 : Math.min(1, elapsedMs / style.motionDuration);
+    ctx.direction = rtl ? "rtl" : "ltr";
+    const effectProgress = reducedMotion ? 1 : Math.min(1, elapsedMs / durationMs);
     // True progressive reveal of the entire composed caption (including
     // background), using a clip rather than shortening source text or timing.
     if (style.animation === "typewriter" && effectProgress < 1) {
       ctx.beginPath();
-      const revealed = boxWidth * Math.max(0, effectProgress);
+      const revealed = boxWidth * (1 - (1 - Math.max(0, effectProgress)) ** 1.5);
       ctx.rect(ctx.direction === "rtl" ? boxWidth / 2 - revealed : -boxWidth / 2, -boxHeight / 2, revealed, boxHeight);
       ctx.clip();
     }

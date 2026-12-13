@@ -2,7 +2,7 @@
 import { ToolDisclosure } from "./inspector-ui";
 import { useEffect, useRef, useState } from "react";
 import {
-  isStudioEmoji, isTimedOverlayCue, MAX_STUDIO_OVERLAYS, readStudioOverlayImage,
+  isStudioEmoji, isTimedOverlayCue, isTimelineImage, MAX_STUDIO_OVERLAYS, readStudioOverlayImage,
   type StudioOverlay, type OverlayAppearance, type OverlayCue, type OverlayMotion, type OverlayPlacement,
 } from "./studio-overlays";
 import styles from "./overlay-controls.module.css";
@@ -34,7 +34,8 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
   const [loading,setLoading] = useState(false);
   const [error,setError] = useState("");
   const timed = cues.filter(isTimedOverlayCue);
-  const editing = overlays.find(item => item.id === activeId);
+  const captionOverlays = overlays.filter(item => !isTimelineImage(item));
+  const editing = captionOverlays.find(item => item.id === activeId);
   const cueId = timed.some(cue => cue.id === anchor) ? anchor : editing ? "" :
     timed.find(cue => cue.id === selectedCueId)?.id ?? timed[0]?.id ?? "";
   const noMore = overlays.length >= MAX_STUDIO_OVERLAYS;
@@ -75,9 +76,9 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
     onChange(overlays.filter(item => item.id !== id));
     if (id === activeId) reset();
   }
-  return <ToolDisclosure className={styles.panel} summary={ <><span>Image B-roll &amp; emoji</span><small>{overlays.length ? `${overlays.length} added` : "Synced to captions"}</small></> }>
+  return <ToolDisclosure className={styles.panel} summary={ <><span>Image B-roll &amp; emoji</span><small>{captionOverlays.length ? `${captionOverlays.length} added` : "Synced to captions"}</small></> }>
     <div className={styles.body}>
-      <p>Show an image or emoji with a caption.</p>
+      <p>Show an image or emoji with a caption. To place an image at its own time, use <strong>Add image</strong> on the timeline.</p>
       {!timed.length ? <p className={styles.note}>Generate, import, or add a timed caption first.</p> :
         <fieldset className={styles.form} disabled={busy}>
           <legend>{editing ? "Edit popup" : "Add a visual"}</legend>
@@ -124,8 +125,8 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
           {noMore && !editing && <p className={styles.note}>Remove a visual to add another. Maximum {MAX_STUDIO_OVERLAYS}.</p>}
         </fieldset>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      {overlays.length > 0 && <ul className={styles.items} aria-label="Added visuals">
-        {overlays.map(item => {
+      {captionOverlays.length > 0 && <ul className={styles.items} aria-label="Added visuals">
+        {captionOverlays.map(item => {
           const index = timed.findIndex(cue => cue.id === item.cueId);
           const title = item.kind === "image" ? item.name : item.text;
           return <li key={item.id}><div><strong title={title}>{title}</strong><small>{index < 0 ? "Caption unavailable" : option(timed[index]!,index)}</small></div>

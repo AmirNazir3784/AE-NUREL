@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { plainCaption } from "@/lib/subtitle-conversion";
 import { Icon } from "@/components/ui/icon";
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import { adjustTimelineCue } from "./studio-productivity";
-import { audioGaps, changeClip, initialEdit, setClipGain, splitAudio, type AudioEdit, type AudioGap } from "./timeline-audio";
+import { clipAtProjectTime, emptySequence, parseSequenceTime, projectSequence, projectToSource, reorderSequence, sequenceRows, splitSequence, trimSequence, updateSequence, type SequenceEdit, type SequenceRow, type SequenceView, type TrackTarget } from "./studio-sequence";
 import ui from "./workbench.module.css";
 
 type Mode = "move" | "start" | "end";
@@ -18,7 +19,11 @@ type Props = {
   /** Optional media identity when replacing a source without unmounting the timeline. */
   waveformSourceKey?: string | number;
   seekOnSelect?: boolean;
-  onAudioEdits?: (gaps: AudioGap[]) => void;
+  sequence?: SequenceEdit;
+  sequenceView?: SequenceView;
+  sourceDurationMs?: number;
+  captionReadOnly?: boolean;
+  onSequenceEdit?: (edit: SequenceEdit) => boolean | void;
   onPlayEditedAudio?: () => void;
 };
 
@@ -33,7 +38,7 @@ const steps = [250, 500, 1000, 2000, 5000, 10000, 15000, 30000, 60000, 120000, 3
 
 export function CaptionTimeline({
   document, duration, time, selected, busy, envelope, hasAudio, waveformProgress,
-  onSelect, onSeek, onApply, onWaveform, onCancelWaveform, waveformSourceKey, seekOnSelect = true, onAudioEdits, onPlayEditedAudio,
+  onSelect, onSeek, onApply, onWaveform, onCancelWaveform, waveformSourceKey, seekOnSelect = true, sequence, sequenceView, sourceDurationMs, captionReadOnly = false, onSequenceEdit, onPlayEditedAudio,
 }: Props) {
   const [zoom, setZoom] = useState(1);
   const [viewport, setViewport] = useState(640);
@@ -49,20 +54,39 @@ export function CaptionTimeline({
   const suppressClick = useRef(false);
   const waveformTried = useRef(false);
 
-  const [audioOpen, setAudioOpen] = useState(false);
+  const [audioOpen, setAudioOpen] = useState(true);
   const [razor, setRazor] = useState(false);
+  const [target, setTarget] = useState<TrackTarget>("linked");
+  const [activePiece, setActivePiece] = useState<number | null>(null);
+  const [hoverTime, setHoverTime] = useState<number | null>(null);
+  const [draggingClip, setDraggingClip] = useState<number | null>(null);
+  const [dropClip, setDropClip] = useState<number | null>(null);
   const [audioMessage, setAudioMessage] = useState("");
-  const [audioEdit, setEdit] = useState<AudioEdit | null>(null);
-  const [undo, setUndo] = useState<AudioEdit[]>([]);
-  const [redo, setRedo] = useState<AudioEdit[]>([]);
+  const [jumpTime, setJumpTime] = useState("");
+  const [jumpError, setJumpError] = useState("");
+  const [undo, setUndo] = useState<SequenceEdit[]>([]);
+  const [redo, setRedo] = useState<SequenceEdit[]>([]);
   const ms = Number.isFinite(duration) && duration > 0 ? Math.round(duration * 1000) : 0;
-  const audioReady = !!(hasAudio && onAudioEdits && ms > 0);
-  const initialAudio = useMemo(() => initialEdit(ms / 1000), [ms]);
-  const edit = audioEdit ?? initialAudio;
+  const edit = useMemo(() => sequence ?? emptySequence(ms), [sequence, ms]);
+  const sequenceReady = !!(onSequenceEdit && ms > 0);
+  const view = useMemo(() => sequenceView ?? projectSequence(edit), [sequenceView, edit]);
+  const rawMs = sourceDurationMs ?? ms;
+  const videoRows = useMemo(() => sequenceRows(view, target === "linked" ? "linked" : "video"), [view,target]);
+  const audioRows = useMemo(() => sequenceRows(view, target === "linked" ? "linked" : "audio"), [view,target]);
   const timeMs = clamp(Number.isFinite(time) ? time * 1000 : 0, 0, ms);
   const percent = (value: number) => ms ? 100 * value / ms : 0;
   const trackWidth = Math.max(560, viewport) * zoom;
   const canSeek = ms > 0 && !busy;
+  const boundaries = useMemo(() => [...new Set([0, ...view.slots.map(slot=>slot.output), ms])].sort((a,b)=>a-b),[view,ms]);
+  const previousEdit = [...boundaries].reverse().find(at=>at<timeMs-1);
+  const nextEdit = boundaries.find(at=>at>timeMs+1);
+
+  function jumpToTime() {
+    const parsed=parseSequenceTime(jumpTime);
+    if(parsed===null || parsed>ms){setJumpError(`Enter a time from 0:00.000 to ${exactClock(ms)}.`);return;}
+    setJumpError("");
+    onSeek(parsed/1000);
+  }
 
   useLayoutEffect(() => {
     const node = scroll.current;
@@ -115,16 +139,18 @@ export function CaptionTimeline({
   }, [document.cues, ms]);
 
   const peaks = useMemo(() => {
-    if (!envelope?.length) return [];
+    if (!envelope?.length || !rawMs || !ms) return [];
     const count = Math.min(envelope.length, Math.max(1, Math.min(600, Math.round(trackWidth / 8.7))));
     return Array.from({ length: count }, (_, n) => {
-      const start = Math.floor(n * envelope.length / count);
-      const end = Math.floor((n + 1) * envelope.length / count);
       let peak = 0;
-      for (let i = start; i < end; i++) if (Number.isFinite(envelope[i])) peak = Math.max(peak, Math.abs(envelope[i]));
+      for (let offset = 0; offset < 8; offset++) {
+        const from = projectToSource(view, (n + (offset + .5)/8) / count * ms);
+        const sample = envelope[Math.min(envelope.length - 1, Math.floor(from / rawMs * envelope.length))];
+        if (Number.isFinite(sample)) peak = Math.max(peak, Math.abs(sample));
+      }
       return clamp(46 * Math.sqrt(peak), 4, 46);
     });
-  }, [envelope, trackWidth]);
+  }, [envelope, trackWidth, view, rawMs, ms]);
 
   const ruler = useMemo(() => {
     if (!ms) return { labels: [], ticks: [] };
@@ -178,7 +204,7 @@ export function CaptionTimeline({
   }
 
   function begin(e: PointerEvent<HTMLButtonElement>, id: string, timing: Timing, mode: Mode) {
-    if (!canSeek || e.button !== 0 || drag.current || scrub.current !== null) return;
+    if (captionReadOnly || !canSeek || e.button !== 0 || drag.current || scrub.current !== null) return;
     const width = track.current?.getBoundingClientRect().width ?? 0;
     if (!width) return;
     suppressClick.current = false;
@@ -218,52 +244,99 @@ export function CaptionTimeline({
   }
   function seekAt(clientX: number) { if (canSeek) onSeek(atPointer(clientX)); }
 
-  function applyAudio(next: AudioEdit) {
-    if (!audioReady || busy || next === edit) return;
+  function applySequence(next: SequenceEdit) {
+    if (!sequenceReady || busy || next === edit) return;
+    if (onSequenceEdit?.(next) === false) return false;
     setUndo(history => [...history.slice(-49), edit]);
     setRedo([]);
-    setEdit(next);
-    onAudioEdits?.(audioGaps(next.clips, ms / 1000));
+    return true;
   }
 
-  function audioHistory(forward: boolean) {
-    if (busy) return;
+  function mediaHistory(forward: boolean) {
+    if (!sequenceReady || busy) return;
     const history = forward ? redo : undo;
-    const next = history[history.length - 1];
+    const next = history.at(-1);
     if (!next) return;
+    if (onSequenceEdit?.(next) === false) return;
     (forward ? setUndo : setRedo)(values => [...values, edit]);
-    (forward ? setRedo : setUndo)(values => values.slice(0, -1));
-    setEdit(next);
-    onAudioEdits?.(audioGaps(next.clips, ms / 1000));
+    (forward ? setRedo : setUndo)(values => values.slice(0,-1));
+    setAudioMessage(forward ? "Edit restored." : "Edit undone.");
   }
 
-  function cut(at: number, snapToPlayhead = false) {
-    if (!audioReady || busy) return;
-    const chosen = snap && snapToPlayhead && Math.abs(at - timeMs / 1000) <= (ms / trackWidth * 8) / 1000 ? timeMs / 1000 : at;
-    const exact = Math.round(chosen * 1000) / 1000;
-    const next = splitAudio(edit, exact);
-    if (next === edit) { setAudioMessage("Place the cut inside a clip, at least 20 ms from either edge."); return; }
-    applyAudio(next); setAudioMessage(`Split at ${clock(chosen)}.`);
+  function precise(at: number, snapping: boolean) {
+    return Math.round(snap && snapping && Math.abs(at - timeMs) <= ms / trackWidth * 8 ? timeMs : at);
+  }
+  function exactClock(at: number) {
+    const rounded=Math.round(at), whole = Math.floor(rounded / 1000);
+    return `${timeMark(whole)}.${String(rounded % 1000).padStart(3, "0")}`;
+  }
+  function cut(at: number, snapping = false) {
+    if (!sequenceReady || busy) return;
+    const chosen = precise(at, snapping);
+    const source = projectToSource(view, chosen);
+    const next = splitSequence(edit, source, target);
+    if (next === edit) { setAudioMessage("Place the Razor inside a clip, at least 20 ms from the edge."); return; }
+    if (!applySequence(next)) return;
+    setActivePiece(next.pieces.find(piece => piece.start === Math.round(source))?.id ?? null);
+    setAudioMessage(`Split ${target === "linked" ? "video and audio" : target} at ${exactClock(chosen)}.`);
   }
 
-  function audioShortcuts(e: KeyboardEvent<HTMLElement>) {
-    if (!audioOpen || !audioReady || busy || e.defaultPrevented || e.target instanceof HTMLSelectElement) return;
+  function mediaShortcuts(e: KeyboardEvent<HTMLElement>) {
+    if (!sequenceReady || busy || e.defaultPrevented || e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return;
     const key = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === "z" || key === "y")) {
       e.preventDefault(); e.stopPropagation();
-      audioHistory(key === "y" || e.shiftKey);
+      mediaHistory(key === "y" || e.shiftKey);
     } else if (!e.altKey && !e.ctrlKey && !e.metaKey && (key === "c" || key === "v")) {
-      e.preventDefault();
-      setRazor(key === "c");
+      e.preventDefault();setAudioOpen(true);setRazor(key === "c");
     }
   }
 
-  function clipAction(action: "lift" | "mute" | "trimStart" | "trimEnd") {
-    const next = changeClip(edit, action, timeMs / 1000);
-    if (next === edit) { setAudioMessage("Select a clip and put the playhead inside it to trim."); return; }
-    applyAudio(next);
-    setAudioMessage(action === "lift" ? "Clip removed. Its time range stays silent."
-      : action === "mute" ? "Clip audio updated." : "Clip trimmed. The trimmed range stays silent.");
+  function clipAction(action: "remove" | "mute" | "gain", id = selectedMedia?.id, value?: number) {
+    if (id == null) return;
+    const next = updateSequence(edit, id, target, action, value);
+    if (next === edit) { setAudioMessage("Keep at least 0.1 seconds of the sequence."); return; }
+    if (!applySequence(next)) return;
+    if (action === "remove" && target === "linked") setActivePiece(null);
+    setAudioMessage(action === "remove" ? target === "linked" ? "Clip removed and gap closed." : target === "video" ? "Video removed; audio and timing stay in place." : "Audio removed; picture and timing stay in place." : "Audio updated.");
+  }
+
+  function renderMediaRow(rows: SequenceRow[], lane: "video" | "audio") {
+    return rows.map((clip,index) => {
+      const selected = !!selectedMedia && (target === "linked" ? selectedMedia.id === clip.first : (lane === "video" ? selectedMedia.v : selectedMedia.a) === clip.id);
+      const acceptsCut = target === "linked" || target === lane;
+      return <button key={`${clip.first}-${clip.output}`} type="button" className={lane === "video" ? ui.videoClip : ui.audioClip}
+        aria-pressed={selected && (target === "linked" || target === lane)} aria-label={`Select ${lane} clip ${index+1}, ${exactClock(clip.output)} to ${exactClock(clip.output + clip.end - clip.start)}${clip.gap ? ", removed" : ""}`}
+        data-muted={lane === "audio" && clip.muted || undefined} data-gap={clip.gap || undefined}
+        data-drop={dropClip === clip.first || undefined}
+        style={{left:`${percent(clip.output)}%`,width:`${percent(clip.end-clip.start)}%`}}
+        disabled={busy} draggable={!busy && !razor && target === "linked" && !clip.gap}
+        onClick={e => {
+          const at=atPointer(e.clientX)*1000;
+          if (razor && acceptsCut && e.detail > 0) cut(at,true);
+          else {
+            if (target !== "linked" && target !== lane) setTarget(lane);
+            setActivePiece(e.detail ? clipAtProjectTime(view, at) ?? clip.first : clip.first);
+            setAudioOpen(true);
+          }
+        }}
+        onKeyDown={e=>{if (e.key==="Delete" || e.key==="Backspace") {
+          e.preventDefault();setActivePiece(clip.first);
+          applySequence(updateSequence(edit,clip.first,target==="linked" ? "linked" : lane,"remove"));
+        }}}
+        onDragStart={e=>{e.dataTransfer.setData("text/plain",String(clip.first));e.dataTransfer.effectAllowed="move";setDraggingClip(clip.first);}}
+        onDragOver={e=>{if(draggingClip!==null && draggingClip!==clip.first){e.preventDefault();e.dataTransfer.dropEffect="move";setDropClip(clip.first);}}}
+        onDrop={e=>{
+          if(draggingClip===null)return;
+          e.preventDefault();
+          const rect=e.currentTarget.getBoundingClientRect();
+          applySequence(reorderSequence(edit,draggingClip,clip.first,e.clientX>=rect.left+rect.width/2));
+          setActivePiece(draggingClip);setDraggingClip(null);setDropClip(null);
+        }}
+        onDragEnd={()=>{setDraggingClip(null);setDropClip(null);}}>
+        {lane === "video" ? <><Icon name="video" size={15}/><span>{clip.gap ? "Picture gap" : `Video ${index+1}`}</span></> : <span>{clip.gap ? "Audio gap" : clip.muted ? "Muted" : clip.gainDb ? `${clip.gainDb} dB` : `Audio ${index+1}`}</span>}
+      </button>;
+    });
   }
 
   function seekWithKeys(e: KeyboardEvent<HTMLDivElement>) {
@@ -298,7 +371,8 @@ export function CaptionTimeline({
     />;
   }
 
-  const selectedClip = edit.clips.find(item => item.id === edit.selected);
+  const selectedMedia = edit.pieces.find(item => item.id === activePiece);
+  const selectedIndex = edit.pieces.findIndex(item => item.id === activePiece);
   const laneHeight = 64;
   const rowGap = 8;
   const cueHeight = layout.laneCount * laneHeight + (layout.laneCount - 1) * rowGap;
@@ -325,13 +399,13 @@ export function CaptionTimeline({
               onWaveform();
             }
           }}><Icon name="audio" size={20} /></button>}
-        <button type="button" className={ui.razorButton} disabled={!audioReady || busy} aria-expanded={audioOpen} title="Open Razor and audio editing tools"
-          onClick={() => { setRazor(!audioOpen); setAudioOpen(!audioOpen); }}>
+        <button type="button" className={ui.razorButton} disabled={!sequenceReady || busy} aria-pressed={razor} title="Razor tool (C)"
+          onClick={() => { setRazor(!razor); setAudioOpen(true); }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 13M8 16 21 3"/></svg>
           Razor
         </button>
         <span className={ui.timelineDivider} aria-hidden="true" />
-        <span className={ui.sourceTime}>Source time</span>
+        <span className={ui.sourceTime}>Sequence time</span>
         <select className={ui.zoomSelect} aria-label="Timeline zoom" value={zoom} disabled={busy} onChange={e => {
           zoomTarget.current = ms ? timeMs / ms : 0;
           setZoom(Number(e.target.value));
@@ -342,16 +416,19 @@ export function CaptionTimeline({
       <div className={ui.trackLabels} aria-hidden="true">
         <div className={ui.trackLabelSpacer} />
         <div className={ui.trackLabel} style={{ height: cueHeight }}><span className={ui.ccBox}>CC</span>CC</div>
+        <div className={`${ui.trackLabel} ${ui.trackLabelVideo}`}><Icon name="video" size={19} />Video</div>
         <div className={`${ui.trackLabel} ${ui.trackLabelAudio}`}><Icon name="audio" size={20} />Audio</div>
       </div>
       <div className={ui.timelineScroll} ref={scroll}>
-        <div ref={track} className={ui.timelineTrack} style={{ width: trackWidth }}>
+        <div ref={track} className={ui.timelineTrack} style={{ width: trackWidth }}
+          onPointerMove={e=>{if (!razor || e.pointerType === "touch" || !e.target || !(e.target instanceof Element) || !e.target.closest("[data-media-lane]")) { setHoverTime(null);return; } const lane=e.target.closest("[data-media-lane]")?.getAttribute("data-media-lane");setHoverTime(target==="linked" || lane===target ? precise(atPointer(e.clientX)*1000,true) : null);}}
+          onPointerLeave={()=>setHoverTime(null)}>
           <div className={ui.timelineRuler}>
             {ruler.ticks.map(at => <i key={at} className={ui.rulerTick} data-major={ruler.labels.includes(at) || undefined} style={{ left: `${percent(at)}%` }} aria-hidden="true" />)}
             {ruler.labels.map(at => <span key={at} className={ui.rulerLabel} style={{ left: `${percent(at)}%` }} data-edge={at === 0 ? "start" : at === ms ? "end" : undefined} aria-hidden="true">
               {at % 1000 > 0 ? clock(at / 1000) : timeMark(at / 1000)}
             </span>)}
-            {seekSurface("Scrub source time")}
+            {seekSurface("Scrub sequence time")}
           </div>
           <div className={ui.cueArea} style={{ height: cueHeight }}>
             {!layout.items.length && <small className={ui.emptyTrack}>Captions appear here when you add, import or generate them.</small>}
@@ -361,14 +438,15 @@ export function CaptionTimeline({
               const value = active ? draft : timing;
               const number = index + 1;
               const label = String(number).padStart(2, "0");
+              const captionText = plainCaption(cue.text);
               const visualGap = Math.min(8, (value.end - value.start) / ms * trackWidth * .14);
               return <div key={cue.id} className={ui.timelineCue} data-selected={selected === cue.id || undefined}
                 data-playhead={value.start <= timeMs && timeMs < value.end || undefined} data-dragging={active || undefined}
                 style={{ left: `${percent(value.start)}%`, width: `calc(${percent(value.end - value.start)}% - ${visualGap}px)`, top: lane * (laneHeight + rowGap) }}
-                title={`[${label}] ${clock(value.start / 1000)} – ${clock(value.end / 1000)}\n${cue.text}`}>
+                title={`[${label}] ${clock(value.start / 1000)} – ${clock(value.end / 1000)}\n${captionText}`}>
                 {modes.map(mode => <button type="button" key={mode} data-mode={mode}
-                  disabled={!canSeek} aria-pressed={mode === "move" ? selected === cue.id : undefined}
-                  aria-label={`${mode === "move" ? "Select or move" : mode === "start" ? "Resize start of" : "Resize end of"} caption ${number}`}
+                  disabled={!canSeek || (captionReadOnly && mode !== "move")} aria-pressed={mode === "move" ? selected === cue.id : undefined}
+                  aria-label={`${mode === "move" ? "Select or move" : mode === "start" ? "Resize start of" : "Resize end of"} caption ${number}${mode === "move" && captionText ? `: ${captionText}` : ""}`}
                   onPointerDown={e => begin(e, cue.id, timing, mode)} onPointerMove={move} onPointerUp={finish}
                   onPointerCancel={cancel} onLostPointerCapture={cancel}
                   onClick={e => {
@@ -377,44 +455,37 @@ export function CaptionTimeline({
                     if (mode === "move" && seekOnSelect) onSeek(timing.start / 1000);
                   }}
                   onKeyDown={e => {
-                    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                    if (captionReadOnly || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
                     e.preventDefault();
                     const delta = (e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 100);
                     commit(cue.id, adjustTimelineCue(timing.start, timing.end, delta, mode, ms));
                   }}>
                   {mode === "move"
-                    ? <><span className={ui.cueRange}>[{label}] {timeMark(value.start / 1000)} - {timeMark(value.end / 1000)}</span><span className={ui.cueNumber}>{label}</span></>
+                    ? <><span className={ui.cueRange}>[{label}] {timeMark(value.start / 1000)} - {timeMark(value.end / 1000)}</span><span className={ui.captionText} dir="auto">{captionText || "Empty caption"}</span></>
                     : <span className={ui.cueHandle} aria-hidden="true" />}
                 </button>)}
               </div>;
             })}
           </div>
-          <div className={ui.waveform} onKeyDown={audioShortcuts} data-cutting={audioOpen && audioReady && razor || undefined}>
+          <div className={ui.videoTrack} onKeyDown={mediaShortcuts} data-media-lane="video" data-cutting={razor && target !== "audio" || undefined}>
+            {seekSurface("Scrub from the video track")}
+            {renderMediaRow(videoRows,"video")}
+          </div>
+          <div className={ui.waveform} onKeyDown={mediaShortcuts} data-media-lane="audio" data-cutting={razor && target !== "video" || undefined}>
             {showWaveform && peaks.length > 0 ? <svg viewBox={`0 0 ${trackWidth} 48`} preserveAspectRatio="none" role="img" aria-label="Source audio waveform">
               {peaks.map((height, i) => {
                 const spacing = trackWidth / peaks.length;
                 const bar = Math.min(4.5, spacing * .54);
                 const at = (i + .5) / peaks.length * ms / 1000;
-                const clip = audioOpen && audioReady ? edit.clips.find(c => c.start <= at && at < c.end) : undefined;
-                const muted = audioOpen && audioReady && (!clip || clip.muted);
+                const clip = audioRows.find(c => c.output <= at*1000 && at*1000 < c.output+c.end-c.start);
+                const muted = !clip || clip.muted;
                 return <rect key={i} x={(i + .5) * spacing - bar / 2} y={(48 - height) / 2} width={bar} height={height} rx={bar / 2} opacity={muted ? .13 : height < 5 ? .52 : 1} />;
               })}
             </svg> : <small>{!hasAudio ? "No source audio" : !showWaveform ? "Waveform hidden" : waveformProgress != null ? `Reading audio · ${waveformProgress}%` : "Waveform not available"}</small>}
             {seekSurface("Scrub from the audio track")}
-            {audioOpen && audioReady && edit.clips.map(clip => (
-              <button key={clip.id} type="button" className={ui.audioClip} aria-pressed={edit.selected === clip.id}
-                aria-label={`Select audio clip ${clock(clip.start)} to ${clock(clip.end)}${clip.muted ? ", muted" : ""}`}
-                data-muted={clip.muted || undefined} disabled={busy}
-                tabIndex={razor ? -1 : 0}
-                style={{ left: `${percent(clip.start * 1000)}%`, width: `${percent((clip.end - clip.start) * 1000)}%` }}
-                onClick={e => {
-                  if (razor && e.detail > 0) cut(atPointer(e.clientX), true);
-                  else setEdit({ ...edit, selected: clip.id });
-                }}
-                onKeyDown={e => { if (e.key === "Delete") { e.preventDefault(); applyAudio(changeClip({ ...edit, selected: clip.id }, "lift", 0)); } }}
-              ><span>{clip.muted ? "Muted" : clip.gainDb ? `${clip.gainDb} dB` : ""}</span></button>
-            ))}
+            {hasAudio && renderMediaRow(audioRows,"audio")}
           </div>
+          {razor && hoverTime !== null && <div className={ui.razorGuide} style={{left:`${percent(hoverTime)}%`}} aria-hidden="true"><span>{exactClock(hoverTime)}</span></div>}
           {ms > 0 && <i className={ui.timelinePlayhead} style={{ left: `${percent(timeMs)}%` }} aria-hidden="true" />}
         </div>
       </div>
@@ -426,26 +497,49 @@ export function CaptionTimeline({
           : onWaveform && <button className={ui.quietButton} type="button" disabled={busy} onClick={() => { waveformTried.current = true; onWaveform(); }}>Retry waveform</button>)}
         {draft && <small>{(draft.start / 1000).toFixed(3)} → {(draft.end / 1000).toFixed(3)} seconds</small>}
       </div>}
-    {audioOpen && <div className={ui.audioEditor} aria-label="Audio editing" onKeyDown={audioShortcuts}>
-      <p>Audio only. Removing or trimming a clip leaves silence in place and keeps video and captions in sync.</p>
-      {audioReady && <div className={ui.audioTools}>
-        <button type="button" aria-pressed={!razor} title="Selection tool (V)" disabled={busy} onClick={() => setRazor(false)}>Select</button>
-        <button type="button" aria-pressed={razor} title="Razor tool (C)" disabled={busy} onClick={() => setRazor(true)}>Razor</button>
-        <button type="button" disabled={busy} onClick={() => cut(timeMs / 1000)}>Split at playhead</button>
-        <button type="button" disabled={busy || !selectedClip} onClick={() => clipAction("trimStart")}>Trim start here</button>
-        <button type="button" disabled={busy || !selectedClip} onClick={() => clipAction("trimEnd")}>Trim end here</button>
-        <button type="button" disabled={busy || !selectedClip} onClick={() => clipAction("mute")}>{selectedClip?.muted ? "Unmute" : "Mute"} clip</button>
-        <button type="button" disabled={busy || !selectedClip} onClick={() => clipAction("lift")}>Remove clip</button>
-        <label className={ui.clipLevel}>Clip level
-          <select aria-label="Clip level" disabled={busy || !selectedClip || selectedClip.muted} value={selectedClip?.gainDb ?? 0}
-            onChange={e => applyAudio(setClipGain(edit, Number(e.target.value)))}>
-            {[0, -3, -6, -9, -12, -18, -24].map(db => <option key={db} value={db}>{db} dB</option>)}
-          </select>
-        </label>
-        <button type="button" disabled={busy || !undo.length} onClick={() => audioHistory(false)}>Undo cut/edit</button>
-        <button type="button" disabled={busy || !redo.length} onClick={() => audioHistory(true)}>Redo</button>
-        {onPlayEditedAudio && <button type="button" data-primary="true" disabled={busy} onClick={onPlayEditedAudio}>Play from here</button>}
-      </div>}
+    {audioOpen && <div className={ui.audioEditor} aria-label="Clip editing" onKeyDown={mediaShortcuts}>
+      {captionReadOnly && <p>Captions follow the sequence. Edit original caption timing in the transcript.</p>}
+      {sequenceReady && <>
+        <div className={ui.sequenceToolbar}>
+          <div role="group" aria-label="Edit target" className={ui.editTarget}>
+            {(["linked","video","audio"] as const).map(lane=><button key={lane} type="button" aria-pressed={target===lane} disabled={busy || (lane==="audio" && !hasAudio)} onClick={()=>{setTarget(lane);setHoverTime(null);}}>{lane==="linked" ? "Video + audio" : lane==="video" ? "Video only" : "Audio only"}</button>)}
+          </div>
+          <span>{razor ? `Razor: ${hoverTime===null ? exactClock(timeMs) : exactClock(hoverTime)}` : selectedMedia ? `Selected ${target === "linked" ? "linked" : target} clip` : "Select a clip to edit."}</span>
+        </div>
+        <div className={ui.audioTools}>
+          <button type="button" aria-pressed={!razor} title="Selection tool (V)" disabled={busy} onClick={()=>setRazor(false)}>Select</button>
+          <button type="button" disabled={busy} onClick={()=>cut(timeMs)}>Split at playhead</button>
+          <button type="button" disabled={busy || !selectedMedia} onClick={()=>clipAction("remove")}>{target==="linked" ? "Remove & close gap" : "Remove clip"}</button>
+          {target==="linked" && <>
+            <button type="button" disabled={busy || !selectedMedia || edit.pieces.length<2}
+              onClick={()=>{if(selectedMedia && applySequence({...edit,pieces:[selectedMedia]}))setAudioMessage("Only the selected linked clip remains. Export it, then undo to restore the full sequence.");}}>Keep only this clip</button>
+            <button type="button" disabled={busy || selectedIndex<1} onClick={()=>{if(selectedMedia)applySequence(reorderSequence(edit,selectedMedia.id,edit.pieces[selectedIndex-1].id,false));}}>Move earlier</button>
+            <button type="button" disabled={busy || selectedIndex<0 || selectedIndex===edit.pieces.length-1} onClick={()=>{if(selectedMedia)applySequence(reorderSequence(edit,selectedMedia.id,edit.pieces[selectedIndex+1].id,true));}}>Move later</button>
+          </>}
+          {target!=="linked" && (["start","end"] as const).map(edge=><button key={edge} type="button" disabled={busy || !selectedMedia}
+            onClick={()=>{if(selectedMedia){const next=trimSequence(edit,selectedMedia.id,target,projectToSource(view,timeMs),edge);if(next===edit)setAudioMessage("Put the playhead inside the selected clip to trim.");else if(applySequence(next))setAudioMessage(`Trimmed ${target}; time stays in place.`);}}}>Trim {edge} here</button>)}
+          {target==="audio" && <>
+            <button type="button" disabled={busy || !selectedMedia || selectedMedia.gainDb===-Infinity} onClick={()=>clipAction("mute")}>{selectedMedia?.muted ? "Unmute" : "Mute"} clip</button>
+            <label className={ui.clipLevel}>Clip level<select aria-label="Clip level" value={Number.isFinite(selectedMedia?.gainDb) ? selectedMedia?.gainDb : 0}
+              disabled={busy || !selectedMedia || selectedMedia.muted} onChange={e=>clipAction("gain",undefined,Number(e.target.value))}>
+              {[0,-3,-6,-9,-12,-18,-24].map(db=><option key={db} value={db}>{db} dB</option>)}
+            </select></label>
+          </>}
+          <button type="button" disabled={busy || !undo.length} onClick={()=>mediaHistory(false)}>Undo edit</button>
+          <button type="button" disabled={busy || !redo.length} onClick={()=>mediaHistory(true)}>Redo</button>
+          {onPlayEditedAudio && <button type="button" data-primary="true" disabled={busy} onClick={onPlayEditedAudio}>Play from here</button>}
+        </div>
+        <p>{target==="linked" ? "Cut, remove or reorder linked clips. Drag a clip or use Move earlier/later." : `Removing ${target} leaves a ${target==="video" ? "black picture" : "silent"} gap without shifting captions.`}</p>
+      </>}
+      <div className={ui.timeNavigation} aria-label="Navigate edits">
+        <button type="button" disabled={!canSeek || previousEdit===undefined} onClick={()=>{if(previousEdit!==undefined)onSeek(previousEdit/1000);}}>Previous edit</button>
+        <button type="button" disabled={!canSeek || nextEdit===undefined} onClick={()=>{if(nextEdit!==undefined)onSeek(nextEdit/1000);}}>Next edit</button>
+        <label>Go to time<input type="text" inputMode="decimal" value={jumpTime} placeholder="0:08.120" aria-invalid={!!jumpError}
+          onChange={e=>{setJumpTime(e.target.value);setJumpError("");}}
+          onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();jumpToTime();}}} disabled={!canSeek}/></label>
+        <button type="button" disabled={!canSeek || !jumpTime.trim()} onClick={jumpToTime}>Go</button>
+      </div>
+      {jumpError && <p role="alert">{jumpError}</p>}
       {audioMessage && <p role="status">{audioMessage}</p>}
     </div>}
     <span className={ui.timelineSrOnly} role="status">{notice}</span>

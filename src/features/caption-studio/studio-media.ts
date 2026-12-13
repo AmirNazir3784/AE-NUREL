@@ -1,7 +1,7 @@
 import { DEFAULT_FRAMING, drawFramedVideo, framingSize } from "./studio-framing";
 import { paintStudioScene, type StudioVisualOptions } from "./studio-visual";
 import { createStudioAudioProcessor, DEFAULT_STUDIO_AUDIO, type StudioAudioSettings } from "./studio-audio-mix";
-import { STUDIO_LIMITS, validateStudioFile, validateStudioMedia, validateStudioStyle, studioIssues, studioFont, paintStudioCaptions, type StudioMedia, type StudioStyle } from "./studio-core";
+import { STUDIO_LIMITS, validateStudioFile, validateStudioMedia, validateStudioStyle, studioIssues, studioFont, loadStudioFonts, paintStudioCaptions, type StudioMedia, type StudioStyle } from "./studio-core";
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import type { StudioAlignment } from "./studio-alignment";
 import { sourceAudioMask, type AudioGap } from "./timeline-audio";
@@ -30,7 +30,7 @@ export async function exportStudioVideo(file: File, media: StudioMedia, captions
   const { Input, BlobSource, BufferSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion, Quality, canEncodeVideo } = await import("mediabunny");
   const width = media.width, height = media.height, codec = format === "mp4" ? "avc" : "vp9", quality = new Quality({ bitrate: 5_000_000 });
   if (!await canEncodeVideo(codec, { width, height, quality })) throw new Error(`Your browser cannot encode ${format.toUpperCase()} at this size. Try the other video format, or download SRT/VTT.`);
-  await document.fonts.load(`${style.italic ? "italic " : ""}${style.weight} 48px "${style.font}"`);
+  await loadStudioFonts(style, captions.cues);
   await document.fonts.ready; signal.throwIfAborted();
   const font = studioFont(style), reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
@@ -73,14 +73,23 @@ export async function exportStudioVideo(file: File, media: StudioMedia, captions
   finally { signal.removeEventListener("abort", cancel); input.dispose(); canvas.width = 0; canvas.height = 0; }
 }
 
-/** Edit decision list export: decode each input track once, then map video frames,
- * sample-accurate PCM slices and caption times onto the same output clock. */
+type VideoGap = {start:number;end:number};
+
+/** Edit decision list export. Source-ordered cuts use a single decode pass.
+ * Reordered clips use bounded source passes in output order, without caching media. */
 export async function exportEditedStudioVideo(
   file: File, media: StudioMedia, captions: EditorDocument, style: StudioStyle,
   format: "mp4" | "webm", kept: readonly import("./studio-cleanup").KeptRange[],
-  signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false, options: StudioVisualOptions & { audio?: StudioAudioSettings; audioGaps?: readonly AudioGap[] } = {},
+  signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false, options: StudioVisualOptions & { audio?: StudioAudioSettings; audioGaps?: readonly AudioGap[]; videoGaps?: readonly VideoGap[] } = {},
 ): Promise<Blob> {
   const last=kept.at(-1), total=last ? last.output+last.end-last.start : 0;
+  const reordered=kept.some((range,index)=>index>0&&range.start<kept[index-1].end);
+  const videoGaps=(options.videoGaps??[]).filter(gap=>Number.isFinite(gap.start)&&Number.isFinite(gap.end)&&gap.end>gap.start).slice().sort((a,b)=>a.start-b.start).reduce<VideoGap[]>((merged,gap)=>{
+    const previous=merged.at(-1);
+    if(previous&&gap.start<=previous.end) previous.end=Math.max(previous.end,gap.end);
+    else merged.push({...gap});
+    return merged;
+  },[]);
   if (total < 100) throw new Error("Keep at least 0.1 seconds of the source before exporting.");
   const issues=studioIssues(captions,total/1000,true);
   if (issues.length) throw new Error(issues[0]);
@@ -93,7 +102,7 @@ export async function exportEditedStudioVideo(
   const {width,height}=framingSize(media.width,media.height,framing), videoCodec=format==="mp4"?"avc":"vp9", audioCodec=format==="mp4"?"aac":"opus";
   const quality=new Quality({bitrate:5_000_000});
   if (!await canEncodeVideo(videoCodec,{width,height,quality})) throw new Error(`Your browser cannot encode ${format.toUpperCase()} at this size. Try the other format.`);
-  await document.fonts.load(`${style.italic ? "italic " : ""}${style.weight} 48px "${style.font}"`);
+  await loadStudioFonts(style, captions.cues);
   await document.fonts.ready; signal.throwIfAborted();
   const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
   const ctx=canvas.getContext("2d",{alpha:false});
@@ -136,41 +145,83 @@ export async function exportEditedStudioVideo(
     const renderVideo=async()=>{
       const sink=new VideoSampleSink(videoTrack);
       type Frame=NonNullable<Awaited<ReturnType<typeof sink.getSample>>>;
-      let previous: Frame | null=null, rangeIndex=0;
-      let emitted=0;
-      async function push(frame:Frame|null, begin:number, finish:number) {
-        while (rangeIndex<kept.length && kept[rangeIndex].end<=begin) rangeIndex++;
-        for (let i=rangeIndex;i<kept.length && kept[i].start<finish;i++) {
-          const range=kept[i], start=Math.max(range.start,begin), end=Math.min(range.end,finish);
-          if (end-start < .001) continue;
-          const time=range.output+start-range.start;
-          ctx!.fillStyle="#000"; ctx!.fillRect(0,0,width,height);
-          if(frame)drawFramedVideo(ctx!,media.width,media.height,width,height,framing,(x,y,w,h)=>frame.draw(ctx!,x,y,w,h));
-          paintStudioScene(ctx!,width,height,captions,time,style,font,reducedMotion,alignment,options);
-          paintStudioWatermark(ctx!,width,height,watermark);
-          await videoSource.add(time/1000,(end-start)/1000);
-          emitted++; report(0,time+end-start); check();
-        }
+      type Range=(typeof kept)[number];
+      let emitted=0, decoded=0;
+      async function emit(frame:Frame|null, range:Range, start:number, end:number) {
+        if (end-start < .001) return;
+        const time=range.output+start-range.start;
+        ctx!.fillStyle="#000"; ctx!.fillRect(0,0,width,height);
+        if(frame)drawFramedVideo(ctx!,media.width,media.height,width,height,framing,(x,y,w,h)=>frame.draw(ctx!,x,y,w,h));
+        paintStudioScene(ctx!,width,height,captions,time,style,font,reducedMotion,alignment,options);
+        paintStudioWatermark(ctx!,width,height,watermark);
+        await videoSource.add(time/1000,(end-start)/1000);
+        emitted++; report(0,time+end-start); check();
       }
-      try {
-        for await (const frame of sink.samples()) {
+      async function push(frame:Frame|null,range:Range,begin:number,finish:number) {
+        let start=Math.max(range.start,begin);
+        const end=Math.min(range.end,finish);
+        if(end-start<.001)return;
+        // Split frames at picture lift edges; none of the underlying source
+        // picture can leak into a black range after a video-only edit.
+        let lo=0,hi=videoGaps.length;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(videoGaps[mid].end<=start)lo=mid+1;else hi=mid;}
+        for(let i=lo;i<videoGaps.length&&videoGaps[i].start<end;i++) {
+          const gap=videoGaps[i];
+          if(gap.start>start)await emit(frame,range,start,gap.start);
+          const until=Math.min(gap.end,end);
+          await emit(null,range,Math.max(gap.start,start),until);
+          start=until;
+        }
+        await emit(frame,range,start,end);
+      }
+
+      if(reordered) {
+        for(const range of kept) {
+          let previous:Frame|null=null, cursor=range.start;
           try {
             check();
-            if (previous) { await push(previous,previous.timestamp*1000,frame.timestamp*1000); previous.close(); }
-            else if (frame.timestamp>0) await push(null,0,frame.timestamp*1000);
-            previous=frame;
-          } catch (e) { frame.close(); throw e; }
+            previous=await sink.getSample(range.start/1000);
+            if(previous) decoded++;
+            for await(const frame of sink.samples(range.start/1000,range.end/1000)) {
+              try {
+                check(); decoded++;
+                const next=frame.timestamp*1000;
+                if(next>cursor)await push(previous,range,cursor,next);
+                cursor=Math.max(cursor,next);
+                previous?.close(); previous=frame;
+              } catch(error) { frame.close(); throw error; }
+            }
+            await push(previous,range,cursor,range.end);
+          } finally { previous?.close(); }
         }
-        if (!previous) throw new Error("No decoded video frames were found.");
-        await push(previous,previous.timestamp*1000,kept.at(-1)!.end);
-        if (!emitted) throw new Error("The selected cuts leave no video frames.");
-        videoSource.close();
-      } finally { previous?.close(); }
+      } else {
+        let previous:Frame|null=null, rangeIndex=0;
+        const endOfSource=kept.at(-1)!.end;
+        async function pushSorted(frame:Frame|null,begin:number,finish:number) {
+          while(rangeIndex<kept.length&&kept[rangeIndex].end<=begin)rangeIndex++;
+          for(let i=rangeIndex;i<kept.length&&kept[i].start<finish;i++)await push(frame,kept[i],begin,finish);
+        }
+        try {
+          for await(const frame of sink.samples(0,endOfSource/1000)) {
+            try {
+              check(); decoded++;
+              const timestamp=frame.timestamp*1000;
+              if(previous)await pushSorted(previous,previous.timestamp*1000,timestamp);
+              else if(timestamp>0)await pushSorted(null,0,timestamp);
+              previous?.close(); previous=frame;
+            } catch(error) { frame.close(); throw error; }
+          }
+          if(previous)await pushSorted(previous,previous.timestamp*1000,endOfSource);
+        } finally { previous?.close(); }
+      }
+      if (!decoded) throw new Error("No decoded video frames were found.");
+      if (!emitted) throw new Error("The selected cuts leave no video frames.");
+      videoSource.close();
     };
     const renderAudio=async({track,sampleRate:rate,numberOfChannels:channels}:typeof tracks[number],index:number)=>{
       const audioSource=audioSources[index];
       const mixer=(options.audio || options.audioGaps?.length) ? createStudioAudioProcessor(options.audio ?? DEFAULT_STUDIO_AUDIO,{rate,channels,primary:index===0}) : null;
-      const intervals=kept.map(r=>({start:Math.round(r.start*rate/1000),end:Math.round(r.end*rate/1000),output:Math.round(r.output*rate/1000)}));
+      const intervals=kept.map(r=>({start:Math.round(r.start*rate/1000),end:Math.round(r.end*rate/1000),output:Math.round(r.output*rate/1000),finish:Math.round((r.output+r.end-r.start)*rate/1000)}));
       const endOfOutput=Math.round(total*rate/1000);
       let cursor=0, rangeIndex=0;
       const empty=(length:number)=>new AudioBuffer({length,numberOfChannels:channels,sampleRate:rate});
@@ -180,31 +231,49 @@ export async function exportEditedStudioVideo(
           await audioSource.add(mixer?mixer.empty(length,cursor):empty(length)); cursor+=length;
         }
       }
-      if(track)for await (const item of new AudioBufferSink(track).buffers()) {
-        check();
-        if(item.buffer.sampleRate!==rate || item.buffer.numberOfChannels!==channels)throw new Error("The audio track changes format mid-video.");
-        const head=Math.round(item.timestamp*rate), tail=head+item.buffer.length;
-        while(rangeIndex<intervals.length && intervals[rangeIndex].end<=head)rangeIndex++;
-        for(let j=rangeIndex;j<intervals.length && intervals[j].start<tail;j++){
-          const r=intervals[j], from=Math.max(head,r.start), until=Math.min(tail,r.end);
+      if(track) {
+        const sink=new AudioBufferSink(track);
+        type Item=NonNullable<Awaited<ReturnType<typeof sink.getBuffer>>>;
+        async function push(item:Item,r:(typeof intervals)[number]) {
+          check();
+          if(item.buffer.sampleRate!==rate||item.buffer.numberOfChannels!==channels)throw new Error("The audio track changes format mid-video.");
+          const head=Math.round(item.timestamp*rate),tail=head+item.buffer.length;
+          const from=Math.max(head,r.start),until=Math.min(tail,r.end);
+          if(from>=until)return;
           const out=r.output+from-r.start;
-          await fill(out);
-          const skip=Math.max(0,cursor-out), length=Math.min(until-from-skip,endOfOutput-cursor);
-          if(length<=0)continue;
+          await fill(Math.min(r.finish,out));
+          const skip=Math.max(0,cursor-out),length=Math.min(until-from-skip,r.finish-cursor);
+          if(length<=0)return;
           const buf=empty(length);
-          for(let ch=0;ch<channels;ch++)buf.getChannelData(ch).set(item.buffer.getChannelData(ch).subarray(from-head+skip,from-head+skip+length));
-          // Brief endpoint ramps avoid clicks without lengthening either side of a splice.
           const fade=Math.min(Math.round(rate*.003),Math.floor((r.end-r.start)/2));
-          for(let ch=0;ch<channels;ch++){
+          for(let ch=0;ch<channels;ch++) {
             const samples=buf.getChannelData(ch);
-            for(let k=0;k<length;k++) {
+            samples.set(item.buffer.getChannelData(ch).subarray(from-head+skip,from-head+skip+length));
+            for(let k=0;k<length&&fade>0;k++) {
               const pos=from+skip+k;
-              if(fade>0)samples[k]*=Math.min(1,(pos-r.start)/fade,(r.end-1-pos)/fade);
+              samples[k]*=Math.min(1,(pos-r.start)/fade,(r.end-1-pos)/fade);
             }
           }
-          const sourceMask = options.audioGaps?.length ? sourceAudioMask(options.audioGaps, from + skip, length, rate) : undefined;
-          mixer?.process(buf,cursor,sourceMask);
+          const mask=options.audioGaps?.length ? sourceAudioMask(options.audioGaps,from+skip,length,rate) : undefined;
+          mixer?.process(buf,cursor,mask);
           await audioSource.add(buf); cursor+=length; report(index+1,cursor/rate*1000);
+        }
+        if(reordered) {
+          for(const r of intervals) {
+            check(); await fill(r.output);
+            const leading=await sink.getBuffer(r.start/rate);
+            if(leading&&Math.round(leading.timestamp*rate)<r.start)await push(leading,r);
+            for await(const item of sink.buffers(r.start/rate,r.end/rate))await push(item,r);
+            await fill(r.finish);
+          }
+        } else {
+          for await(const item of sink.buffers()) {
+            check();
+            const head=Math.round(item.timestamp*rate),tail=head+item.buffer.length;
+            while(rangeIndex<intervals.length&&intervals[rangeIndex].end<=head)rangeIndex++;
+            if(rangeIndex===intervals.length)break;
+            for(let j=rangeIndex;j<intervals.length&&intervals[j].start<tail;j++)await push(item,intervals[j]);
+          }
         }
       }
       await fill(endOfOutput); report(index+1,total); audioSource.close();

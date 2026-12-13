@@ -1,4 +1,4 @@
-/** Caption-anchored local visuals. No remote image requests or persisted media. */
+/** Local caption-anchored visuals and independent timeline images. */
 export const MAX_STUDIO_OVERLAYS = 16;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_EDGE = 8192;
@@ -9,9 +9,10 @@ export type OverlayCue = { id: string; start: number | null; end: number | null;
 export type OverlayPlacement = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
 export type OverlayMotion = "none" | "fade" | "pop";
 export type OverlayAppearance = { cueId: string; placement: OverlayPlacement; size: number; motion: OverlayMotion };
+export type TimelineImageRange = { start:number; end:number; x:number; y:number }; // milliseconds, normalized center
 export type StudioOverlay = { id: string } & OverlayAppearance & (
   { kind: "emoji"; text: string } |
-  { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill" }
+  { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill"; timeline?: TimelineImageRange }
 );
 
 function identifyRaster(bytes: Uint8Array) {
@@ -65,27 +66,49 @@ function placement(position: OverlayPlacement) {
   return [x,y] as const;
 }
 
+export type TimelineImageOverlay = Extract<StudioOverlay,{kind:"image"}> & { timeline: TimelineImageRange };
+export function isTimelineImage(item: StudioOverlay): item is TimelineImageOverlay {
+  return item.kind === "image" && !!item.timeline;
+}
+export function timelineImageVisible(item: TimelineImageOverlay, timeMs: number) {
+  return Number.isFinite(timeMs) && item.timeline.start <= timeMs + 1e-6 && timeMs + 1e-6 < item.timeline.end;
+}
+export function timelineImageRect(item: TimelineImageOverlay, width: number, height: number, scale = 1) {
+  const iw=item.raster.width, ih=item.raster.height;
+  const fraction=Math.min(width,height)*bounded(Number.isFinite(item.size)?item.size:34,10,90)/100/Math.max(1,iw,ih)*scale;
+  const w=iw*fraction, h=ih*fraction;
+  const x=bounded((Number.isFinite(item.timeline.x)?item.timeline.x:.5)*width-w/2,0,Math.max(0,width-w));
+  const y=bounded((Number.isFinite(item.timeline.y)?item.timeline.y:.5)*height-h/2,0,Math.max(0,height-h));
+  return { x, y, width:w, height:h };
+}
+export function studioTimelineOverlayFrameKey(overlays: readonly StudioOverlay[], timeMs: number, reducedMotion = false) {
+  return overlays.filter(isTimelineImage).filter(item => timelineImageVisible(item,timeMs)).map(item =>
+    item.id + (item.motion !== "none" && !reducedMotion ? ':'+Math.floor(timeMs/16) : '')).join('|');
+}
+
 /** Paint on the destination clock. The caller supplies the current, retimed cues. */
 export function paintStudioOverlays(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   width: number, height: number, cues: readonly OverlayCue[], timeMs: number,
-  overlays: readonly StudioOverlay[], reducedMotion = false,
+  overlays: readonly StudioOverlay[], reducedMotion = false, timelineTime = timeMs,
 ) {
   if (!overlays.length || !Number.isFinite(timeMs) || width <= 0 || height <= 0) return;
   const at = timeMs + 1e-6;
   const active = new Map(cues.filter(cue => isTimedOverlayCue(cue) && cue.start! <= at && at < cue.end!).map(cue => [cue.id,cue]));
-  if (!active.size) return;
+
   const base=Math.min(width,height), margin=base*.04;
   // Fill backgrounds always paint before popup layers, regardless of add order.
   const layers = overlays.filter(item => item.kind === "image" && item.fit === "fill")
     .concat(overlays.filter(item => item.kind !== "image" || item.fit !== "fill"));
   for (const item of layers) {
-    const cue=active.get(item.cueId);
-    if (!cue) continue;
+    const timeline=isTimelineImage(item) ? item.timeline : null;
+    const cue=timeline ?? active.get(item.cueId);
+    const position=timeline ? timelineTime+1e-6 : at;
+    if (!cue || !Number.isFinite(position) || position < cue.start! || position >= cue.end!) continue;
     const duration=cue.end!-cue.start!;
     const intro=Math.max(1,Math.min(210,duration*.28));
-    const p=bounded((at-cue.start!)/intro,0,1);
-    const outro=bounded((cue.end!-at)/intro,0,1);
+    const p=bounded((position-cue.start!)/intro,0,1);
+    const outro=bounded((cue.end!-position)/intro,0,1);
     const staticMotion=reducedMotion || item.motion === "none";
     const alpha=staticMotion ? 1 : item.motion === "fade" ? Math.min(p,outro) : Math.min(1,p*2.5);
     const scale=!staticMotion && item.motion === "pop" ? .65+.35*(1-(1-p)**3) : 1;
@@ -99,6 +122,12 @@ export function paintStudioOverlays(
         const cropWidth=width/zoom; const cropHeight=height/zoom;
         ctx.imageSmoothingQuality="high";
         ctx.drawImage(item.raster,(iw-cropWidth)/2,(ih-cropHeight)/2,cropWidth,cropHeight,0,0,width,height);
+        continue;
+      }
+      if (isTimelineImage(item)) {
+        const box=timelineImageRect(item,width,height,scale);
+        ctx.imageSmoothingQuality="high";
+        ctx.drawImage(item.raster,box.x,box.y,box.width,box.height);
         continue;
       }
       const [x,y]=placement(item.placement);

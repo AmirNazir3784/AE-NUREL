@@ -5,13 +5,13 @@ import { DEFAULT_FRAMING, framedCaptionStyle, framedCaptionViewport, type VideoF
 import { paintStudioOverlays, type StudioOverlay } from "./studio-overlays";
 import { speakerForCue, type SpeakerState } from "./studio-speakers";
 
-export type StudioVisualOptions = { framing?:VideoFraming; overlays?:readonly StudioOverlay[]; speakerState?:SpeakerState };
+export type StudioVisualOptions = { framing?:VideoFraming; overlays?:readonly StudioOverlay[]; speakerState?:SpeakerState; timelineTime?:number };
 
 export function paintStudioScene(
   ctx:CanvasRenderingContext2D,width:number,height:number,doc:EditorDocument,time:number,style:StudioStyle,
   font:string,reducedMotion:boolean,alignment:StudioAlignment,visual:StudioVisualOptions={}
 ) {
-  if(visual.overlays?.length)paintStudioOverlays(ctx,width,height,doc.cues,time,visual.overlays,reducedMotion);
+  if(visual.overlays?.length)paintStudioOverlays(ctx,width,height,doc.cues,time,visual.overlays,reducedMotion,visual.timelineTime);
   const framing=visual.framing??DEFAULT_FRAMING;
   const area=framedCaptionViewport(width,height,framing), captionStyle=framedCaptionStyle(style,framing);
   const active=activeStudioCues(doc,time);
