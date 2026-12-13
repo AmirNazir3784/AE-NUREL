@@ -89,7 +89,7 @@ export function HomeDesignSections(){
   <section className={styles.section}><div className={styles.wrap}>
    <div className={styles.ctaBand}><div><Eyebrow>CHOOSE YOUR WORKFLOW</Eyebrow><h2>Ready for the next edit?</h2>
    <p>Choose the browser workflow for a short clip, or use Source Window when you are already editing in Premiere Pro. Start with the task you need to finish.</p></div>
-   <div className={styles.actions}><Link className={styles.btn} href="/auto-caption-generator">Browser captions →</Link><Link className={styles.btnGhost} href="/source-window">Source Window →</Link></div></div>
+   <div className={styles.actions}><Link className={styles.btn} href="/auto-caption-generator">Browser captions →</Link><Link className={styles.btnGhost} href="/source-window">Auto Caption Generator in Premiere Pro →</Link></div></div>
    <Eyebrow>05 / QUICK START</Eyebrow><h2>Best tools to start with</h2>
    <div className={styles.grid3}>
     {[["WORKFLOW / 01","Short video speech","Captioned video, SRT or VTT","Auto Caption Generator","/auto-caption-generator"],["WORKFLOW / 02","Audio recording","TXT, SRT or VTT","Audio to Text converter","/free-audio-to-text-converter-online"],["WORKFLOW / 03","Premiere Pro prep","Captions, silence removal, MKV to MP4","Source Window","/source-window"]].map(([k,t,o,l,h])=>(
