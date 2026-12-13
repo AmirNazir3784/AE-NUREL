@@ -389,3 +389,5 @@
 
 .swFeatTop strong{display:flex;align-items:center;gap:8px}
 .swCrown{vertical-align:0;margin-right:0;flex:none}
+
+.swFeatTitle{transform:translateY(3px)}
