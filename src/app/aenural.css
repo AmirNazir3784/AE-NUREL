@@ -453,3 +453,7 @@
 @keyframes aenLiquidBtn{0%{background-position:0% 50%}100%{background-position:300% 50%}}
 .aen-hero .aen-btn-primary{animation:aenLiquidBtn 16s ease-in-out infinite}
 @keyframes aenLiquidBtn{0%{background-position:100% 50%}100%{background-position:-200% 50%}}
+.aen-hero .aen-btn-primary{background:radial-gradient(circle at var(--x,20%) var(--y,50%),#6d4bd8,transparent 55%),linear-gradient(120deg,#0f9d8f,#2563eb);animation:aenLiquidCircle 10s ease-in-out infinite}
+@property --x{syntax:"<percentage>";inherits:false;initial-value:20%}
+@property --y{syntax:"<percentage>";inherits:false;initial-value:50%}
+@keyframes aenLiquidCircle{0%,100%{--x:15%;--y:50%}25%{--x:50%;--y:15%}50%{--x:85%;--y:50%}75%{--x:50%;--y:85%}}
