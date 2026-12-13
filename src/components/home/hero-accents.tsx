@@ -25,7 +25,7 @@ export function HeroAccents() {
 
         resize(); window.addEventListener('resize', resize);
 
-        let startTime = performance.now();
+        const startTime = performance.now();
 
         function drawSilkBand(opts, t) {
             const step = 18;
