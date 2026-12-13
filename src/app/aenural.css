@@ -478,3 +478,4 @@
 .aen-hero{padding-top:18px!important}
 
 .aen-nav-links > a[aria-current="page"]{background:transparent}
+.aen-hero-pill{display:inline-flex;align-items:center;gap:6px}
