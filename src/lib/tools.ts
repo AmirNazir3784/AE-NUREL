@@ -107,6 +107,8 @@ export const tools: readonly Tool[] = [
   { title: "Video Compressor", description: "Set a size target, compress your video and preview the result.", href: "/video-compressor", category: "Video Tools", categoryId: "video-tools", group: "Video Tools", icon: "video", processing: "local" },
   { title: "Video Cropper", description: "Frame precisely with social presets, pixel controls and a live crop preview.", href: "/video-cropper", category: "Video Tools", categoryId: "video-tools", group: "Video Tools", icon: "video", processing: "local" },
   { title: "Free Green Screen Remover", description: "Refine your cutout, replace the background and export a fresh scene.", href: "/free-green-screen-remover", category: "Video Tools", categoryId: "video-tools", group: "Video Tools", icon: "video", processing: "local" },
+  { title: "Audio to Text", description: "Convert audio and video speech to text and subtitles.", href: "/free-audio-to-text-converter-online", category: "Audio Tools", categoryId: "ai-tools", group: "Caption Generation", icon: "subtitle", processing: "local" },
+  { title: "Podcast to Captions", description: "Turn podcast audio into timed captions.", href: "/tools/podcast-to-captions", category: "Audio Tools", categoryId: "ai-tools", group: "Caption Generation", icon: "subtitle", processing: "local" },
   ...compressionTools,
   ...mediaTools,
 ];
@@ -135,4 +137,14 @@ export function searchTools(query: string, collection: readonly Tool[] = tools):
     const text = `${tool.title} ${tool.description} ${tool.category}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   }).sort((a, b) => score(a) - score(b));
+}
+
+export const blogPosts = [
+  { title: "SRT vs VTT subtitle formats", href: "/blog/srt-vs-vtt-subtitle-formats" },
+  { title: "Fix subtitles out of sync", href: "/blog/fix-subtitles-out-of-sync" },
+  { title: "Convert audio to text online free", href: "/blog/convert-audio-to-text-online-free" },
+] as const;
+export function searchBlogs(query: string) {
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return blogPosts.filter((post) => terms.every((term) => post.title.toLowerCase().includes(term)));
 }
