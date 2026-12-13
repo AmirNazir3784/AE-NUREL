@@ -33,7 +33,7 @@ export function HomeDesignSections(){
 
   <section className={styles.section}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO PREP</Eyebrow><h2>Prepare videos for sharing and editing</h2></div>
-   <p>Video to text is one part of the workflow; the file may need a different frame or smaller size. Use Video Cropper for vertical framing, Green Screen Remover for backgrounds, and Video Compressor or Compress MP4 for a smaller copy. A video compressor for Discord can help, but check Discord’s upload limit before sending. Compression creates a separate copy, so keep the original until you check the export.</p></div>
+   <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
    <div className={styles.grid2}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
      <div className={styles.pair}><figure><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><figcaption>BEFORE · 16:9</figcaption></figure><figure className={styles.vertical}><img src={IMG_a856ef8e} alt="Humpback whale cropped vertical"/><figcaption>AFTER · 9:16</figcaption></figure></div>
