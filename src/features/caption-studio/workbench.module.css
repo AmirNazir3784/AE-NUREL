@@ -294,3 +294,7 @@
 .clipMaker summary small{color:#5b7290;font-size:12px}
 .clipMaker .toolIcon{background:#e2efff!important;border-color:#b7cce5!important;color:#2563eb!important;flex:none}
 .entryFeatures{margin-top:14px}
+
+.entryLimits{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.entryLimits span{background:#fff;border:1px solid #b7cce5;color:#154984;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700}
+.entryPick :global(.upload-limits),.entryPick :global(.limits-strip){display:none!important}

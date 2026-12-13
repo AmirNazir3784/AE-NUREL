@@ -25,7 +25,8 @@ export function CaptionEntry({ transcriptionAvailable,projectId,accessEnabled=tr
     <div className={ui.entryGrid}>
     <div className={ui.entryPreview}><div className={ui.entryScreen}><img src={IMG_caec6ca6} alt="Person speaking to camera in a studio"/></div><ul className={ui.entryFeatures}><li><b>AI Captions</b><span>Fast, editable, word timing</span></li><li><b>Silence + Filler Removal</b><span>Cut pauses, um, uh, you know</span></li><li><b>Translation</b><span>Captions in another language</span></li><li><b>Speakers + Chapters</b><span>Labels and YouTube chapters</span></li></ul></div>
     <div className={ui.entryPick}>
-    <FileUpload clean formats={["MP4", "MOV", "WEBM"]} accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Upload a video" description="Drop a clip here or choose a file." buttonLabel="Choose video" hint={accessEnabled&&!freeFeatures?"Free: 60 seconds · Package: 2 minutes · 200 MiB · 4K":"Up to 2 minutes · 200 MiB · 4K"} busy={loading} validateFile={validateStudioFile} onFile={video => void openVideo(video)} onError={setError} />
+    <FileUpload clean formats={["MP4", "MOV", "WEBM"]} accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Upload a video" description="Drop a clip here or choose a file." buttonLabel="Choose video" hint="" busy={loading} validateFile={validateStudioFile} onFile={video => void openVideo(video)} onError={setError} />
+    <div className={ui.entryLimits}><span>Up to 2 minutes</span><span>200 MiB</span><span>4K</span></div>
     {workflow==="captions"&&!projectId&&<div className={ui.entryAlt}><LongVideoClipMaker disabled={loading} onClip={openVideo}/></div>}
     {loading && <p role="status">Opening your video editor…</p>}{error && <p role="alert">{error}</p>}
     </div>
