@@ -321,3 +321,20 @@
 .entryFeatures li{background:#f8fafc}
 .entryFree{font-weight:550}
 .clipMaker .toolIcon{border-radius:50%}
+.entrySkin{max-width:1024px;padding:24px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+.entryGrid{grid-template-columns:7fr 5fr;gap:20px}
+.entryPreview{gap:16px;justify-content:space-between}
+.entryScreen{aspect-ratio:16/9;border-radius:12px}
+.entryFeatures{gap:10px;margin-top:0}
+.entryFeatures li{padding:10px 14px;border-radius:12px;background:rgba(248,250,252,.7)}
+.entryFeatures b{font-size:12px}
+.entryFeatures span{font-size:11px}
+.entryPick{gap:16px;justify-content:space-between}
+.entryPick :global(.upload-zone){min-height:260px;padding:24px;border:2px dashed #e2e8f0;border-radius:12px;background:rgba(248,250,252,.3)}
+.entryFree{font-size:12px;padding:2px 0;gap:10px}
+.entryFree span::first-letter{color:#2563eb}
+.clipMaker summary{padding:10px 14px;border-radius:12px;background:rgba(248,250,252,.7)}
+.clipMaker summary strong{font-size:12px}
+.clipMaker summary small{font-size:11px}
+.clipMaker .toolIcon{width:32px;height:32px;border-radius:8px}
+@media(max-width:900px){.entryGrid{grid-template-columns:1fr}}
