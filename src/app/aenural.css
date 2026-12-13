@@ -476,3 +476,5 @@
 .aen-footer-help{margin-top:130px}
 
 .aen-hero{padding-top:18px!important}
+
+.aen-nav-links > a[aria-current="page"]{background:transparent}
