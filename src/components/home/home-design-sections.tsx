@@ -118,7 +118,7 @@ export function HomeDesignSections(){
    <Link className={styles.btn} href="/tools">See All Free Tools →</Link></div>
   </div></section>
 
-  <section className={styles.section}><div className={`${styles.wrap} ${styles.center}`}>
+  <section className={`${styles.section} ${styles.faqSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <Eyebrow>HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
    <div className={styles.filters}><button className={faq==="all"?styles.tabOn:""} onClick={()=>setFaq("all")}>All questions</button>
    {faqGroups.map(g=><button key={g.id} className={faq===g.id?styles.tabOn:""} onClick={()=>setFaq(g.id)}>{g.title}</button>)}</div>
