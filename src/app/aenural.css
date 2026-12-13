@@ -461,3 +461,4 @@
 @keyframes aenLiquidCircle{0%,100%{background-position:0% 50%,0 0}25%{background-position:50% 0%,0 0}50%{background-position:100% 50%,0 0}75%{background-position:50% 100%,0 0}}
 .aen-hero .aen-btn-primary{background:linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#0f9d8f);background-size:220% 220%;animation:aenLiquidBtn 6s ease-in-out infinite!important}
 @keyframes aenLiquidBtn{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes aenLiquidBtn{0%,100%{background-position:100% 50%}50%{background-position:0% 50%}}
