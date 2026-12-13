@@ -442,3 +442,6 @@
   .studioSkin [data-monitor]{max-height:none!important;overflow:visible!important}
   .studioSkin [data-transcript],.studioSkin [data-inspector]{display:block!important;max-height:70dvh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
 }
+/* Audio reference: active tab blue text, round tool icons */
+.studioSkin [data-inspector-nav]>button[aria-pressed=true]{color:#2563eb}
+.toolRow .toolIcon{border-radius:50%!important;width:38px;height:38px}

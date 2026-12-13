@@ -1,5 +1,5 @@
 "use client";
-import { ToolDisclosure } from "./inspector-ui";
+import { Icon } from "@/components/ui/icon";
 
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_STUDIO_AUDIO, hasStudioAudioEdits, type StudioAudioSettings } from "./studio-audio-mix";
@@ -74,12 +74,11 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
   }
   function change(values:Partial<StudioAudioSettings>){if(!disabled){setError(""); onChange({...settings,...values});}}
   const active=hasStudioAudioEdits(settings);
-  return <ToolDisclosure className={css.panel} summary={ <><strong>Audio tools</strong><span>{active?"Mix applied · included in export":"Music + cleanup"}</span></> }>
-    <div className={css.body}>
+  return <div className={css.flat}>
       {(sourceHasAudio||settings.music)&&<section aria-label="Listen to audio mix">
-        <div className={css.inline}>
-          <button type="button" onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}>Hear original</button>
-          <button type="button" onClick={()=>void playPreview(true)} disabled={disabled||!active}>Hear mix</button>
+        <div className={css.hearRow}>
+          <button type="button" className={css.hearBtn} onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}><Icon name="audio" size={16} />Hear original</button>
+          <button type="button" className={`${css.hearBtn} ${css.hearMix}`} onClick={()=>void playPreview(true)} disabled={disabled||!active}><Icon name="audio" size={16} />Hear mix</button>
           {previewStatus&&<button type="button" onClick={()=>{haltPreview();setPreviewStatus("");}}>Stop preview</button>}
         </div>
         {previewStatus&&<p role="status">{previewStatus}</p>}
@@ -99,12 +98,11 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
       <section aria-label="Audio cleanup" hidden={view === "music"}>
         <h3>Audio cleanup</h3>
         {!sourceHasAudio ? <p>No audio track. Music still works.</p> : <>
-          <label className={css.slider}>Noise reduction <span aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
+          <label className={css.slider}><span className={css.sliderLabel}>Noise reduction</span><span className={css.pill} aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
           <p className={css.info}>Less noise and rumble.</p>
           <label className={css.check}><input type="checkbox" checked={settings.levelLoudness} disabled={disabled} onChange={e=>change({levelLoudness:e.target.checked})}/>Level loud and quiet passages</label>
         </>}
       </section>
       {error&&<p className={css.error} role="alert">{error}</p>}
-    </div>
-  </ToolDisclosure>;
+  </div>;
 }
