@@ -259,3 +259,5 @@
 
 .search{align-self:end;justify-self:end;width:min(560px,100%)}
 .search input{width:100%}
+
+.shot img{width:100%;height:auto;object-fit:contain;display:block}
