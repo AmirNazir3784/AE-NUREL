@@ -3,6 +3,7 @@ import { autoCaptionReleased } from "./caption-release.ts";
 import { autoCaptionTool } from "./ai-tools.ts";
 import { compressionTools } from "./compression-tools.ts";
 import { mediaTools } from "./media-tools.ts";
+import { readablePosts } from "@/content/blog/registry";
 
 export const categories = [
   { id: "subtitle-tools", title: "Subtitle Tools", icon: "subtitle", description: "Get your words in sync and ready to watch." },
@@ -146,5 +147,5 @@ export const blogPosts = [
 ] as const;
 export function searchBlogs(query: string) {
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return blogPosts.filter((post) => terms.every((term) => post.title.toLowerCase().includes(term)));
+  return readablePosts().filter((post) => terms.every((term) => post.title.toLowerCase().includes(term))).map((post) => ({ title: post.title, href: `/blog/${post.slug}` }));
 }
