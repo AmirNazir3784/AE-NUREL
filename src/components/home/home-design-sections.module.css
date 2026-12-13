@@ -237,3 +237,8 @@
 .root>.section:first-child .split{margin-top:0}
 
 .actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px;align-items:center}
+
+.ctaBand{grid-template-columns:1.2fr .8fr}
+.ctaBand .actions{flex-wrap:nowrap;justify-content:flex-end}
+.ctaBand .actions a{white-space:nowrap}
+@media(max-width:900px){.ctaBand .actions{flex-wrap:wrap;justify-content:flex-start}}
