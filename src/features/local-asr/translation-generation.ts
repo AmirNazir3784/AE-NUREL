@@ -20,7 +20,7 @@ export async function generateLocalTranslation(translator: TranslationPipeline, 
   const generated = await translator.model.generate({ ...inputs, ...(compact ? { max_new_tokens: TRANSLATION_OUTPUT_TOKENS, forced_eos_token_id: null, do_sample: false } : options) });
   const tokens = (generated as Tensor).tolist() as bigint[][];
   if (tokens.length !== 1) throw new Error("Translation returned an invalid sentence result.");
-  const eos = compact ? Number(translator.model.config.eos_token_id ?? 0) : 2;
+  const eos = compact ? Number((translator.model.config as { eos_token_id?: number }).eos_token_id ?? 0) : 2;
   validateTranslationTokens(tokens[0], TRANSLATION_OUTPUT_TOKENS, eos);
   const output = translator.tokenizer.batch_decode(generated as Tensor, { skip_special_tokens: true })[0]?.normalize("NFC").trim();
   if (!output || !/[\p{L}\p{N}]/u.test(output)) throw new Error("The local model returned no usable translation for this sentence.");
