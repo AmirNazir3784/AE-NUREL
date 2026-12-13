@@ -531,3 +531,27 @@
 .timelinePlayhead{width:2px;background:#2563eb;top:20px;bottom:0;z-index:5}
 .timelinePlayhead::before{top:-2px;left:-5px;width:12px;height:12px;background:#2563eb;border-radius:4px;clip-path:none}
 @media(max-width:760px){.timelineSection .timeline{padding:14px}.timelineFrame{grid-template-columns:36px minmax(0,1fr);gap:6px}.timelineHead{gap:6px 8px}.sourceTime{display:none}}
+
+/* Timeline diff fix vs reference (13 Dec) */
+.timelineSection .timeline{padding:20px}
+.timelineSection .timelineHead{justify-content:flex-start;text-align:left}
+.timelineSection .timelineHead strong{flex:0 0 auto}
+.timelineSection .timelineHeadSpacer{flex:1 1 auto}
+.timelineSection .snapButton{height:36px;padding:0 14px;font-size:13px}
+.timelineSection .timelineFrame{grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:start}
+.timelineSection .trackLabels{gap:0}
+.timelineSection .trackLabelSpacer{height:30px;flex:0 0 30px}
+.timelineSection .trackLabel{justify-content:center}
+.timelineSection .trackLabel:last-child{height:64px;min-height:64px;margin-top:0;padding-top:8px;box-sizing:border-box}
+.timelineSection .timelineRuler{height:30px;background:none}
+.timelineSection .rulerTick{position:absolute;bottom:0;width:1px;height:7px;background:#cbd5e1;transform:translateX(-.5px)}
+.timelineSection .timelineRuler button{z-index:2}
+.timelineSection .timelineCue{height:56px;min-width:44px}
+.timelineSection .timelineCue button{touch-action:none;position:relative;z-index:6}
+.timelineSection .timelineCue button:not([data-mode=move]){flex:0 0 16px;width:16px}
+.timelineSection .cueHandle{display:block;width:7px;height:20px;border-left:2.5px solid #93b4dd;border-right:2.5px solid #93b4dd;box-sizing:border-box}
+.timelineSection .timelineCue[data-selected=true] .cueHandle{border-color:#fff}
+.timelineSection .cueRange{font-size:10.5px;letter-spacing:-.2px;max-width:100%}
+.timelineSection .waveform{height:56px}
+.timelineSection .timelinePlayhead{z-index:4;pointer-events:none}
+@media(max-width:760px){.timelineSection .timeline{padding:14px}.timelineSection .timelineFrame{grid-template-columns:38px minmax(0,1fr);gap:8px}}

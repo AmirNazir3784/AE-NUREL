@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Icon } from "@/components/ui/icon";
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import { adjustTimelineCue } from "./studio-productivity";
@@ -25,6 +25,12 @@ export function CaptionTimeline({ document, duration, time, selected, busy, onSe
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const wasDragged = useRef(false);
+  const waveformTried = useRef(false);
+  useEffect(() => {
+    if (waveformTried.current || !hasAudio || envelope?.length || busy || waveformProgress != null || !onWaveform) return;
+    waveformTried.current = true;
+    onWaveform();
+  }, [hasAudio, envelope, busy, waveformProgress, onWaveform]);
   const ms = Math.max(1, Math.round(duration * 1000));
   const layout = useMemo(() => {
     const lanes: number[] = [];
@@ -49,7 +55,7 @@ export function CaptionTimeline({ document, duration, time, selected, busy, onSe
   }, [envelope]);
   const ruler = useMemo(() => {
     const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
-    const step = steps.find(s => duration / s <= 10) ?? 600;
+    const step = steps.find(s => duration / s <= 11) ?? 600;
     const marks: number[] = [];
     for (let t = 0; t < duration; t += step) marks.push(t);
     if (marks[marks.length - 1] !== duration) marks.push(duration);
@@ -112,7 +118,7 @@ export function CaptionTimeline({ document, duration, time, selected, busy, onSe
       <span className={ui.timelineClock}>{clock(time)} / {clock(duration)}</span>
       <span className={ui.timelineHeadSpacer} />
       <button type="button" className={ui.snapButton} data-on={snap || undefined} aria-pressed={snap} disabled={busy} onClick={() => setSnap(v => !v)} title="Snap dragged edges to playhead, neighbouring captions and whole seconds">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4v5H6zM14 3h4v5h-4z"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 3h4v5H6zM14 3h4v5h-4z"/></svg>
         Snap
       </button>
       {hasAudio && <button type="button" className={ui.waveButton} data-on={peaks.length > 0 || undefined} disabled={busy || waveformProgress != null} onClick={onWaveform} aria-label="Show waveform" title="Show waveform"><Icon name="audio" size={16} /></button>}
@@ -129,6 +135,7 @@ export function CaptionTimeline({ document, duration, time, selected, busy, onSe
       <div className={ui.timelineScroll}>
         <div ref={track} className={ui.timelineTrack} style={{ width: `${zoom * 100}%` }}>
           <div className={ui.timelineRuler}>
+            {Array.from({ length: Math.floor(duration) + 1 }, (_, i) => <i key={`tick-${i}`} className={ui.rulerTick} style={{ left: `${i / duration * 100}%` }} aria-hidden="true" />)}
             {ruler.map(t => <button key={t} disabled={busy} type="button" style={{ left: `${t / duration * 100}%` }} data-edge={t === 0 ? "start" : t === duration ? "end" : undefined} onClick={() => onSeek(t)} aria-label={`Seek to ${t.toFixed(2)} seconds`}>{timeMark(t)}</button>)}
           </div>
           <div className={ui.cueArea} style={{ height: layout.laneCount * laneHeight }}>
@@ -145,7 +152,7 @@ export function CaptionTimeline({ document, duration, time, selected, busy, onSe
                   onKeyDown={e => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); commit(cue.id, adjustTimelineCue(cue.start!,cue.end!,(e.key === "ArrowLeft" ? -1 : 1) * (e.shiftKey ? 10 : 100),mode,ms)); }}>
                   {mode === "move"
                     ? <><span className={ui.cueRange}>[{label}] {timeMark(value.start / 1000)} - {timeMark(value.end / 1000)}</span><span className={ui.cueNumber}>{label}</span></>
-                    : <span className={ui.cueHandle} aria-hidden="true">||</span>}
+                    : <span className={ui.cueHandle} aria-hidden="true" />}
                 </button>)}
               </div>;
             })}
