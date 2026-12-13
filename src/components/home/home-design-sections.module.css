@@ -352,3 +352,6 @@
 .swBadgeBlue{background:#fff!important;color:#111827!important;border:1px solid #d7e2f2}
 
 .swSteps{width:min(1420px,94vw);max-width:none;margin-left:50%;transform:translateX(-50%)}
+
+.headSplit{align-items:end}
+.headSplit>p{margin-bottom:6px}
