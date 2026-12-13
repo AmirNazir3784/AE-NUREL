@@ -66,13 +66,25 @@ export function HomeDesignSections(){
    <p className={styles.swDesc}>On-device AI captions, silence removal, filler word cleanup, and instant MKV-to-MP4 remuxing right inside your Premiere Pro workspace.</p>
    <Link className={styles.swBtn} href="/source-window">Explore Auto Caption Generator in Premiere Pro →</Link>
    <div className={styles.swMock}>
-    <div className={styles.swBody}>
-     <div className={styles.swLeft}>
-      <div className={styles.swFrame}><img src={IMG_63488541} alt="River through evergreen forest"/><span className={styles.swTime}>00:04 / 00:32</span><b className={styles.swCaption}>The river winds through the pines.</b></div>
-      <div className={styles.swWaveRow}><span className={styles.swPlay}>▶ <b>00:04</b> / 00:32</span><div className={styles.swWave}><i className={styles.swPlayhead}/><span className={`${styles.swPause} ${styles.swPause1}`}>✕ 0.8s pause</span><span className={`${styles.swPause} ${styles.swPause2}`}>✕ 1.2s silence</span></div><span className={styles.swVol}>🔊</span></div>
+    <div className={styles.swTopBar}><span className={styles.swSpark}>✦</span><div><strong>AENural Auto Caption Generator in Premiere Pro</strong><small><i className={styles.swReadyDot}/>On-Device AI · Ready</small></div></div>
+    <div className={styles.swCols}>
+     <div className={styles.swTranscript}>
+      <div className={styles.swColHead}><span className={styles.swDocIcon}>▤</span><strong>Transcript</strong><span>5 lines</span><span>Timeline</span></div>
+      <ul className={styles.swLines}>
+       <li><span>0:00</span>The river winds</li>
+       <li><span>0:02</span>through the pines,</li>
+       <li><span>0:04</span>captions appear</li>
+       <li className={styles.swLineOn}><span>0:05</span>automatically.</li>
+       <li><span>0:06</span>Edit any word.</li>
+      </ul>
+      <p className={styles.swHint}><b>Enter</b> splits a line in two. <b>Backspace</b> at the start of a line joins it to the line above.</p>
+     </div>
+     <div className={styles.swCenter}>
+      <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>AUTOMATICALLY</b>
+       <div className={styles.swPlayer}><span>▶</span><i className={styles.swTrack}><em/></i><span>0:05 / 0:32</span></div>
+      </div>
      </div>
      <aside className={styles.swPanel}>
-      <div className={styles.swPanelHead}><span className={styles.swSpark}>✦</span><div><strong>AENural Auto Caption Generator in Premiere Pro</strong><small><i className={styles.swReadyDot}/>On-Device AI · Ready</small></div></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>▣</span>Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swSegment}><span className={styles.swSegOn}>✓ Clean</span><span>Bold</span><span>Highlight</span></div><div className={styles.swPreset}><span>Preset / Typography</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i/>14 pauses detected · 1.8s saved</em><p>Auto-trim dead air and conversational pauses</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>💬</span>Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um ×</span><span>uh ×</span><span>like ×</span></div><p>Ready to remove 6 filler words</p></div>
