@@ -315,3 +315,9 @@
 .entryScreen{min-height:0;aspect-ratio:16/10}
 .entryFeatures{margin-top:10px}
 .entryFree{margin-top:auto;padding-top:16px}
+.entrySkin{max-width:1120px;margin:0 auto;padding:26px}
+.entryGrid{gap:22px}
+.entryPick :global(.upload-zone){justify-content:center;gap:10px}
+.entryFeatures li{background:#f8fafc}
+.entryFree{font-weight:550}
+.clipMaker .toolIcon{border-radius:50%}
