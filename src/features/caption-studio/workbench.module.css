@@ -486,3 +486,48 @@
 .timelineSection .timelineCue button:not([data-mode=move]){flex:0 0 12px;width:12px;background:rgba(37,99,235,.28);cursor:ew-resize;position:relative;z-index:4}
 .timelineSection .timelineCue button:not([data-mode=move]):hover{background:rgba(37,99,235,.55)}
 .timelineSection .timelineCue button[data-mode=move]{cursor:grab;padding:0 4px}
+
+/* Caption timeline reference design (13 Dec) */
+.timelineSection .timeline{padding:18px 20px 16px;border-radius:14px;border-color:#e6eef8}
+.timelineHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.timelineHead strong{font-size:16px;font-weight:750;color:#102747}
+.segmentsPill{background:#eff6ff;color:#2563eb;font-size:12px;font-weight:650;border-radius:99px;padding:3px 10px}
+.timelineClock{color:#64748b;font-size:13px;font-variant-numeric:tabular-nums}
+.timelineHeadSpacer{flex:1}
+.snapButton{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;background:#fff;border:1px solid #d7e0ee;border-radius:8px;color:#102747;font-size:13px;font-weight:600;cursor:pointer}
+.snapButton[data-on=true]{background:#eff6ff;border-color:#2563eb;color:#2563eb}
+.waveButton{display:inline-flex;align-items:center;justify-content:center;width:36px;height:34px;background:#eff6ff;border:1px solid #dbeafe;border-radius:8px;color:#2563eb;cursor:pointer}
+.waveButton[data-on=true]{background:#dbeafe}
+.timelineDivider{width:1px;height:24px;background:#e2e8f0}
+.sourceTime{color:#64748b;font-size:13px}
+.zoomSelect{height:34px;min-width:58px;padding:0 8px;border:1px solid #d7e0ee;border-radius:8px;background:#fff;color:#102747;font-size:13px}
+.timelineFrame{grid-template-columns:44px minmax(0,1fr);gap:10px}
+.trackLabels{display:flex;flex-direction:column}
+.trackLabelSpacer{height:30px}
+.trackLabel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#102747;font-size:12px;font-weight:650;min-height:56px}
+.ccBox{border:1.5px solid #102747;border-radius:4px;font-size:9px;font-weight:800;line-height:1;padding:2px 3px}
+.timelineRuler{height:30px;border-bottom:0;background-image:repeating-linear-gradient(to right,#cbd5e1 0 1px,transparent 1px 5%);background-size:100% 7px;background-repeat:no-repeat;background-position:bottom}
+.timelineRuler button{top:0;color:#64748b;font-size:11px;font-family:inherit;padding:0}
+.cueArea{position:relative}
+.emptyTrack{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12px;text-align:center}
+.timelineSection .timelineCue{height:56px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;z-index:3;box-shadow:none}
+.timelineSection .timelineCue[data-selected=true]{background:#2563eb;border-color:#2563eb}
+.timelineSection .timelineCue button{color:#102747}
+.timelineSection .timelineCue[data-selected=true] button{color:#fff}
+.timelineSection .timelineCue button:not([data-mode=move]){flex:0 0 18px;width:18px;background:transparent;cursor:ew-resize;display:flex;align-items:center;justify-content:center}
+.timelineSection .timelineCue button:not([data-mode=move]):hover{background:rgba(37,99,235,.14)}
+.timelineSection .timelineCue[data-selected=true] button:not([data-mode=move]):hover{background:rgba(255,255,255,.18)}
+.cueHandle{color:#93b4dd;font-size:11px;font-weight:700;letter-spacing:1px}
+.timelineCue[data-selected=true] .cueHandle{color:#fff}
+.timelineSection .timelineCue button[data-mode=move]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:grab;padding:4px 2px;overflow:hidden}
+.cueRange{font-size:11px;color:#475569;white-space:nowrap}
+.timelineCue[data-selected=true] .cueRange{color:#dbeafe}
+.cueNumber{font-size:16px;font-weight:800;color:#2563eb;line-height:1}
+.timelineCue[data-selected=true] .cueNumber{color:#fff}
+.waveform{height:56px;margin-top:8px;background:#f8fafc;border:1px solid #e6eef8;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.waveform svg{display:block}
+.waveform rect{fill:#94a3b8}
+.waveform small{color:#94a3b8;font-size:11px}
+.timelinePlayhead{width:2px;background:#2563eb;top:20px;bottom:0;z-index:5}
+.timelinePlayhead::before{top:-2px;left:-5px;width:12px;height:12px;background:#2563eb;border-radius:4px;clip-path:none}
+@media(max-width:760px){.timelineSection .timeline{padding:14px}.timelineFrame{grid-template-columns:36px minmax(0,1fr);gap:6px}.timelineHead{gap:6px 8px}.sourceTime{display:none}}
