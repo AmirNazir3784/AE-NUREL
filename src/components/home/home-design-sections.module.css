@@ -230,3 +230,5 @@
 .task .btnWide{margin-top:auto}
 
 .task .btnWide{white-space:nowrap;font-size:.92rem;padding:12px 10px}
+
+.swBtn{border-radius:10px!important;background:linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#0f9d8f)!important;background-size:220% 220%!important;animation:liquidBtn 6s ease-in-out infinite;padding:12px 20px!important}
