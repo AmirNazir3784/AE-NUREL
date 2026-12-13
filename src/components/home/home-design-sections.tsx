@@ -74,14 +74,14 @@ export function HomeDesignSections(){
       <p className={styles.swHint}>Click a line to edit it. Captions update on your timeline.</p>
      </div>
      <div className={styles.swCenter}>
-      <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>your audio sounds <mark>CLEAR</mark></b>
+      <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>your audio sounds <mark>clear</mark></b>
        <div className={styles.swPlayer}><span>▶</span><i className={styles.swTrack}><em/></i><span>0:05 / 0:32</span></div>
       </div>
      </div>
      <aside className={styles.swPanel}>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>▣</span>Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swSegment}><span className={styles.swSegOn}>✓ Clean</span><span>Bold</span><span>Highlight</span></div><div className={styles.swPreset}><span>Preset / Typography</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
       <div className={styles.swStyles}><div className={styles.swStylesHead}><strong>Caption Styles</strong><em>Templates</em></div>
-       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}>your audio sounds <mark>CLEAR</mark></div><div className={styles.swStyleMeta}><strong>Highlight</strong><em>POP</em></div></div>
+       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}>your audio sounds <mark>clear</mark></div><div className={styles.swStyleMeta}><strong>Highlight</strong><em>POP</em></div></div>
       </div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i/>14 pauses detected · 1.8s saved</em><p>Auto-trim dead air and conversational pauses</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>💬</span>Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um ×</span><span>uh ×</span><span>like ×</span></div><p>Ready to remove 6 filler words</p></div>
