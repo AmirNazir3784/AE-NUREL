@@ -4,6 +4,7 @@ import { ToolDisclosure } from "./inspector-ui";
 import { useId, useState } from "react";
 import { FILLERS, keptDuration, makeKept, type Cut, type CutKind } from "./studio-cleanup";
 import css from "./cleanup.module.css";
+import { Icon } from "@/components/ui/icon";
 
 type Result = Cut[] | null;
 export type SilenceOptions = { threshold: number; minimum: number; pad: number };
@@ -41,7 +42,7 @@ export function CleanupControls(props: {
           <button type="button" disabled={props.busy} onClick={()=>setFirst((props.sourceTime/1000).toFixed(3))}>Mark in at playhead</button>
           <button type="button" disabled={props.busy} onClick={()=>setLast((props.sourceTime/1000).toFixed(3))}>Mark out at playhead</button>
         </div>
-        <button type="button" className={css.primary} disabled={props.busy||!first.trim()||!last.trim()} onClick={()=>props.onManual(Number(first)*1000,Number(last)*1000)}>Add cut</button>
+        <button type="button" className={css.primary} disabled={props.busy||!first.trim()||!last.trim()} onClick={()=>props.onManual(Number(first)*1000,Number(last)*1000)}><Icon name="scissors" size={15} />Add cut</button>
       </> : !props.hasAudio ? <p>This video has no audio track to analyze.</p> : mode==="silence" ? <>
         <p>Pick the pauses to cut.</p>
         <div className={css.settings}>
@@ -49,12 +50,12 @@ export function CleanupControls(props: {
           <label>Minimum pause<select value={minimum} disabled={props.busy} onChange={e=>setMinimum(Number(e.target.value))}><option value={.3}>0.3 seconds</option><option value={.5}>0.5 seconds</option><option value={.8}>0.8 seconds</option><option value={1}>1 second</option><option value={1.5}>1.5 seconds</option></select></label>
           <label>Keep at edges<select value={pad} disabled={props.busy} onChange={e=>setPad(Number(e.target.value))}><option value={0}>None</option><option value={.04}>40 ms</option><option value={.08}>80 ms</option><option value={.12}>120 ms</option><option value={.18}>180 ms</option></select></label>
         </div>
-        <button type="button" className={css.primary} disabled={props.busy} onClick={()=>props.onScan({threshold,minimum:minimum*1000,pad:pad*1000})}>{props.pauses ? "Scan again" : "Scan for pauses"}</button>
+        <button type="button" className={css.primary} disabled={props.busy} onClick={()=>props.onScan({threshold,minimum:minimum*1000,pad:pad*1000})}><Icon name="audio" size={15} />{props.pauses ? "Scan again" : "Scan for pauses"}</button>
       </> : <>
         <p>{props.hasWords?"Pick the words to cut. Short sounds like “um” may be missed.":"Generate captions first."}</p>
         <label htmlFor={id}>Filler words</label>
         <textarea id={id} rows={3} value={terms} maxLength={300} onChange={e=>setTerms(e.target.value)} disabled={props.busy}/>
-        <button type="button" className={css.primary} disabled={!props.hasWords||!terms.trim()||props.busy} onClick={()=>props.onFind(terms)}>Find filler words</button>
+        <button type="button" className={css.primary} disabled={!props.hasWords||!terms.trim()||props.busy} onClick={()=>props.onFind(terms)}><Icon name="spark" size={15} />Find filler words</button>
       </>}
       {props.scanProgress!==null&&<div className={css.selection} role="status"><progress max={100} value={props.scanProgress}/><span>Scanning audio · {props.scanProgress}%</span><button type="button" onClick={props.onCancel}>Cancel scan</button></div>}
       {visible!==null&&<div className={css.matches}>
