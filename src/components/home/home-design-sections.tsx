@@ -74,7 +74,7 @@ export function HomeDesignSections(){
       <p className={styles.swHint}>Click a line to edit it. Captions update on your timeline.</p>
      </div>
      <div className={styles.swCenter}>
-      <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>AUTOMATICALLY</b>
+      <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>your audio sounds <mark>CLEAR</mark></b>
        <div className={styles.swPlayer}><span>▶</span><i className={styles.swTrack}><em/></i><span>0:05 / 0:32</span></div>
       </div>
      </div>

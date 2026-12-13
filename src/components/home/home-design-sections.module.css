@@ -337,3 +337,6 @@
 .swStylePop{font-size:1rem;color:#fff}
 .swStylePop mark{background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px}
 .swMock{width:min(1420px,94vw);max-width:none;margin-left:50%;transform:translateX(-50%)}
+.swWordPill{font-size:.95rem!important;white-space:nowrap}
+.swWordPill::before,.swWordPill::after{content:none!important}
+.swWordPill mark{background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px}
