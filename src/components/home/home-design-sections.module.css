@@ -331,3 +331,8 @@
 .swStylePop mark{background:rgba(255,255,255,.18);color:#fff;padding:6px 14px;border-radius:8px}
 .swWordPill{background:#fff;color:#111827;border-radius:10px;padding:8px 16px;box-shadow:0 12px 28px -12px rgba(0,0,0,.55)}
 .swWordPill::before{content:"building habits ";color:#2563eb}
+.swWordPill::before{content:"your audio sounds ";color:#111827}
+.swWordPill{font-size:0}
+.swWordPill::after{content:"CLEAR";background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px;font-size:.95rem;margin-left:6px}
+.swStylePop{font-size:1rem;color:#fff}
+.swStylePop mark{background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px}
