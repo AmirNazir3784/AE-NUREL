@@ -342,3 +342,6 @@
 .swWordPill mark{background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px}
 .swStylePop{background:#fff!important;color:#111827!important;border:1px solid #d7e2f2}
 .swStylePop mark{background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px}
+
+.swStylePreview{padding:14px 16px!important;min-height:0!important}
+.swStyles{margin-bottom:4px}
