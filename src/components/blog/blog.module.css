@@ -78,10 +78,10 @@
 .searchBox input::placeholder { color: var(--placeholder); }
 .searchBox kbd { font-family: var(--font-platform); font-size: 12px; line-height: 1.5; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 7px; background: var(--surface-soft); white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); color: var(--foreground); font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 16px; border: 1px solid #c7d7f5; border-radius: 10px; background: var(--surface); color: var(--foreground); font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; }
 .chip span { color: var(--muted); }
 .chip:hover { border-color: var(--accent); }
-.chipActive { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+.chipActive { background: linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8); border-color: transparent; color: #fff; }
 .chipActive span { color: inherit; opacity: .75; }
 .chip:focus-visible, .loadMore:focus-visible, .emptyClear:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 18px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
