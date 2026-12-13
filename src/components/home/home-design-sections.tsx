@@ -97,7 +97,7 @@ export function HomeDesignSections(){
   <section className={styles.section}><div className={styles.wrap}>
    <div className={styles.ctaBand}><div><Eyebrow>CHOOSE YOUR WORKFLOW</Eyebrow><h2>Ready for the next edit?</h2>
    <p>Choose the browser workflow for a short clip, or use Source Window when you are already editing in Premiere Pro. Start with the task you need to finish.</p></div>
-   <div className={styles.actions}><Link className={styles.btn} href="/auto-caption-generator">Browser Captions →</Link><Link className={styles.btnGhost} href="/source-window">Premiere Captions →</Link></div></div>
+   <div className={styles.actions}><Link className={styles.btn} href="/source-window">Premiere Captions →</Link><Link className={styles.btnGhost} href="/auto-caption-generator">Browser Captions →</Link></div></div>
    <div className={styles.bestHead}><Eyebrow>QUICK START</Eyebrow><h2>Best tools to start with</h2></div>
    <div className={styles.grid3}>
     <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/auto-caption-generator" /></div><span className={styles.bestCat}>BROWSER CAPTIONS</span><h3>Need captions for short videos?</h3><p>Turn spoken speech into styled captioned video, SRT, or VTT exports right in your browser.</p><span className={`${styles.bestPill} ${styles.pillGreen}`}>MP4 · SRT · VTT</span><Link className={styles.btnWide} href="/auto-caption-generator">Try Auto Caption Generator →</Link></article>
