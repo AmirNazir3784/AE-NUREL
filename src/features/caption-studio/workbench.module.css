@@ -266,3 +266,9 @@
 .entryCaption b{color:#7dd3fc}
 .entryChips{display:flex;flex-wrap:wrap;gap:6px}
 .entryChips span{background:#fff;border:1px solid #d5e3f5;color:#154984;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:650}
+
+.entryFeatures{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.entryFeatures li{background:#fff;border:1px solid #d5e3f5;border-radius:8px;padding:8px 10px;display:grid;gap:1px}
+.entryFeatures b{color:#102747;font-size:13px}
+.entryFeatures span{color:#5b7290;font-size:11.5px}
+@media(max-width:640px){.entryFeatures{grid-template-columns:1fr}}
