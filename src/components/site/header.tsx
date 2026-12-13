@@ -69,7 +69,7 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
   return <>
     <div className="aen-topbar"><b>Source Window</b> — a new Premiere Pro &amp; After Effects tool from AENural. <Link href="/source-window">Explore →</Link></div>
     <header className="aen-nav"><div className="aen-wrap aen-nav-inner">
-      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><span>AENural</span></Link>
+      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><svg viewBox="0 0 24 24" width="26" height="26" fill="#f5b301" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg><span>AENural</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
         {membershipPreview && <PricingLink href="/pricing" onClick={closeMenus} aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</PricingLink>}
