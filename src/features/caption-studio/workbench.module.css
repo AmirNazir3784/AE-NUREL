@@ -299,3 +299,8 @@
 .entryLimits span{background:#fff;border:1px solid #b7cce5;color:#154984;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700}
 .entryPick :global(.upload-limits),.entryPick :global(.limits-strip){display:none!important}
 .entryFree{margin:0;text-align:center;color:#154984;font-weight:700;font-size:13px}
+.entryGrid{align-items:stretch}
+.entryPreview,.entryPick{height:100%}
+.entryPick{display:flex;flex-direction:column}
+.entryPick :global(.upload-zone){flex:1}
+.entryAlt{margin-top:auto}
