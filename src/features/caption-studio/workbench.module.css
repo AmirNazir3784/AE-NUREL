@@ -343,3 +343,9 @@
 .entryFeatures{gap:12px}
 .entryPick :global(.upload-zone){border-width:1.5px}
 @media(max-width:900px){.entryGrid{grid-template-columns:1fr}}
+.entrySkin{max-width:100%;width:100%;box-sizing:border-box}
+.entryGrid{gap:20px}
+.entryPreview,.entryPick{gap:14px;min-width:0}
+.entryFeatures{gap:10px}
+.entryFeatures li{padding:10px 12px}
+.entryPick :global(.upload-zone){padding:20px}
