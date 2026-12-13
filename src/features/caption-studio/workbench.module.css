@@ -259,3 +259,10 @@
 
 .entrySingle{max-width:920px;margin:0 auto}
 .entrySingle .entryPick :global(.upload-zone){min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+.entryPreview{display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box;background:linear-gradient(140deg,#ffffff,#eef4ff 55%,#dbeafe);border:1px solid #d5e3f5;border-radius:10px;padding:16px}
+.entryScreen{flex:1;min-height:220px;border-radius:8px;background:linear-gradient(160deg,#102747,#1d4ed8);display:flex;align-items:flex-end;justify-content:center;padding:18px}
+.entryCaption{background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:18px;padding:6px 12px;border-radius:6px;text-align:center}
+.entryCaption b{color:#7dd3fc}
+.entryChips{display:flex;flex-wrap:wrap;gap:6px}
+.entryChips span{background:#fff;border:1px solid #d5e3f5;color:#154984;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:650}

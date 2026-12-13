@@ -21,7 +21,8 @@ export function CaptionEntry({ transcriptionAvailable,projectId,accessEnabled=tr
   }
   if (Editor) return <Editor embedded transcriptionAvailable={transcriptionAvailable} initialFile={file} initialFraming={framing} accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled?projectId:undefined} workflow={workflow} />;
   return <section className={`cap-entry ${ui.entrySkin}`} aria-label="Caption Studio" data-empty="true">
-    <div className={ui.entrySingle}>
+    <div className={ui.entryGrid}>
+    <div className={ui.entryPreview}><div className={ui.entryScreen}><span className={ui.entryCaption}>Your captions, <b>styled your way</b></span></div><div className={ui.entryChips}><span>Silence removal</span><span>Filler words</span><span>Translation</span></div></div>
     <div className={ui.entryPick}>
     <FileUpload clean formats={["MP4", "MOV", "WEBM"]} accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Upload a video" description="Drop a clip here or choose a file." buttonLabel="Choose video" hint={accessEnabled&&!freeFeatures?"Free: 60 seconds · Package: 2 minutes · 200 MiB · 4K":"Up to 2 minutes · 200 MiB · 4K"} busy={loading} validateFile={validateStudioFile} onFile={video => void openVideo(video)} onError={setError} />
     {workflow==="captions"&&!projectId&&<div className={ui.entryAlt}><LongVideoClipMaker disabled={loading} onClip={openVideo}/></div>}
