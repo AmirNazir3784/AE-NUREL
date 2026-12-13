@@ -336,3 +336,4 @@
 .swWordPill::after{content:"CLEAR";background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px;font-size:.95rem;margin-left:6px}
 .swStylePop{font-size:1rem;color:#fff}
 .swStylePop mark{background:#2563eb;color:#fff;padding:2px 8px;border-radius:6px}
+.swMock{width:min(1420px,94vw);max-width:none;margin-left:50%;transform:translateX(-50%)}
