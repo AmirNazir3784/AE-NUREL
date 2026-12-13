@@ -370,3 +370,5 @@
 @keyframes liquidBtn{0%,100%{background-position:100% 50%}50%{background-position:0% 50%}}
 
 .btn,.btnGhost,.btnWide,.swBtn,.swApply{color:#fff!important}
+.green{background:transparent}
+.green .buoy{background:#18c94a;border-radius:8px;width:100%}
