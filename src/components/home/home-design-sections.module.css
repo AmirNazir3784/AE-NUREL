@@ -357,3 +357,5 @@
 .headSplit>p{margin-bottom:6px}
 .btn,.btnWide,.swBtn,.swApply,.btnGhost{background:linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#2563eb,#0f9d8f);background-size:300% 100%;animation:liquidBtn 12s ease-in-out infinite}
 @keyframes liquidBtn{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.btn,.btnWide,.swBtn,.swApply,.btnGhost{animation:liquidBtn 16s ease-in-out infinite}
+@keyframes liquidBtn{0%{background-position:100% 50%}100%{background-position:-200% 50%}}
