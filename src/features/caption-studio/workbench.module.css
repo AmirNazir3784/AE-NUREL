@@ -304,3 +304,4 @@
 .entryPick{display:flex;flex-direction:column}
 .entryPick :global(.upload-zone){flex:1}
 .entryAlt{margin-top:auto}
+.entryFree{font-size:clamp(18px,2.4vw,24px);padding:14px 0;letter-spacing:.01em}
