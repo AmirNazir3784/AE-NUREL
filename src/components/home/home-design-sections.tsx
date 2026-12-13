@@ -66,7 +66,7 @@ export function HomeDesignSections(){
    <p className={styles.swDesc}>On-device AI captions, silence removal, filler word cleanup, and instant MKV-to-MP4 remuxing right inside your Premiere Pro workspace.</p>
    <Link className={styles.swBtn} href="/source-window">Explore Auto Caption Generator in Premiere Pro →</Link>
    <div className={styles.swMock}>
-    <div className={styles.swTopBar}><span className={styles.swSpark}>✦</span><div><strong>AENural Auto Caption Generator in Premiere Pro</strong><small><i className={styles.swReadyDot}/>On-Device AI · Ready</small></div></div>
+    <div className={styles.swTopBar}><span className={styles.swSpark}>✦</span><div><strong>AENural Auto Caption Generator in Premiere Pro</strong></div></div>
     <div className={styles.swCols}>
      <div className={styles.swTranscript}>
       <div className={styles.swColHead}><span className={styles.swDocIcon}>▤</span><strong>Transcript</strong><span>5 lines</span><span>Timeline</span></div>
@@ -77,7 +77,7 @@ export function HomeDesignSections(){
        <li className={styles.swLineOn}><span>0:05</span>automatically.</li>
        <li><span>0:06</span>Edit any word.</li>
       </ul>
-      <p className={styles.swHint}><b>Enter</b> splits a line in two. <b>Backspace</b> at the start of a line joins it to the line above.</p>
+      <p className={styles.swHint}>Click a line to edit it. Captions update on your timeline.</p>
      </div>
      <div className={styles.swCenter}>
       <div className={styles.swPortrait}><img src={IMG_63488541} alt="River through evergreen forest"/><b className={styles.swWordPill}>AUTOMATICALLY</b>
