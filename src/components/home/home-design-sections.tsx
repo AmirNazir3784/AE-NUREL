@@ -105,9 +105,9 @@ export function HomeDesignSections(){
    <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
     <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
     <div><h3>{active.label}</h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
-   <div className={styles.toolkit}><div><Eyebrow>THE AENURAL TOOLKIT</Eyebrow><h2>A toolkit for the next edit</h2>
+   <div className={styles.toolkit}><div><Eyebrow>THE AENURAL EDITING TOOLKIT</Eyebrow><h2>A toolkit for the next edit</h2>
    <p>AENural brings caption generation, audio transcription, subtitle editing, video preparation and image utilities together. Check the directory for tools available now; development plans do not imply a release date.</p></div>
-   <Link className={styles.btn} href="/tools">Open live directory →</Link></div>
+   <Link className={styles.btn} href="/tools">See All Free Tools →</Link></div>
   </div></section>
 
   <section className={styles.section}><div className={`${styles.wrap} ${styles.center}`}>
