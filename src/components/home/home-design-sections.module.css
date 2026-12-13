@@ -327,3 +327,5 @@
 .swStyleMeta{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#fff}
 .swStyleMeta strong{font-size:.88rem;color:#111827}
 .swStyleMeta em{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.14em;color:#7a8aa8}
+.swStylePop{background:linear-gradient(120deg,#1d4ed8,#2563eb,#0ea5e9)!important}
+.swStylePop mark{background:rgba(255,255,255,.18);color:#fff;padding:6px 14px;border-radius:8px}
