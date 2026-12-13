@@ -242,3 +242,17 @@
 .ctaBand .actions{flex-wrap:nowrap;justify-content:flex-end}
 .ctaBand .actions a{white-space:nowrap}
 @media(max-width:900px){.ctaBand .actions{flex-wrap:wrap;justify-content:flex-start}}
+
+.bestHead{text-align:center;margin-top:56px}
+.bestCard{background:#fff;border:1px solid #dbe4f5;border-radius:18px;box-shadow:0 18px 44px -28px #2348bb55;padding:34px 28px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;height:100%}
+.bestIcon{height:64px;margin-bottom:24px;display:flex;justify-content:center}
+.bestIcon>*{transform:scale(1.75);transform-origin:center top}
+.bestCat{color:#52678e;font:600 .72rem ui-monospace,monospace;letter-spacing:.14em}
+.bestCard h3{font-size:1.45rem;line-height:1.25;margin:14px 0 12px;min-height:72px}
+.bestCard p{margin:0 0 20px}
+.bestPill{margin-top:auto;font-size:.8rem;font-weight:600;padding:5px 14px;border-radius:999px}
+.pillGreen{background:#dcfce7;color:#15803d}
+.pillAmber{background:#fef3c7;color:#b45309}
+.pillPurple{background:#ede9fe;color:#6d28d9}
+.bestCard .btnWide{margin:22px 0 0;width:100%;white-space:nowrap}
+.bestNote{text-align:center;font-size:.92rem;margin:6px auto 0}

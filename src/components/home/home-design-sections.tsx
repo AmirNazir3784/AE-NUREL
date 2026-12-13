@@ -90,12 +90,13 @@ export function HomeDesignSections(){
    <div className={styles.ctaBand}><div><Eyebrow>CHOOSE YOUR WORKFLOW</Eyebrow><h2>Ready for the next edit?</h2>
    <p>Choose the browser workflow for a short clip, or use Source Window when you are already editing in Premiere Pro. Start with the task you need to finish.</p></div>
    <div className={styles.actions}><Link className={styles.btn} href="/auto-caption-generator">Browser Captions →</Link><Link className={styles.btnGhost} href="/source-window">Premiere Captions →</Link></div></div>
-   <Eyebrow>05 / QUICK START</Eyebrow><h2>Best tools to start with</h2>
+   <div className={styles.bestHead}><Eyebrow>QUICK START</Eyebrow><h2>Best tools to start with</h2></div>
    <div className={styles.grid3}>
-    {[["WORKFLOW / 01","Short video speech","Captioned video, SRT or VTT","Auto Caption Generator","/auto-caption-generator"],["WORKFLOW / 02","Audio recording","TXT, SRT or VTT","Audio to Text converter","/free-audio-to-text-converter-online"],["WORKFLOW / 03","Premiere Pro prep","Captions, silence removal, MKV to MP4","Source Window","/source-window"]].map(([k,t,o,l,h])=>(
-     <article key={t} className={styles.best}><span>{k}</span><h3>{t}</h3><div className={styles.output}><small>OUTPUT</small><p>{o}</p></div><Link href={h}>{l} <span>→</span></Link></article>))}
+    <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/auto-caption-generator" /></div><span className={styles.bestCat}>BROWSER CAPTIONS</span><h3>Need captions for short videos?</h3><p>Turn spoken speech into styled captioned video, SRT, or VTT exports right in your browser.</p><span className={`${styles.bestPill} ${styles.pillGreen}`}>MP4 · SRT · VTT</span><Link className={styles.btnWide} href="/auto-caption-generator">Try Auto Caption Generator →</Link></article>
+    <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span className={styles.bestCat}>AUDIO TOOLS</span><h3>Transcribing an audio recording?</h3><p>Convert interviews and voice recordings into editable TXT, SRT, or VTT transcripts fast.</p><span className={`${styles.bestPill} ${styles.pillAmber}`}>TXT · SRT · VTT</span><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Try Audio to Text →</Link></article>
+    <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/source-window" /></div><span className={styles.bestCat}>PREMIERE PRO EXTENSION</span><h3>Prepping footage for Premiere Pro?</h3><p>Run offline AI captions, silence removal, and MKV to MP4 remux inside Windows Premiere Pro.</p><span className={`${styles.bestPill} ${styles.pillPurple}`}>Captions · Silence · MKV to MP4</span><Link className={styles.btnWide} href="/source-window">Try Premiere Captions →</Link></article>
    </div>
-   <p>Also try Video Compressor, Video Cropper, AI Eye Contact or Green Screen Remover.<br/>A video transcriber saves typing time, but a person should check the wording and timing.</p>
+   <p className={styles.bestNote}>Also explore Video Compressor, Video Cropper, AI Eye Contact, and Green Screen Remover.<br/>An AI video transcriber saves typing time—always review names, wording, and timing.</p>
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
