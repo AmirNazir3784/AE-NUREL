@@ -235,3 +235,5 @@
 
 .root>.section:first-child{padding-top:28px}
 .root>.section:first-child .split{margin-top:0}
+
+.actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px;align-items:center}
