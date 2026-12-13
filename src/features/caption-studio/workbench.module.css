@@ -312,3 +312,6 @@
 .entryFree{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:15px;padding:10px 0;color:#102747}
 .entryFree span::first-letter{color:#16a34a}
 .entryPick :global(.upload-zone){background:#fbfdff;border-color:#c9d8ee}
+.entryScreen{min-height:0;aspect-ratio:16/10}
+.entryFeatures{margin-top:10px}
+.entryFree{margin-top:auto;padding-top:16px}
