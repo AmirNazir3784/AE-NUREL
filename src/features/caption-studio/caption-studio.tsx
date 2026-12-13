@@ -441,9 +441,6 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
             access={accessEnabled ? access : undefined} freeFeatures={freeFeatures} hasCaptions={document.cues.length > 0}
             accountNotice={membershipStatus} onGenerate={settings => void generateCaptions(settings)} onCancel={cancel} />}
           {source && document.cues.length > 0 && <a className={styles.reviewJump} href="#studio-captions">Review captions ↓</a>}
-          {source && <div className={styles.monitorTimeline}>
-            <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>selectCue(id)} onApply={next=>applyEdit(()=>next)} envelope={waveform} hasAudio={!!source.media.audioTracks} waveformProgress={waveformProgress} onWaveform={()=>void showWaveform()} onCancelWaveform={cancel} />
-          </div>}
           {layoutHint && <p className={styles.note} role="status">{layoutHint}</p>}
           </> : <div className={styles.emptyPreview}>
             <div className={styles.emptyPreviewHeader}><span>VIDEO</span><span>Ready for your footage</span></div>
@@ -569,6 +566,9 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
           ))}
         </aside>
       </div>
+      {source && <section className={ui.timelineSection} aria-label="Caption timeline section">
+        <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>selectCue(id)} onApply={next=>applyEdit(()=>next)} envelope={waveform} hasAudio={!!source.media.audioTracks} waveformProgress={waveformProgress} onWaveform={()=>void showWaveform()} onCancelWaveform={cancel} />
+      </section>}
     {busy === "loading" && <div role="status" className={styles.note}>Checking your file… <button type="button" className="text-button" onClick={cancel}>Cancel</button></div>}
     {!source && (error || session.error) && <p role="alert" className={styles.error}>{error || session.error}</p>}
     {!source && session.notice && <p role="status" className={styles.note}>{session.notice}</p>}

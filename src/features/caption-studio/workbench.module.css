@@ -410,3 +410,12 @@
 .toolCard .toolFields select{min-height:40px;border-radius:9px;border-color:#d5e3f5;background:#fff;width:100%}
 .studioSkin .toolIcon{background:#eaf2fe!important;border-color:#d5e3f5!important;color:#2563eb!important;border-radius:9px}
 @media(max-width:760px){.crumbs{display:none}.genRow{grid-template-columns:1fr}.workspaceGrid{padding:10px}}
+/* Caption timeline: second section, full editor width (13 Dec) */
+.timelineSection{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0 18px 18px}
+.timelineSection .timeline{box-sizing:border-box;width:100%;min-width:0;background:#fff;border:1px solid #e3ebf7;border-radius:16px;box-shadow:0 10px 30px rgba(16,39,71,.05);padding:16px 18px}
+.timelineSection .timeline>header{flex-wrap:wrap;row-gap:6px}
+.timelineSection .timelineFrame{min-width:0}
+.timelineSection .timelineScroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;max-width:100%}
+.timelineSection .timelineActions{flex-wrap:wrap}
+@media(max-width:1024px){.timelineSection{padding:0 14px 14px}}
+@media(max-width:760px){.timelineSection{padding:0 10px 10px}.timelineSection .timeline{padding:12px;border-radius:14px}.timelineSection .timelineFrame{grid-template-columns:26px minmax(0,1fr)}.timelineSection .timelineTrack{min-width:560px}.timelineSection .timeline>header{font-size:12px}.timelineSection .timelineActions{justify-content:flex-start}}
