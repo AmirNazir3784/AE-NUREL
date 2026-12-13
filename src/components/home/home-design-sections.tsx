@@ -69,14 +69,8 @@ export function HomeDesignSections(){
     <div className={styles.swTopBar}><span className={styles.swSpark}>✦</span><div><strong>AENural Auto Caption Generator in Premiere Pro</strong></div></div>
     <div className={styles.swCols}>
      <div className={styles.swTranscript}>
-      <div className={styles.swColHead}><span className={styles.swDocIcon}>▤</span><strong>Transcript</strong><span>5 lines</span><span>Timeline</span></div>
-      <ul className={styles.swLines}>
-       <li><span>0:00</span>The river winds</li>
-       <li><span>0:02</span>through the pines,</li>
-       <li><span>0:04</span>captions appear</li>
-       <li className={styles.swLineOn}><span>0:05</span>automatically.</li>
-       <li><span>0:06</span>Edit any word.</li>
-      </ul>
+      <div className={styles.swColHead}><span className={styles.swDocIcon}>▤</span><strong>Transcript</strong><span>9 lines</span><span>Timeline</span></div>
+      <ul className={styles.swLines}><li><span>0:00</span>Welcome back to the show,</li><li><span>0:02</span>today we are talking about</li><li><span>0:04</span>building better habits</li><li className={styles.swLineOn}><span>0:05</span>automatically.</li><li><span>0:07</span>Small steps every day</li><li><span>0:09</span>make a big difference,</li><li><span>0:11</span>and captions help everyone</li><li><span>0:13</span>follow along easily.</li><li><span>0:15</span>Edit any word, any time.</li></ul>
       <p className={styles.swHint}>Click a line to edit it. Captions update on your timeline.</p>
      </div>
      <div className={styles.swCenter}>
