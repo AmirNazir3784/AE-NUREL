@@ -144,3 +144,6 @@
   .directoryHero { padding: 24px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { .page, .page * { scroll-behavior: auto !important; } }
+.searchBox:focus-within{outline:none!important;box-shadow:none!important;border-color:#c7d7f5}
+.searchBox input:focus{outline:none!important}
+.searchBox kbd{display:none}
