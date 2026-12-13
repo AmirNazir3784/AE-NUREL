@@ -14,10 +14,18 @@ export function GenerationControls({ available, busy, transcribing, duration, ha
   const indicator = captionGenerationDisplay(progress);
   const percent = indicator.phase === 0 ? indicator.preparationValue : indicator.kind === "sections" ? indicator.value : null;
   return <div className={styles.auto}>
+    <div className={styles.generationQuick}>
+    <button type="button" className="button button-primary" disabled={busy || !hasAudio || !!access && duration > access.maxSeconds || mode === "server" && (!available || !consent || token.length < 32 || duration > 60)} onClick={() => onGenerate({ mode, language: mode === "server" ? "en" : language, quality: chosenQuality, token, consent })}>{transcribing ? mode === "device" ? indicator.button : "Generating captions…" : "Generate captions"}</button>
+      {mode === "device" && !transcribing && <p>First use downloads the speech model. Your video stays on this device.</p>}
+      {mode === "server" && !transcribing && <p>Private server selected. Check the access token and upload permission in settings.</p>}
+    </div>
+    <details className={`${styles.details} ${styles.generationSettings}`}>
+      <summary>Generation settings</summary>
+      <div className={styles.generationSettingsFields}>
     <label>Processing<select value={mode} disabled={busy} onChange={event => { setMode(event.target.value as "device" | "server"); setConsent(false); }}><option value="device">On-device transcription</option><option value="server" disabled={!available}>Private server{!available ? " — unavailable" : ""}</option></select></label>
     {mode === "device" ? <><div className={styles.times}><label>Spoken language<select value={language} disabled={busy} onChange={event => setLanguage(event.target.value)}><option value="auto">Auto detect</option>{SPOKEN_LANGUAGES.map(item => <option value={item.code} key={item.code}>{item.name}</option>)}</select></label><label>Quality<select value={chosenQuality} disabled={busy} onChange={event => setQuality(event.target.value as TranscriptionQuality)}><option value="accurate" disabled={!!access&&!access.accurate}>Accurate{access&&!access.accurate?" · Premium":""}</option><option value="fast">Fast</option></select></label></div></> : <><p>English · up to 60s</p><label>Private processing access token<input type="password" autoComplete="off" maxLength={256} value={token} disabled={busy} onChange={event => setToken(event.target.value)} /></label><label className={styles.inline}><input type="checkbox" checked={consent} disabled={busy} onChange={event => setConsent(event.target.checked)} />Allow audio upload for transcription.</label></>}
-    {mode==="device"&&!transcribing&&<p>First run downloads the model. Video stays on this device.</p>}
-    <button type="button" className="button button-primary" disabled={busy || !hasAudio || !!access && duration > access.maxSeconds || mode === "server" && (!available || !consent || token.length < 32 || duration > 60)} onClick={() => onGenerate({ mode, language: mode === "server" ? "en" : language, quality: chosenQuality, token, consent })}>{transcribing ? mode === "device" ? indicator.button : "Generating captions…" : "Generate captions"}</button>
+      </div>
+    </details>
     {access&&duration>access.maxSeconds&&<p>Your plan supports videos up to {access.maxSeconds} seconds. Choose a shorter video or unlock the Source Window package.</p>}
     {!hasAudio && <p>No audio track.</p>}
     {mode === "server" && duration > 60 && <p>Over 60s: use on-device.</p>}

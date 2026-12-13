@@ -45,17 +45,17 @@ import { StudioAudioTools } from "./studio-audio-tools";
 import { paintStudioScene } from "./studio-visual";
 
 const INSPECTOR_GROUPS = [
-  { id: "style", label: "Style", description: "Caption look." },
-  { id: "video", label: "Video", description: "Cuts, framing, visuals." },
-  { id: "audio", label: "Audio", description: "Music, cleanup, speakers." },
-  { id: "publish", label: "Share", description: "Translate, chapters." },
-  { id: "export", label: "Export", description: "Download video or subtitles." },
+  { id: "style", label: "Style", title: "Caption style" },
+  { id: "video", label: "Video", title: "Framing, cuts and visuals" },
+  { id: "audio", label: "Audio", title: "Audio and speakers" },
+  { id: "publish", label: "More", title: "Translation and chapters" },
+  { id: "export", label: "Export", title: "Export video and files" },
 ] as const;
 type InspectorGroup = (typeof INSPECTOR_GROUPS)[number]["id"];
 
 type Source = { file: File; url: string; media: StudioMedia };
 function initialSession() { const document = emptyEditor(); return { ...initialEditorSession, document, saved: document }; }
-function timeLabel(seconds: number) { return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`; }
+function timeLabel(seconds: number) { return formatEditorTime(Math.round(seconds * 1000), "vtt").slice(3); }
 async function sourceFingerprint(file:File){
   // A bounded fingerprint for reattachment; no video is read into one large
   // allocation or uploaded. It is a matching aid, not a whole-file checksum.
@@ -75,6 +75,8 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   const [session, dispatch] = useReducer(editorSessionReducer, undefined, initialSession);
   const [shift, setShift] = useState("0"), [query, setQuery] = useState("");
   const textSelection = useRef<HTMLTextAreaElement>(null);
+  const [editTarget, setEditTarget] = useState("");
+  const selectedRow = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(""), [time, setTime] = useState(0), [playing, setPlaying] = useState(false);
   const [busy, setBusy] = useState<"loading" | "exporting" | "transcribing" | "scanning" | null>(null), [error, setError] = useState(""), [layoutHint, setLayoutHint] = useState("");
   const [transcriptionStage, setTranscriptionStage] = useState(""), [transcriptionProgress, setTranscriptionProgress] = useState<AsrProgress | null>(null);
@@ -97,10 +99,21 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   const [replacement, setReplacement] = useState<{ message: string; action: () => void } | null>(null);
   const [format, setFormat] = useState<"mp4" | "webm">("mp4"), [progress, setProgress] = useState(0);
   const [output, setOutput] = useState<{ url: string; name: string } | null>(null);
+  const [needsRender, setNeedsRender] = useState(false);
   const exportedVideo = useRef<HTMLVideoElement>(null);
   const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement>(null), player = useRef<HTMLDivElement>(null), subtitleInput = useRef<HTMLInputElement>(null), videoInput = useRef<HTMLInputElement>(null);
   const job = useRef<AbortController | null>(null), generation = useRef(0), cueId = useRef(0), importId = useRef(0), revision = useRef(0);
   const document = session.document!, cue = document.cues.find(item => item.id === selected);
+  const activeCueIds = new Set(activeStudioCues(document, time * 1000).map(item => item.id));
+  useEffect(() => {
+    if (editTarget && editTarget === selected && textSelection.current) {
+      textSelection.current.focus({ preventScroll: true });
+      setEditTarget("");
+    }
+  }, [selected, editTarget]);
+  useEffect(() => {
+    if (selected) selectedRow.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [selected]);
   const usableAlignment = useMemo(() => currentStudioAlignment(document, alignment), [document, alignment]);
   const issues = useMemo(() => studioIssues(document, source?.media.duration ?? 0), [document, source]);
   const durationMs=Math.round((source?.media.duration??0)*1000);
@@ -172,7 +185,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
     return () => { stopped = true; cancelAnimationFrame(frame); for (const event of ["loadeddata", "seeked"]) element.removeEventListener(event, draw); element.removeEventListener("timeupdate",timeUpdate); element.removeEventListener("play", start); element.removeEventListener("pause", stop); preference.removeEventListener("change", draw); };
   }, [source, document, style, usableAlignment, accessEnabled, access.watermark, cuts, kept, edited, skipPreview, hasCuts, durationMs, framing, overlays, speakerState]);
 
-  function invalidate() { ++revision.current; exportedVideo.current?.pause(); setOutput(null); setError(""); }
+  function invalidate() { ++revision.current; if (output) setNeedsRender(true); exportedVideo.current?.pause(); setOutput(null); setError(""); }
   async function toggleFullscreen() {
     setError("");
     try { if (!player.current?.requestFullscreen || !window.document.exitFullscreen) throw new Error("Fullscreen is unavailable in this browser."); if (window.document.fullscreenElement === player.current) await window.document.exitFullscreen(); else await player.current.requestFullscreen(); }
@@ -198,7 +211,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
       }
       abort.signal.throwIfAborted();if(run!==generation.current)return;
       videoIdentity.current=crypto.randomUUID();setProject(restored?{id:restored.id,revision:restored.revision,title:restored.title}:null);setCloudSaved(restored?{document:restored.captions,styleSignature:JSON.stringify(restored.style)}:null);setProjectNotice('');
-      audioEnvelope.current=null; setFraming(nextFraming); setOverlays([]); setSpeakerState(emptySpeakerState()); setAudioSettings(DEFAULT_STUDIO_AUDIO); setPauses(null); setFillers(null); setManual([]); setSelectedCuts(new Set()); setSourceWords([]); setSkipPreview(true); setSource({ file, media, url: URL.createObjectURL(file) }); dispatch({ type: "scratch", id: ++importId.current }); setSelected(""); setTime(0); setPlaying(false); setAlignment([]); setLayoutHint(""); setTranscriptionStage(""); setTranscriptionProgress(null); setQuery(""); setShift("0"); if (source) setStyle(STUDIO_PRESETS[0]); invalidate();
+      audioEnvelope.current=null; setFraming(nextFraming); setOverlays([]); setSpeakerState(emptySpeakerState()); setAudioSettings(DEFAULT_STUDIO_AUDIO); setPauses(null); setFillers(null); setManual([]); setSelectedCuts(new Set()); setSourceWords([]); setSkipPreview(true); setSource({ file, media, url: URL.createObjectURL(file) }); dispatch({ type: "scratch", id: ++importId.current }); setSelected(""); setEditTarget(""); setTime(0); setPlaying(false); setAlignment([]); setLayoutHint(""); setTranscriptionStage(""); setTranscriptionProgress(null); setQuery(""); setShift("0"); if (source) setStyle(STUDIO_PRESETS[0]); invalidate(); setNeedsRender(false); setInspector("style");
       if(restored){dispatch({type:'apply',document:restored.captions,notice:'Your saved caption project is open.'});setStyle(restored.style);setAlignment(restored.alignment);setSelected(restored.captions.cues[0]?.id||'');}
     } catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "This video could not be opened."); }
     finally { if (job.current === abort) { job.current = null; setBusy(null); } }
@@ -222,7 +235,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
       const start = Math.min(Math.round(time * 1000), Math.max(0, Math.floor(source.media.duration * 1000) - 1));
       const next = { ...added, start, end: Math.min(start + 2000, Math.floor(source.media.duration * 1000)) };
       const index = document.cues.findIndex(item => item.start !== null && item.start > start), cues = [...document.cues]; cues.splice(index < 0 ? cues.length : index, 0, next);
-      dispatch({ type: "apply", document: { ...document, cues } }); setSelected(id); invalidate();
+      video.current?.pause(); setQuery(""); dispatch({ type: "apply", document: { ...document, cues } }); setSelected(id); setEditTarget(id); invalidate();
     } catch (failure) { setError(failure instanceof Error ? failure.message : "A caption could not be added."); }
   }
   function changeStyle(value: Partial<StudioStyle>) {
@@ -280,7 +293,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   async function render() {
     if (!source || locked) return;
     const abort = new AbortController(); job.current = abort; setBusy("exporting"); setProgress(0); invalidate(); const version = revision.current; video.current?.pause();
-    try { const policy=membershipGated?(await memberRequest<{access:CaptionAccess}>('exports',{method:'POST',body:'{}',signal:abort.signal})).access:access;setAccess(policy);if(membershipGated&&source.media.duration>policy.maxSeconds)throw new Error(`Your plan supports videos up to ${policy.maxSeconds} seconds.`);const exportStyle=accessEnabled?accessibleStyle(style,policy.premium):style;const blob = hasEnhancements ? await exportEditedStudioVideo(source.file, source.media, edited.document, exportStyle, format, kept, abort.signal, setProgress, edited.alignment, accessEnabled&&policy.watermark,{framing,overlays,speakerState,audio:audioSettings}) : await exportStudioVideo(source.file, source.media, document, exportStyle, format, abort.signal, setProgress, usableAlignment, accessEnabled&&policy.watermark); abort.signal.throwIfAborted(); if (version !== revision.current) throw new Error("Captions or style changed during export. Export again to include your changes."); setOutput({ url: URL.createObjectURL(blob), name: edited.document.cues.length ? studioFilename(source.file.name,format) : source.file.name.replace(/\.[^.]+$/,"")+`-edited.${format}` }); }
+    try { const policy=membershipGated?(await memberRequest<{access:CaptionAccess}>('exports',{method:'POST',body:'{}',signal:abort.signal})).access:access;setAccess(policy);if(membershipGated&&source.media.duration>policy.maxSeconds)throw new Error(`Your plan supports videos up to ${policy.maxSeconds} seconds.`);const exportStyle=accessEnabled?accessibleStyle(style,policy.premium):style;const blob = hasEnhancements ? await exportEditedStudioVideo(source.file, source.media, edited.document, exportStyle, format, kept, abort.signal, setProgress, edited.alignment, accessEnabled&&policy.watermark,{framing,overlays,speakerState,audio:audioSettings}) : await exportStudioVideo(source.file, source.media, document, exportStyle, format, abort.signal, setProgress, usableAlignment, accessEnabled&&policy.watermark); abort.signal.throwIfAborted(); if (version !== revision.current) throw new Error("Captions or style changed during export. Export again to include your changes."); setNeedsRender(false); setOutput({ url: URL.createObjectURL(blob), name: edited.document.cues.length ? studioFilename(source.file.name,format) : source.file.name.replace(/\.[^.]+$/,"")+`-edited.${format}` }); }
     catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "Video export failed. Try another format."); }
     finally { if (job.current === abort) { job.current = null; setBusy(null); } }
   }
@@ -324,45 +337,85 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
     finally{setProjectBusy(false);}
   }
   const membershipStatus = freeFeatures?<div className={styles.membershipStatus}><strong>All caption features are free</strong><p>Free · No account · Up to 2 min · 200 MiB · 4K</p></div>:accessEnabled&&<div className={styles.membershipStatus} aria-live="polite">{accessLoading?<p>Checking your account…</p>:accessError?<p>{accessError} <button type="button" className="text-button" onClick={()=>void refreshAccess()}>Try again</button></p>:<><strong>{access.premium?'Source Window package · premium captions':'Free · 3 caption videos per day'}</strong><p>{access.guest?`${access.remaining} of 3 videos available today; up to 60 seconds; AENural watermark on video exports.`:access.signedIn?access.premium?(workflow === 'burn' ? 'All caption styles and watermark-free video export are unlocked.' : 'All caption styles, Accurate processing and watermark-free video export are unlocked.'):`${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`:'Sign in with a verified email to use your daily allowance and save projects.'}</p>{!access.premium&&<p>Resets at {new Date(access.resetsAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}. Retries for the same video in this session use the same daily slot.</p>}{(workflow !== 'burn' || !access.premium) && (!access.signedIn || pricingAvailable()) && <a href={access.signedIn?'/pricing#plans':'/sign-in'} className="text-button">{access.guest?'Owner sign in':access.signedIn?'Unlock with the $20 package':'Sign in or create a free account'}</a>}</>}</div>;
-  const captionDownloads = source && (["srt", "vtt"] as const).map(extension => <DownloadButton key={extension} label={`Download ${extension.toUpperCase()}`} filename={studioFilename(source.file.name, extension)} content={() => exportEditor(labeledDocument, extension)} mimeType={extension === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} variant="secondary" disabled={!!busy || !edited.document.cues.length || !!editorExportErrors(labeledDocument, extension).length} onDownloaded={() => dispatch({ type: "exported", filename: studioFilename(source.file.name, extension) })} onError={setError} />);
+  const openInspector = (group: InspectorGroup) => {
+    setInspector(group);
+    if (group !== "export") exportedVideo.current?.pause();
+  };
+  const selectCue = (id: string, edit = false) => {
+    const item = document.cues.find(c => c.id === id);
+    if (!item) return;
+    video.current?.pause();
+    setSelected(id);
+    if (edit || !item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) setQuery("");
+    if (edit) setEditTarget(id);
+    if (item.start !== null) seek(item.start / 1000);
+  };
+  const subtitleFormatError = editorExportErrors(labeledDocument, "srt")[0];
+  const captionDownload = (extension: "srt" | "vtt") => source && <DownloadButton key={extension} label={`Download ${extension.toUpperCase()}`} filename={studioFilename(source.file.name, extension)} content={() => exportEditor(labeledDocument, extension)} mimeType={extension === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} variant="secondary" disabled={!!busy || !edited.document.cues.length || !!editorExportErrors(labeledDocument, extension).length} onDownloaded={() => dispatch({ type: "exported", filename: studioFilename(source.file.name, extension) })} onError={setError} />;
 
-  return <section className={styles.studio} aria-label={workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"} data-empty={!source || undefined} onKeyDown={event => { if (!busy && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); dispatch({ type: event.shiftKey ? "redo" : "undo" }); invalidate(); } }}>
+  return <section className={styles.studio} aria-label={workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"} data-empty={!source || undefined} onKeyDown={event => { if (!busy && !(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); dispatch({ type: event.shiftKey ? "redo" : "undo" }); invalidate(); } }}>
     <UnsavedNavigation dirty={dirty} />
     {replacement && <ReplaceWorkDialog message={replacement.message} onCancel={() => setReplacement(null)} onConfirm={() => { const action = replacement.action; setReplacement(null); action(); }} />}
     {!embedded && <header className={styles.heading}><div><Link href="/tools" className={styles.back}>Free tools <span aria-hidden="true">/</span> Video captions</Link><h1>Auto Caption Generator</h1><p>Create and style captions.</p></div></header>}
+      {source && <header className={styles.workbenchBar}>
+        <div className={styles.workbenchIdentity}><strong>Caption Studio</strong><span title={source.file.name}>{source.file.name}</span></div>
+        <div className={styles.workbenchActions}>
+          {document.cues.length > 0 && captionDownload("srt")}
+          <button type="button" className="button button-secondary" aria-pressed={inspector === "export"} aria-controls="studio-export" onClick={() => {
+            openInspector("export");
+            window.requestAnimationFrame(() => {
+              const target = window.document.getElementById("studio-export");
+              target?.focus({ preventScroll: true });
+              target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+            });
+          }}>Export video</button>
+        </div>
+        {(!!error || !!session.error) && <p className={styles.workbenchError} role="alert">{error || session.error}</p>}
+        {session.notice && <p className={styles.workbenchNote} role="status">{session.notice}</p>}
+        {document.cues.length > 0 && (!edited.document.cues.length || subtitleFormatError) && <p className={styles.workbenchNote}>{!edited.document.cues.length ? "No captions remain after cuts." : "Fix invalid caption text or timing before downloading SRT."}</p>}
+      </header>}
       <div className={styles.workspace}>
         <section className={styles.previewPanel} aria-label={source ? "Video preview" : "Upload video"}>
           {source ? <>
-          <div className={styles.sourceBar}><span title={source.file.name}>{source.file.name}</span><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => videoInput.current?.click()}><Icon name="upload" size={16} />Change video</button><input ref={videoInput} type="file" className="sr-only" tabIndex={-1} aria-label="Change video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) { try { validateStudioFile(file); void loadVideo(file); } catch (failure) { setError(failure instanceof Error ? failure.message : "Choose a supported video."); } } }} /></div>
-          <div ref={player} className={styles.player} style={{ "--video-ratio": frameSize.width / frameSize.height } as CSSProperties}>
-          <div className={styles.stage} style={{ aspectRatio: `${frameSize.width}/${frameSize.height}`, width: `min(100%, ${frameSize.width / frameSize.height * 52}vh)` }}>
-            <video ref={video} src={source.url} style={framing.ratio!=="source"?{objectFit:framing.fit}:undefined} playsInline preload="metadata" onPlay={() => { exportedVideo.current?.pause(); setPlaying(true); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} onError={() => setError("The browser could not play this video. Choose a different encoding.")} />
-            <canvas ref={canvas} width={frameSize.width} height={frameSize.height} aria-hidden="true" />
-          </div>
-          <div className={styles.transport}>
-            <button type="button" aria-label={playing ? "Pause video" : "Play video"} disabled={!!busy} onClick={() => { const el=video.current; if(!el)return; if(el.paused){if(skipPreview&&hasCuts&&el.currentTime*1000>=kept.at(-1)!.end-.5)seek(kept[0].start/1000);void el.play().catch(() => setError("Playback could not start."));}else el.pause(); }}>{playing ? "Ⅱ" : "▶"}</button>
-            <div className={styles.transportNudge} role="group" aria-label="Frame stepping">
-              <button type="button" title="Back 0.1 seconds" aria-label="Back 0.1 seconds" disabled={!!busy} onClick={() => seek(time - .1)}><Icon name="reset" size={16} /></button>
-              <button type="button" title="Forward 0.1 seconds" aria-label="Forward 0.1 seconds" disabled={!!busy} onClick={() => seek(time + .1)}><Icon name="arrow" size={16} /></button>
-            </div>
-            <span>{timeLabel(time)}</span>
-            <input aria-label="Video timeline" type="range" min={0} max={source.media.duration} step={.01} value={time} style={{ "--range-fill": `${source.media.duration > 0 ? Math.min(100, Math.max(0, time / source.media.duration * 100)) : 0}%` } as CSSProperties} onChange={event => seek(Number(event.target.value))} disabled={!!busy} />
-            <span>{timeLabel(source.media.duration)}</span>
-            <PreviewSpeedControls key={`speed-${source.url}`} videoRef={video} disabled={!!busy} />
-            <PreviewAudioControls key={`audio-${source.url}`} videoRef={video} hasAudio={!!source.media.audioTracks} disabled={!!busy} />
-            <button type="button" aria-label={fullscreen ? "Exit fullscreen preview" : "Fullscreen preview"} onClick={() => void toggleFullscreen()}><Icon name="expand" size={17} /></button>
-            </div>
-          </div>
-          {layoutHint && <p className={styles.note} role="status">{layoutHint}</p>}
+          <div className={styles.sourceBar}><strong>Program monitor</strong><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => videoInput.current?.click()}><Icon name="upload" size={16} />Change video</button><input ref={videoInput} type="file" className="sr-only" tabIndex={-1} aria-label="Change video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) { try { validateStudioFile(file); void loadVideo(file); } catch (failure) { setError(failure instanceof Error ? failure.message : "Choose a supported video."); } } }} /></div>
           {workflow === "captions" && (
             <details className={styles.generationPanel} open={!document.cues.length || busy === "transcribing" ? true : undefined}>
-              <summary><span>Generate captions</span><small>{busy === "transcribing" ? "In progress" : document.cues.length ? "Regenerate" : "Speech to text"}</small></summary>
+              <summary><span>{document.cues.length ? "Regenerate captions" : "Auto captions"}</span>{busy === "transcribing" && <small>In progress</small>}</summary>
               <div className={styles.generationBody}>
                 {<GenerationControls key={source.url} available={transcriptionAvailable} busy={!!busy||membershipGated&&(accessLoading||!!accessError||!access.signedIn&&!access.guest)} transcribing={busy === "transcribing"} duration={source.media.duration} hasAudio={!!source.media.audioTracks} stage={transcriptionStage} progress={transcriptionProgress} access={accessEnabled?access:undefined} onGenerate={settings => void generateCaptions(settings)} onCancel={cancel} />}
                 {membershipStatus}
               </div>
             </details>
           )}
+          <div ref={player} className={styles.player} style={{ "--video-ratio": frameSize.width / frameSize.height } as CSSProperties}>
+          <div className={styles.stage} style={{ aspectRatio: `${frameSize.width}/${frameSize.height}`, width: `min(100%, ${frameSize.width / frameSize.height * 52}vh)` }}>
+            <video ref={video} src={source.url} style={framing.ratio!=="source"?{objectFit:framing.fit}:undefined} playsInline preload="metadata" onPlay={() => { exportedVideo.current?.pause(); setPlaying(true); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} onError={() => setError("The browser could not play this video. Choose a different encoding.")} />
+            <canvas ref={canvas} width={frameSize.width} height={frameSize.height} aria-hidden="true" />
+          </div>
+          <div className={styles.transport}>
+            <div className={styles.scrubber}>
+              <span>{timeLabel(time)}</span>
+              <input aria-label="Source video playhead" aria-valuetext={timeLabel(time)} type="range" min={0} max={source.media.duration} step={.01} value={time} style={{ "--range-fill": `${source.media.duration > 0 ? Math.min(100, Math.max(0, time / source.media.duration * 100)) : 0}%` } as CSSProperties} onChange={event => seek(Number(event.target.value))} disabled={!!busy} />
+              <span>{timeLabel(source.media.duration)}</span>
+            </div>
+            <div className={styles.transportTools}>
+            <button type="button" aria-label={playing ? "Pause video" : "Play video"} disabled={!!busy} onClick={() => { const el=video.current; if(!el)return; if(el.paused){if(skipPreview&&hasCuts&&el.currentTime*1000>=kept.at(-1)!.end-.5)seek(kept[0].start/1000);void el.play().catch(() => setError("Playback could not start."));}else el.pause(); }}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">{playing ? <path d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" /> : <path d="M5 2.8 13 8l-8 5.2z" />}</svg></button>
+            <div className={styles.transportNudge} role="group" aria-label="Playback nudges">
+              <button type="button" title="Back 0.1 seconds" aria-label="Back 0.1 seconds" disabled={!!busy} onClick={() => seek(time - .1)}><Icon name="reset" size={16} /></button>
+              <button type="button" title="Forward 0.1 seconds" aria-label="Forward 0.1 seconds" disabled={!!busy} onClick={() => seek(time + .1)}><Icon name="arrow" size={16} /></button>
+            </div>
+            <PreviewSpeedControls key={`speed-${source.url}`} videoRef={video} disabled={!!busy} />
+            <PreviewAudioControls key={`audio-${source.url}`} videoRef={video} hasAudio={!!source.media.audioTracks} disabled={!!busy} />
+            <button type="button" aria-label={fullscreen ? "Exit fullscreen preview" : "Fullscreen preview"} onClick={() => void toggleFullscreen()}><Icon name="expand" size={17} /></button>
+            </div>
+            {hasCuts && <small className={styles.monitorNote}>{skipPreview ? "Preview skips cuts" : "Original preview"} · source time</small>}
+            </div>
+          </div>
+          {source && document.cues.length > 0 && <a className={styles.reviewJump} href="#studio-captions">Review captions ↓</a>}
+          {source && document.cues.length > 0 && <div className={styles.monitorTimeline}>
+            <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>selectCue(id)} onApply={next=>applyEdit(()=>next)} />
+          </div>}
+          {layoutHint && <p className={styles.note} role="status">{layoutHint}</p>}
           </> : <div className={styles.emptyPreview}>
             <div className={styles.emptyPreviewHeader}><span>VIDEO</span><span>Ready for your footage</span></div>
             <div className={styles.upload}><FileUpload accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Start with your video" description="MP4, MOV or WebM with a codec your browser can decode." buttonLabel="Choose video" hint="Up to 2 minutes · 200 MiB · 4K" busy={!!busy} validateFile={validateStudioFile} onFile={file => void loadVideo(file)} onError={setError} /></div>
@@ -371,55 +424,72 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
         </section>
         <aside className={`${styles.controls} ${styles.captionSide}`} aria-label="Caption controls">
           <div className={styles.transcriptHeader}>
-          <div className={styles.sideHeading}><span className={styles.panelKicker}>CAPTIONS</span><strong>Transcript</strong><span>Review text and edit timing</span></div>
+          <div className={styles.sideHeading}><h2>Transcript</h2>{document.cues.length > 0 && <span>{document.cues.length} {document.cues.length === 1 ? "cue" : "cues"}</span>}</div>
           {source && workflow === "burn" && <><p className={styles.note}>Up to 500 cues.</p>{membershipStatus}</>}
-          {source && <div className={styles.captionIntake}><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}><Icon name="upload" size={16} />Import SRT / VTT</button>{!document.cues.length && <button type="button" className="button button-secondary" disabled={!!busy} onClick={addCaption}>Add caption</button>}<input ref={subtitleInput} className="sr-only" type="file" accept=".srt,.vtt" aria-label="Import captions" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void importCaptions(file); }} /></div>}
+          {source && !document.cues.length && <div className={styles.captionIntake}><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}><Icon name="upload" size={16} />Import SRT / VTT</button><button type="button" className="button button-secondary" disabled={!!busy} onClick={addCaption}>Add caption</button></div>}
 
 
           </div>
-          <section id="studio-captions" className={styles.transcriptBody} aria-label="Caption timeline and editing">
+          {source && <input ref={subtitleInput} className="sr-only" tabIndex={-1} type="file" accept=".srt,.vtt" aria-label="Import captions" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void importCaptions(file); }} />}
+          <section id="studio-captions" tabIndex={-1} className={styles.transcriptBody} aria-label="Caption text and timing">
           {style.wordHighlight && alignment.length > 0 && usableAlignment.length < document.cues.length && <p className={styles.note} role="status">Highlighting paused for edited captions.</p>}
             {document.cues.length ? <>
             <div className={styles.captionWorkspace}>
-              {source && !!document.cues.length && <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>{setSelected(id);video.current?.pause();const item=document.cues.find(c=>c.id===id);if(item?.start!==null&&item?.start!==undefined)seek(item.start/1000);}} onApply={next=>applyEdit(()=>next)} />}
               <div className={styles.captionToolbar}>
-                <div><small>{document.cues.length} caption{document.cues.length === 1 ? "" : "s"}</small></div>
-                <button type="button" className={styles.captionAdd} disabled={!!busy} onClick={addCaption} aria-label="Add caption"><Icon name="plus" size={17} /> Add</button>
+                <button type="button" className={styles.captionAdd} disabled={!!busy} onClick={() => { setQuery(""); addCaption(); }} aria-label="Add caption"><Icon name="plus" size={16} /> Add</button>
                 <div className={styles.history}><button type="button" disabled={!!busy || !session.past.length && !session.pendingBase} onClick={() => { dispatch({ type: "undo" }); invalidate(); }}>Undo</button><button type="button" disabled={!!busy || !session.future.length} onClick={() => { dispatch({ type: "redo" }); invalidate(); }}>Redo</button></div>
               </div>
               <label className={styles.captionSearch}><span className="sr-only">Search caption text</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a caption…" /></label>
-              <details className={styles.toolDrawer}><summary>Transcript tools</summary><ProductivityControls key={source?.url} document={document} alignment={alignment} busy={!!busy} makeId={()=>`studio-group-${++cueId.current}`} onApply={(next,addedAlignment)=>{applyEdit(()=>next);if(addedAlignment)setAlignment(previous=>[...previous,...addedAlignment]);}} onSelect={id=>{setSelected(id);setQuery("");video.current?.pause();const item=document.cues.find(c=>c.id===id);if(item?.start!==null&&item?.start!==undefined)seek(item.start/1000);}} />
-
-              </details>
-              <div className={styles.cueList} aria-label="Caption timeline">{document.cues.map((item, index) => !item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ? null : <button key={item.id} type="button" className={selected === item.id ? styles.selectedCue : ""} title={item.text} aria-current={selected === item.id ? "true" : undefined} disabled={!!busy} onClick={() => { setSelected(item.id); if (item.start !== null) seek(item.start / 1000); }}><span className={styles.cueNumber}>{index + 1}</span><div><small>{item.start === null ? "Check timing" : formatEditorTime(item.start, "vtt")}</small><p dir="auto">{item.text || "Empty caption"}</p></div></button>)}</div>
+              <div className={styles.cueList} aria-label="Caption cues">
+                {document.cues.map((item, index) => {
+                  if (!item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) return null;
+                  const isSelected = cue?.id === item.id;
+                  const isActive = activeCueIds.has(item.id);
+                  return <div key={item.id} ref={isSelected ? selectedRow : undefined} className={styles.cueRow} data-selected={isSelected || undefined} data-active={isActive || undefined}>
+                    <button type="button" className={styles.cueSelect} title={item.text} aria-current={isSelected ? "true" : undefined} aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`} disabled={!!busy} onClick={() => selectCue(item.id, true)}>
+                      <span className={styles.cueNumber}>{index + 1}</span>
+                      <div><small>{item.start === null ? "Check timing" : formatEditorTime(item.start, "vtt")}</small>{!isSelected && <p dir="auto">{item.text || "Empty caption"}</p>}</div>
+                      {isActive && <span className={styles.playheadMarker} aria-hidden="true" title="At playhead" />}
+                    </button>
+                    {isSelected && cue && <fieldset className={styles.cueEditor} disabled={!!busy}><legend className="sr-only">Edit caption {index + 1}</legend><label><span className="sr-only">Caption {index + 1} text</span><textarea ref={textSelection} rows={2} dir="auto" value={cue.text} maxLength={2000} onChange={event => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} /></label><details key={item.id + "-timing"} className={styles.details}><summary>Timing &amp; cue tools</summary><div className={styles.times}>{(["start", "end"] as const).map(field => <label key={field}>{field === "start" ? "Start" : "End"}<input value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))} onChange={event => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} aria-invalid={cue[field] === null || cue.start !== null && cue.end !== null && cue.end <= cue.start} /></label>)}</div><div className={styles.actions}><button type="button" className="button button-secondary" onClick={() => applyEdit(() => splitStudioCue(document, cue.id, Math.round(time * 1000), textSelection.current?.selectionStart ?? 0, `studio-${++cueId.current}`))}>Split at playhead</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => mergeStudioCue(document, cue.id))}>Merge with next</button></div><p className={styles.note}>Split at the playhead and text cursor.</p><button type="button" className="text-button destructive-action" onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); setEditTarget(""); invalidate(); }}>Delete caption</button></details></fieldset>}
+                  </div>;
+                })}
+              </div>
               {query && !document.cues.some(item => item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) && <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>}
-              {cue && <fieldset className={styles.cueEditor} disabled={!!busy}><legend>Edit caption {document.cues.indexOf(cue) + 1}</legend><div className={styles.times}>{(["start", "end"] as const).map(field => <label key={field}>{field === "start" ? "Start" : "End"}<input value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))} onChange={event => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} aria-invalid={cue[field] === null || cue.start !== null && cue.end !== null && cue.end <= cue.start} /></label>)}</div><label>Caption text<textarea ref={textSelection} rows={3} dir="auto" value={cue.text} maxLength={2000} onChange={event => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} /></label><details className={styles.details}><summary>Edit tools</summary><div className={styles.actions}><button type="button" className="button button-secondary" onClick={() => applyEdit(() => splitStudioCue(document, cue.id, Math.round(time * 1000), textSelection.current?.selectionStart ?? 0, `studio-${++cueId.current}`))}>Split at playhead</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => mergeStudioCue(document, cue.id))}>Merge with next</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => ({ ...document, cues: [...document.cues].sort((a,b) => (a.start ?? Infinity) - (b.start ?? Infinity)) }))}>Sort by time</button></div><p className={styles.note}>Split at the playhead and text cursor.</p><label>Shift all (seconds)<input type="text" inputMode="decimal" value={shift} onChange={event => setShift(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={() => applyEdit(() => shiftEditorCues(document, shift).document)}>Apply shift</button></details><button type="button" className="text-button destructive-action" onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); invalidate(); }}>Delete caption</button></fieldset>}
-              {!cue && !!document.cues.length && <p className={styles.selectHelp}>Select a caption above to edit its text and timing.</p>}
+              <details className={styles.toolDrawer}><summary>Transcript tools</summary>
+                <div className={styles.drawerBody}>
+                <button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}>Replace with SRT / VTT</button>
+                <button type="button" className="button button-secondary" disabled={!!busy} onClick={() => applyEdit(() => ({ ...document, cues: [...document.cues].sort((a,b) => (a.start ?? Infinity) - (b.start ?? Infinity)) }))}>Sort by time</button>
+                <fieldset disabled={!!busy} className={styles.shiftTools}><label>Shift all (seconds)<input type="text" inputMode="decimal" value={shift} onChange={event => setShift(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={() => applyEdit(() => shiftEditorCues(document, shift).document)}>Apply shift</button></fieldset>
+                <ProductivityControls key={source?.url} document={document} alignment={alignment} busy={!!busy} makeId={()=>`studio-group-${++cueId.current}`} onApply={(next,addedAlignment)=>{applyEdit(()=>next);if(addedAlignment)setAlignment(previous=>[...previous,...addedAlignment]);}} onSelect={id=>{setQuery("");selectCue(id);}} />
+                </div>
+              </details>
             </div>
-            </> : <div className={styles.emptyTranscript}><span className={styles.emptyTranscriptIcon} aria-hidden="true"><Icon name="subtitle" size={24} /></span><h3>Your words start here</h3><p>{workflow === "burn" ? "Import an SRT or VTT here, then select a cue to check its text and timing." : "Generate captions under the preview, import an SRT or VTT here, or add one yourself."}</p><div className={styles.transcriptSkeleton} aria-hidden="true"><i /><i /><i /></div><span>Text · timing · search · undo</span></div>}
+            </> : <div className={styles.emptyTranscript}><span className={styles.emptyTranscriptIcon} aria-hidden="true"><Icon name="subtitle" size={24} /></span><h3>No captions yet</h3><p>{workflow === "burn" ? "Import an SRT or VTT here, then select a cue to check its text and timing." : "Generate captions above the preview, import an SRT or VTT here, or add one yourself."}</p></div>}
           </section>
         </aside>
         <aside className={`${styles.controls} ${styles.styleSide}`} aria-label="Editing tools">
           <div className={styles.inspectorHeader}>
-            <div className={styles.sideHeading}><span className={styles.panelKicker}>EDITOR</span><strong>Editing tools</strong></div>
+            <div className={styles.sideHeading}><h2>Inspector</h2></div>
             <div className={styles.inspectorNav} role="group" aria-label="Editing tool groups">
-              {inspectorGroups.map(group => <button key={group.id} type="button" aria-pressed={inspector === group.id} aria-controls={`studio-${group.id}`} onClick={() => { setInspector(group.id); if (group.id !== "export") exportedVideo.current?.pause(); }}>{group.label}</button>)}
+              {inspectorGroups.filter(group => group.id !== "export" || !source).map(group => <button key={group.id} type="button" aria-pressed={inspector === group.id} aria-controls={`studio-${group.id}`} onClick={() => openInspector(group.id)}>{group.label}</button>)}
             </div>
           </div>
           {inspectorGroups.map(group => (
-            <section key={group.id} id={`studio-${group.id}`} aria-label={`${group.label} tools`} className={styles.inspectorGroup} hidden={inspector !== group.id}>
-              <div className={styles.inspectorIntro}><h3>{group.label}</h3><p>{group.description}</p></div>
+            <section key={group.id} id={`studio-${group.id}`} aria-label={group.title} tabIndex={-1} className={styles.inspectorGroup} hidden={inspector !== group.id}>
+              <h3 className="sr-only">{group.title}</h3>
               {group.id === "video" && <>
                 {!source && <p className={styles.toolPlaceholder}>Upload a video first.</p>}
                 {source && <>
-                  {workflow==="captions"&&<CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/>}
                   <details className={styles.inspectorCard} open><summary>Framing</summary><div><FramingControls value={framing} onChange={value=>{setFraming(value);invalidate();}} disabled={locked}/></div></details>
+                  {workflow==="captions"&&<CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/>}
+
                 </>}
                 <LongVideoClipMaker disabled={locked} onClip={(file,value)=>loadVideo(file,false,value)}/>
                 {source && <OverlayControls key={`overlays-${source.url}`} cues={document.cues} selectedCueId={selected} overlays={overlays} onChange={value=>{setOverlays(value);invalidate();}} disabled={locked}/>}
               </>}
               {group.id === "style" && (
-                source ? <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
+                source ? <><p className={styles.inspectorHint}>Style applies to all captions.</p><StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /></> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
               )}
               {group.id === "audio" && (
                 source ? <>
@@ -434,14 +504,14 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
                 </> : <p className={styles.toolPlaceholder}>Upload a video first.</p>
               )}
               {group.id === "export" && <>
-                {!canExport && <p className={styles.toolPlaceholder}>Add captions or an edit first.</p>}
-                {canExport && <div className={styles.exportBar}><label className={styles.inline}>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); setOutput(null); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />Export video</button></div>}
+                {!canExport && <p className={styles.toolPlaceholder}>Generate, import or add captions to export. An edited video can also be exported without captions.</p>}
+                {canExport && <div className={styles.exportBar}><label className={styles.inline}>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); invalidate(); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />{output ? "Render again" : "Create downloadable video"}</button>{needsRender && !output && busy !== "exporting" && <p className={styles.note} role="status">Your edits changed after the last export. Create a new video to include them.</p>}{!!outputIssues.length && <p className={styles.note} role="status">{outputIssues[0]}</p>}</div>}
                 {busy === "exporting" && <div className={styles.progress} role="status"><progress max={100} value={progress} /><span>Exporting · {progress}%</span><button type="button" className="text-button" onClick={cancel}>Cancel export</button></div>}
                 {output && <div className={styles.result}><video ref={exportedVideo} src={output.url} controls playsInline preload="metadata" aria-label="Exported captioned video" onPlay={() => video.current?.pause()} /><a className="button button-primary" href={output.url} download={output.name}>{edited.document.cues.length?"Download captioned video":"Download edited video"}</a></div>}
-                {source && !!document.cues.length && <details className={styles.secondaryActions}><summary>Subtitle downloads &amp; saved projects</summary><div className={styles.subtitleDownloads}>{captionDownloads}<DownloadButton label="Download transcript" filename={source.file.name.replace(/\.[^.]+$/,"")+"-transcript.txt"} content={()=>labeledDocument.cues.map(cue=>plainCaption(cue.text).trim()).filter(Boolean).join("\n")+"\n"} variant="secondary" disabled={!!busy||!edited.document.cues.length} onDownloaded={()=>{}} onError={setError}/></div>
-          {accessEnabled&&<div className={styles.membershipStatus}><button type="button" className="button button-secondary" onClick={()=>void saveProject()} disabled={!!busy||projectBusy||!access.signedIn}>{projectBusy?'Saving project…':project?'Save project changes':'Save caption project'}</button><a href="/account/projects" className="text-button">Your saved projects</a>{freeFeatures&&!access.signedIn&&<p><a href="/sign-in">Sign in</a> only if you want to save projects to your account. Captioning and downloads are free without signing in.</p>}<p>Cuts stay in this session only.</p>{projectNotice&&<p role="status">{projectNotice}</p>}</div>}
-          </details>}
-                {!!outputIssues.length && <p className={styles.note}>{outputIssues[0]}</p>}
+                {source && !!document.cues.length && <><div className={styles.subtitleDownloads}>{captionDownload("vtt")}<DownloadButton label="Download transcript" filename={source.file.name.replace(/\.[^.]+$/,"")+"-transcript.txt"} content={()=>labeledDocument.cues.map(cue=>plainCaption(cue.text).trim()).filter(Boolean).join("\n")+"\n"} variant="secondary" disabled={!!busy||!edited.document.cues.length} onDownloaded={()=>{}} onError={setError}/></div>
+          {accessEnabled&&<details className={styles.secondaryActions}><summary>Save or reopen a project</summary><div className={styles.membershipStatus}><button type="button" className="button button-secondary" onClick={()=>void saveProject()} disabled={!!busy||projectBusy||!access.signedIn}>{projectBusy?'Saving project…':project?'Save project changes':'Save caption project'}</button><a href="/account/projects" className="text-button">Your saved projects</a>{freeFeatures&&!access.signedIn&&<p><a href="/sign-in">Sign in</a> only if you want to save projects to your account. Captioning and downloads are free without signing in.</p>}<p>Saved projects keep your captions and style. Video cuts, framing, overlays and audio changes stay in this session.</p>{projectNotice&&<p role="status">{projectNotice}</p>}</div></details>}
+          </>}
+                
                 {source && !!document.cues.length && <details className={styles.details}><summary>Video and export details</summary><p>{source.media.width} × {source.media.height} · {audioSettings.music ? "Music is mixed into the video export" : source.media.audioTracks ? "Source audio included in video export" : "This source has no audio track"}. Encoding support is checked on export. Video exports include your framing, overlays and audio settings; SRT/VTT contain only text and timing.</p><p>Download before leaving.</p></details>}
               </>}
             </section>
@@ -449,7 +519,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
         </aside>
       </div>
     {busy === "loading" && <div role="status" className={styles.note}>Checking your file… <button type="button" className="text-button" onClick={cancel}>Cancel</button></div>}
-    {(error || session.error) && <p role="alert" className={styles.error}>{error || session.error}</p>}
-    {session.notice && <p role="status" className={styles.note}>{session.notice}</p>}
+    {!source && (error || session.error) && <p role="alert" className={styles.error}>{error || session.error}</p>}
+    {!source && session.notice && <p role="status" className={styles.note}>{session.notice}</p>}
   </section>;
 }
