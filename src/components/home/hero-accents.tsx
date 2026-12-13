@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useEffect, useRef } from "react";
 export function HeroAccents() {
@@ -7,7 +8,7 @@ export function HeroAccents() {
     heroRef.current = canvasRef.current?.closest("section, main") ?? null;
     if (!canvasRef.current || !heroRef.current) return;
     const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d')!;
         const hero = heroRef.current;
 
         let W = 0;
@@ -27,7 +28,7 @@ export function HeroAccents() {
 
         const startTime = performance.now();
 
-        function drawSilkBand(opts, t) {
+        function drawSilkBand(opts: any, t: number) {
             const step = 18;
             const topPts = [];
             const botPts = [];
@@ -73,7 +74,7 @@ export function HeroAccents() {
             ctx.fill();
         }
 
-        function drawHarmonicThread(opts, t) {
+        function drawHarmonicThread(opts: any, t: number) {
             ctx.beginPath();
             for (let x = -40; x <= W + 40; x += 14) {
                 const progress = (x + 40) / (W + 80);
@@ -93,7 +94,7 @@ export function HeroAccents() {
         }
 
         /* Dedicated Top-Left Organic Flowing Wave Corner Accent (matches your checkmarked region) */
-        function drawTopLeftCornerAccent(t) {
+        function drawTopLeftCornerAccent(t: number) {
             ctx.save();
             ctx.beginPath();
             ctx.moveTo(-40, -40);
@@ -159,7 +160,7 @@ export function HeroAccents() {
             ctx.restore();
         }
 
-        function render(now) {
+        function render(now: number) {
             const t = (now - startTime) * 0.001;
             ctx.clearRect(0, 0, W, H);
 
