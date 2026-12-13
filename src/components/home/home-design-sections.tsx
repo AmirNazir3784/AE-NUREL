@@ -60,14 +60,29 @@ export function HomeDesignSections(){
      <article key={t} className={styles.task}><span>{k}</span><div className={styles.taskDemo}>{v}</div><h3>{t}</h3><Link className={styles.btnWide} href={h}>Try tool →</Link></article>))}
    </div></div></section>
 
-  <section className={styles.section}><div className={`${styles.wrap} ${styles.center}`}>
-   <Eyebrow>Pr&nbsp;&nbsp;04 / PREMIERE PRO EXTENSION</Eyebrow><h2>Source Window for Premiere Pro</h2>
-   <p className={styles.lede}>Source Window is designed for Premiere Pro 14.0 or later on Windows. It runs speech recognition on-device, a privacy distinction; that local processing claim applies to the extension, not every browser tool. See <Link href="/premium-tools">Source Window</Link>.</p>
-   <Link className={styles.btn} href="/source-window">Explore Source Window →</Link>
-   <div className={styles.premiere}><div className={styles.premiereBar}>● ● ●&nbsp;&nbsp; Adobe Premiere Pro - Source Window Extension</div>
-    <div className={styles.premiereBody}><div className={styles.program}><span>01 / FOREST RIVER</span><img src={IMG_63488541} alt="River through evergreen forest"/><b>The river winds through the pines.</b><div className={styles.timeline}><i/><i/></div></div>
-    <aside><span>AENural Source Window</span><button>Generate captions</button><button>Remove silence</button><button>Remux MKV to MP4</button><p>The spoken line becomes an editable caption.</p></aside></div></div>
-   <ol className={styles.steps}><li><b>01</b><div><strong>Install on Windows</strong><p>Install Source Window for Windows and close Premiere Pro during setup.</p></div></li>
+  <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
+   <span className={styles.swPill}>⚡ PREMIERE PRO EXTENSION</span>
+   <h2>Source Window for Premiere Pro</h2>
+   <p className={styles.swDesc}>On-device AI captions, silence removal, filler word cleanup, and instant MKV-to-MP4 remuxing right inside your Premiere Pro workspace.</p>
+   <Link className={styles.swBtn} href="/source-window">Explore Source Window →</Link>
+   <div className={styles.swMock}>
+    <div className={styles.swBar}><span className={styles.swDots}><i/><i/><i/></span><span className={styles.swFile}><b>Ae</b> AENural Source Window — forest_river_seq.prproj</span><span/></div>
+    <div className={styles.swBody}>
+     <div className={styles.swLeft}>
+      <div className={styles.swFrame}><img src={IMG_63488541} alt="River through evergreen forest"/><span className={styles.swTime}>00:04 / 00:32</span><b className={styles.swCaption}>The river winds through the pines.</b></div>
+      <div className={styles.swWaveRow}><span className={styles.swPlay}>▶ <b>00:04</b> / 00:32</span><div className={styles.swWave}><i className={styles.swPlayhead}/><span className={`${styles.swPause} ${styles.swPause1}`}>✕ 0.8s pause</span><span className={`${styles.swPause} ${styles.swPause2}`}>✕ 1.2s silence</span></div><span className={styles.swVol}>🔊</span></div>
+     </div>
+     <aside className={styles.swPanel}>
+      <div className={styles.swPanelHead}><span className={styles.swSpark}>✦</span><div><strong>AENural Source Window</strong><small>On-Device AI · Ready</small></div></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong>▣ Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swChips}><span className={styles.swChipOn}>✓ Clean</span><span>Bold</span><span>Highlight</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong>𝄜 Silence &amp; Pause Remover</strong><em className={styles.swBadgeBlue}>14 pauses detected · 1.8s saved</em></div><p>Auto-trim dead air and conversational pauses</p></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong>💬 Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um</span><span>uh</span><span>like</span></div><p>Ready to remove 6 filler words</p></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong>▤ Lossless MKV → MP4 Remux</strong><em className={styles.swBadgeGreen}>Instant · Lossless · 0.2s</em></div><p>Fast OBS recording re-wrapper</p></div>
+      <span className={styles.swApply}>Apply Edits to Timeline →</span>
+     </aside>
+    </div>
+   </div>
+   <ol className={styles.swSteps}><li><b>01</b><div><strong>Install on Windows</strong><p>Install Source Window for Windows and close Premiere Pro during setup.</p></div></li>
    <li><b>02</b><div><strong>Open the panel</strong><p>Reopen Premiere Pro and launch AENural from Window &gt; Extensions.</p></div></li>
    <li><b>03</b><div><strong>Prep the timeline</strong><p>Generate captions, remove silent gaps or remux an OBS MKV recording, then review the result.</p></div></li></ol>
   </div></section>
