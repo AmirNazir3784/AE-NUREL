@@ -228,3 +228,5 @@
 .task h3{min-height:0;display:block;margin:12px 0 10px;font-size:1.28rem;line-height:1.3}
 .task p{margin:0 0 24px}
 .task .btnWide{margin-top:auto}
+
+.task .btnWide{white-space:nowrap;font-size:.92rem;padding:12px 10px}
