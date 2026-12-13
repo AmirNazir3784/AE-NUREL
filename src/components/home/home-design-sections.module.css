@@ -340,3 +340,5 @@
 .swWordPill{font-size:.95rem!important;white-space:nowrap}
 .swWordPill::before,.swWordPill::after{content:none!important}
 .swWordPill mark{background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px}
+.swStylePop{background:#fff!important;color:#111827!important;border:1px solid #d7e2f2}
+.swStylePop mark{background:#2563eb;color:#fff;border-radius:6px;padding:2px 8px}
