@@ -79,7 +79,7 @@ export function HomeDesignSections(){
       </div>
      </div>
      <aside className={styles.swPanel}>
-      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>▣</span>Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swSegment}><span className={styles.swSegOn}>✓ Clean</span><span>Bold</span><span>Highlight</span></div><div className={styles.swPreset}><span>Preset / Typography</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swCrown}>♛</span>Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swSegment}><span className={styles.swSegOn}>✓ Clean</span><span>Bold</span><span>Highlight</span></div><div className={styles.swPreset}><span>Preset / Typography</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
       <div className={styles.swStyles}><div className={styles.swStylesHead}><strong>Caption Styles</strong><em>Templates</em></div>
        <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}><mark>Make it yours</mark></div><div className={styles.swStyleMeta}><strong>Highlight</strong><em>POP</em></div></div>
       </div>
