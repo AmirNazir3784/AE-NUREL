@@ -72,9 +72,9 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
     <div className={css.body}>
       <section aria-label="Background music">
         <h3>Background music</h3>
-        <p>Choose a local audio file. The music starts at the beginning of the edited video and stays on this device.</p>
+        <p>Music plays from the start.</p>
         <label className={css.file}>Music file<input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac" disabled={disabled||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value="";void pickMusic(file);}}/></label>
-        <p className={css.info}>Up to 20 MiB and 3 minutes. Use music you have permission to export.</p>
+        <p className={css.info}>Up to 20 MiB · 3 min</p>
         {loading&&<p role="status">Opening music…</p>}
         {settings.music&&<>
           <div className={css.inline}><span title={settings.music.name}>{settings.music.name}</span><button type="button" disabled={disabled} onClick={()=>change({music:null})}>Remove music</button></div>
@@ -84,9 +84,9 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
       </section>
       <section aria-label="Audio cleanup">
         <h3>Audio cleanup</h3>
-        {!sourceHasAudio ? <p>There’s no original audio track to clean. You can still add background music.</p> : <>
+        {!sourceHasAudio ? <p>No audio track. Music still works.</p> : <>
           <label className={css.slider}>Noise reduction <span aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
-          <p className={css.info}>Reduces low-level background noise and rumble. It does not isolate voices from other loud sounds.</p>
+          <p className={css.info}>Less noise and rumble.</p>
           <label className={css.check}><input type="checkbox" checked={settings.levelLoudness} disabled={disabled} onChange={e=>change({levelLoudness:e.target.checked})}/>Level loud and quiet passages</label>
         </>}
       </section>

@@ -39,7 +39,7 @@ export function SpeakerControls({file,duration,document,state,onChange,disabled,
   return <details className={css.panel}>
     <summary><strong>Speaker labels</strong><small>Identify voices, rename speakers and assign colors</small></summary>
     <div className={css.content}>
-      <p>Group voices from your video on this device, or label cues yourself. Suggestions only label unassigned cues and are approximate, especially with overlapping speech. Split cues where the speaker changes mid-caption.</p>
+      <p>Auto-group voices, or label them yourself.</p>
       <div className={css.actions}>
         <label>Expected speakers
           <select value={count} onChange={event=>setCount(Number(event.target.value))} disabled={busy||disabled}>
@@ -51,7 +51,7 @@ export function SpeakerControls({file,duration,document,state,onChange,disabled,
         <button type="button" className="button button-secondary" onClick={()=>onChange(addStudioSpeaker(state))} disabled={busy||disabled||state.speakers.length>=MAX_SPEAKERS}>Add speaker</button>
         {busy&&<button type="button" className="text-button" onClick={()=>{job.current?.abort();setNotice("Speaker analysis cancelled.");}}>Cancel analysis</button>}
       </div>
-      {!cues.length&&<p>Generate, import or add timed captions before assigning speakers.</p>}
+      {!cues.length&&<p>Add captions first.</p>}
       {!!stage&&<p role="status">{stage}</p>}{notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}
       {!!state.speakers.length&&<>
         <label className={css.check}><input type="checkbox" checked={state.showLabels} disabled={busy||disabled} onChange={event=>onChange({...state,showLabels:event.target.checked})}/> Show speaker names and colors</label>

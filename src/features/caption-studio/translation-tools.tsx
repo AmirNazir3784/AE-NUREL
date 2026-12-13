@@ -73,7 +73,7 @@ export function TranslationTools({document, durationMs: _durationMs, busy, onSta
       {current&&<>
         <fieldset className={css.results} disabled={busy||!!job} aria-labelledby={id}>
           <legend id={id}>Review translated captions</legend>
-          <p>Machine translation can miss context. Edit the translated text below without changing your source captions.</p>
+          <p>Check the translation before downloading.</p>
           <ol>{current.cues.map((cue,index)=><li key={cue.id}>
             <label><small>Caption {index+1} · {cue.start===null?"Invalid time":formatEditorTime(cue.start,"vtt")}</small>
               <textarea dir="auto" rows={2} value={cue.text} maxLength={4000} onChange={e=>{

@@ -77,7 +77,7 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
   return <details className={styles.panel}>
     <summary><span>Image B-roll &amp; emoji</span><small>{overlays.length ? `${overlays.length} added` : "Synced to captions"}</small></summary>
     <div className={styles.body}>
-      <p>Show a local image or an emoji while a caption is on screen. Visuals are included in video export, not in subtitle files or saved caption projects.</p>
+      <p>Show an image or emoji with a caption.</p>
       {!timed.length ? <p className={styles.note}>Generate, import, or add a timed caption first.</p> :
         <fieldset className={styles.form} disabled={busy}>
           <legend>{editing ? "Edit popup" : "Add a visual"}</legend>

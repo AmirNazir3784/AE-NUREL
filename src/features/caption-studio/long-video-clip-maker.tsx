@@ -42,8 +42,8 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
   return <details className={classes.clip}>
     <summary>Clip maker <span>Start from a longer video</span></summary>
     <div className={classes.body}>
-      <p>Choose a section, then open it in Caption Studio to generate captions and export a short. Your footage stays on this device.</p>
-      <label>Long source video<input ref={input} type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file)void open(file);}} /></label>
+      <p>Pick a short clip from a long video.</p>
+      <label>Video file<input ref={input} type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file)void open(file);}} /></label>
       <p>Source limit: 30 minutes, 512 MiB, 4K. Each clip can be up to {MAX_CLIP_DURATION} seconds.</p>
       {source&&<>
         <video ref={player} src={source.url} aria-label="Long video clip preview" controls playsInline preload="metadata" onError={()=>setError("Your browser cannot preview this source. You can still type in the start and end times.")}/>
@@ -55,7 +55,7 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
         </div>
         <FramingControls disabled={busy} value={framing} onChange={setFraming}/>
         <label>Intermediate format<select value={format} disabled={busy} onChange={event=>setFormat(event.target.value as "mp4"|"webm")}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
-        <p>The aspect ratio applies inside Caption Studio. The source clip stays uncropped, so you can change the layout later.</p>
+        <p>You can change this later.</p>
         <div className={classes.actions}><button type="button" className="button button-primary" disabled={busy||!first.trim()||!last.trim()} onClick={()=>void extract()}>Open clip in studio</button></div>
       </>}
       {job&&<div className={classes.actions} role="status">{job==="processing"&&<progress max={100} value={progress}/>}<span>{job==="loading"?"Checking long source…":`Preparing clip · ${progress}%`}</span><button type="button" className="text-button" onClick={()=>controller.current?.abort()}>Cancel</button></div>}

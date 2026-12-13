@@ -12,6 +12,6 @@ export function FramingControls({ value, onChange, disabled = false }: { value: 
       <option value="cover">Fill · crop edges</option>
       <option value="contain">Fit · show all</option>
     </select></label>}
-    {value.ratio!=="source" && <small>Reframed captions stay clear of the frame edges. Fill crops from the centre; Fit preserves the full picture.</small>}
+    {value.ratio!=="source" && <small>Fill crops. Fit keeps the full picture.</small>}
   </fieldset>;
 }

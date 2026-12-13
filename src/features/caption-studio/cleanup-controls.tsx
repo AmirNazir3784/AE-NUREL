@@ -32,7 +32,7 @@ export function CleanupControls(props: {
         <button type="button" aria-pressed={mode==="manual"} onClick={()=>setMode("manual")}>Manual cuts</button>
       </div>
       {mode==="manual" ? <>
-        <p>Remove a retake, trim the ends, or cut any section. Use source time in seconds.</p>
+        <p>Cut any section by time.</p>
         <div className={css.settings}>
           <label>In (seconds)<input type="number" min={0} max={props.duration/1000} step=".001" value={first} disabled={props.busy} onChange={e=>setFirst(e.target.value)}/></label>
           <label>Out (seconds)<input type="number" min={0} max={props.duration/1000} step=".001" value={last} disabled={props.busy} onChange={e=>setLast(e.target.value)}/></label>
