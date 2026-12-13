@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
 import { editorExportErrors, exportEditor, formatEditorTime, type EditorDocument } from "@/lib/subtitle-editor";
@@ -51,8 +52,7 @@ export function TranslationTools({document, durationMs: _durationMs, busy, onSta
       if(active.current===controller){active.current=null;engine.current?.cancel();engine.current=null;setJob(null);onBusyChange?.(false);}
     }
   }
-  return <details className={css.panel}>
-    <summary><strong>Caption translation</strong><small>Same timings, new language</small></summary>
+  return <ToolDisclosure className={css.panel} summary={ <><strong>Caption translation</strong><small>Same timings, new language</small></> }>
     <div className={css.body}>
       <p>First run downloads ~{Math.round(model.size/1e6)} MB.</p>
       <div className={css.fields}>
@@ -86,5 +86,5 @@ export function TranslationTools({document, durationMs: _durationMs, busy, onSta
         <div className={css.actions}>{(["srt","vtt"] as const).map(format=><DownloadButton key={format} filename={current.filename.replace(/\.srt$/i,"")+`.${format}`} label={`Download translated ${format.toUpperCase()}`} disabled={busy||!!job||!!editorExportErrors(current,format).length} content={()=>exportEditor(current,format)} mimeType={format==="vtt"?"text/vtt;charset=utf-8":"application/x-subrip;charset=utf-8"} onDownloaded={()=>setNotice(`Translated ${format.toUpperCase()} downloaded.`)} onError={setError} variant="secondary"/>)}</div>
       </>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

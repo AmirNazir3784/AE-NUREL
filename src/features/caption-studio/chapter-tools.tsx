@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 import { useMemo, useRef, useState } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
 import type { EditorDocument } from "@/lib/subtitle-editor";
@@ -38,8 +39,7 @@ export function ChapterTools({document,durationMs,busy}:{document:EditorDocument
       setError("");setNotice("Chapter lines copied to the clipboard.");
     }catch{setError("Clipboard access was unavailable. Download the TXT file instead.");}
   }
-  return <details className={css.panel}>
-    <summary><strong>YouTube chapters</strong><small>Titles + timestamps</small></summary>
+  return <ToolDisclosure className={css.panel} summary={ <><strong>YouTube chapters</strong><small>Titles + timestamps</small></> }>
     <div className={css.body}>
       <p>YouTube needs 3+ chapters, 10s each, from 00:00.</p>
       <div className={css.fields}><label>Chapters<select value={count} onChange={e=>setCount(Number(e.target.value))} disabled={busy}>{Array.from({length:10},(_,i)=>i+3).map(n=><option value={n} key={n}>{n}</option>)}</select></label></div>
@@ -57,5 +57,5 @@ export function ChapterTools({document,durationMs,busy}:{document:EditorDocument
         <button type="button" className="button button-secondary" disabled={busy||stale||!!validation} onClick={()=>void copy()}>Copy chapters</button>
       </div>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

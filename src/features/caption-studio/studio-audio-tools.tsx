@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_STUDIO_AUDIO, hasStudioAudioEdits, type StudioAudioSettings } from "./studio-audio-mix";
@@ -8,10 +9,10 @@ import css from "./studio-audio-tools.module.css";
 type Props = {
   settings:StudioAudioSettings; onChange:(settings:StudioAudioSettings)=>void;
   disabled:boolean; sourceFile:File; sourceDuration:number; sourceHasAudio:boolean;
-  onPreviewStart?:()=>void; onError?:(error:string)=>void;
+  onPreviewStart?:()=>void; onError?:(error:string)=>void; view?:"mix"|"music"|"all"; visible?:boolean;
 };
 type Preview = {abort:AbortController; context:AudioContext; node?:AudioBufferSourceNode};
-export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDuration,sourceHasAudio,onPreviewStart,onError}:Props){
+export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDuration,sourceHasAudio,onPreviewStart,onError,view="all",visible=true}:Props){
   const [loading,setLoading]=useState(false),[error,setError]=useState(""),[previewStatus,setPreviewStatus]=useState<""|"Loading preview…"|"Playing preview">("");
   const upload=useRef<AbortController|null>(null), preview=useRef<Preview|null>(null);
   const latest=useRef(settings);
@@ -31,6 +32,12 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
     if(disabled){upload.current?.abort();upload.current=null;}
     queueMicrotask(()=>{setPreviewStatus("");if(disabled)setLoading(false);});
   },[settings,sourceFile,disabled]);
+  useEffect(() => {
+    if (!visible) {
+      haltPreview();
+      queueMicrotask(() => setPreviewStatus(""));
+    }
+  }, [visible]);
   function fail(value:unknown,fallback:string){
     const text=value instanceof Error?value.message:fallback;
     setError(text);onError?.(text);
@@ -67,10 +74,17 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
   }
   function change(values:Partial<StudioAudioSettings>){if(!disabled){setError(""); onChange({...settings,...values});}}
   const active=hasStudioAudioEdits(settings);
-  return <details className={css.panel}>
-    <summary><strong>Audio tools</strong><span>{active?"Mix applied · included in export":"Music + cleanup"}</span></summary>
+  return <ToolDisclosure className={css.panel} summary={ <><strong>Audio tools</strong><span>{active?"Mix applied · included in export":"Music + cleanup"}</span></> }>
     <div className={css.body}>
-      <section aria-label="Background music">
+      {(sourceHasAudio||settings.music)&&<section aria-label="Listen to audio mix">
+        <div className={css.inline}>
+          <button type="button" onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}>Hear original</button>
+          <button type="button" onClick={()=>void playPreview(true)} disabled={disabled||!active}>Hear mix</button>
+          {previewStatus&&<button type="button" onClick={()=>{haltPreview();setPreviewStatus("");}}>Stop preview</button>}
+        </div>
+        {previewStatus&&<p role="status">{previewStatus}</p>}
+      </section>}
+      <section aria-label="Background music" hidden={view === "mix"}>
         <h3>Background music</h3>
         <p>Music plays from the start.</p>
         <label className={css.file}>Music file<input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac" disabled={disabled||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value="";void pickMusic(file);}}/></label>
@@ -82,7 +96,7 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
           <label className={css.check}><input type="checkbox" checked={settings.loopMusic} disabled={disabled} onChange={e=>change({loopMusic:e.target.checked})}/>Loop music if shorter than the video</label>
         </>}
       </section>
-      <section aria-label="Audio cleanup">
+      <section aria-label="Audio cleanup" hidden={view === "music"}>
         <h3>Audio cleanup</h3>
         {!sourceHasAudio ? <p>No audio track. Music still works.</p> : <>
           <label className={css.slider}>Noise reduction <span aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
@@ -90,16 +104,7 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
           <label className={css.check}><input type="checkbox" checked={settings.levelLoudness} disabled={disabled} onChange={e=>change({levelLoudness:e.target.checked})}/>Level loud and quiet passages</label>
         </>}
       </section>
-      {(sourceHasAudio||settings.music)&&<section aria-label="Listen to audio mix">
-        <p>Preview the mix.</p>
-        <div className={css.inline}>
-          <button type="button" onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}>Hear original</button>
-          <button type="button" onClick={()=>void playPreview(true)} disabled={disabled||!active}>Hear mix</button>
-          {previewStatus&&<button type="button" onClick={()=>{haltPreview();setPreviewStatus("");}}>Stop preview</button>}
-        </div>
-        {previewStatus&&<p role="status">{previewStatus}</p>}
-      </section>}
       {error&&<p className={css.error} role="alert">{error}</p>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

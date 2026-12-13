@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 
 import { useEffect,useRef,useState } from "react";
 import type { EditorDocument } from "@/lib/subtitle-editor";
@@ -36,8 +37,7 @@ export function SpeakerControls({file,duration,document,state,onChange,disabled,
       if(job.current===controller){job.current=null;setStage(null);}
     }
   }
-  return <details className={css.panel}>
-    <summary><strong>Speaker labels</strong><small>Name and colour each voice</small></summary>
+  return <ToolDisclosure className={css.panel} summary={ <><strong>Speaker labels</strong><small>Name and colour each voice</small></> }>
     <div className={css.content}>
       <p>Auto-group voices, or label them yourself.</p>
       <div className={css.actions}>
@@ -75,5 +75,5 @@ export function SpeakerControls({file,duration,document,state,onChange,disabled,
         {total>1&&<div className={css.paging}><button type="button" className="text-button" disabled={!current} onClick={()=>setPage(current-1)}>Previous</button><span>{current+1} / {total}</span><button type="button" className="text-button" disabled={current+1===total} onClick={()=>setPage(current+1)}>Next</button></div>}
       </>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

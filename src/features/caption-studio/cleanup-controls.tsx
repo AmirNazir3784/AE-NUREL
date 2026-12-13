@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 
 import { useId, useState } from "react";
 import { FILLERS, keptDuration, makeKept, type Cut, type CutKind } from "./studio-cleanup";
@@ -23,8 +24,7 @@ export function CleanupControls(props: {
   const remaining=keptDuration(makeKept(all,props.duration)), saved=props.duration-remaining;
   const visible=mode==="silence"?props.pauses:mode==="filler"?props.fillers:props.manual;
   const group=visible??[], checked=group.filter(c=>props.selected.has(c.id)).length;
-  return <details className={css.cleanup}>
-    <summary><div><strong>Clean up video</strong><small>Silence, filler words and manual cuts</small></div>{saved>0&&<span>{seconds(saved)} removed</span>}</summary>
+  return <ToolDisclosure className={css.cleanup} summary={ <><div><strong>Clean up video</strong><small>Silence, filler words and manual cuts</small></div>{saved>0&&<span>{seconds(saved)} removed</span>}</> }>
     <div className={css.body}>
       <div className={css.mode} role="group" aria-label="Cleanup tool">
         <button type="button" aria-pressed={mode==="silence"} onClick={()=>setMode("silence")}>Silence remover</button>
@@ -75,5 +75,5 @@ export function CleanupControls(props: {
         {props.captionWarning&&<small>Check edited captions before exporting.</small>}
       </div>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

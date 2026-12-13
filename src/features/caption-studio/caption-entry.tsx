@@ -4,6 +4,7 @@ import { FileUpload } from "@/components/tools/file-upload";
 import { validateStudioFile } from "./studio-limits";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import type { VideoFraming } from "./studio-framing";
+import ui from "./workbench.module.css";
 
 type EditorProps = { transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?:boolean; freeFeatures?:boolean; initialProjectId?:string; initialFraming?:VideoFraming; workflow?: "captions" | "burn" };
 export function CaptionEntry({ transcriptionAvailable,projectId,accessEnabled=true,freeFeatures=false,workflow="captions" }: { transcriptionAvailable: boolean;projectId?:string;accessEnabled?:boolean;freeFeatures?:boolean;workflow?: "captions" | "burn" }) {
@@ -19,9 +20,14 @@ export function CaptionEntry({ transcriptionAvailable,projectId,accessEnabled=tr
     finally { setLoading(false); }
   }
   if (Editor) return <Editor embedded transcriptionAvailable={transcriptionAvailable} initialFile={file} initialFraming={framing} accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled?projectId:undefined} workflow={workflow} />;
-  return <section className="cap-entry" aria-label="Caption Studio" data-empty="true">
-    <FileUpload clean formats={["MP4", "MOV", "WEBM"]} accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Drop your video file here" description="or click to select file from your device" buttonLabel="Upload Video File" hint={accessEnabled&&!freeFeatures?"Free: 60 seconds · Package: 2 minutes · 200 MiB · 4K":"Up to 2 minutes · 200 MiB · 4K"} busy={loading} validateFile={validateStudioFile} onFile={video => void openVideo(video)} onError={setError} />
-    {workflow==="captions"&&!projectId&&<div style={{marginTop:".65rem"}}><LongVideoClipMaker disabled={loading} onClip={openVideo}/></div>}
+  return <section className={`cap-entry ${ui.entrySkin}`} aria-label="Caption Studio" data-empty="true">
+    <div className={ui.entryGrid}>
+    <div className={ui.entryIntro}><span>AENURAL · CAPTION STUDIO</span><strong>From video to clear captions.</strong><p>Generate, edit and export in one place.</p></div>
+    <div className={ui.entryPick}>
+    <FileUpload clean formats={["MP4", "MOV", "WEBM"]} accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Upload a video" description="Drop a clip here or choose a file." buttonLabel="Choose video" hint={accessEnabled&&!freeFeatures?"Free: 60 seconds · Package: 2 minutes · 200 MiB · 4K":"Up to 2 minutes · 200 MiB · 4K"} busy={loading} validateFile={validateStudioFile} onFile={video => void openVideo(video)} onError={setError} />
+    {workflow==="captions"&&!projectId&&<div className={ui.entryAlt}><LongVideoClipMaker disabled={loading} onClip={openVideo}/></div>}
     {loading && <p role="status">Opening your video editor…</p>}{error && <p role="alert">{error}</p>}
+    </div>
+    </div>
   </section>;
 }

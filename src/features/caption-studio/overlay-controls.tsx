@@ -1,4 +1,5 @@
 "use client";
+import { ToolDisclosure } from "./inspector-ui";
 import { useEffect, useRef, useState } from "react";
 import {
   isStudioEmoji, isTimedOverlayCue, MAX_STUDIO_OVERLAYS, readStudioOverlayImage,
@@ -74,8 +75,7 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
     onChange(overlays.filter(item => item.id !== id));
     if (id === activeId) reset();
   }
-  return <details className={styles.panel}>
-    <summary><span>Image B-roll &amp; emoji</span><small>{overlays.length ? `${overlays.length} added` : "Synced to captions"}</small></summary>
+  return <ToolDisclosure className={styles.panel} summary={ <><span>Image B-roll &amp; emoji</span><small>{overlays.length ? `${overlays.length} added` : "Synced to captions"}</small></> }>
     <div className={styles.body}>
       <p>Show an image or emoji with a caption.</p>
       {!timed.length ? <p className={styles.note}>Generate, import, or add a timed caption first.</p> :
@@ -134,5 +134,5 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
         })}
       </ul>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }

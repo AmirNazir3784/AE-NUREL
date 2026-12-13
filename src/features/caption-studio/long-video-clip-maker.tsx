@@ -1,9 +1,12 @@
 "use client";
+import { Icon } from "@/components/ui/icon";
+import ui from "./workbench.module.css";
+import { ToolDisclosure } from "./inspector-ui";
 
 import { useEffect, useRef, useState } from "react";
 import { CLIP_FRAMING, type VideoFraming } from "./studio-framing";
 import { FramingControls } from "./framing-controls";
-import { inspectLongClip, extractLongClip, MAX_CLIP_DURATION, type LongClipMedia } from "./studio-clip";
+import { inspectLongClip, extractLongClip, clipInterval, MAX_CLIP_DURATION, type LongClipMedia } from "./studio-clip";
 import classes from "./framing.module.css";
 
 type LongSource = { file: File; url: string; media: LongClipMedia };
@@ -38,28 +41,50 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
     } catch(failure) { if(!abort.signal.aborted)setError(failure instanceof Error?failure.message:"The source could not be clipped."); }
     finally { if(controller.current===abort){controller.current=null;setJob(null);} }
   }
-  const busy=disabled||!!job;
-  return <details className={classes.clip}>
-    <summary>Clip maker <span>Start from a longer video</span></summary>
-    <div className={classes.body}>
-      <p>Pick a short clip from a long video.</p>
-      <label>Video file<input ref={input} type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy} onChange={event=>{const file=event.target.files?.[0];event.target.value="";if(file)void open(file);}} /></label>
-      <p>Source limit: 30 minutes, 512 MiB, 4K. Each clip can be up to {MAX_CLIP_DURATION} seconds.</p>
-      {source&&<>
-        <video ref={player} src={source.url} aria-label="Long video clip preview" controls playsInline preload="metadata" onError={()=>setError("Your browser cannot preview this source. You can still type in the start and end times.")}/>
-        <div className={classes.range}>
-          <label>Clip start (seconds)<input type="number" min="0" max={source.media.duration} step=".001" value={first} disabled={busy} onChange={event=>setFirst(event.target.value)}/></label>
-          <label>Clip end (seconds)<input type="number" min="0" max={source.media.duration} step=".001" value={last} disabled={busy} onChange={event=>setLast(event.target.value)}/></label>
-          <button type="button" disabled={busy} onClick={()=>mark(setFirst)}>Mark clip start</button>
-          <button type="button" disabled={busy} onClick={()=>mark(setLast)}>Mark clip end</button>
+  const busy = disabled || !!job;
+  const length = Number(last) - Number(first);
+  let rangeIssue = "";
+  if (source) {
+    try {
+      if (!first.trim() || !last.trim()) throw new Error("Enter both clip times.");
+      clipInterval(Number(first), Number(last), source.media.duration);
+    } catch (failure) {
+      rangeIssue = failure instanceof Error ? failure.message : "Choose a valid range.";
+    }
+  }
+  return <ToolDisclosure className={ui.clipMaker} summary={
+    <><span className={ui.toolIcon}><Icon name="scissors" size={16} /></span><span><strong>Start from a longer video</strong><small>Clip Maker</small></span><Icon name="chevron" size={15} /></>
+  }>
+    <div className={ui.clipBody}>
+      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Long video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy}
+        onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void open(file); }} />
+      {!source ? <div className={ui.clipPick}>
+        <p>Choose the part you want to caption without opening the whole video in the editor.</p>
+        <button type="button" className="button button-secondary" disabled={busy} onClick={() => input.current?.click()}><Icon name="upload" size={15} />Choose longer video</button>
+        <small>Source: up to 30 minutes · 512 MiB · 4K. Clip: up to {MAX_CLIP_DURATION} seconds.</small>
+      </div> : <>
+        <div className={ui.clipFile}><div><strong title={source.file.name}>{source.file.name}</strong><small>{source.media.duration.toFixed(1)} seconds</small></div>
+          <button type="button" className={ui.quietButton} disabled={busy} onClick={() => input.current?.click()}>Change</button>
         </div>
-        <FramingControls disabled={busy} value={framing} onChange={setFraming}/>
-        <label>Intermediate format<select value={format} disabled={busy} onChange={event=>setFormat(event.target.value as "mp4"|"webm")}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
-        <p>You can change this later.</p>
-        <div className={classes.actions}><button type="button" className="button button-primary" disabled={busy||!first.trim()||!last.trim()} onClick={()=>void extract()}>Open clip in studio</button></div>
+        <video ref={player} src={source.url} aria-label="Long video clip preview" controls playsInline preload="metadata" onError={() => setError("This browser cannot preview the source. Start and end times can still be typed in.")} />
+        <div className={ui.fieldPair}>
+          <label>Start (seconds)<input type="number" min="0" max={source.media.duration} step=".001" value={first} disabled={busy} onChange={e => setFirst(e.target.value)} /></label>
+          <label>End (seconds)<input type="number" min="0" max={source.media.duration} step=".001" value={last} disabled={busy} onChange={e => setLast(e.target.value)} /></label>
+          <button type="button" className={ui.quietButton} disabled={busy} onClick={() => mark(setFirst)}>Mark start at playhead</button>
+          <button type="button" className={ui.quietButton} disabled={busy} onClick={() => mark(setLast)}>Mark end at playhead</button>
+        </div>
+        <p className={ui.microcopy}>{rangeIssue || `Selected clip: ${length.toFixed(2)} seconds`}</p>
+        <details className={ui.clipSettings}><summary>Framing and clip format</summary><div className={ui.toolFields}>
+          <FramingControls disabled={busy} value={framing} onChange={setFraming} />
+          <label>Clip file format<select value={format} disabled={busy} onChange={e => setFormat(e.target.value as "mp4"|"webm")}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
+        </div></details>
+        <button type="button" className="button button-primary" disabled={busy || !!rangeIssue} onClick={() => void extract()}><Icon name="arrow" size={15} />Open clip in studio</button>
       </>}
-      {job&&<div className={classes.actions} role="status">{job==="processing"&&<progress max={100} value={progress}/>}<span>{job==="loading"?"Checking long source…":`Preparing clip · ${progress}%`}</span><button type="button" className="text-button" onClick={()=>controller.current?.abort()}>Cancel</button></div>}
-      {error&&<p role="alert" className={classes.error}>{error}</p>}
+      {job && <div className={ui.clipProgress} role="status">
+        <span>{job === "loading" ? "Checking the source…" : `Preparing clip · ${progress}%`}</span><button type="button" className={ui.quietButton} onClick={() => controller.current?.abort()}>Cancel</button>
+        {job === "processing" && <progress aria-label="Clip preparation progress" max={100} value={progress} />}
+      </div>}
+      {error && <p role="alert" className={classes.error}>{error}</p>}
     </div>
-  </details>;
+  </ToolDisclosure>;
 }
