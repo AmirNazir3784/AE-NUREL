@@ -124,7 +124,7 @@
 .preset small { display:block; background:var(--surface); color:var(--foreground); font-size:12px; text-align:left; padding:7px 10px; }
 .presetBold > span { color:#ffae58; font-weight:800; font-size:17px; }
 .presetOutline > span { -webkit-text-stroke:.5px #101716; text-shadow:1px 1px 0 #101716,-1px -1px 0 #101716; }
-.presetHighlight > span { text-decoration:underline; text-decoration-thickness:18px; text-decoration-color:#187e70; text-underline-offset:-13px; text-decoration-skip-ink:none; }
+.presetHighlight > span { text-decoration:underline; text-decoration-thickness:18px; text-decoration-color:#18707e; text-underline-offset:-13px; text-decoration-skip-ink:none; }
 .presetPop > span { color:#fff; text-shadow:2px 2px 0 #d66b12; font-size:17px; }
 .customize input[type=range] { width:100%; accent-color:var(--accent); min-height:32px; }
 .rangeRow { display:flex; align-items:center; gap:10px; }
