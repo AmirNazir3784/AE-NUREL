@@ -44,6 +44,15 @@ import { DEFAULT_STUDIO_AUDIO, hasStudioAudioEdits } from "./studio-audio-mix";
 import { StudioAudioTools } from "./studio-audio-tools";
 import { paintStudioScene } from "./studio-visual";
 
+const INSPECTOR_GROUPS = [
+  { id: "video", label: "Video", description: "Trim, reframe and add visuals." },
+  { id: "style", label: "Style", description: "Make captions match your video." },
+  { id: "audio", label: "Audio", description: "Mix music, clean audio and label speakers." },
+  { id: "publish", label: "Publish", description: "Translate subtitles and prepare chapters." },
+  { id: "export", label: "Export", description: "Render your video or download subtitles." },
+] as const;
+type InspectorGroup = (typeof INSPECTOR_GROUPS)[number]["id"];
+
 type Source = { file: File; url: string; media: StudioMedia };
 function initialSession() { const document = emptyEditor(); return { ...initialEditorSession, document, saved: document }; }
 function timeLabel(seconds: number) { return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`; }
@@ -79,6 +88,8 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   const [overlays,setOverlays]=useState<StudioOverlay[]>([]);
   const [audioSettings,setAudioSettings]=useState(DEFAULT_STUDIO_AUDIO);
   const locked=!!busy;
+  const [inspector, setInspector] = useState<InspectorGroup>(workflow === "burn" ? "style" : "video");
+  const inspectorGroups = workflow === "burn" ? INSPECTOR_GROUPS.filter(group => group.id === "style" || group.id === "export") : INSPECTOR_GROUPS;
   const [selectedCuts,setSelectedCuts]=useState<ReadonlySet<string>>(()=>new Set());
   const [skipPreview,setSkipPreview]=useState(true), [scanProgress,setScanProgress]=useState<number|null>(null);
   const audioEnvelope=useRef<Float32Array|null>(null);
@@ -106,6 +117,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
   const frameSize=source?framingSize(source.media.width,source.media.height,framing):{width:16,height:9};
   const captionsDirty = cloudSaved ? cloudSaved.document!==document || cloudSaved.styleSignature!==JSON.stringify(style) : editorIsDirty(session);
   const dirty=hasEnhancements||captionsDirty;
+  const canExport = Boolean(document.cues.length || hasEnhancements);
   async function refreshAccess(signal?:AbortSignal){
     try{const status=await memberRequest<MemberStatus>('access',{signal});setAccess(freeFeatures?freeCaptionAccess(status.access.signedIn):status.access);setAccessError('');}
     catch(failure){if(!signal?.aborted)setAccessError(failure instanceof Error?failure.message:'Your account could not be checked.');}
@@ -311,6 +323,7 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
     catch(failure){setProjectNotice(failure instanceof Error?failure.message:'Your project could not be saved.');}
     finally{setProjectBusy(false);}
   }
+  const membershipStatus = freeFeatures?<div className={styles.membershipStatus}><strong>All caption features are free</strong><p>All styles, advanced controls, Accurate transcription and watermark-free exports. No account required. Up to 2 minutes · 200 MiB · 4K.</p></div>:accessEnabled&&<div className={styles.membershipStatus} aria-live="polite">{accessLoading?<p>Checking your account…</p>:accessError?<p>{accessError} <button type="button" className="text-button" onClick={()=>void refreshAccess()}>Try again</button></p>:<><strong>{access.premium?'Source Window package · premium captions':'Free · 3 caption videos per day'}</strong><p>{access.guest?`${access.remaining} of 3 videos available today; up to 60 seconds; AENural watermark on video exports.`:access.signedIn?access.premium?(workflow === 'burn' ? 'All caption styles and watermark-free video export are unlocked.' : 'All caption styles, Accurate processing and watermark-free video export are unlocked.'):`${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`:'Sign in with a verified email to use your daily allowance and save projects.'}</p>{!access.premium&&<p>Resets at {new Date(access.resetsAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}. Retries for the same video in this session use the same daily slot.</p>}{(workflow !== 'burn' || !access.premium) && (!access.signedIn || pricingAvailable()) && <a href={access.signedIn?'/pricing#plans':'/sign-in'} className="text-button">{access.guest?'Owner sign in':access.signedIn?'Unlock with the $20 package':'Sign in or create a free account'}</a>}</>}</div>;
   const captionDownloads = source && (["srt", "vtt"] as const).map(extension => <DownloadButton key={extension} label={`Download ${extension.toUpperCase()}`} filename={studioFilename(source.file.name, extension)} content={() => exportEditor(labeledDocument, extension)} mimeType={extension === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} variant="secondary" disabled={!!busy || !edited.document.cues.length || !!editorExportErrors(labeledDocument, extension).length} onDownloaded={() => dispatch({ type: "exported", filename: studioFilename(source.file.name, extension) })} onError={setError} />);
 
   return <section className={styles.studio} aria-label={workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"} data-empty={!source || undefined} onKeyDown={event => { if (!busy && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); dispatch({ type: event.shiftKey ? "redo" : "undo" }); invalidate(); } }}>
@@ -340,42 +353,16 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
             <button type="button" aria-label={fullscreen ? "Exit fullscreen preview" : "Fullscreen preview"} onClick={() => void toggleFullscreen()}><Icon name="expand" size={17} /></button>
             </div>
           </div>
-          {style.wordHighlight && alignment.length > 0 && usableAlignment.length < document.cues.length && <p className={styles.note} role="status">Word highlighting is paused for changed captions. Undo your edits or generate captions again to restore alignment.</p>}
           {layoutHint && <p className={styles.note} role="status">{layoutHint}</p>}
-          {(!!document.cues.length || hasEnhancements) && <div className={styles.exportBar}><label className={styles.inline}>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); setOutput(null); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />Export video</button></div>}
-          {workflow==="captions"&&<CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/>}
-          {!!document.cues.length && <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>{setSelected(id);video.current?.pause();const item=document.cues.find(c=>c.id===id);if(item?.start!==null&&item?.start!==undefined)seek(item.start/1000);}} onApply={next=>applyEdit(()=>next)} />}
-          
-          <div className={styles.processingArea} aria-label="Video processing and downloads">
-            {!document.cues.length && <h2 className={styles.centerTaskTitle}>{workflow === "burn" ? "Add your subtitle file" : "Create captions"}</h2>}
-            <details className={styles.workflowSection} open={!document.cues.length || busy === "transcribing" ? true : undefined}>
-              <summary><span>{workflow === "burn" ? "Import subtitles" : "Generate / import"}</span><small>{document.cues.length ? "Replace or add captions" : workflow === "burn" ? "SRT or VTT" : "Start with your video"}</small></summary>
-              <div className={styles.workflowBody}>
-                <div className={styles.actions}><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}><Icon name="upload" size={16} />Import SRT / VTT</button>{!document.cues.length && <button type="button" className="button button-secondary" disabled={!!busy} onClick={addCaption}>Add caption</button>}<input ref={subtitleInput} className="sr-only" type="file" accept=".srt,.vtt" aria-label="Import captions" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void importCaptions(file); }} /></div>
-                {freeFeatures?<div className={styles.membershipStatus}><strong>All caption features are free</strong><p>All styles, advanced controls, Accurate transcription and watermark-free exports. No account required. Up to 2 minutes · 200 MiB · 4K.</p></div>:accessEnabled&&<div className={styles.membershipStatus} aria-live="polite">{accessLoading?<p>Checking your account…</p>:accessError?<p>{accessError} <button type="button" className="text-button" onClick={()=>void refreshAccess()}>Try again</button></p>:<><strong>{access.premium?'Source Window package · premium captions':'Free · 3 caption videos per day'}</strong><p>{access.guest?`${access.remaining} of 3 videos available today; up to 60 seconds; AENural watermark on video exports.`:access.signedIn?access.premium?(workflow === 'burn' ? 'All caption styles and watermark-free video export are unlocked.' : 'All caption styles, Accurate processing and watermark-free video export are unlocked.'):`${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`:'Sign in with a verified email to use your daily allowance and save projects.'}</p>{!access.premium&&<p>Resets at {new Date(access.resetsAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}. Retries for the same video in this session use the same daily slot.</p>}{(workflow !== 'burn' || !access.premium) && (!access.signedIn || pricingAvailable()) && <a href={access.signedIn?'/pricing#plans':'/sign-in'} className="text-button">{access.guest?'Owner sign in':access.signedIn?'Unlock with the $20 package':'Sign in or create a free account'}</a>}</>}</div>}
-                {workflow !== "burn" && <GenerationControls key={source.url} available={transcriptionAvailable} busy={!!busy||membershipGated&&(accessLoading||!!accessError||!access.signedIn&&!access.guest)} transcribing={busy === "transcribing"} duration={source.media.duration} hasAudio={!!source.media.audioTracks} stage={transcriptionStage} progress={transcriptionProgress} access={accessEnabled?access:undefined} onGenerate={settings => void generateCaptions(settings)} onCancel={cancel} />}
-                {workflow === "burn" && <p className={styles.note}>Import up to 500 cues. Your chosen style replaces subtitle-file styling and positioning. Check the preview before export; burned-in text cannot be switched off.</p>}
+          {workflow === "captions" && (
+            <details className={styles.generationPanel} open={!document.cues.length || busy === "transcribing" ? true : undefined}>
+              <summary><span>Generate captions</span><small>{busy === "transcribing" ? "In progress" : document.cues.length ? "Regenerate" : "Speech to text"}</small></summary>
+              <div className={styles.generationBody}>
+                {<GenerationControls key={source.url} available={transcriptionAvailable} busy={!!busy||membershipGated&&(accessLoading||!!accessError||!access.signedIn&&!access.guest)} transcribing={busy === "transcribing"} duration={source.media.duration} hasAudio={!!source.media.audioTracks} stage={transcriptionStage} progress={transcriptionProgress} access={accessEnabled?access:undefined} onGenerate={settings => void generateCaptions(settings)} onCancel={cancel} />}
+                {membershipStatus}
               </div>
             </details>
-          </div>
-          {workflow==="captions"&&<details className={styles.featureDrawer}><summary><strong>More editing tools</strong><small>Clips, framing, audio, visuals and publishing</small></summary>
-            <div className={styles.extraTools}>
-              <FramingControls value={framing} onChange={value=>{setFraming(value);invalidate();}} disabled={locked}/>
-              <LongVideoClipMaker disabled={locked} onClip={(file,value)=>loadVideo(file,false,value)}/>
-              <StudioAudioTools settings={audioSettings} onChange={value=>{setAudioSettings(value);invalidate();}} disabled={locked} sourceFile={source.file} sourceDuration={source.media.duration} sourceHasAudio={!!source.media.audioTracks} onPreviewStart={()=>{video.current?.pause();exportedVideo.current?.pause();}}/>
-              <SpeakerControls key={`speakers-${source.url}`} file={source.file} duration={source.media.duration} document={document} selectedCueId={selected} state={speakerState} onChange={value=>{setSpeakerState(value);invalidate();}} disabled={locked}/>
-              <OverlayControls key={`overlays-${source.url}`} cues={document.cues} selectedCueId={selected} overlays={overlays} onChange={value=>{setOverlays(value);invalidate();}} disabled={locked}/>
-              <TranslationTools key={`translation-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked} onStart={()=>asr.current?.cancel()}/>
-              <ChapterTools key={`chapters-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked}/>
-            </div>
-          </details>}
-          {busy === "exporting" && <div className={styles.progress} role="status"><progress max={100} value={progress} /><span>Exporting · {progress}%</span><button type="button" className="text-button" onClick={cancel}>Cancel export</button></div>}
-          {output && <div className={styles.result}><video ref={exportedVideo} src={output.url} controls playsInline preload="metadata" aria-label="Exported captioned video" onPlay={() => video.current?.pause()} /><a className="button button-primary" href={output.url} download={output.name}>{edited.document.cues.length?"Download captioned video":"Download edited video"}</a></div>}
-          {!!document.cues.length && <details className={styles.secondaryActions}><summary>Subtitle downloads &amp; saved projects</summary><div className={styles.subtitleDownloads}>{captionDownloads}<DownloadButton label="Download transcript" filename={source.file.name.replace(/\.[^.]+$/,"")+"-transcript.txt"} content={()=>labeledDocument.cues.map(cue=>plainCaption(cue.text).trim()).filter(Boolean).join("\n")+"\n"} variant="secondary" disabled={!!busy||!edited.document.cues.length} onDownloaded={()=>{}} onError={setError}/></div>
-          {accessEnabled&&<div className={styles.membershipStatus}><button type="button" className="button button-secondary" onClick={()=>void saveProject()} disabled={!!busy||projectBusy||!access.signedIn}>{projectBusy?'Saving project…':project?'Save project changes':'Save caption project'}</button><a href="/account/projects" className="text-button">Your saved projects</a>{freeFeatures&&!access.signedIn&&<p><a href="/sign-in">Sign in</a> only if you want to save projects to your account. Captioning and downloads are free without signing in.</p>}<p>Captions, source timing and styles are saved. Cuts and other video edits stay in this session. Reattach the original video when reopening.</p>{projectNotice&&<p role="status">{projectNotice}</p>}</div>}
-          </details>}
-          {!!outputIssues.length && <p className={styles.note}>{outputIssues[0]}</p>}
-          {!!document.cues.length && <details className={styles.details}><summary>Video and export details</summary><p>{source.media.width} × {source.media.height} · {audioSettings.music ? "Music is mixed into the video export" : source.media.audioTracks ? "Source audio included in video export" : "This source has no audio track"}. Encoding support is checked on export. Video exports include your framing, overlays and audio settings; SRT/VTT contain only text and timing.</p><p>Your work stays in this session—download before leaving. Use Change video to start another project.</p></details>}
+          )}
           </> : <div className={styles.emptyPreview}>
             <div className={styles.emptyPreviewHeader}><span>VIDEO</span><span>Ready for your footage</span></div>
             <div className={styles.upload}><FileUpload accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Start with your video" description="MP4, MOV or WebM with a codec your browser can decode." buttonLabel="Choose video" hint="Up to 2 minutes · 200 MiB · 4K" busy={!!busy} validateFile={validateStudioFile} onFile={file => void loadVideo(file)} onError={setError} /></div>
@@ -383,11 +370,18 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
           </div>}
         </section>
         <aside className={`${styles.controls} ${styles.captionSide}`} aria-label="Caption controls">
-          <div className={styles.sideHeading}><strong>Transcript</strong><span>Edit words and timing</span></div>
+          <div className={styles.transcriptHeader}>
+          <div className={styles.sideHeading}><span className={styles.panelKicker}>CAPTIONS</span><strong>Transcript</strong><span>Review text and edit timing</span></div>
+          {source && workflow === "burn" && <><p className={styles.note}>Import up to 500 cues. The chosen style replaces the subtitle file’s formatting. Check the preview before exporting.</p>{membershipStatus}</>}
+          {source && <div className={styles.captionIntake}><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}><Icon name="upload" size={16} />Import SRT / VTT</button>{!document.cues.length && <button type="button" className="button button-secondary" disabled={!!busy} onClick={addCaption}>Add caption</button>}<input ref={subtitleInput} className="sr-only" type="file" accept=".srt,.vtt" aria-label="Import captions" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void importCaptions(file); }} /></div>}
 
-          <section id="studio-captions" aria-label="Caption timeline and editing">
+
+          </div>
+          <section id="studio-captions" className={styles.transcriptBody} aria-label="Caption timeline and editing">
+          {style.wordHighlight && alignment.length > 0 && usableAlignment.length < document.cues.length && <p className={styles.note} role="status">Word highlighting is paused for changed captions. Undo your edits or generate captions again to restore alignment.</p>}
             {document.cues.length ? <>
             <div className={styles.captionWorkspace}>
+              {source && !!document.cues.length && <CaptionTimeline document={document} duration={source.media.duration} time={time} selected={selected} busy={!!busy} onSeek={seek} onSelect={id=>{setSelected(id);video.current?.pause();const item=document.cues.find(c=>c.id===id);if(item?.start!==null&&item?.start!==undefined)seek(item.start/1000);}} onApply={next=>applyEdit(()=>next)} />}
               <div className={styles.captionToolbar}>
                 <div><small>{document.cues.length} caption{document.cues.length === 1 ? "" : "s"}</small></div>
                 <button type="button" className={styles.captionAdd} disabled={!!busy} onClick={addCaption} aria-label="Add caption"><Icon name="plus" size={17} /> Add</button>
@@ -402,14 +396,56 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
               {cue && <fieldset className={styles.cueEditor} disabled={!!busy}><legend>Edit caption {document.cues.indexOf(cue) + 1}</legend><div className={styles.times}>{(["start", "end"] as const).map(field => <label key={field}>{field === "start" ? "Start" : "End"}<input value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))} onChange={event => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} aria-invalid={cue[field] === null || cue.start !== null && cue.end !== null && cue.end <= cue.start} /></label>)}</div><label>Caption text<textarea ref={textSelection} rows={3} dir="auto" value={cue.text} maxLength={2000} onChange={event => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} /></label><details className={styles.details}><summary>Edit tools</summary><div className={styles.actions}><button type="button" className="button button-secondary" onClick={() => applyEdit(() => splitStudioCue(document, cue.id, Math.round(time * 1000), textSelection.current?.selectionStart ?? 0, `studio-${++cueId.current}`))}>Split at playhead</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => mergeStudioCue(document, cue.id))}>Merge with next</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => ({ ...document, cues: [...document.cues].sort((a,b) => (a.start ?? Infinity) - (b.start ?? Infinity)) }))}>Sort by time</button></div><p className={styles.note}>Split at the playhead and text cursor.</p><label>Shift all (seconds)<input type="text" inputMode="decimal" value={shift} onChange={event => setShift(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={() => applyEdit(() => shiftEditorCues(document, shift).document)}>Apply shift</button></details><button type="button" className="text-button destructive-action" onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); invalidate(); }}>Delete caption</button></fieldset>}
               {!cue && !!document.cues.length && <p className={styles.selectHelp}>Select a caption above to edit its text and timing.</p>}
             </div>
-            </> : <div className={styles.emptyTranscript}><span className={styles.emptyTranscriptIcon} aria-hidden="true"><Icon name="subtitle" size={24} /></span><h3>Your words start here</h3><p>{workflow === "burn" ? "Import your SRT or VTT beneath the video; select a cue to check its text and timing." : "Generate or import captions beneath the video; your transcript and editing tools will appear here."}</p><div className={styles.transcriptSkeleton} aria-hidden="true"><i /><i /><i /></div><span>Text · timing · search · undo</span></div>}
+            </> : <div className={styles.emptyTranscript}><span className={styles.emptyTranscriptIcon} aria-hidden="true"><Icon name="subtitle" size={24} /></span><h3>Your words start here</h3><p>{workflow === "burn" ? "Import an SRT or VTT here, then select a cue to check its text and timing." : "Generate captions under the preview, import an SRT or VTT here, or add one yourself."}</p><div className={styles.transcriptSkeleton} aria-hidden="true"><i /><i /><i /></div><span>Text · timing · search · undo</span></div>}
           </section>
         </aside>
-        <aside className={`${styles.controls} ${styles.styleSide}`} aria-label="Caption style controls">
-          <div className={styles.sideHeading}><strong>Style</strong><span>Fonts, color &amp; motion</span></div>
-          <section id="studio-style" aria-label="Style presets and customization">
-            <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} />
-          </section>
+        <aside className={`${styles.controls} ${styles.styleSide}`} aria-label="Editing tools">
+          <div className={styles.inspectorHeader}>
+            <div className={styles.sideHeading}><span className={styles.panelKicker}>EDITOR</span><strong>Editing tools</strong><span>Choose a group to get started</span></div>
+            <div className={styles.inspectorNav} role="group" aria-label="Editing tool groups">
+              {inspectorGroups.map(group => <button key={group.id} type="button" aria-pressed={inspector === group.id} aria-controls={`studio-${group.id}`} onClick={() => { setInspector(group.id); if (group.id !== "export") exportedVideo.current?.pause(); }}>{group.label}</button>)}
+            </div>
+          </div>
+          {inspectorGroups.map(group => (
+            <section key={group.id} id={`studio-${group.id}`} aria-label={`${group.label} tools`} className={styles.inspectorGroup} hidden={inspector !== group.id}>
+              <div className={styles.inspectorIntro}><h3>{group.label}</h3><p>{group.description}</p></div>
+              {group.id === "video" && <>
+                {!source && <p className={styles.toolPlaceholder}>Upload a video to unlock cleanup and framing, or make a short clip from a longer file below.</p>}
+                {source && <>
+                  {workflow==="captions"&&<CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/>}
+                  <details className={styles.inspectorCard} open><summary>Framing</summary><div><FramingControls value={framing} onChange={value=>{setFraming(value);invalidate();}} disabled={locked}/></div></details>
+                </>}
+                <LongVideoClipMaker disabled={locked} onClip={(file,value)=>loadVideo(file,false,value)}/>
+                {source && <OverlayControls key={`overlays-${source.url}`} cues={document.cues} selectedCueId={selected} overlays={overlays} onChange={value=>{setOverlays(value);invalidate();}} disabled={locked}/>}
+              </>}
+              {group.id === "style" && (
+                source ? <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={!!usableAlignment.length} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /> : <p className={styles.toolPlaceholder}>Upload a video to start styling captions.</p>
+              )}
+              {group.id === "audio" && (
+                source ? <>
+                  <StudioAudioTools settings={audioSettings} onChange={value=>{setAudioSettings(value);invalidate();}} disabled={locked} sourceFile={source.file} sourceDuration={source.media.duration} sourceHasAudio={!!source.media.audioTracks} onPreviewStart={()=>{video.current?.pause();exportedVideo.current?.pause();}}/>
+                  <SpeakerControls key={`speakers-${source.url}`} file={source.file} duration={source.media.duration} document={document} selectedCueId={selected} state={speakerState} onChange={value=>{setSpeakerState(value);invalidate();}} disabled={locked}/>
+                </> : <p className={styles.toolPlaceholder}>Upload a video to edit audio or label speakers.</p>
+              )}
+              {group.id === "publish" && (
+                source ? <>
+                  <TranslationTools key={`translation-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked} onStart={()=>asr.current?.cancel()}/>
+                  <ChapterTools key={`chapters-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked}/>
+                </> : <p className={styles.toolPlaceholder}>Upload a video and add captions to prepare it for publishing.</p>
+              )}
+              {group.id === "export" && <>
+                {!canExport && <p className={styles.toolPlaceholder}>Add captions or make a video edit to enable export.</p>}
+                {canExport && <div className={styles.exportBar}><label className={styles.inline}>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); setOutput(null); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />Export video</button></div>}
+                {busy === "exporting" && <div className={styles.progress} role="status"><progress max={100} value={progress} /><span>Exporting · {progress}%</span><button type="button" className="text-button" onClick={cancel}>Cancel export</button></div>}
+                {output && <div className={styles.result}><video ref={exportedVideo} src={output.url} controls playsInline preload="metadata" aria-label="Exported captioned video" onPlay={() => video.current?.pause()} /><a className="button button-primary" href={output.url} download={output.name}>{edited.document.cues.length?"Download captioned video":"Download edited video"}</a></div>}
+                {source && !!document.cues.length && <details className={styles.secondaryActions}><summary>Subtitle downloads &amp; saved projects</summary><div className={styles.subtitleDownloads}>{captionDownloads}<DownloadButton label="Download transcript" filename={source.file.name.replace(/\.[^.]+$/,"")+"-transcript.txt"} content={()=>labeledDocument.cues.map(cue=>plainCaption(cue.text).trim()).filter(Boolean).join("\n")+"\n"} variant="secondary" disabled={!!busy||!edited.document.cues.length} onDownloaded={()=>{}} onError={setError}/></div>
+          {accessEnabled&&<div className={styles.membershipStatus}><button type="button" className="button button-secondary" onClick={()=>void saveProject()} disabled={!!busy||projectBusy||!access.signedIn}>{projectBusy?'Saving project…':project?'Save project changes':'Save caption project'}</button><a href="/account/projects" className="text-button">Your saved projects</a>{freeFeatures&&!access.signedIn&&<p><a href="/sign-in">Sign in</a> only if you want to save projects to your account. Captioning and downloads are free without signing in.</p>}<p>Captions, source timing and styles are saved. Cuts and other video edits stay in this session. Reattach the original video when reopening.</p>{projectNotice&&<p role="status">{projectNotice}</p>}</div>}
+          </details>}
+                {!!outputIssues.length && <p className={styles.note}>{outputIssues[0]}</p>}
+                {source && !!document.cues.length && <details className={styles.details}><summary>Video and export details</summary><p>{source.media.width} × {source.media.height} · {audioSettings.music ? "Music is mixed into the video export" : source.media.audioTracks ? "Source audio included in video export" : "This source has no audio track"}. Encoding support is checked on export. Video exports include your framing, overlays and audio settings; SRT/VTT contain only text and timing.</p><p>Your work stays in this session—download before leaving. Use Change video to start another project.</p></details>}
+              </>}
+            </section>
+          ))}
         </aside>
       </div>
     {busy === "loading" && <div role="status" className={styles.note}>Checking your file… <button type="button" className="text-button" onClick={cancel}>Cancel</button></div>}
