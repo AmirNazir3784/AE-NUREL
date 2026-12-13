@@ -32,7 +32,7 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>02 / VIDEO PREP</Eyebrow><h2>Prepare videos for sharing and editing</h2></div>
+   <div className={styles.headSplit}><div><Eyebrow>VIDEO PREP</Eyebrow><h2>Prepare videos for sharing and editing</h2></div>
    <p>Video to text is one part of the workflow; the file may need a different frame or smaller size. Use Video Cropper for vertical framing, Green Screen Remover for backgrounds, and Video Compressor or Compress MP4 for a smaller copy. A video compressor for Discord can help, but check Discord’s upload limit before sending. Compression creates a separate copy, so keep the original until you check the export.</p></div>
    <div className={styles.grid2}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
@@ -100,18 +100,18 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>06 / 29 FREE TOOLS</Eyebrow><h2>Explore the AENural tools directory</h2><p>AENural’s 29 free tools are grouped by task:</p></div>
-   <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/><small>{shown.length} in this category · 29 total</small></label></div>
+   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Explore the AENural tools directory</h2><p>AENural’s free tools grouped by task:</p></div>
+   <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
    <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label} <span>{c.tools.length}</span></button>)}</div>
-    <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE / 01</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
-    <div><h3>{active.label} <span className={styles.count}>{active.tools.length} tools</span></h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
+    <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
+    <div><h3>{active.label}</h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
    <div className={styles.toolkit}><div><Eyebrow>THE AENURAL TOOLKIT</Eyebrow><h2>A toolkit for the next edit</h2>
    <p>AENural brings caption generation, audio transcription, subtitle editing, video preparation and image utilities together. Check the directory for tools available now; development plans do not imply a release date.</p></div>
    <Link className={styles.btn} href="/tools">Open live directory →</Link></div>
   </div></section>
 
   <section className={styles.section}><div className={`${styles.wrap} ${styles.center}`}>
-   <Eyebrow>07 / HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
+   <Eyebrow>HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
    <div className={styles.filters}><button className={faq==="all"?styles.tabOn:""} onClick={()=>setFaq("all")}>All questions</button>
    {faqGroups.map(g=><button key={g.id} className={faq===g.id?styles.tabOn:""} onClick={()=>setFaq(g.id)}>{g.title}</button>)}</div>
    <div className={styles.faqList}>{faqGroups.filter(g=>faq==="all"||faq===g.id).map(g=>(
