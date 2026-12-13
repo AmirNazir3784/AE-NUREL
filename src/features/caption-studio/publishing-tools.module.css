@@ -28,3 +28,4 @@
 .panel { margin: 0 0 7px; border-radius: 8px; }
 .panel > summary { min-height: 42px; padding-block: 8px; }
 .panel > summary:focus-visible { outline: 2px solid var(--focus, #356ae6); outline-offset: -2px; }
+.results ol{max-height:none;overflow:visible}

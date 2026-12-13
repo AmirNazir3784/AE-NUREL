@@ -42,3 +42,4 @@
 .cleanup { margin: 0 0 7px; border-radius: 8px; }
 .cleanup > summary { min-height: 42px; padding-block: 8px; }
 .cleanup > summary:focus-visible { outline: 2px solid var(--focus, #356ae6); outline-offset: -2px; }
+.matches ul{max-height:none;overflow:visible}
