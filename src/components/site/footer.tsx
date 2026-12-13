@@ -46,6 +46,7 @@ export function Footer() {
             <Link href="/privacy">Privacy</Link>
             <Link href="/help">File &amp; download help</Link>
             <Link href="/#faq">Common questions</Link>
+            <Link href="/help" className="aen-footer-help">Need help? Visit Help Center <span aria-hidden="true">→</span></Link>
           </nav>
           <nav aria-label="Footer subtitle editors">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /><path d="M13 20h7" /></svg>Subtitle Editors</h2>
@@ -55,7 +56,6 @@ export function Footer() {
             <Link href="/srt-splitter">SRT Splitter</Link>
             <Link href="/subtitle-sync-fixer">Subtitle Sync Fixer</Link>
             <Link href="/subtitle-overlap-fixer">Subtitle Overlap Fixer</Link>
-            <Link href="/help" className="aen-footer-help">Need help? Visit Help Center <span aria-hidden="true">→</span></Link>
           </nav>
           <nav aria-label="Footer subtitle converters">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 21l-4-4 4-4" /></svg>Subtitle Converters</h2>
