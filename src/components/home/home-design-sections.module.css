@@ -216,3 +216,5 @@
 .card .btnWide{margin:18px}
 .disclaimer{font-size:.78rem;white-space:nowrap;max-width:none;width:fit-content;padding:8px 16px}
 @media(max-width:900px){.disclaimer{white-space:normal}}
+
+.txRows{gap:14px 18px;padding:20px 8px 8px}
