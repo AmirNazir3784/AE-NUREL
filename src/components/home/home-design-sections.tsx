@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "@/components/site/page-link";
+import { MenuToolTile } from "@/components/site/free-tools-menu";
 import styles from "./home-design-sections.module.css";
 import { IMG_09ccc7cc, IMG_eyeBefore, IMG_eyeAfter, IMG_63488541, IMG_6660f2f9, IMG_7cc3e034, IMG_a856ef8e, IMG_ca6e87f0, IMG_caec6ca6, IMG_d60375ed, IMG_f14163b8 } from "./home-v4-images";
 
@@ -50,11 +51,13 @@ export function HomeDesignSections(){
    <p className={styles.disclaimer}>These are visual demos, not file uploaders. File sizes are measured from a short example encode; your results will vary.</p>
   </div></section>
 
-  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>03 / FIND THE RIGHT TOOL</Eyebrow><h2>Match common editing tasks with a tool</h2></div>
-   <p>For interviews and lessons, transcribe extracted audio to find quotes or create notes. Use the transcript in a video to script converter workflow, then rewrite it. For music, try Lyrics to Captions; for subtitle delay, SRT Timing Adjuster; for web playback, SRT to VTT. VTT is the timed text format used by HTML video tracks.</p></div>
+  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>FIND THE RIGHT TOOL</Eyebrow><h2>Match common editing tasks with a tool</h2></div>
+   <p>Convert audio to text for interviews and lessons, then rewrite transcripts with a video to script converter. Sync music with Lyrics to Captions, fix subtitle delay with SRT Timing Adjuster, or convert SRT to VTT for HTML video tracks.</p></div>
    <div className={styles.taskGrid}>
-    {[["VOICE → TRANSCRIPT","“The river bends east.”","Audio to Text","/free-audio-to-text-converter-online"],["LYRICS → TIMED CUE","00:07.420  Follow the river home ♪","Lyrics to Captions","/lyrics-to-captions"],["DELAY → SYNC","00:04.600 +0.5 s → 00:05.100","SRT Timing Adjuster","/srt-timing-adjuster"],["SRT → WEBVTT","00:04.600  SRT → VTT","SRT to VTT","/srt-to-vtt"]].map(([k,v,t,h])=>(
-     <article key={t} className={styles.task}><span>{k}</span><div className={styles.taskDemo}>{v}</div><h3>{t}</h3><Link className={styles.btnWide} href={h}>Try tool →</Link></article>))}
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span>AUDIO TOOLS</span><h3>Need text from a voice recording?</h3><p>Convert spoken audio into editable transcripts and quotes.</p><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Try Audio to Text →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/lyrics-to-captions" /></div><span>AUDIO TOOLS</span><h3>Want song lyrics as timed captions?</h3><p>Sync song lyrics automatically into rhythmic caption cues.</p><Link className={styles.btnWide} href="/lyrics-to-captions">Try Lyrics to Captions →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-timing-adjuster" /></div><span>SUBTITLE TOOLS</span><h3>Subtitles out of sync with speech?</h3><p>Shift delay or advance timing to sync captions perfectly.</p><Link className={styles.btnWide} href="/srt-timing-adjuster">Try SRT Timing Adjuster →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-to-vtt" /></div><span>SUBTITLE TOOLS</span><h3>Need SRT subtitles in WebVTT?</h3><p>Convert subtitle files for native HTML5 video playback.</p><Link className={styles.btnWide} href="/srt-to-vtt">Try SRT to VTT →</Link></article>
    </div></div></section>
 
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
