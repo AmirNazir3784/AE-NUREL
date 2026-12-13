@@ -121,9 +121,18 @@ export function toolsInCategory(categoryId: CategoryId): readonly Tool[] {
 }
 
 export function searchTools(query: string, collection: readonly Tool[] = tools): readonly Tool[] {
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const q = query.toLowerCase().trim();
+  const terms = q.split(/\s+/).filter(Boolean);
+  const score = (tool: Tool) => {
+    const title = tool.title.toLowerCase();
+    if (title === q) return 0;
+    if (title.startsWith(q)) return 1;
+    if (title.includes(q)) return 2;
+    if (terms.every((term) => title.includes(term))) return 3;
+    return 4;
+  };
   return collection.filter((tool) => {
     const text = `${tool.title} ${tool.description} ${tool.category}`.toLowerCase();
     return terms.every((term) => text.includes(term));
-  });
+  }).sort((a, b) => score(a) - score(b));
 }
