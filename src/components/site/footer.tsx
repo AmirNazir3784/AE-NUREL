@@ -72,22 +72,23 @@ export function Footer() {
           </nav>
           <nav aria-label="Footer video and audio tools">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12h2l2-7 4 14 4-14 4 14 2-7h2" /></svg>Video &amp; Audio Tools</h2>
+            <Link href="/auto-caption-generator">Auto Caption Generator</Link>
+            <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
+            <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
+            <Link href="/tools/podcast-to-captions">Podcast to Captions</Link>
             <Link href="/video-compressor">Video Compressor</Link>
             <Link href="/video-cropper">Video Cropper</Link>
-            <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
+            <Link href="/free-green-screen-remover">Green Screen Remover</Link>
+            <Link href="/ai-eye-contact">AI Eye Contact</Link>
             <Link href="/compress-mp4">Compress MP4</Link>
+            <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
             <Link href="/reduce-video-file-size">Reduce Video File Size</Link>
             <Link href="/compress-video-for-whatsapp">Compress Video for WhatsApp</Link>
             <Link href="/mov-compressor">MOV Compressor</Link>
-            <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
-            <Link href="/ai-eye-contact">AI Eye Contact</Link>
-            <Link href="/auto-caption-generator">Auto Caption Generator</Link>
-            <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
           </nav>
           <nav aria-label="Footer images and guides">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8M8 11h8M8 15h5" /></svg>Images &amp; Guides</h2>
             <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
-            <Link href="/free-green-screen-remover">Green Screen Remover</Link>
             <Link href="/blog/srt-vs-vtt-subtitle-formats">SRT vs VTT subtitle formats</Link>
             <Link href="/blog/fix-subtitles-out-of-sync">Fix subtitles out of sync</Link>
             <Link href="/blog/convert-audio-to-text-online-free">Convert audio to text online free</Link>
