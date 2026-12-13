@@ -349,3 +349,64 @@
 .entryFeatures{gap:10px}
 .entryFeatures li{padding:10px 12px}
 .entryPick :global(.upload-zone){padding:20px}
+
+/* Editor workspace layout (reference 13 Dec): top bar + 3 white panels */
+.studioSkin{background:#f4f8ff;border:0;border-radius:0;padding:0}
+.studioSkin [data-workspace-header]{background:#fff;border:0;border-bottom:1px solid #e3ebf7;border-radius:0;min-height:58px;margin:0;padding:8px 16px}
+.topIdentity{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.topIdentity .brandMark{width:auto;height:auto;border:0;background:transparent;color:#2563eb!important}
+.brandName{font-size:19px;font-weight:800;color:#102747;letter-spacing:-.02em}
+.crumbs{display:flex;align-items:center;gap:8px;margin-left:10px;padding-left:16px;border-left:1px solid #e3ebf7;font-size:13.5px;color:#5b7290;white-space:nowrap;overflow:hidden}
+.crumbs a{color:#5b7290;text-decoration:none}
+.crumbs a:hover{color:#2563eb}
+.crumbs [aria-current]{color:#102747;font-weight:700}
+.studioSkin [data-workspace-actions] :global(.button-primary){border-radius:9px;padding:9px 18px;font-weight:700}
+.workspaceGrid{gap:18px!important;padding:18px}
+.studioSkin [data-monitor],.studioSkin [data-transcript],.studioSkin [data-inspector]{background:#fff;border:1px solid #e3ebf7!important;border-radius:16px!important;box-shadow:0 10px 30px rgba(16,39,71,.05)}
+.studioSkin [data-monitor]{background:transparent;border:0!important;box-shadow:none;padding:2px 0}
+.panelHead{display:grid;gap:2px;padding:2px 2px 12px;border-bottom:1px solid #eef3fb;margin-bottom:12px}
+.panelKicker{color:#2563eb;font-size:11px;font-weight:800;letter-spacing:.14em}
+.panelTitle{margin:0;font-size:21px;font-weight:800;color:#102747;letter-spacing:-.02em}
+.panelSub{margin:0;color:#5b7290;font-size:13px}
+.studioSkin [data-transcript] :global(.captionIntake){display:flex;gap:8px}
+.fileBar{display:flex;align-items:center;justify-content:space-between;gap:12px;border:0!important;padding:0 2px 10px;margin:0}
+.fileName{display:flex;align-items:center;gap:8px;min-width:0;color:#102747;font-size:14px;font-weight:600}
+.fileName span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fileName svg{color:#5b7290;flex:none}
+.changeBtn{display:inline-flex;align-items:center;gap:7px;flex:none;background:#fff;border:1px solid #d5e3f5;border-radius:9px;padding:8px 14px;font:650 13px var(--font-platform,system-ui,sans-serif);color:#102747;cursor:pointer}
+.changeBtn:hover:not(:disabled){border-color:#2563eb;color:#2563eb}
+.playerCard{padding:0!important;border:0!important;background:transparent!important;border-radius:14px;overflow:hidden}
+.playerCard>div:first-child{border-radius:14px 14px 0 0}
+.transportBar{background:#0b1b33;border-radius:0 0 14px 14px;padding:10px 14px!important;margin:0!important;color:#fff}
+.transportBar button{background:transparent!important;border:0!important;color:#fff!important;min-width:34px}
+.transportBar button:hover{color:#93c5fd!important}
+.transportBar span{color:#cbd5e1!important}
+.transportBar select{background:transparent!important;border:0!important;color:#fff!important}
+.transportBar input[type=range]{accent-color:#2563eb}
+.genCard{background:#fff;border:1px solid #e3ebf7;border-radius:14px;padding:16px 18px;margin-top:16px;box-shadow:0 10px 30px rgba(16,39,71,.05)}
+.genHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.genHead h3{margin:0;font-size:16.5px;font-weight:750;color:#102747}
+.genHead span{color:#5b7290;font-size:12.5px}
+.genRow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.genRow :global(.button-primary){min-height:42px;padding:10px 20px;border-radius:9px;font-weight:700;white-space:nowrap}
+.genCard .toolFields select{min-height:42px;border-radius:9px;border-color:#d5e3f5;background:#fff}
+.emptyState{align-items:center!important;text-align:center;padding:34px 14px 20px!important}
+.emptyIcon{width:64px;height:64px;border-radius:50%;background:#eaf2fe;color:#2563eb;display:grid;place-items:center;margin-bottom:16px}
+.emptyState h3{font-size:17px!important;font-weight:750;color:#102747}
+.emptyState p{max-width:300px}
+.emptyChips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;background:#f4f8ff;border-radius:8px;padding:7px 14px;color:#5b7290;font-size:12px}
+.studioSkin [data-inspector-nav]{display:flex;gap:2px;background:#eef3fb;border:0;border-radius:10px;padding:4px}
+.studioSkin [data-inspector-nav]>button{flex:1;border:0!important;border-radius:8px!important;background:transparent;color:#5b7290;font-size:13px;font-weight:650;min-height:36px;cursor:pointer}
+.studioSkin [data-inspector-nav]>button[aria-pressed=true]{background:#fff;color:#102747;box-shadow:0 2px 8px rgba(16,39,71,.12)}
+.toolList{gap:10px}
+.toolRow{border:1px solid #e3ebf7!important;border-radius:12px!important;padding:13px 14px!important;background:#fff}
+.toolRow:hover{background:#f8fbff!important;border-color:#b7cce5!important}
+.toolRow strong{font-size:14px}
+.toolRow small{font-size:12px}
+.toolRow>svg{transform:none!important;color:#94a9c4}
+.toolCard{border:1px solid #e3ebf7;border-radius:12px;padding:13px 14px;background:#fff;display:grid;gap:10px}
+.toolCardHead{display:flex;align-items:center;gap:10px}
+.toolCardHead strong{font-size:14px;color:#102747}
+.toolCard .toolFields select{min-height:40px;border-radius:9px;border-color:#d5e3f5;background:#fff;width:100%}
+.studioSkin .toolIcon{background:#eaf2fe!important;border-color:#d5e3f5!important;color:#2563eb!important;border-radius:9px}
+@media(max-width:760px){.crumbs{display:none}.genRow{grid-template-columns:1fr}.workspaceGrid{padding:10px}}
