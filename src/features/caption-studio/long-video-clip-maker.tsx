@@ -53,7 +53,7 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
     }
   }
   return <ToolDisclosure className={ui.clipMaker} summary={
-    <><span className={ui.toolIcon}><Icon name="scissors" size={16} /></span><span><strong>Start from a longer video</strong><small>Clip Maker</small></span><Icon name="chevron" size={15} /></>
+    <><span className={ui.toolIcon}><Icon name="scissors" size={16} /></span><span><strong>Extract a Clip From Video</strong><small>Up to 30 min</small></span><Icon name="chevron" size={15} /></>
   }>
     <div className={ui.clipBody}>
       <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Long video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy}
