@@ -61,9 +61,12 @@ export function createStudioAudioProcessor(settings: StudioAudioSettings, layout
     const fadeIn=fadeFrames>0?Math.min(1,point/fadeFrames):1;
     return value*volume*fadeIn;
   }
-  function render(planes: Float32Array[], outputStartFrame:number) {
+  function render(planes: Float32Array[], outputStartFrame:number, sourceMask?: Float32Array) {
     if (planes.length!==channels || !planes.length || planes.some(channel=>channel.length!==planes[0].length)) throw new Error("Audio layout changed during processing.");
-    if (!amount && !settings.levelLoudness && !music) return;
+    if (!amount && !settings.levelLoudness && !music) {
+      if (sourceMask) for (const plane of planes) for (let i=0; i<plane.length; i++) plane[i] *= sourceMask[i];
+      return;
+    }
     for(let i=0;i<planes[0].length;i++){
       let sum=0;
       for(let c=0;c<channels;c++){
@@ -92,16 +95,16 @@ export function createStudioAudioProcessor(settings: StudioAudioSettings, layout
       if (music) { left=backingAt(0,outputStartFrame+i);right=musicChannels.length>1?backingAt(1,outputStartFrame+i):left; }
       for(let c=0;c<channels;c++){
         const bed=channels===1?(left+right)*.5:c===0?left:c===1?right:0;
-        const mixed=work[c]*gate*gain+bed, max=.93;
+        const mixed=work[c]*gate*gain*(sourceMask?.[i] ?? 1)+bed, max=.93;
         const amplitude=Math.abs(mixed);
         const limited=amplitude<=max?mixed:Math.sign(mixed)*(max+(1-max)*Math.tanh((amplitude-max)/(1-max)));
         planes[c][i]=limited;
       }
     }
   }
-  function process(buffer:AudioBuffer, outputStartFrame:number){
+  function process(buffer:AudioBuffer, outputStartFrame:number, sourceMask?:Float32Array){
     if(buffer.sampleRate!==rate) throw new Error("Audio sample rate changed during processing.");
-    render(Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c)),outputStartFrame);
+    render(Array.from({length:buffer.numberOfChannels},(_,c)=>buffer.getChannelData(c)),outputStartFrame,sourceMask);
     return buffer;
   }
   function empty(length:number, outputStartFrame:number){

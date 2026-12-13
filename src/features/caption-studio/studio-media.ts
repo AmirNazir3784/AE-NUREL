@@ -1,9 +1,10 @@
 import { DEFAULT_FRAMING, drawFramedVideo, framingSize } from "./studio-framing";
 import { paintStudioScene, type StudioVisualOptions } from "./studio-visual";
-import { createStudioAudioProcessor, type StudioAudioSettings } from "./studio-audio-mix";
+import { createStudioAudioProcessor, DEFAULT_STUDIO_AUDIO, type StudioAudioSettings } from "./studio-audio-mix";
 import { STUDIO_LIMITS, validateStudioFile, validateStudioMedia, validateStudioStyle, studioIssues, studioFont, paintStudioCaptions, type StudioMedia, type StudioStyle } from "./studio-core";
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import type { StudioAlignment } from "./studio-alignment";
+import { sourceAudioMask, type AudioGap } from "./timeline-audio";
 import { paintStudioWatermark } from "./studio-watermark";
 
 export async function inspectStudioVideo(file: File, signal: AbortSignal): Promise<StudioMedia> {
@@ -77,7 +78,7 @@ export async function exportStudioVideo(file: File, media: StudioMedia, captions
 export async function exportEditedStudioVideo(
   file: File, media: StudioMedia, captions: EditorDocument, style: StudioStyle,
   format: "mp4" | "webm", kept: readonly import("./studio-cleanup").KeptRange[],
-  signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false, options: StudioVisualOptions & { audio?: StudioAudioSettings } = {},
+  signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false, options: StudioVisualOptions & { audio?: StudioAudioSettings; audioGaps?: readonly AudioGap[] } = {},
 ): Promise<Blob> {
   const last=kept.at(-1), total=last ? last.output+last.end-last.start : 0;
   if (total < 100) throw new Error("Keep at least 0.1 seconds of the source before exporting.");
@@ -168,7 +169,7 @@ export async function exportEditedStudioVideo(
     };
     const renderAudio=async({track,sampleRate:rate,numberOfChannels:channels}:typeof tracks[number],index:number)=>{
       const audioSource=audioSources[index];
-      const mixer=options.audio?createStudioAudioProcessor(options.audio,{rate,channels,primary:index===0}):null;
+      const mixer=(options.audio || options.audioGaps?.length) ? createStudioAudioProcessor(options.audio ?? DEFAULT_STUDIO_AUDIO,{rate,channels,primary:index===0}) : null;
       const intervals=kept.map(r=>({start:Math.round(r.start*rate/1000),end:Math.round(r.end*rate/1000),output:Math.round(r.output*rate/1000)}));
       const endOfOutput=Math.round(total*rate/1000);
       let cursor=0, rangeIndex=0;
@@ -201,7 +202,8 @@ export async function exportEditedStudioVideo(
               if(fade>0)samples[k]*=Math.min(1,(pos-r.start)/fade,(r.end-1-pos)/fade);
             }
           }
-          mixer?.process(buf,cursor);
+          const sourceMask = options.audioGaps?.length ? sourceAudioMask(options.audioGaps, from + skip, length, rate) : undefined;
+          mixer?.process(buf,cursor,sourceMask);
           await audioSource.add(buf); cursor+=length; report(index+1,cursor/rate*1000);
         }
       }
