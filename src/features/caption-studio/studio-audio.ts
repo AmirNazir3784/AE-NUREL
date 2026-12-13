@@ -34,3 +34,36 @@ export async function extractStudioSamples(file: File, duration: number, signal:
 export async function extractStudioAudio(file: File, duration: number, signal: AbortSignal): Promise<Blob> {
   return pcmWave(await extractStudioSamples(file, duration, signal, 60));
 }
+
+/** Loudest-channel RMS per 10 ms window. Unlike mono summing this does not
+ * mistake phase-inverted stereo for silence. The source never leaves the browser. */
+export async function scanStudioEnvelope(file: File, duration: number, signal: AbortSignal, progress: (value: number)=>void): Promise<Float32Array> {
+  signal.throwIfAborted();
+  const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  const abort = () => input.dispose();
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    const tracks = await input.getAudioTracks(), result = new Float32Array(Math.ceil(duration*100));
+    if (!tracks.length) throw new Error("This video has no audio track to scan.");
+    for (let trackId=0; trackId<tracks.length; trackId++) {
+      let totals: Float64Array[] = [], counts = new Uint32Array(result.length), seen = false;
+      for await (const { buffer, timestamp } of new AudioBufferSink(tracks[trackId]).buffers()) {
+        signal.throwIfAborted();
+        seen=true;
+        if (!totals.length) totals=Array.from({length:buffer.numberOfChannels},()=>new Float64Array(result.length));
+        const planes=totals.map((_,i)=>buffer.getChannelData(i));
+        for (let i=0;i<buffer.length;i++) {
+          const frame=Math.floor((timestamp+i/buffer.sampleRate)*100+1e-7);
+          if (frame<0 || frame>=result.length) continue;
+          counts[frame]++;
+          for (let ch=0; ch<planes.length; ch++) totals[ch][frame] += planes[ch][i]**2;
+        }
+        progress(Math.min(99,Math.floor((trackId+Math.max(0,Math.min(1,(timestamp+buffer.duration)/duration)))/tracks.length*100)));
+      }
+      if (!seen) throw new Error("No readable audio was found.");
+      for (const plane of totals) for (let frame=0;frame<result.length;frame++) if (counts[frame]) result[frame]=Math.max(result[frame],Math.sqrt(plane[frame]/counts[frame]));
+    }
+    signal.throwIfAborted(); return result;
+  } finally { signal.removeEventListener("abort",abort); input.dispose(); }
+}

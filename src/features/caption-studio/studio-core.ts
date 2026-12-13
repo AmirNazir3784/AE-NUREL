@@ -77,9 +77,9 @@ export function validateStudioMedia(media: StudioMedia) {
   if (media.width * media.height > STUDIO_LIMITS.pixels || Math.max(media.width, media.height) > 4096) throw new Error("Choose a video up to 4K, including portrait video.");
   if (media.audioTracks > 1) throw new Error("Choose a video with one audio track. Multiple audio tracks are not supported yet.");
 }
-export function studioIssues(document: EditorDocument, duration: number): string[] {
+export function studioIssues(document: EditorDocument, duration: number, allowEmpty = false): string[] {
   const issues: string[] = [];
-  if (!document.cues.length) issues.push("Import captions or add your first caption.");
+  if (!allowEmpty && !document.cues.length) issues.push("Import captions or add your first caption.");
   if (document.cues.length > STUDIO_LIMITS.cues) issues.push("Use 500 captions or fewer.");
   const errors = editorExportErrors(document, "vtt");
   if (errors.length) issues.push(`Check text and timing in caption ${errors.slice(0, 5).join(", ")}.`);

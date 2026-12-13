@@ -1,0 +1,18 @@
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;border:0;padding:0;margin:0;min-inline-size:0}
+.settings label,.clip label{display:grid;gap:.32rem;color:var(--text,#142e4e);font-size:.82rem;font-weight:700}
+.settings select,.clip input:not([type=file]),.clip select{border:1px solid var(--control-border,#c0d2e6);border-radius:8px;background:var(--surface,#fff);color:var(--text,#142e4e);padding:.45rem .55rem;font:inherit;min-height:41px;width:100%}
+.settings small{grid-column:1/-1;color:var(--muted,#47607c);line-height:1.4;font-size:.75rem}
+.clip{border:1px solid var(--control-border,#c0d2e6);border-radius:13px;background:var(--surface,#fff);margin-block:.75rem;overflow:hidden}
+.clip summary{padding:.7rem .85rem;cursor:pointer;color:var(--text,#142e4e);font-weight:700}
+.clip summary span{margin-inline-start:.35rem;font-size:.75rem;font-weight:500;color:var(--muted,#47607c)}
+.clip .body{padding:.75rem;display:grid;gap:.65rem;border-top:1px solid var(--control-border,#c0d2e6)}
+.clip p{font-size:.83rem;margin:0;color:var(--muted,#47607c);line-height:1.45}
+.clip .error{color:var(--error,#a51f27)}
+.clip video{max-height:min(310px,50vh);object-fit:contain;width:100%;border-radius:8px;background:#10192d}
+.clip input[type=file]{max-width:100%;min-width:0;color:var(--text,#142e4e);font-weight:500}
+.clip input::file-selector-button{border:1px solid var(--control-border,#c0d2e6);padding:.45rem .55rem;border-radius:8px;background:#edf5ff;color:#15457c;cursor:pointer;margin-inline-end:.45rem;font:inherit}
+.clip .range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.clip .range button{border:1px solid var(--control-border,#c0d2e6);border-radius:8px;background:#edf5ff;color:#15457c;padding:.4rem;cursor:pointer;font:inherit;font-size:.79rem}
+.clip .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.clip progress{width:min(100%,18rem)}
+@media(pointer:coarse){.settings select,.clip input::file-selector-button,.clip .range button,.clip input:not([type=file]),.clip select{min-height:44px}}

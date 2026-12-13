@@ -413,3 +413,177 @@
   .sideHeading { gap:3px; padding-top:0; padding-bottom:12px; margin-bottom:12px; }
   .sideHeading strong { font:650 14px/1.4 var(--font-platform); }
 }
+
+/* Caption workbench: size the editor to its host, not the viewport. */
+.studio {
+  --studio-gutter: clamp(10px, 1.4vw, 20px);
+  --studio-radius: 15px;
+  width: min(100%, 1500px);
+  margin-inline: auto;
+  transform: none;
+  box-sizing: border-box;
+  container: caption-workbench / inline-size;
+}
+.workspace { gap: var(--studio-gutter); }
+.workspace > *, .player, .previewPanel, .controls { min-width: 0; box-sizing: border-box; }
+.previewPanel {
+  position: static;
+  width: 100%;
+  padding: var(--studio-gutter);
+  border: 1px solid var(--border);
+  border-radius: var(--studio-radius);
+  background: var(--surface);
+  box-shadow: 0 12px 28px -24px color-mix(in srgb, var(--foreground) 45%, transparent);
+}
+.controls {
+  width: 100%;
+  padding: var(--studio-gutter);
+  border-radius: var(--studio-radius);
+  box-shadow: 0 10px 24px -24px color-mix(in srgb, var(--foreground) 35%, transparent);
+}
+.sideHeading strong { font-size: 15px; }
+.sideHeading span { line-height: 1.4; }
+.sourceBar { margin-bottom: 10px; }
+.sourceBar span { font-size: 13px; font-weight: 650; }
+.sourceBar button { flex-shrink: 0; }
+.player {
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-soft, var(--surface));
+}
+.stage {
+  max-width: 100%;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 50% 0%, #232e2c, #101615 72%);
+}
+.player:fullscreen { border: 0; border-radius: 0; }
+.transport { gap: 6px; margin: 8px 0 0; padding: 0; }
+.transport button, .history button, .captionAdd, .studio .previewSpeed select { min-height: 38px; }
+.transport button { display: grid; place-items: center; min-width: 38px; }
+.transport > button:first-child { color: var(--accent); border-color: var(--accent-border, var(--border)); background: var(--accent-soft, var(--surface)); }
+.transportNudge { padding: 0 4px; }
+.transport span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.transport > input[type=range] { margin-inline: 2px; }
+.volumePopover { background: var(--surface-elevated, var(--surface)); box-shadow: var(--shadow-overlay, 0 8px 22px #0002); }
+.volumePopover output { display: block; }
+.centerTaskTitle { margin-bottom: 12px; letter-spacing: -.015em; }
+.workflowSection { background: var(--surface); }
+.workflowSection > summary { position: relative; padding-inline-start: 34px; }
+.workflowSection > summary::before {
+  position: absolute; inset-inline-start: 15px; top: 50%;
+  width: 6px; height: 6px; content: ""; border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor; transform: translateY(-58%) rotate(-45deg);
+}
+.workflowSection[open] > summary { background: var(--surface-soft); }
+.workflowSection[open] > summary::before { transform: translateY(-68%) rotate(45deg); }
+.workflowBody { box-sizing: border-box; padding: 12px 14px 14px; }
+.workflowBody strong, .workflowBody p { overflow-wrap: anywhere; }
+.styleSwitch { margin-bottom: 14px; border: 1px solid var(--border); }
+.styleSwitch button { min-width: 0; }
+.styleSide .presets { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.presets .preset > span { font-size: clamp(12px,1.2vw,17px); min-height: 78px; padding: 22px 5px 9px; }
+.presets .preset small { padding-inline: 8px; overflow-wrap: anywhere; }
+.cueList { scrollbar-color: var(--border-strong) transparent; }
+.cueList p { overflow-wrap: anywhere; }
+.exportBar { gap: 10px; }
+.exportBar > label { min-width: 0; }
+.exportBar select { flex: 1; }
+
+/* Use available workbench width, including narrow embeds on a large desktop. */
+@container caption-workbench (width >= 1080px) {
+  .workspace { grid-template-areas: "captions preview style"; grid-template-columns: minmax(218px, .8fr) minmax(0, 2.05fr) minmax(236px, .87fr); }
+  .controls { position: sticky; top: 90px; max-height: calc(100dvh - 108px); overflow-y: auto; }
+}
+@container caption-workbench (660px <= width < 1080px) {
+  .workspace { grid-template-areas: "preview preview" "captions style"; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .controls { position: static; max-height: none; overflow: visible; }
+  .styleSide .presets { grid-template-columns: repeat(auto-fit,minmax(108px,1fr)); }
+}
+@container caption-workbench (width < 660px) {
+  .workspace { grid-template-areas: "preview" "captions" "style"; grid-template-columns: minmax(0,1fr); }
+  .controls { position: static; max-height: none; overflow: visible; }
+  .cueList { max-height: min(310px, 50dvh); }
+  .emptyPreview { min-height: 0; }
+  .emptyPreview .upload :global(.upload-zone) { min-height: 205px; }
+  .styleSide .presets { grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); }
+}
+@container caption-workbench (width < 430px) {
+  .previewPanel, .controls { padding: 10px; }
+  .sourceBar { gap: 6px; }
+  .sourceBar button { width: auto; }
+  .player { padding: 6px; }
+  .transport { flex-wrap: wrap; gap: 6px; }
+  .transport > input[type=range] { flex: 1 1 64px; min-width: 54px; }
+  .transport button, .studio .previewSpeed select { min-height: 44px; }
+  .transportNudge button, .previewAudio button { min-width: 42px; }
+  .previewSpeed { margin-left: 0 !important; }
+  .captionToolbar { grid-template-columns: minmax(0,1fr) auto; }
+  .captionAdd { justify-self: start; }
+  .history { gap: 5px; }
+  .workflowSection > summary small { font-size: 10px; }
+  .exportBar { display: grid; grid-template-columns: minmax(0,1fr); }
+  .exportBar > :global(.button), .result > :global(.button) { width: 100%; justify-content: center; }
+}
+/* The volume slider stays visible on touch, where hover previews are unreliable. */
+@media (hover: none), (pointer: coarse) {
+  .studio :is(.transport button, .history button, .captionAdd, .styleSwitch button, .previewSpeed select) { min-height: 44px; }
+  .transportNudge button, .previewAudio button { min-width: 42px; }
+  .transport .previewAudio { display: flex; align-items: center; gap: 5px; }
+  .previewAudio .volumePopover, .previewAudio:is(:hover,:focus-within) .volumePopover {
+    display: flex; position: static; min-width: 0; min-height: 0; padding: 0 4px;
+    border: 0; background: none; box-shadow: none;
+    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+  }
+  .volumePopover::after, .volumePopover output { display: none; }
+  .previewAudio .volumePopover input[type=range] { width: 48px; min-width: 48px; max-width: 48px; }
+  .studio input[type=range] { min-height: 24px; background-size: 100% 7px; background-repeat: no-repeat; background-position: center; }
+}
+@media (max-height: 700px) {
+  .controls { position: static; max-height: none; overflow: visible; }
+  .studio[data-empty=true] .controls { max-height: none; }
+}
+@media (forced-colors: active) {
+  .workflowSection > summary::before { border-color: ButtonText; }
+  .cueList .selectedCue, .styleSwitch button[aria-pressed=true], .presets .preset[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+.extraTools {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  padding: .5rem 0 .2rem;
+}
+.extraTools > * { min-width: 0; max-width: 100%; }
+
+.featureDrawer {
+  min-width: 0;
+  margin: .8rem 0;
+  border: 1px solid #cfddf0;
+  border-radius: 14px;
+  background: #f7faff;
+  color: #102747;
+}
+.featureDrawer > summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  gap: .12rem .65rem;
+  min-height: 52px;
+  padding: .6rem .83rem;
+  list-style: none;
+  cursor: pointer;
+}
+.featureDrawer > summary::-webkit-details-marker { display: none; }
+.featureDrawer > summary::before {
+  content: "";
+  align-self: center;
+  grid-row: span 2;
+  width: .45rem; height: .45rem;
+  border: solid #365577; border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.featureDrawer[open] > summary::before { transform: rotate(45deg); }
+.featureDrawer > summary small { color: #435a76; }
+.featureDrawer > summary:focus-visible { outline: 2px solid #1858a4; outline-offset: 2px; }
+.featureDrawer .extraTools { border-top: 1px solid #dce8f6; padding: .65rem; background: #fff; border-radius: 0 0 14px 14px; }

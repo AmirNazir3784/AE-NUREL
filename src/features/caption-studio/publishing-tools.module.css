@@ -1,0 +1,25 @@
+.panel{min-width:0;border:1px solid #cfddf0;border-radius:14px;margin:.65rem 0;background:#f7faff;color:#102747}
+.panel>summary{min-height:52px;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:.13rem;padding:.65rem 1rem .65rem 2.1rem;cursor:pointer;list-style:none;position:relative}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::before{content:"";position:absolute;left:.8rem;top:1.3rem;width:.52rem;height:.52rem;border-bottom:2px solid #31577d;border-right:2px solid #31577d;transform:rotate(-45deg)}
+.panel[open]>summary::before{transform:rotate(45deg)}
+.panel>summary small,.body p,.results small,.status small{color:#405975;line-height:1.5}
+.body{display:grid;justify-items:start;gap:.72rem;background:white;padding:.8rem;border-radius:0 0 14px 14px;border-top:1px solid #dce8f6;min-width:0}
+.body p{margin:0;font-size:.85rem}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,143px),1fr));gap:.6rem;width:100%}
+.body label{display:grid;font-size:.82rem;font-weight:650;gap:.3rem;min-width:0}
+.body select,.body input,.body textarea{width:100%;min-width:0;padding:.46rem .6rem;border:1px solid #b7cce5;border-radius:8px;background:#fff;color:#102747;font:inherit}
+.body textarea{resize:vertical}
+.body :focus-visible,.panel>summary:focus-visible{outline:2px solid #1858a4;outline-offset:2px}
+.actions{display:flex;align-items:start;gap:.45rem;flex-wrap:wrap;width:100%}
+.status{display:grid;gap:.4rem;padding:.65rem;border:1px solid #d9e6f6;border-radius:9px;width:100%;font-size:.83rem}
+.status progress{width:100%;accent-color:#2868ba}
+.results{margin:0;width:100%;min-width:0;border:1px solid #dae7f6;border-radius:8px;padding:.45rem .65rem .65rem}
+.results legend{font-weight:700}
+.results ol,.chapterList{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.4rem;width:100%}
+.results ol{max-height:20rem;overflow:auto}
+.results li,.chapterList li{min-width:0}
+.chapterList li{display:grid;align-items:end;grid-template-columns:minmax(0,85px) minmax(0,1fr) auto;gap:.35rem}
+.chapterList button{cursor:pointer;min-height:36px;max-width:100%;background:#fff;color:#17457a;border:1px solid #d3e4f7;border-radius:8px;padding:.45rem .55rem;font:inherit;font-size:.8rem;font-weight:650}
+.body .error{color:#9f251f}
+@media(pointer:coarse){.body input,.body select,.chapterList button{min-height:44px}}

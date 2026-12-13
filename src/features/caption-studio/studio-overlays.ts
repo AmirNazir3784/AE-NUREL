@@ -1,0 +1,120 @@
+/** Caption-anchored local visuals. No remote image requests or persisted media. */
+export const MAX_STUDIO_OVERLAYS = 16;
+const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 8192;
+const MAX_IMAGE_PIXELS = 33_554_432;
+const RASTER_EDGE = 1600;
+
+export type OverlayCue = { id: string; start: number | null; end: number | null; text?: string };
+export type OverlayPlacement = "top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right";
+export type OverlayMotion = "none" | "fade" | "pop";
+export type OverlayAppearance = { cueId: string; placement: OverlayPlacement; size: number; motion: OverlayMotion };
+export type StudioOverlay = { id: string } & OverlayAppearance & (
+  { kind: "emoji"; text: string } |
+  { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill" }
+);
+
+function identifyRaster(bytes: Uint8Array) {
+  if ([137,80,78,71,13,10,26,10].every((byte,i) => bytes[i] === byte)) return "image/png";
+  if ([255,216,255].every((byte,i) => bytes[i] === byte)) return "image/jpeg";
+  if ([82,73,70,70].every((byte,i) => bytes[i] === byte) && [87,69,66,80].every((byte,i) => bytes[i+8] === byte)) return "image/webp";
+  return null;
+}
+export async function readStudioOverlayImage(file: File): Promise<HTMLCanvasElement> {
+  if (file.size < 12 || file.size > MAX_IMAGE_BYTES) throw new Error("Choose a PNG, JPEG or WebP image up to 12 MiB.");
+  const mime = identifyRaster(new Uint8Array(await file.slice(0,12).arrayBuffer()));
+  if (!mime) throw new Error("Choose a PNG, JPEG or WebP image. SVG and linked images are not supported.");
+  const url = URL.createObjectURL(file.slice(0,file.size,mime));
+  const image = new Image();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("This image could not be decoded. Try another image."));
+      image.src = url;
+    });
+    const width = image.naturalWidth; const height = image.naturalHeight;
+    if (!width || !height || width > MAX_IMAGE_EDGE || height > MAX_IMAGE_EDGE || width*height > MAX_IMAGE_PIXELS) {
+      throw new Error("This image is too large to use safely. Resize it and try again.");
+    }
+    // Rasterize once: animated PNG/WebP become still images. Preview and export
+    // always use these same pixels, without depending on the image's clock.
+    const scale = Math.min(1, RASTER_EDGE/Math.max(width,height));
+    const raster = document.createElement("canvas");
+    raster.width = Math.max(1,Math.round(width*scale)); raster.height = Math.max(1,Math.round(height*scale));
+    const ctx = raster.getContext("2d");
+    if (!ctx) throw new Error("Could not prepare an image on this device.");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(image,0,0,raster.width,raster.height);
+    return raster;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+export function isStudioEmoji(value: string) {
+  if (!value || value.length > 32 || /[\p{Cc}\p{Z}]/u.test(value)) return false;
+  if (!/\p{Extended_Pictographic}|^\p{Regional_Indicator}{2}$|^[#*0-9]\ufe0f?\u20e3$/u.test(value)) return false;
+  return typeof Intl.Segmenter === "function" ? Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(value)).length === 1 : !/[A-Za-z]/u.test(value);
+}
+
+export function isTimedOverlayCue(cue: OverlayCue) {
+  return cue.start !== null && cue.end !== null && Number.isFinite(cue.start) && Number.isFinite(cue.end) && cue.start >= 0 && cue.end > cue.start;
+}
+function bounded(value: number, lo: number, hi: number) { return Math.min(hi, Math.max(lo, value)); }
+function placement(position: OverlayPlacement) {
+  const x = position.endsWith("left") ? 0 : position.endsWith("right") ? 1 : .5;
+  const y = position.startsWith("top") ? 0 : position.startsWith("bottom") ? 1 : .5;
+  return [x,y] as const;
+}
+
+/** Paint on the destination clock. The caller supplies the current, retimed cues. */
+export function paintStudioOverlays(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  width: number, height: number, cues: readonly OverlayCue[], timeMs: number,
+  overlays: readonly StudioOverlay[], reducedMotion = false,
+) {
+  if (!overlays.length || !Number.isFinite(timeMs) || width <= 0 || height <= 0) return;
+  const at = timeMs + 1e-6;
+  const active = new Map(cues.filter(cue => isTimedOverlayCue(cue) && cue.start! <= at && at < cue.end!).map(cue => [cue.id,cue]));
+  if (!active.size) return;
+  const base=Math.min(width,height), margin=base*.04;
+  // Fill backgrounds always paint before popup layers, regardless of add order.
+  const layers = overlays.filter(item => item.kind === "image" && item.fit === "fill")
+    .concat(overlays.filter(item => item.kind !== "image" || item.fit !== "fill"));
+  for (const item of layers) {
+    const cue=active.get(item.cueId);
+    if (!cue) continue;
+    const duration=cue.end!-cue.start!;
+    const intro=Math.max(1,Math.min(210,duration*.28));
+    const p=bounded((at-cue.start!)/intro,0,1);
+    const outro=bounded((cue.end!-at)/intro,0,1);
+    const staticMotion=reducedMotion || item.motion === "none";
+    const alpha=staticMotion ? 1 : item.motion === "fade" ? Math.min(p,outro) : Math.min(1,p*2.5);
+    const scale=!staticMotion && item.motion === "pop" ? .65+.35*(1-(1-p)**3) : 1;
+    ctx.save();
+    try {
+      ctx.globalAlpha *= alpha;
+      if (item.kind === "image" && item.fit === "fill") {
+        const iw=item.raster.width; const ih=item.raster.height;
+        if (!iw || !ih) continue;
+        const zoom=Math.max(width/iw,height/ih);
+        const cropWidth=width/zoom; const cropHeight=height/zoom;
+        ctx.imageSmoothingQuality="high";
+        ctx.drawImage(item.raster,(iw-cropWidth)/2,(ih-cropHeight)/2,cropWidth,cropHeight,0,0,width,height);
+        continue;
+      }
+      const [x,y]=placement(item.placement);
+      const edge=base*bounded(Number.isFinite(item.size)?item.size:28,10,90)/100*scale;
+      if (item.kind === "image") {
+        const iw=item.raster.width; const ih=item.raster.height;
+        if (!iw || !ih) continue;
+        const fit=edge/Math.max(iw,ih);
+        const dw=iw*fit; const dh=ih*fit;
+        ctx.imageSmoothingQuality="high";
+        ctx.drawImage(item.raster,margin+(width-2*margin-dw)*x,margin+(height-2*margin-dh)*y,dw,dh);
+      } else if (item.text) {
+        ctx.font=`${edge*.82}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji, sans-serif`;
+        ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillStyle="#fff";
+        ctx.fillText(item.text,margin+edge*.5+(width-2*margin-edge)*x,margin+edge*.5+(height-2*margin-edge)*y,edge);
+      }
+    } finally { ctx.restore(); }
+  }
+}

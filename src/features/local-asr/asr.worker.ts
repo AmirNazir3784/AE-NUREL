@@ -128,8 +128,9 @@ scope.onmessage = async (event: MessageEvent<{ id: number; samples: Float32Array
     let hasGpu = false;
     if (requested === "webgpu" || requested === "auto" && quality === "fast") {
       const gpu = (scope.navigator as WorkerNavigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
-      const adapter = await gpu?.requestAdapter();
-      hasGpu = !!adapter;
+      // A blocked or broken automatic WebGPU probe must not stop CPU captions.
+      try { hasGpu = !!(await gpu?.requestAdapter()); }
+      catch (error) { if (requested === "webgpu") throw error; }
     }
     let backend = speechBackend(quality, requested, hasGpu);
     if (transcriberBackend) backend = transcriberBackend;
@@ -144,8 +145,8 @@ scope.onmessage = async (event: MessageEvent<{ id: number; samples: Float32Array
     if (!transcriber) {
       try { transcriber = await loadTranscriber(); }
       catch (error) {
-        if (quality !== "accurate" || backend !== "webgpu") throw error;
-        backend = "wasm"; progress({ stage: "loading", backend, warning: "Accurate could not initialize on this GPU. Retrying the same model on CPU." });
+        if (backend !== "webgpu" || requested !== "auto" && quality !== "accurate") throw error;
+        backend = "wasm"; progress({ stage: "loading", backend, warning: "The speech model could not initialize on this GPU. Retrying the same model on CPU." });
         transcriber = await loadTranscriber();
       }
       transcriberBackend = backend;
@@ -176,6 +177,11 @@ scope.onmessage = async (event: MessageEvent<{ id: number; samples: Float32Array
       return { ...output, chunks: normalized.chunks };
     }, wordTimestamps, (completed, sections) => progress({ stage: "transcribing", completed, sections, unit: "sections", backend }));
     send({ type: "result", result: { ...output, language, backend, loadMs, inferenceMs: performance.now() - inferenceStarted, cacheHits, downloadedBytes, speechActivity, requests } });
-  } catch (error) { send({ type: "error", message: error instanceof Error ? error.message : "Local transcription failed. Try CPU mode or a shorter recording." }); }
+  } catch (error) {
+    const networkFailure = error instanceof TypeError && /fetch|network|load failed/i.test(error.message);
+    send({ type: "error", message: networkFailure
+      ? "The speech model could not be downloaded. Check your connection or allow model downloads, then retry. Your media has not been uploaded."
+      : error instanceof Error ? error.message : "Local transcription failed. Try CPU mode or a shorter recording." });
+  }
   finally { await detector?.release().catch(() => {}); if (!keepAlive) { await transcriber?.dispose().catch(() => {}); transcriber = undefined; transcriberBackend = undefined; if (factoryUrl) URL.revokeObjectURL(factoryUrl); factoryUrl = ""; } scope.fetch = nativeFetch; busy = false; }
 };
