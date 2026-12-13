@@ -88,7 +88,10 @@ export function HomeDesignSections(){
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>▣</span>Auto Captions &amp; Styling</strong></div><p>Transcribe spoken audio &amp; style captions</p><div className={styles.swSegment}><span className={styles.swSegOn}>✓ Clean</span><span>Bold</span><span>Highlight</span></div><div className={styles.swPreset}><span>Preset / Typography</span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i/>14 pauses detected · 1.8s saved</em><p>Auto-trim dead air and conversational pauses</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>💬</span>Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um ×</span><span>uh ×</span><span>like ×</span></div><p>Ready to remove 6 filler words</p></div>
-      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>⇄</span>Lossless MKV → MP4 Remux</strong></div><em className={`${styles.swBadge} ${styles.swBadgeGreen}`}><i/>Instant · Lossless · 0.2s</em><p>Fast OBS recording re-wrapper</p></div>
+      <div className={styles.swStyles}><div className={styles.swStylesHead}><strong>Caption Styles</strong><em>Templates</em></div>
+       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}>WORD <mark>POP</mark></div><div className={styles.swStyleMeta}><strong>Highlight</strong><em>POP</em></div></div>
+       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStyleClean}`}>Clean and <mark>simple</mark></div><div className={styles.swStyleMeta}><strong>Clean</strong><em>MINIMAL</em></div></div>
+      </div>
       <Link className={styles.swApply} href="/source-window">Try in Premiere Pro →</Link>
      </aside>
     </div>
