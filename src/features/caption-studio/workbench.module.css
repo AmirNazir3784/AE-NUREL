@@ -256,3 +256,6 @@
 .entryPick :global(.upload-zone){flex:1}
 .entryPick :global(.upload-limits),.entryPick :global(.limits-strip){width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box}
 .entryAlt{margin-top:0}
+
+.entrySingle{max-width:920px;margin:0 auto}
+.entrySingle .entryPick :global(.upload-zone){min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center}
