@@ -77,7 +77,7 @@ export function HomeDesignSections(){
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i/>14 pauses detected · 1.8s saved</em><p>Auto-trim dead air and conversational pauses</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>💬</span>Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um ×</span><span>uh ×</span><span>like ×</span></div><p>Ready to remove 6 filler words</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>⇄</span>Lossless MKV → MP4 Remux</strong></div><em className={`${styles.swBadge} ${styles.swBadgeGreen}`}><i/>Instant · Lossless · 0.2s</em><p>Fast OBS recording re-wrapper</p></div>
-      <span className={styles.swApply}>Apply Edits to Timeline →</span>
+      <Link className={styles.swApply} href="/source-window">Try in Premiere Pro →</Link>
      </aside>
     </div>
    </div>
