@@ -791,11 +791,12 @@
   .reviewJump { display: none; }
 }
 
-/* Normal page scrolling (13 Dec): no nested panel scrollbars, panels grow with content */
+/* Panel limits (13 Dec): panels contained, scroll inside only past the limit set in workbench.module.css */
 .previewPanel, .captionSide, .styleSide, .controls {
   position: static !important;
-  max-height: none !important;
-  overflow: visible !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   overscroll-behavior: auto !important;
 }
 .transcriptBody, .inspectorGroup {
@@ -807,8 +808,9 @@
   @container caption-workbench (width >= 1000px) {
     .studio:not([data-empty=true]) :is(.previewPanel, .captionSide, .styleSide) {
       position: static !important;
-      max-height: none !important;
-      overflow: visible !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
     }
     .transcriptBody, .inspectorGroup { overflow: visible !important; max-height: none !important; }
   }
