@@ -91,3 +91,19 @@
 .matches p{font-size:12px}
 
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+
+/* Audit fix (13 Dec): beat embeddedTool overrides, slider fill, select chevron */
+.cleanup.cleanup>.body{gap:14px;padding:0;background:transparent}
+.cleanup.cleanup .body p{color:#5b7290}
+.cleanup.cleanup .settings label,.cleanup.cleanup .body>label{color:#102747}
+.cleanup.cleanup .settings select,.cleanup.cleanup .settings input[type=number],.cleanup.cleanup .body>textarea{background:#fff;border:1px solid #d7e0ee;color:#102747}
+.cleanup.cleanup .settings select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.cleanup.cleanup .settings input[type=number]::-webkit-outer-spin-button,.cleanup.cleanup .settings input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cleanup.cleanup .settings input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.cleanup.cleanup .settings input[type=range]{background:linear-gradient(to right,#2563eb var(--fill,58%),#e2e8f0 var(--fill,58%))}
+.cleanup.cleanup .mode button{font-weight:550}
+.cleanup.cleanup .mode button[aria-pressed="true"]{font-weight:650}
+.cleanup.cleanup .primary:disabled{opacity:.92}
+.cleanup.cleanup .body>label{margin-bottom:-8px}
+.cleanup.cleanup .matches .selection strong{font-size:13px;color:#102747}
+.cleanup.cleanup .markRow button{color:#102747}

@@ -1,7 +1,7 @@
 "use client";
 import { Icon } from "@/components/ui/icon";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DEFAULT_STUDIO_AUDIO, hasStudioAudioEdits, type StudioAudioSettings } from "./studio-audio-mix";
 import { createStudioAudioPreview, loadStudioMusic } from "./studio-audio-mix-media";
 import css from "./studio-audio-tools.module.css";
@@ -79,9 +79,9 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
         <div className={css.hearRow}>
           <button type="button" className={css.hearBtn} onClick={()=>void playPreview(false)} disabled={disabled||!sourceHasAudio}><Icon name="audio" size={16} />Hear original</button>
           <button type="button" className={`${css.hearBtn} ${css.hearMix}`} onClick={()=>void playPreview(true)} disabled={disabled||!active}><Icon name="audio" size={16} />Hear mix</button>
-          {previewStatus&&<button type="button" onClick={()=>{haltPreview();setPreviewStatus("");}}>Stop preview</button>}
+          {previewStatus&&<button type="button" className={css.stopBtn} onClick={()=>{haltPreview();setPreviewStatus("");}}>Stop preview</button>}
         </div>
-        {previewStatus&&<p role="status">{previewStatus}</p>}
+        {previewStatus&&<p className={css.status} role="status">{previewStatus}</p>}
       </section>}
       <section aria-label="Background music" hidden={view === "mix"}>
         <h3>Background music</h3>
@@ -91,14 +91,14 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
         {loading&&<p role="status">Opening music…</p>}
         {settings.music&&<>
           <div className={css.inline}><span title={settings.music.name}>{settings.music.name}</span><button type="button" disabled={disabled} onClick={()=>change({music:null})}>Remove music</button></div>
-          <label className={css.slider} >Music volume <span aria-hidden="true">{Math.round(settings.musicVolume*100)}%</span><input aria-valuetext={`${Math.round(settings.musicVolume*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.musicVolume} disabled={disabled} onChange={e=>change({musicVolume:Number(e.target.value)})}/></label>
+          <label className={css.slider} >Music volume <span aria-hidden="true">{Math.round(settings.musicVolume*100)}%</span><input aria-valuetext={`${Math.round(settings.musicVolume*100)} percent`} style={{"--fill":`${settings.musicVolume*100}%`} as CSSProperties} type="range" min="0" max="1" step=".01" value={settings.musicVolume} disabled={disabled} onChange={e=>change({musicVolume:Number(e.target.value)})}/></label>
           <label className={css.check}><input type="checkbox" checked={settings.loopMusic} disabled={disabled} onChange={e=>change({loopMusic:e.target.checked})}/>Loop music if shorter than the video</label>
         </>}
       </section>
       <section aria-label="Audio cleanup" hidden={view === "music"}>
         <h3>Audio cleanup</h3>
         {!sourceHasAudio ? <p>No audio track. Music still works.</p> : <>
-          <label className={css.slider}><span className={css.sliderLabel}>Noise reduction</span><span className={css.pill} aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
+          <label className={css.slider}><span className={css.sliderLabel}>Noise reduction</span><span className={css.pill} aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} style={{"--fill":`${settings.noiseReduction*100}%`} as CSSProperties} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
           <p className={css.info}>Less noise and rumble.</p>
           <label className={css.check}><input type="checkbox" checked={settings.levelLoudness} disabled={disabled} onChange={e=>change({levelLoudness:e.target.checked})}/>Level loud and quiet passages</label>
         </>}

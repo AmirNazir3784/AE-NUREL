@@ -468,3 +468,15 @@
 .toolRow small{font-size:13px;color:#5b7290}
 .toolRow .toolIcon{width:40px;height:40px;border-radius:50%!important;background:#eaf2fe!important;color:#2563eb!important;display:grid;place-items:center}
 .toolRow>svg{color:#94a9c4}
+
+/* Audit fix (13 Dec): card chevron points right, softer panel, reference greys */
+.studioSkin [data-inspector]{border-color:#e6eef8!important;box-shadow:0 8px 28px rgba(15,23,42,.05)}
+.panelTitle{font-weight:760}
+.studioSkin [data-inspector-nav]>button{color:#64748b}
+.toolRow{box-shadow:0 1px 3px rgba(15,23,42,.03)}
+.toolRow>svg{transform:rotate(-90deg)!important;color:#94a9c4;flex:none}
+.toolRow .toolIcon{background:#eff6ff!important;border-color:transparent!important}
+.toolList{gap:14px}
+.toolBack{gap:5px}
+.toolBack svg{transform:rotate(90deg)}
+.toolHeading p{line-height:1.45}

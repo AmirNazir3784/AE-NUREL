@@ -1,7 +1,7 @@
 "use client";
 import { ToolDisclosure } from "./inspector-ui";
 
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { FILLERS, keptDuration, makeKept, type Cut, type CutKind } from "./studio-cleanup";
 import css from "./cleanup.module.css";
 import { Icon } from "@/components/ui/icon";
@@ -46,7 +46,7 @@ export function CleanupControls(props: {
       </> : !props.hasAudio ? <p>This video has no audio track to analyze.</p> : mode==="silence" ? <>
         <p>Pick the pauses to cut.</p>
         <div className={css.settings}>
-          <label>Threshold <output>{threshold} dB</output><input aria-label="Silence threshold" type="range" min="-65" max="-22" step="1" value={threshold} disabled={props.busy} onChange={e=>setThreshold(Number(e.target.value))}/></label>
+          <label>Threshold <output>{threshold} dB</output><input aria-label="Silence threshold" style={{"--fill":`${((threshold+65)/43)*100}%`} as CSSProperties} type="range" min="-65" max="-22" step="1" value={threshold} disabled={props.busy} onChange={e=>setThreshold(Number(e.target.value))}/></label>
           <label>Minimum pause<select value={minimum} disabled={props.busy} onChange={e=>setMinimum(Number(e.target.value))}><option value={.3}>0.3 seconds</option><option value={.5}>0.5 seconds</option><option value={.8}>0.8 seconds</option><option value={1}>1 second</option><option value={1.5}>1.5 seconds</option></select></label>
           <label>Keep at edges<select value={pad} disabled={props.busy} onChange={e=>setPad(Number(e.target.value))}><option value={0}>None</option><option value={.04}>40 ms</option><option value={.08}>80 ms</option><option value={.12}>120 ms</option><option value={.18}>180 ms</option></select></label>
         </div>
