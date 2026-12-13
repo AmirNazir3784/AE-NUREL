@@ -67,3 +67,25 @@
 .matches{background:#f8fafc;border-color:#e3ebf7;border-radius:12px;padding:12px 14px}
 .matches p{margin-top:4px}
 @media(max-width:420px){.settings{grid-template-columns:1fr}.markRow{grid-template-columns:1fr}}
+
+/* Exact-match clean up (Faisal reference, 13 Dec) */
+.body{gap:14px;padding:0}
+.body p{font-size:12.5px;color:#5b7290}
+.mode{border:1px solid #e3ebf7;border-radius:10px;padding:4px;gap:4px;background:#fff}
+.mode button{min-height:44px;height:44px;font-size:12px;font-weight:600;line-height:1.3;border-radius:8px;padding:4px}
+.mode button[aria-pressed="true"]{background:#2563eb!important;color:#fff!important}
+.settings{gap:12px}
+.settings label{font-size:12px;font-weight:600;gap:7px}
+.settings output{background:#eef2f7;border-radius:99px;padding:2px 8px;font-size:11px;color:#435a76}
+.settings select,.settings input[type=number]{min-height:36px;height:36px;border:1px solid #d7e0ee;border-radius:8px;padding:0 10px;font-size:13px}
+.settings label:has(select[name="keep"]){max-width:50%}
+.settings input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:#e2e8f0;accent-color:#2563eb}
+.settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#2563eb;border:0;cursor:pointer}
+.settings input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#2563eb;border:0;cursor:pointer}
+.primary{min-height:40px;height:40px;border-radius:8px;font-size:13px;font-weight:700}
+.body>textarea{border:1px solid #d7e0ee;border-radius:8px;padding:10px;font-size:13px;min-height:64px;line-height:1.5}
+.body>label{font-size:12px;font-weight:600}
+.markRow{gap:12px}
+.markRow button{min-height:44px;border:1px solid #d7e0ee!important;border-radius:8px;font-size:12px;font-weight:600;line-height:1.35;padding:6px}
+.matches{background:#f7f9fc;border:1px solid #e6eef8;border-radius:10px;padding:12px}
+.matches p{font-size:12px}

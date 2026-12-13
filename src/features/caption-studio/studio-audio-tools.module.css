@@ -47,3 +47,20 @@
 .flat .info{font-size:12.5px;color:#5b7290}
 .flat .check{font-size:13.5px;color:#102747;gap:10px}
 .flat .check input{width:18px;height:18px;accent-color:#2563eb}
+
+/* Exact-match audio (Faisal reference, 13 Dec) */
+.flat section{gap:12px}
+.flat h3{font-size:17px}
+.hearRow{gap:12px}
+.hearBtn{min-height:44px;height:44px;border-color:#d7e0ee;border-radius:10px;font-size:14px;font-weight:600;padding:0 12px}
+.hearMix{background:#f1f5f9;color:#8496b0}
+.flat section[aria-label="Audio cleanup"]{margin-top:18px;padding-top:18px;border-top:1px solid #e6eef8}
+.flat .slider{font-size:14px;gap:10px}
+.sliderLabel{font-size:14px!important;font-weight:600}
+.flat .pill{background:#eef2f7;color:#435a76;font-size:12px;padding:3px 10px}
+.flat .slider input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:#e2e8f0;accent-color:#2563eb}
+.flat .slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#2563eb;border:0;cursor:pointer}
+.flat .slider input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#2563eb;border:0;cursor:pointer}
+.flat .info{font-size:13px}
+.flat .check{font-size:14px;gap:10px;min-height:24px}
+.flat .check input{width:18px;height:18px;border-radius:4px}

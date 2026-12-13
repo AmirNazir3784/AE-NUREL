@@ -445,3 +445,26 @@
 /* Audio reference: active tab blue text, round tool icons */
 .studioSkin [data-inspector-nav]>button[aria-pressed=true]{color:#2563eb}
 .toolRow .toolIcon{border-radius:50%!important;width:38px;height:38px}
+
+/* Exact-match right panel (Faisal reference, 13 Dec) */
+.studioSkin [data-inspector]{border-radius:14px!important;background:#fff}
+.panelHead{border-bottom:0;padding:0;margin:0 0 14px;gap:3px}
+.panelKicker{font-size:11px;letter-spacing:.16em}
+.panelTitle{font-size:22px;line-height:1.15}
+.studioSkin [data-inspector-nav]{background:#eef2f7;border-radius:10px;padding:4px;gap:2px}
+.studioSkin [data-inspector-nav]>button{min-height:36px;height:36px;font-size:13px;font-weight:600;color:#5b7290;border-radius:8px!important;padding:0 6px}
+.studioSkin [data-inspector-nav]>button[aria-pressed=true]{background:#fff;color:#2563eb;font-weight:750;box-shadow:0 1px 5px rgba(16,39,71,.14)}
+.toolHeading{margin:0 0 14px}
+.toolHeading h3{font-size:17px;font-weight:750;color:#102747}
+.toolHeading p{font-size:13px;color:#5b7290;margin-top:4px}
+.toolDetail .toolHeading{margin-bottom:14px}
+.toolDetail .toolHeading h3{font-size:15px}
+.toolDetail .toolHeading p{font-size:12px;line-height:1.5}
+.toolBack{display:inline-flex;align-items:center;gap:3px;min-height:0;padding:0;margin:0 0 14px;background:none;border:0;color:#2563eb;font:600 12px var(--font-platform,system-ui,sans-serif);cursor:pointer}
+.toolList{gap:12px;margin-top:18px}
+.toolList .toolHeading{margin-bottom:2px}
+.toolRow{border:1px solid #e3ebf7!important;border-radius:12px!important;padding:14px!important;gap:12px;grid-template-columns:40px minmax(0,1fr) 16px;background:#fff}
+.toolRow strong{font-size:15px;font-weight:700;color:#102747}
+.toolRow small{font-size:13px;color:#5b7290}
+.toolRow .toolIcon{width:40px;height:40px;border-radius:50%!important;background:#eaf2fe!important;color:#2563eb!important;display:grid;place-items:center}
+.toolRow>svg{color:#94a9c4}

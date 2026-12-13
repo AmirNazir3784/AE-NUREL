@@ -819,3 +819,8 @@
 .captionSide::-webkit-scrollbar,.styleSide::-webkit-scrollbar,.previewPanel::-webkit-scrollbar{width:8px}
 .captionSide::-webkit-scrollbar-track,.styleSide::-webkit-scrollbar-track,.previewPanel::-webkit-scrollbar-track{background:transparent}
 .captionSide::-webkit-scrollbar-thumb,.styleSide::-webkit-scrollbar-thumb,.previewPanel::-webkit-scrollbar-thumb{background:#ffffff;border:1px solid #e2e8f0;border-radius:99px}
+
+/* Exact-match right panel padding (Faisal reference, 13 Dec) */
+.styleSide{border-radius:14px}
+.inspectorHeader{padding:20px 20px 16px;background:#fff;border-bottom:1px solid #e6eef8}
+.inspectorGroup{padding:18px 20px 20px}
