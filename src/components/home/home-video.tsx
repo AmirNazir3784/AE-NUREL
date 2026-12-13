@@ -38,10 +38,7 @@ export function HomeVideo({ src, poster, label, hero = false }: HomeVideoProps) 
 
   return <figure className={`${hero ? "aen-preview" : "aen-feature-visual"} aen-video-frame`} aria-label={label}>
     <div className="aen-screen aen-video-screen">
-      <video ref={video} data-home-preview src={src} poster={poster} playsInline muted loop preload="none" aria-hidden="true" onError={() => setFailed(true)} />
-      <button className="aen-video-expand" type="button" aria-label={`Watch ${label}`} aria-haspopup="dialog" onClick={event => media.open({ src, poster, label, trigger: event.currentTarget })}>
-        <span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="m8 5 11 7-11 7Z" fill="currentColor" /></svg></span>
-      </button>
+      <video style={{ pointerEvents: "none" }} ref={video} data-home-preview src={src} poster={poster} playsInline muted loop preload="none" aria-hidden="true" onError={() => setFailed(true)} />
     </div>
     {failed && <p className="aen-video-load-note">Preview unavailable. Select the video to open it.</p>}
   </figure>;
