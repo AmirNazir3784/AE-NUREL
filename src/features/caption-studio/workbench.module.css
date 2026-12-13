@@ -304,3 +304,5 @@
 .entryPick{display:flex;flex-direction:column}
 .entryPick :global(.upload-zone){flex:1}
 .entryAlt{margin-top:auto}
+.entryPreview{background:transparent;border:0;padding:0}
+.entryScreen{border-radius:10px}
