@@ -338,3 +338,8 @@
 .clipMaker summary small{font-size:11px}
 .clipMaker .toolIcon{width:32px;height:32px;border-radius:8px}
 @media(max-width:900px){.entryGrid{grid-template-columns:1fr}}
+.entrySkin{max-width:1152px;box-shadow:0 10px 35px rgba(15,23,42,.05)}
+.entryGrid{grid-template-columns:1fr 1fr;gap:24px}
+.entryFeatures{gap:12px}
+.entryPick :global(.upload-zone){border-width:1.5px}
+@media(max-width:900px){.entryGrid{grid-template-columns:1fr}}
