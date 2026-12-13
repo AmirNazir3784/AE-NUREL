@@ -309,3 +309,6 @@
 .swPortrait{width:min(430px,100%)}
 .swPortrait img{min-height:520px}
 @media(max-width:980px){.swCols{grid-template-columns:1fr}}
+.swPanel [class*="chip"],.swPanel span{color:#111827}
+
+.swFillers span{background:#fff!important;color:#111827!important;border:1px solid #d7e2f2}
