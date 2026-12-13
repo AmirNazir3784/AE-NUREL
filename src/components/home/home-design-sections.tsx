@@ -83,7 +83,7 @@ export function HomeDesignSections(){
       <div className={styles.swStyles}><div className={styles.swStylesHead}><strong>Caption Styles</strong><em>Templates</em></div>
        <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}><mark>Make it yours</mark></div><div className={styles.swStyleMeta}><strong>Highlight</strong><em>POP</em></div></div>
       </div>
-      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i/>14 pauses detected · 1.8s saved</em><p>Auto-trim dead air and conversational pauses</p></div>
+      <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>✂</span>Silence &amp; Pause Remover</strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}>14 pauses detected</em><p>Auto-trim dead air and conversational pauses</p></div>
       <div className={styles.swFeat}><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}>💬</span>Filler Words Cleanup</strong></div><div className={styles.swFillers}><span>um ×</span><span>uh ×</span><span>like ×</span></div><p>Ready to remove 6 filler words</p></div>
       <Link className={styles.swApply} href="/auto-caption-generator">Try Free in Browser →</Link>
      </aside>
