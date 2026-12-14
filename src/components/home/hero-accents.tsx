@@ -25,6 +25,10 @@ export function HeroAccents() {
         }
 
         resize(); window.addEventListener('resize', resize);
+        const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        let dark = darkQuery.matches;
+        const onScheme = (e: MediaQueryListEvent) => { dark = e.matches; };
+        darkQuery.addEventListener('change', onScheme);
 
         const startTime = performance.now();
 
@@ -132,9 +136,9 @@ export function HeroAccents() {
                 90,
                 maxW * 0.95
             );
-            cornerGrad.addColorStop(0, 'rgba(96, 165, 250, 0.30)');
-            cornerGrad.addColorStop(0.55, 'rgba(165, 180, 252, 0.18)');
-            cornerGrad.addColorStop(1, 'rgba(224, 242, 254, 0.0)');
+            cornerGrad.addColorStop(0, dark ? 'rgba(37, 99, 235, 0.34)' : 'rgba(96, 165, 250, 0.30)');
+            cornerGrad.addColorStop(0.55, dark ? 'rgba(59, 130, 246, 0.16)' : 'rgba(165, 180, 252, 0.18)');
+            cornerGrad.addColorStop(1, dark ? 'rgba(11, 18, 38, 0.0)' : 'rgba(224, 242, 254, 0.0)');
 
             ctx.fillStyle = cornerGrad;
             ctx.fill();
@@ -154,7 +158,7 @@ export function HeroAccents() {
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
             }
-            ctx.strokeStyle = 'rgba(59, 130, 246, 0.18)';
+            ctx.strokeStyle = dark ? 'rgba(96, 165, 250, 0.28)' : 'rgba(59, 130, 246, 0.18)';
             ctx.lineWidth = 1.4;
             ctx.stroke();
             ctx.restore();
@@ -171,9 +175,9 @@ export function HeroAccents() {
             const trX = W * 0.90 + Math.cos(t * 0.6) * 28;
             const trY = H * 0.16 + Math.sin(t * 0.7) * 22;
             const trGrad = ctx.createRadialGradient(trX, trY, 10, trX, trY, Math.max(320, W * 0.28));
-            trGrad.addColorStop(0, 'rgba(139, 152, 248, 0.24)');
-            trGrad.addColorStop(0.55, 'rgba(147, 197, 253, 0.10)');
-            trGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            trGrad.addColorStop(0, dark ? 'rgba(99, 102, 241, 0.26)' : 'rgba(139, 152, 248, 0.24)');
+            trGrad.addColorStop(0.55, dark ? 'rgba(37, 99, 235, 0.12)' : 'rgba(147, 197, 253, 0.10)');
+            trGrad.addColorStop(1, dark ? 'rgba(11, 18, 38, 0)' : 'rgba(255, 255, 255, 0)');
             ctx.fillStyle = trGrad;
             ctx.fillRect(0, 0, W, H);
 
@@ -189,9 +193,9 @@ export function HeroAccents() {
                 speed2: 0.72,
                 thickness: 255,
                 phase: 0,
-                cStart: 'rgba(147, 197, 253, 0.24)',
-                cMid: 'rgba(199, 210, 254, 0.30)',
-                cEnd: 'rgba(186, 230, 253, 0.20)'
+                cStart: dark ? 'rgba(37, 99, 235, 0.30)' : 'rgba(147, 197, 253, 0.24)',
+                cMid: dark ? 'rgba(59, 130, 246, 0.22)' : 'rgba(199, 210, 254, 0.30)',
+                cEnd: dark ? 'rgba(14, 116, 233, 0.18)' : 'rgba(186, 230, 253, 0.20)'
             }, t);
 
             drawSilkBand({
@@ -205,9 +209,9 @@ export function HeroAccents() {
                 speed2: -0.58,
                 thickness: 285,
                 phase: 1.8,
-                cStart: 'rgba(199, 210, 254, 0.18)',
-                cMid: 'rgba(186, 230, 253, 0.28)',
-                cEnd: 'rgba(165, 180, 252, 0.24)'
+                cStart: dark ? 'rgba(79, 70, 229, 0.22)' : 'rgba(199, 210, 254, 0.18)',
+                cMid: dark ? 'rgba(37, 99, 235, 0.20)' : 'rgba(186, 230, 253, 0.28)',
+                cEnd: dark ? 'rgba(99, 102, 241, 0.20)' : 'rgba(165, 180, 252, 0.24)'
             }, t);
 
             // 4. Fine Harmonic Frequency Threads riding the wave crests
@@ -235,7 +239,7 @@ export function HeroAccents() {
                 freq2: 0.0039,
                 speed2: -0.58,
                 phase: 1.8,
-                stroke: 'rgba(99, 102, 241, 0.15)',
+                stroke: dark ? 'rgba(129, 140, 248, 0.30)' : 'rgba(99, 102, 241, 0.15)',
                 width: 1.15
             }, t);
 
@@ -244,9 +248,9 @@ export function HeroAccents() {
                 W * 0.5, 200, 75,
                 W * 0.5, 200, Math.min(510, W * 0.50)
             );
-            shield.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-            shield.addColorStop(0.68, 'rgba(255, 255, 255, 0.65)');
-            shield.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            shield.addColorStop(0, dark ? 'rgba(11, 18, 38, 0.92)' : 'rgba(255, 255, 255, 0.96)');
+            shield.addColorStop(0.68, dark ? 'rgba(13, 24, 48, 0.62)' : 'rgba(255, 255, 255, 0.65)');
+            shield.addColorStop(1, dark ? 'rgba(11, 18, 38, 0)' : 'rgba(255, 255, 255, 0)');
             ctx.fillStyle = shield;
             ctx.fillRect(0, 0, W, H * 0.65);
 
@@ -256,7 +260,7 @@ export function HeroAccents() {
         requestAnimationFrame(render);
 
         
-    return () => window.removeEventListener("resize", resize);
+    return () => { window.removeEventListener("resize", resize); darkQuery.removeEventListener("change", onScheme); };
   }, []);
   return <><div className="hero-dot-matrix" aria-hidden="true" /><div className="hero-canvas-layer" aria-hidden="true"><canvas ref={canvasRef} /></div></>;
 }

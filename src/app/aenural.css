@@ -485,3 +485,17 @@
   .aen-hero, .aen-home .aen-hero { background: radial-gradient(900px 520px at -10% 70%, rgba(37,99,235,.28), transparent 65%), radial-gradient(900px 520px at 110% 15%, rgba(124,58,237,.24), transparent 65%), linear-gradient(180deg,#0b1226,#0e1830) !important; }
   .aen-footer { background: #0b1226 !important; }
 }
+
+/* Homepage hero dark text (14 Dec 2026) — dark only, light untouched */
+@media (prefers-color-scheme: dark) {
+  .aen-home .aen-hero h1, .aen-hero h1 { color: #f4f8ff !important; }
+  .aen-home .aen-hero h1 > em, .aen-hero h1 em { color: #60a5fa !important; }
+  .aen-hero .aen-lede { color: #c3d2ea !important; }
+  .aen-home .aen-hero-sub, .aen-hero-sub { color: #9db1cf !important; }
+  .aen-hero-pill { background: #131f3d !important; color: #7db8ff !important; border-color: #26365c !important; }
+  .aen-hero-inline-link { color: #e6efff !important; }
+  .aen-hero-inline-link:hover { color: #93c5fd !important; background: rgba(37,99,235,.16) !important; }
+  .aen-hero .aen-hero-actions .aen-btn-ghost { background: #101c38 !important; color: #f4f8ff !important; border-color: #33497a !important; }
+  .aen-hero .aen-hero-actions .aen-btn-ghost:hover { background: #16264a !important; border-color: #60a5fa !important; }
+  .hero-dot-matrix { background-image: radial-gradient(rgba(96,165,250,.16) 1.2px, transparent 1.2px); }
+}
