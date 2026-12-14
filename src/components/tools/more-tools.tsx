@@ -35,7 +35,7 @@ const menuLook: Record<string, { title: string; icon: IconName; tone: IconTone }
   "/compress-video-for-whatsapp": { title: "Compress Video for WhatsApp", icon: "video-frame", tone: "green" },
   "/mov-compressor": { title: "MOV Compressor", icon: "video-frame", tone: "blue" },
   "/free-audio-to-text-converter-online": { title: "Audio to Text", icon: "audio", tone: "orange" },
-  "/tools/podcast-to-captions": { title: "Podcast to Captions", icon: "headphones", tone: "coral" },
+  "/podcast-to-captions": { title: "Podcast to Captions", icon: "headphones", tone: "coral" },
   "/lyrics-to-captions": { title: "Lyrics to Captions", icon: "music", tone: "purple" },
   "/srt-editor-online": { title: "SRT Editor", icon: "srt-editor", tone: "indigo" },
   "/srt-timing-adjuster": { title: "SRT Timing Adjuster", icon: "stopwatch", tone: "orange" },

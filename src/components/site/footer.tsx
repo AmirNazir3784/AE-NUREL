@@ -75,7 +75,7 @@ export function Footer() {
             <Link href="/auto-caption-generator">Auto Caption Generator</Link>
             <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
             <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
-            <Link href="/tools/podcast-to-captions">Podcast to Captions</Link>
+            <Link href="/podcast-to-captions">Podcast to Captions</Link>
             <Link href="/video-compressor">Video Compressor</Link>
             <Link href="/video-cropper">Video Cropper</Link>
             <Link href="/free-green-screen-remover">Green Screen Remover</Link>

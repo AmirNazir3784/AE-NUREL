@@ -109,7 +109,7 @@ export const tools: readonly Tool[] = [
   { title: "Video Cropper", description: "Frame precisely with social presets, pixel controls and a live crop preview.", href: "/video-cropper", category: "Video Tools", categoryId: "video-tools", group: "Video Tools", icon: "video", processing: "local" },
   { title: "Free Green Screen Remover", description: "Refine your cutout, replace the background and export a fresh scene.", href: "/free-green-screen-remover", category: "Video Tools", categoryId: "video-tools", group: "Video Tools", icon: "video", processing: "local" },
   { title: "Audio to Text", description: "Convert audio and video speech to text and subtitles.", href: "/free-audio-to-text-converter-online", category: "Audio Tools", categoryId: "ai-tools", group: "Caption Generation", icon: "subtitle", processing: "local" },
-  { title: "Podcast to Captions", description: "Turn podcast audio into timed captions.", href: "/tools/podcast-to-captions", category: "Audio Tools", categoryId: "ai-tools", group: "Caption Generation", icon: "subtitle", processing: "local" },
+  { title: "Podcast to Captions", description: "Turn podcast audio into timed captions.", href: "/podcast-to-captions", category: "Audio Tools", categoryId: "ai-tools", group: "Caption Generation", icon: "subtitle", processing: "local" },
   ...compressionTools,
   ...mediaTools,
 ];

@@ -44,7 +44,7 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
     label: "Audio tools",
     tools: [
       { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "audio", tone: "orange" },
-      { title: "Podcast to Captions", href: "/tools/podcast-to-captions", icon: "headphones", tone: "coral" },
+      { title: "Podcast to Captions", href: "/podcast-to-captions", icon: "headphones", tone: "coral" },
       { title: "Lyrics to Captions", href: "/lyrics-to-captions", icon: "music", tone: "purple" },
     ],
   },
