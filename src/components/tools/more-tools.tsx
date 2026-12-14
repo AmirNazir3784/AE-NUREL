@@ -24,7 +24,7 @@ const tones: Record<IconTone, string> = {
 // with the short menu name. Tools not listed here fall back to their
 // registry title and a blue tile.
 const menuLook: Record<string, { title: string; icon: IconName; tone: IconTone }> = {
-  "/auto-caption-generator": { title: "Auto Caption Generator", icon: "caption-plus", tone: "indigo" },
+  "/auto-caption-generator": { title: "Auto Caption Generator", icon: "caption-spark", tone: "purple" },
   "/video-compressor": { title: "Video Compressor", icon: "video-frame", tone: "blue" },
   "/video-cropper": { title: "Video Cropper", icon: "crop", tone: "teal" },
   "/compress-video-to-10mb": { title: "Compress Video to 10MB", icon: "video-frame", tone: "blue" },

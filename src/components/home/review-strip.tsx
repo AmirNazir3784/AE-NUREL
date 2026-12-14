@@ -3,7 +3,7 @@ import { ToolIcon } from "@/components/ui/icon-tile";
 import type { ProductIconName } from "@/lib/icons";
 import styles from "./lower-homepage.module.css";
 
-// The real 29 tools, with the exact names, one-line descriptions and links
+// The real 30 tools, with the exact names, one-line descriptions and links
 // from the All Tools tabs (src/components/home/all-tools-tabs.tsx). No
 // invented content: every card opens the tool it names.
 type ToolHighlight = {
@@ -14,7 +14,7 @@ type ToolHighlight = {
 };
 
 const tools: ToolHighlight[] = [
-  { title: "SRT Editor", description: "Subtitle editor, edit text and timing.", href: "/tools/srt-editor", icon: "srt-editor" },
+  { title: "SRT Editor", description: "Subtitle editor, edit text and timing.", href: "/srt-editor-online", icon: "srt-editor" },
   { title: "SRT Timing Adjuster", description: "Subtitle timing adjuster, shift every subtitle at once.", href: "/srt-timing-adjuster", icon: "srt-timing" },
   { title: "SRT Merger", description: "Combine SRT files into one file.", href: "/srt-merger", icon: "srt-merge" },
   { title: "SRT Splitter", description: "Split SRT files into smaller parts.", href: "/srt-splitter", icon: "srt-split" },
@@ -40,6 +40,7 @@ const tools: ToolHighlight[] = [
   { title: "Audio to Text", description: "Audio to text, transcribe any recording.", href: "/free-audio-to-text-converter-online", icon: "subtitle" },
   { title: "AI Eye Contact", description: "AI eye contact, look at the camera.", href: "/ai-eye-contact", icon: "video" },
   { title: "Auto Caption Generator", description: "Auto caption generator, styled video captions.", href: "/auto-caption-generator", icon: "video" },
+  { title: "Podcast to Captions", description: "Turn podcast audio into timed captions.", href: "/podcast-to-captions", icon: "subtitle" },
   { title: "Lyrics to Captions", description: "Extract lyrics from video, timed captions.", href: "/lyrics-to-captions", icon: "subtitle" },
   { title: "Compress Image to 20KB", description: "Photo size reducer 20 kb, shrink any image.", href: "/compress-image-to-20kb", icon: "image" },
   { title: "Green Screen Remover", description: "Green screen remover, remove green-screen background.", href: "/free-green-screen-remover", icon: "video" },
@@ -61,7 +62,7 @@ export function ToolHighlightStrip() {
     <header className={styles.highlightsHead}>
       <span className={styles.eyebrow}>Free tools</span>
       <h2 id="home-highlights-heading" className={styles.highlightsTitle}>One tool for every editing job</h2>
-      <p className={styles.highlightsLead}>All 29 free tools, right in your browser. No account, no install — click a card to open it.</p>
+      <p className={styles.highlightsLead}>All 30 free tools, right in your browser. No account, no install — click a card to open it.</p>
     </header>
     <div className={styles.highlightsScroller}>
       {/* The card list is rendered twice so the marquee can loop seamlessly:

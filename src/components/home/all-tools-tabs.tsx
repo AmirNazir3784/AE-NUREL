@@ -65,6 +65,7 @@ const groups: ToolGroup[] = [
       { title: "Audio to Text", description: "Audio to text, transcribe any recording.", href: "/free-audio-to-text-converter-online", icon: "subtitle", keywords: "audio text transcribe speech transcript" },
       { title: "AI Eye Contact", description: "AI eye contact, look at the camera.", href: "/ai-eye-contact", icon: "video", keywords: "ai eye contact gaze video" },
       { title: "Auto Caption Generator", description: "Auto caption generator, styled video captions.", href: "/auto-caption-generator", icon: "video", keywords: "auto caption generator captions video" },
+      { title: "Podcast to Captions", description: "Turn podcast audio into timed captions.", href: "/podcast-to-captions", icon: "subtitle", keywords: "podcast captions audio transcript srt" },
       { title: "Lyrics to Captions", description: "Extract lyrics from video, timed captions.", href: "/lyrics-to-captions", icon: "subtitle", keywords: "lyrics captions song music srt" },
     ],
   },
@@ -110,7 +111,7 @@ export function AllToolsTabs() {
       <div className={styles.wrap}>
         <span className={styles.eyebrow}><i />All tools</span>
         <h2 id="home-all-tools-heading">What do you want to <em>do?</em></h2>
-        <p className={styles.allToolsLead}>All 29 free tools — pick one and get back to your edit.</p>
+        <p className={styles.allToolsLead}>All 30 free tools — pick one and get back to your edit.</p>
         <input
           className={styles.allToolsSearch}
           type="search"

@@ -4,7 +4,7 @@ import { HomeVideoProvider } from "@/components/home/home-video-modal";
 import { HeroAccents } from "@/components/home/hero-accents";
 import { HomeDesignSections } from "@/components/home/home-design-sections";
 import { pageMetadata } from "@/lib/site-metadata";
-const homepageMetadata = pageMetadata("AI Captions & Silence Removal in Premiere Pro", "Download Source Window for AI captions and silence removal in Premiere Pro. Explore free online subtitle, audio transcription and video editing tools.", "/");
+const homepageMetadata = pageMetadata("AI Captions & Silence Removal in Premiere Pro", "AENural’s Auto Caption Generator brings on-device AI captions, styling, silence removal, and filler-word cleanup to Premiere Pro on Windows—plus browser video to text and quick video editing tools.", "/");
 const homepageTitle = "AI Captions & Silence Removal in Premiere Pro | AENural";
 export const metadata = {
   ...homepageMetadata,

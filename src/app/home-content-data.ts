@@ -182,7 +182,7 @@ export const content: ToolContentData = {
         {
           "kind": "p",
           "text": [
-            "AENural’s 29 free tools are grouped by task:"
+            "AENural’s 30 free tools are grouped by task:"
           ]
         },
         {
