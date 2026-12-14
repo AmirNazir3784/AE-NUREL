@@ -50,15 +50,18 @@
 .formats > section + section { border-top: 1px solid var(--border); }
 .formats p { font-size: 16px; line-height: 1.75; margin: 0; }
 .formatLabel { position: absolute; top: 28px; left: 24px; font-size: 11px; font-weight: 600; font-family: var(--font-code); color: var(--accent); background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-.faq { border-top: 1px solid var(--border-strong); }
-.faq details { border-bottom: 1px solid var(--border-strong); }
-.faq summary { cursor: pointer; padding: 22px 28px 22px 0; list-style: none; position: relative; }
+/* FAQ matches the homepage FAQ (Faisal, Dec 11, 2026): white accordion
+   cards, plus when closed, minus when open. Blog layout/background kept. */
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq details { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; transition: border-color .2s ease, background .2s ease; }
+.faq details[open] { border-color: var(--accent-border); }
+.faq summary { cursor: pointer; padding: 18px 68px 18px 22px; list-style: none; position: relative; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.faq summary::after { content: "+"; position: absolute; right: 2px; top: 20px; color: var(--accent); font-size: 22px; }
-.faq details[open] summary::after { content: "−"; }
+.faq summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-soft); color: var(--accent); font-size: 20px; line-height: 1; transition: background .2s ease, color .2s ease; }
+.faq details[open] summary::after { content: "\2212"; background: var(--action); color: var(--on-action); }
 .faq h3 { font-family: var(--font-platform); font-size: 17px; margin: 0; }
-.faq details p { font-size: 16px; padding-right: 28px; margin-bottom: 24px; }
+.faq details p { font-size: 16px; padding: 0 22px; margin-bottom: 20px; }
 .nextStep { padding: 32px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); }
 .nextStep h2 { margin: 14px 0 18px; }
 .nextStep p { font-size: 17px; }
