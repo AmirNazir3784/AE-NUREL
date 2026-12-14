@@ -1,16 +1,20 @@
-import { validatedSiteOrigin } from "./site-origin";
+import { PRODUCTION_SITE_ORIGIN, validatedSiteOrigin } from "./site-origin";
 import type { Tool } from "./tools";
 
 export type FaqItem = { q: string; a: string };
 
 // JSON-LD structured data (schema.org) so search engines can identify the site,
 // the publisher and each free tool without guessing from page text alone.
-// Absolute URLs need the confirmed production origin, exactly like the sitemap
-// and canonical URLs: when SITE_URL is not set these return null and no
-// structured data is emitted.
+// Absolute URLs use SITE_URL when set and valid, otherwise the confirmed
+// production origin — schema must never disappear just because the env var
+// is missing (Dec 14, 2026 SEO fix). validatedSiteOrigin rejects localhost,
+// so no localhost URL can leak into production schema.
+function siteOrigin(): string {
+  return validatedSiteOrigin(process.env.SITE_URL) ?? PRODUCTION_SITE_ORIGIN;
+}
+
 export function siteJsonLd() {
-  const origin = validatedSiteOrigin(process.env.SITE_URL);
-  if (!origin) return null;
+  const origin = siteOrigin();
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -21,8 +25,7 @@ export function siteJsonLd() {
 }
 
 export function toolJsonLd(tool: Tool) {
-  const origin = validatedSiteOrigin(process.env.SITE_URL);
-  if (!origin) return null;
+  const origin = siteOrigin();
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -40,8 +43,7 @@ export function toolJsonLd(tool: Tool) {
 // FAQPage data for a tool page's visible FAQ section, so the questions and
 // answers shown on the page are also available to search engines as data.
 export function faqJsonLd(href: string, items: readonly FaqItem[]) {
-  const origin = validatedSiteOrigin(process.env.SITE_URL);
-  if (!origin) return null;
+  const origin = siteOrigin();
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",

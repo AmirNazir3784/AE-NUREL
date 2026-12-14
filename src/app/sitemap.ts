@@ -20,9 +20,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tools.map((tool) => tool.href),
   ];
 
+  // Tool/static pages carry the date of their last real content update so
+  // Google knows when to recrawl (Dec 14, 2026 redesign/slug/All Tools
+  // bundle). Bump this constant only when page content actually changes —
+  // never a daily-changing date.
+  const CONTENT_UPDATED = "2026-12-14";
   const posts = publishedPosts();
   return [
-    ...Array.from(new Set([...routes, ...(posts.length ? ["/blog"] : [])]), (route) => ({ url: origin + route })),
+    ...Array.from(new Set([...routes, ...(posts.length ? ["/blog"] : [])]), (route) => ({ url: origin + route, lastModified: CONTENT_UPDATED })),
     ...posts.map(post => ({ url: `${origin}/blog/${post.slug}`, lastModified: post.updatedAt ?? post.publishedAt })),
   ];
 }
