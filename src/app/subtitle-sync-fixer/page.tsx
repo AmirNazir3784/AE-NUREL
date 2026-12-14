@@ -18,7 +18,7 @@ export const metadata = pageMetadata("subtitle sync fixer online, SRT and VTT tw
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="Subtitle Sync Fixer" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="Subtitle Sync Fixer" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="Subtitle Sync Fixer: Correct Gradual Subtitle Drift" description="subtitle sync fixer online: free SRT and VTT timing correction, two point sync and preview for drift." kicker="SUBTITLE TOOLS · SUBTITLE SYNC FIXER" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Subtitle Sync Fixer"><SubtitleSyncFixer /></ToolWorkspace></div>
       <ToolShowcase ticks={["Fix drifting subtitles online", "Two reference times", "Free — no signup"]} />

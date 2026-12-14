@@ -18,7 +18,7 @@ export const metadata = pageMetadata("SRT merger: merge SRT files online, combin
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT Merger" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT Merger" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT Merger: Merge SRT Files Online" description="SRT merger to merge SRT files online, combine subtitle files, and join multiple SRT files." kicker="SUBTITLE TOOLS · SRT MERGER" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT Merger"><SrtMerger /></ToolWorkspace></div>
       <ToolShowcase ticks={["Combine SRT files into one", "Check timing at every join", "Free online — no signup"]} />

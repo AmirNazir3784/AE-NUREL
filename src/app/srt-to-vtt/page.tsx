@@ -19,7 +19,7 @@ export const metadata = pageMetadata("SRT to VTT converter online free subtitle 
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT to VTT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT to VTT Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT to VTT converter for web video" description="SRT to VTT converter online free: convert subtitles online from a subtitle file or SRT file to WebVTT format." kicker="SUBTITLE TOOLS · SRT TO VTT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to VTT Converter"><SrtToVttConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to VTT online", "Text and timing kept", "Free — no signup"]} />

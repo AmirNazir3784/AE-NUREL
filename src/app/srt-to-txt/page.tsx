@@ -19,7 +19,7 @@ export const metadata = pageMetadata("SRT to TXT converter online free subtitle 
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT to TXT Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT to TXT Converter: Extract a Readable Subtitle Transcript" description="SRT to TXT converter online free: convert subtitles to text, remove timestamps, download a transcript." kicker="SUBTITLE TOOLS · SRT TO TXT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to TXT Converter"><SrtToTxtConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to TXT online", "A readable transcript", "Free — no signup"]} />

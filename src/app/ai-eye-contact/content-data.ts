@@ -50,7 +50,7 @@ export const content: ToolContentData = {
             "AENural lists this correction tool for video as free in its ",
             {
               "a": "AI tools directory",
-              "href": "https://aenural.com/tools/ai-tools"
+              "href": "https://aenural.com/tools"
             },
             ". The upload panel accepts clips up to 30 seconds and 500 MB, with 4K input supported."
           ]

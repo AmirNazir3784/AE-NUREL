@@ -19,7 +19,7 @@ export const metadata = pageMetadata("SBV to SRT converter YouTube captions subt
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SBV to SRT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SBV to SRT Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SBV to SRT converter for YouTube captions" description="SBV to SRT converter for YouTube captions, SubViewer subtitle timestamps, UTF-8 files and SRT download." kicker="SUBTITLE TOOLS · SBV TO SRT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SBV to SRT Converter"><SbvToSrtConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SBV to SRT online", "Exact timing kept", "Free — no signup"]} />

@@ -19,7 +19,7 @@ export const metadata = pageMetadata("VTT to TXT converter free online for a Web
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="VTT to TXT Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="VTT to TXT Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="VTT to TXT Converter: Turn WebVTT Captions into Plain Text" description="VTT to TXT converter online free: convert WebVTT to plain text and remove timestamps from captions." kicker="SUBTITLE TOOLS · VTT TO TXT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="VTT to TXT Converter"><VttToTxtConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert VTT to TXT online", "A readable transcript", "Free — no signup"]} />

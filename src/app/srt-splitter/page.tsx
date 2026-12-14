@@ -18,7 +18,7 @@ export const metadata = pageMetadata("SRT splitter online, split SRT by time or 
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT Splitter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT Splitter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT Splitter: Split Subtitle Files by Parts, Count, or Time" description="SRT splitter online: split files by time or subtitle count, keep or reset times, download split parts as ZIP." kicker="SUBTITLE TOOLS · SRT SPLITTER" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT Splitter"><SrtSplitter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Split SRT files online", "By parts, count or time", "Free — no signup"]} />

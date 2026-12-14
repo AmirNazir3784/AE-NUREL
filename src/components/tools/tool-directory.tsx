@@ -1,12 +1,12 @@
 import { ToolCard } from "@/components/home/tool-card";
 import type { Tool } from "@/lib/tools";
-import { toolGroups } from "@/lib/discovery";
+import { majorToolHrefs } from "@/lib/tool-directory-catalog";
 export function ToolDirectory({ catalog }: { catalog: readonly Tool[] }) {
-  const groups = [
-    ...(catalog.some(tool => tool.group === "Video Tools") ? ["Video Tools"] : []),
-    ...(catalog.some(tool => tool.group === "Image Tools") ? ["Image Tools"] : []),
-    ...(catalog.some(tool => tool.group === "Caption Generation") ? ["Caption Generation"] : []),
-    ...toolGroups,
+  const major = catalog.filter(tool => majorToolHrefs.includes(tool.href as typeof majorToolHrefs[number]));
+  const small = catalog.filter(tool => !majorToolHrefs.includes(tool.href as typeof majorToolHrefs[number]));
+  const sections = [
+    { id: "major-tools", title: "Major tools", members: major },
+    { id: "small-tools", title: "Small tools", members: small },
   ];
-  return <div className="v1-directory" id="free-tools">{groups.map((group,i) => { const members = catalog.filter((t) => t.group === group); return members.length ? <section key={group} id={group === "Video Tools" ? "video-tools" : group === "Image Tools" ? "image-tools" : group === "Caption Generation" ? "caption-generation" : "directory-group-"+i} className="v1-directory-group"><h2>{group}<span>{members.length}</span></h2><div className="v1-tool-grid">{members.map((tool) => <ToolCard key={tool.href} tool={tool} />)}</div></section> : null; })}</div>;
+  return <div className="v1-directory" id="free-tools">{sections.map(section => section.members.length ? <section key={section.id} id={section.id} className="v1-directory-group"><h2>{section.title}<span>{section.members.length}</span></h2><div className="v1-tool-grid">{section.members.map(tool => <ToolCard key={tool.href} tool={tool} />)}</div></section> : null)}</div>;
 }

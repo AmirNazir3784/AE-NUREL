@@ -19,7 +19,7 @@ export const metadata = pageMetadata("SRT to ASS converter online SubRip subtitl
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT to ASS Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT to ASS Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT to ASS Converter: Create Styled Subtitle Files" description="SRT to ASS converter online for SubRip subtitle files, default style, subtitle timing, and Aegisub styling." kicker="SUBTITLE TOOLS · SRT TO ASS" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to ASS Converter"><SrtToAssConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to ASS online", "A clean default style", "Free — no signup"]} />

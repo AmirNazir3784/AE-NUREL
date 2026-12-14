@@ -1,10 +1,25 @@
 import { tools, type Tool } from "./tools.ts";
 
-// Unfinished caption workflows remain development-only. Released video tools
-// are listed once in the public registry.
-const previews: readonly Tool[] = [
-  { title: "Podcast to Captions", description: "Generate and edit timed captions from English MP3 or WAV recordings.", href: "/tools/podcast-to-captions", category: "Caption Generation", categoryId: "caption-generation", group: "Caption Generation", icon: "subtitle", processing: "local" },
-];
+// Major tools first (Faisal, Dec 14, 2026), then small tools.
+export const majorToolHrefs = [
+  "/auto-caption-generator",
+  "/free-audio-to-text-converter-online",
+  "/podcast-to-captions",
+  "/lyrics-to-captions",
+  "/video-compressor",
+  "/video-cropper",
+  "/free-green-screen-remover",
+  "/ai-eye-contact",
+  "/compress-video-to-10mb",
+  "/compress-mp4",
+  "/reduce-video-file-size",
+  "/compress-video-for-whatsapp",
+  "/mov-compressor",
+  "/compress-image-to-20kb",
+] as const;
 export function directoryTools(environment: string | undefined): readonly Tool[] {
-  return environment === "development" ? [...tools, ...previews] : tools;
+  void environment;
+  const major = majorToolHrefs.map(href => tools.find(tool => tool.href === href)).filter((tool): tool is Tool => Boolean(tool));
+  const small = tools.filter(tool => !majorToolHrefs.includes(tool.href as typeof majorToolHrefs[number]));
+  return [...major, ...small];
 }

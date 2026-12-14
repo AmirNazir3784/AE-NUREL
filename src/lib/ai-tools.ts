@@ -17,5 +17,6 @@ export const autoCaptionTool: Tool = {
   category: "AI Tools",
   categoryId: "ai-tools",
   icon: "video",
+  group: "Caption Generation",
   processing: "local",
 };

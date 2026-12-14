@@ -19,7 +19,7 @@ export const metadata = pageMetadata("SRT to JSON Converter", "SRT to JSON Conve
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT to JSON Converter" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="SRT to JSON Converter" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT to JSON Converter" description="SRT to JSON Converter online for developers: subtitle cues, JSON array, milliseconds, copy and download." kicker="SUBTITLE TOOLS · SRT TO JSON" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to JSON Converter"><SrtToJsonConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to JSON online", "Structured, with milliseconds", "Free — no signup"]} />

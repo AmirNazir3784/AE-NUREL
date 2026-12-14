@@ -18,7 +18,7 @@ export const metadata = pageMetadata("subtitle overlap fixer online for SRT and 
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="Subtitle Overlap Fixer" category="Subtitle Tools" categoryHref="/tools/subtitle-tools">
+    <ToolLayout title="Subtitle Overlap Fixer" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="Subtitle Overlap Fixer: Find and Repair SRT and VTT Timing Conflicts" description="subtitle overlap fixer online checks SRT and VTT timing conflicts and previews repairs before download." kicker="SUBTITLE TOOLS · SUBTITLE OVERLAP FIXER" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Subtitle Overlap Fixer"><SubtitleOverlapFixer /></ToolWorkspace></div>
       <ToolShowcase ticks={["Fix overlapping subtitles online", "Find every overlap", "Free — no signup"]} />
