@@ -66,7 +66,7 @@ export const content: ToolContentData = {
             "Source Window is designed for Premiere Pro 14.0 or later on Windows. It runs speech recognition on-device, a privacy distinction; that local processing claim applies to the extension, not every browser tool. See ",
             {
               "a": "Source Window",
-              "href": "https://aenural.com/premium-tools"
+              "href": "https://aenural.com/source-window"
             },
             "."
           ]

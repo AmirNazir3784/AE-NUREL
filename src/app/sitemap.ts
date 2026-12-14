@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Preview, account, API and redirect routes deliberately stay excluded.
   const routes = [
     "/",
-    "/premium-tools",
     "/tools",
     "/free-audio-to-text-converter-online",
     // Auto Caption Generator indexing resumed with its new content
