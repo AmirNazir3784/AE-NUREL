@@ -4,7 +4,7 @@
 .hero{position:relative;padding:72px 0 84px;overflow:hidden;background:radial-gradient(760px 420px at 82% 8%,rgba(37,99,235,.1),transparent 65%)}
 .heroGrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center;position:relative}
 .heroText{position:relative;z-index:1}
-.hero h1{font-size:clamp(40px,4.6vw,56px);line-height:1.08;letter-spacing:-.02em;margin:24px 0 22px}
+.hero h1{font-size:clamp(40px,4.6vw,56px);line-height:1.08;letter-spacing:-.02em;margin:0 0 22px}
 .hero h1 span{color:var(--action)}
 .heroText p{color:var(--muted);font-size:16.5px;line-height:1.75;margin:0 0 18px;max-width:58ch}
 .heroText p:last-child{margin-bottom:0}
@@ -29,7 +29,7 @@
 /* Bands — alternating tinted / white, consistent rhythm */
 .band{background:linear-gradient(180deg,#e3efff,#dbeafe);padding:64px 0}
 .white{padding:64px 0}
-.band h2,.white h2{font-size:clamp(27px,3.2vw,38px);line-height:1.15;letter-spacing:-.015em;margin:18px 0 26px}
+.band h2,.white h2{font-size:clamp(27px,3.2vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0 0 26px}
 .intro{max-width:76ch;color:var(--muted);line-height:1.75;font-size:16.5px;margin:0 0 22px}
 /* Cards — white, soft border/shadow, arc lines, hover lift */
 .wideCard,.tableCard,.card,.helpCard,.founderCard{background:var(--surface);border:1px solid var(--border);border-radius:26px;position:relative;overflow:hidden;box-shadow:0 14px 34px -24px rgba(15,45,110,.35);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
@@ -71,7 +71,6 @@
 @media (prefers-color-scheme:dark){
 .band{background:linear-gradient(180deg,#0d2450,#0b1e3a)}
 .hero{background:radial-gradient(760px 420px at 82% 8%,rgba(37,99,235,.24),transparent 65%)}
-.kicker{background:rgba(11,30,58,.7)}
 .table tbody tr:hover{background:rgba(147,197,253,.07)}
 }
 /* Mobile */

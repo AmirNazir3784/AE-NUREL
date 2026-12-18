@@ -20,12 +20,14 @@ function PremiereProIcon() {
   );
 }
 
-export function SourceWindowPromo() {
+export function SourceWindowPromo({ hideEyebrow = false }: { hideEyebrow?: boolean } = {}) {
   return (
     <section className={styles.wrap} aria-labelledby="source-window-promo-heading">
-      <div className={styles.divider}>
-        <span className={styles.eyebrowPill}>More than a converter</span>
-      </div>
+      {!hideEyebrow && (
+        <div className={styles.divider}>
+          <span className={styles.eyebrowPill}>More than a converter</span>
+        </div>
+      )}
       <div className={styles.card}>
         <div className={styles.head}>
           <span className={styles.icon}><PremiereProIcon /></span>

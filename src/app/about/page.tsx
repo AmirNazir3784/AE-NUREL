@@ -16,8 +16,7 @@ export default function AboutPage() {
       <header className={styles.hero}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.heroText}>
-            <span className={styles.kicker}><i />About us</span>
-            <h1>Meet <span>AENural</span></h1>
+            <h1>About <span>AENural</span></h1>
             <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
             <p>AENural is a digital toolkit for video editing, audio transcription, caption creation, subtitle management and media preparation. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
           </div>
@@ -48,7 +47,6 @@ export default function AboutPage() {
 
       <section className={styles.band} aria-labelledby="founder">
         <div className={styles.wrap}>
-          <span className={styles.kicker}><i />Founder</span>
           <h2 id="founder">Our Founder and Development Team</h2>
           <article className={styles.founderCard}>
             <figure className={styles.founderPhoto}>
@@ -66,7 +64,6 @@ export default function AboutPage() {
 
       <section className={styles.white} aria-labelledby="mission">
         <div className={styles.wrap}>
-          <span className={styles.kicker}><i />Mission</span>
           <h2 id="mission">The AENural Mission</h2>
           <article className={styles.wideCard}>
             <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. Instead of requiring users to learn a complicated application for every small adjustment, we bring dedicated utilities together in one place.</p>
@@ -77,7 +74,6 @@ export default function AboutPage() {
 
       <section className={styles.band} aria-labelledby="online-tools">
         <div className={styles.wrap}>
-          <span className={styles.kicker}><i />Tools</span>
           <h2 id="online-tools">Free Online Tools</h2>
           <p className={styles.intro}>The <Link href="/tools">online tools directory</Link> organizes utilities around the work you need to complete, including:</p>
           <div className={styles.tableCard}>
@@ -121,7 +117,7 @@ export default function AboutPage() {
             <p>When reporting a problem, include the tool name, the file format, your browser and the error message if one appears.</p>
             <Link className={styles.button} href="/tools">Explore our tools</Link>
           </article>
-          <SourceWindowPromo />
+          <SourceWindowPromo hideEyebrow />
         </div>
       </section>
     </main>
