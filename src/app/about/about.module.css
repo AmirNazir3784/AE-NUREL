@@ -19,9 +19,9 @@
 .heroIcon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:13px;color:#fff;margin-bottom:18px;box-shadow:0 12px 24px -12px rgba(15,45,110,.55)}
 .heroIcon svg{width:25px;height:25px}
 .iconVideo{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
-.iconAudio{background:linear-gradient(135deg,#a855f7,#7c3aed)}
-.iconCaption{background:linear-gradient(135deg,#14b8a6,#0d9488)}
-.iconSubtitle{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+.iconAudio{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.iconCaption{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+.iconSubtitle{background:linear-gradient(135deg,#a855f7,#7c3aed)}
 .heroCard h2{font-size:17px;letter-spacing:-.01em;margin:0 0 7px}
 .heroCard p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
 .hero a,.card a,.helpCard a:not(.button),.intro a,.wideCard a,.founderText a{color:var(--action);font-weight:600;text-decoration:none}
