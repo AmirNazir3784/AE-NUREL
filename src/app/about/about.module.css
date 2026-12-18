@@ -30,6 +30,7 @@
 .band{background:linear-gradient(180deg,#e3efff,#dbeafe);padding:64px 0}
 .white{padding:64px 0}
 .band h2,.white h2{font-size:clamp(27px,3.2vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0 0 26px}
+.founderSection{padding-top:48px}
 .intro{max-width:76ch;color:var(--muted);line-height:1.75;font-size:16.5px;margin:0 0 22px}
 /* Cards — white, soft border/shadow, arc lines, hover lift */
 .wideCard,.tableCard,.card,.helpCard,.founderCard{background:var(--surface);border:1px solid var(--border);border-radius:26px;position:relative;overflow:hidden;box-shadow:0 14px 34px -24px rgba(15,45,110,.35);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}

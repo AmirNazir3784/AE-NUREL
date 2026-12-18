@@ -45,9 +45,8 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section className={styles.band} aria-labelledby="founder">
+      <section id="founder" className={`${styles.band} ${styles.founderSection}`} aria-label="Founder">
         <div className={styles.wrap}>
-          <h2 id="founder">Our Founder and Development Team</h2>
           <article className={styles.founderCard}>
             <figure className={styles.founderPhoto}>
               <img src="/about/amir-nazir-founder.webp" alt="Amir Nazir, founder of AENural" width={800} height={668} />
