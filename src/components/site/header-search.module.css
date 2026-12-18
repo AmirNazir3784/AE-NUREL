@@ -6,8 +6,8 @@
 .popularLabel { margin: 14px 16px 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
 .results { list-style: none; margin: 10px 0 0; padding: 0 8px; max-height: 420px; overflow-y: auto; display: grid; gap: 2px; }
 .results li { margin: 0; }
-.item, .itemActive { display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 10px; border-left: 0; color: var(--foreground); }
-.itemActive { background: #eef4ff; }
+.item, .itemActive { display: flex; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 10px; border-left: 0; color: var(--foreground); transition: background .12s ease; }
+.item:hover, .itemActive { background: #f1f6fe; }
 .itemText { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .itemText strong { font-size: 15.5px; font-weight: 600; }
 .pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
@@ -19,6 +19,7 @@
 .pillPink { background: #fce7f3; color: #be185d; }
 .empty { margin: 10px 16px 6px; font-size: 14px; color: var(--muted); }
 @media (prefers-color-scheme: dark) {
+  .item:hover, .itemActive { background: #1b2a44; color: var(--foreground); }
   .pillBlue { background: #1e3a5f; color: #93c5fd; }
   .pillTeal { background: #134e4a; color: #5eead4; }
   .pillAmber { background: #451a03; color: #fcd34d; }
