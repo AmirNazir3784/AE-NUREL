@@ -51,10 +51,10 @@ export default function AboutPage() {
           <article className={styles.founderCard}>
             <figure className={styles.founderPhoto}>
               <img src="/about/amir-nazir-founder.webp" alt="Amir Nazir, founder of AENural" width={800} height={668} />
-              <figcaption>Amir Nazir · Founder</figcaption>
             </figure>
             <div className={styles.founderText}>
               <h3>Amir Nazir</h3>
+              <p className={styles.founderRole}>Founder | AENural</p>
               <p>AENural was founded by <a href="https://www.linkedin.com/in/amir-nazir-131741229/" target="_blank" rel="noreferrer">Amir Nazir</a>, whose professional background includes video editing, animation and production. His familiarity with creative workflows informs the direction of the platform.</p>
               <p>The project is made by <a href="https://www.linkedin.com/company/pentium-solutions/posts/" target="_blank" rel="noreferrer">Pentium Solutions</a>, a technology company focused on developing practical software and digital solutions for real working needs.</p>
             </div>
