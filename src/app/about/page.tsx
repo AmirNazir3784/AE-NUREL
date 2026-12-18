@@ -102,8 +102,8 @@ export default function AboutPage() {
               <p>Some editing sessions keep unsaved changes in memory, so downloading your work before closing or refreshing the page is essential. Account features and saved caption projects have separate data-handling requirements described in our <Link href="/privacy">privacy information page</Link>.</p>
             </article>
             <article className={styles.card}>
-              <h2 id="source-window">Source Window and Product Development</h2>
-              <p>Source Window forms part of our work on editing software integrations, with a focus on captioning and preparation tasks for video editors. Development plans and product availability may change, so we encourage users to check the product&apos;s current status rather than assume that an announced feature is ready to use.</p>
+              <h2 id="premiere-pro-extension">Premiere Pro Extension and Product Development</h2>
+              <p>Our Auto Caption Generator for Premiere Pro forms part of our work on editing software integrations, with a focus on captioning and preparation tasks for video editors. Development plans and product availability may change, so we encourage users to check the extension&apos;s current status rather than assume that an announced feature is ready to use.</p>
             </article>
           </div>
         </div>
