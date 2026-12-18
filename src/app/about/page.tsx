@@ -14,11 +14,35 @@ export default function AboutPage() {
   return (
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}>
-        <div className={styles.wrap}>
-          <span className={styles.kicker}><i />About us</span>
-          <h1>Meet <span>AENural</span></h1>
-          <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
-          <p>AENural is a digital toolkit for video editing, audio transcription, caption creation, subtitle management and media preparation. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
+        <div className={`${styles.wrap} ${styles.heroGrid}`}>
+          <div className={styles.heroText}>
+            <span className={styles.kicker}><i />About us</span>
+            <h1>Meet <span>AENural</span></h1>
+            <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
+            <p>AENural is a digital toolkit for video editing, audio transcription, caption creation, subtitle management and media preparation. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
+          </div>
+          <div className={styles.heroCards} aria-hidden="true">
+            <article className={styles.heroCard}>
+              <span className={`${styles.heroIcon} ${styles.iconVideo}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+              <h2>Video Tools</h2>
+              <p>Compress, clip &amp; prepare media</p>
+            </article>
+            <article className={styles.heroCard}>
+              <span className={`${styles.heroIcon} ${styles.iconAudio}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>
+              <h2>Audio Transcription</h2>
+              <p>Clean speech-to-text workflows</p>
+            </article>
+            <article className={styles.heroCard}>
+              <span className={`${styles.heroIcon} ${styles.iconCaption}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.4 2.4 0 1 0 0 3.6M17.5 10.2a2.4 2.4 0 1 0 0 3.6"/></svg></span>
+              <h2>Caption Studio</h2>
+              <p>Auto-captions &amp; word timing</p>
+            </article>
+            <article className={styles.heroCard}>
+              <span className={`${styles.heroIcon} ${styles.iconSubtitle}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+              <h2>Subtitle Utilities</h2>
+              <p>Sync, shift &amp; convert formats</p>
+            </article>
+          </div>
         </div>
       </header>
 
@@ -89,28 +113,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.band} aria-labelledby="faq">
-        <div className={styles.wrap}>
-          <div className={styles.faqGrid}>
-            <div className={styles.faqHead}>
-              <span className={styles.kicker}><i />FAQ</span>
-              <h2 id="faq">Frequently Asked Questions</h2>
-            </div>
-            <div className={styles.faqList}>
-              <details className={styles.faqItem}>
-                <summary>Do I need an account?<span aria-hidden="true" /></summary>
-                <p>Our free subtitle utilities can be used without registration. Certain other features, such as saved projects, may require an account.</p>
-              </details>
-              <details className={styles.faqItem}>
-                <summary>Does AI transcription guarantee accurate captions?<span aria-hidden="true" /></summary>
-                <p>No. Review names, technical terminology, numbers and unclear speech against the original recording before publishing your captions.</p>
-              </details>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.white} aria-labelledby="support">
+      <section className={styles.band} aria-labelledby="support">
         <div className={styles.wrap}>
           <article className={styles.helpCard}>
             <h2 id="support">Contact and Support</h2>

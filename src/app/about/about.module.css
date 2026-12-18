@@ -1,13 +1,29 @@
 .page{color:var(--text)}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-/* Hero — homepage language: blue glow + dot grid, centred */
-.hero{position:relative;padding:64px 0 72px;text-align:center;overflow:hidden;background:radial-gradient(720px 360px at 50% -60px,rgba(37,99,235,.18),transparent 65%),radial-gradient(circle,rgba(37,99,235,.13) 1px,transparent 1.4px);background-size:auto,22px 22px}
-.kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid rgba(37,99,235,.28);border-radius:999px;background:var(--surface);box-shadow:0 6px 18px -10px rgba(37,99,235,.45);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--action)}
-.kicker i{width:7px;height:7px;border-radius:50%;background:var(--action);box-shadow:0 0 0 4px rgba(37,99,235,.16)}
-.hero h1{font-size:clamp(38px,5vw,58px);line-height:1.08;letter-spacing:-.02em;margin:22px 0 18px}
+/* Hero — screenshot design: text left, 2x2 cards right, dot grid + connectors */
+.hero{position:relative;padding:72px 0 84px;overflow:hidden;background:radial-gradient(760px 420px at 82% 8%,rgba(37,99,235,.1),transparent 65%)}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center;position:relative}
+.heroText{position:relative;z-index:1}
+.hero h1{font-size:clamp(40px,4.6vw,56px);line-height:1.08;letter-spacing:-.02em;margin:24px 0 22px}
 .hero h1 span{color:var(--action)}
-.hero p{max-width:72ch;margin:0 auto 14px;color:var(--muted);font-size:17.5px;line-height:1.7}
-.hero p:last-child{margin-bottom:0}
+.heroText p{color:var(--muted);font-size:16.5px;line-height:1.75;margin:0 0 18px;max-width:58ch}
+.heroText p:last-child{margin-bottom:0}
+.heroCards{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:18px}
+.heroCards::before{content:"";position:absolute;inset:-26px -10px;background-image:radial-gradient(circle,rgba(37,99,235,.18) 1px,transparent 1.4px);background-size:22px 22px;mask-image:radial-gradient(closest-side,#000 55%,transparent);-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);pointer-events:none}
+.heroCards::after{content:"";position:absolute;left:50%;top:12%;bottom:12%;width:2px;background:linear-gradient(180deg,transparent,rgba(37,99,235,.3),transparent);pointer-events:none}
+.heroCard{position:relative;z-index:1;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:26px 24px;box-shadow:0 18px 38px -26px rgba(15,45,110,.4);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.heroCard::after{content:"";position:absolute;top:50%;width:26px;height:2px;background:rgba(37,99,235,.3)}
+.heroCard:nth-child(odd)::after{right:-26px}
+.heroCard:nth-child(even)::after{left:-26px}
+.heroCard:hover{transform:translateY(-4px);border-color:rgba(37,99,235,.35);box-shadow:0 26px 48px -22px rgba(37,99,235,.4)}
+.heroIcon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:13px;color:#fff;margin-bottom:18px;box-shadow:0 12px 24px -12px rgba(15,45,110,.55)}
+.heroIcon svg{width:25px;height:25px}
+.iconVideo{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.iconAudio{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.iconCaption{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+.iconSubtitle{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+.heroCard h2{font-size:17px;letter-spacing:-.01em;margin:0 0 7px}
+.heroCard p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
 .hero a,.card a,.helpCard a:not(.button),.intro a,.wideCard a,.founderText a{color:var(--action);font-weight:600;text-decoration:none}
 .hero a:hover,.card a:hover,.helpCard a:not(.button):hover,.intro a:hover,.wideCard a:hover,.founderText a:hover{text-decoration:underline;text-underline-offset:3px}
 /* Bands — alternating tinted / white, consistent rhythm */
@@ -51,36 +67,19 @@
 .founderText h3{font-size:32px;letter-spacing:-.015em;margin:0 0 16px}
 .founderText p{color:var(--muted);line-height:1.85;font-size:16.5px;margin:0 0 18px}
 .founderText p:last-child{margin-bottom:0}
-/* FAQ — homepage style */
-.faqGrid{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:48px;align-items:start}
-.faqHead{position:sticky;top:96px}
-.faqHead h2{margin-bottom:0}
-.faqList{display:grid;gap:16px}
-.faqItem{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px 26px;box-shadow:0 12px 28px -22px rgba(15,45,110,.35);transition:border-color .2s ease,box-shadow .2s ease}
-.faqItem:hover,.faqItem[open]{border-color:rgba(37,99,235,.35)}
-.faqItem summary{cursor:pointer;font-weight:700;font-size:16.5px;line-height:1.45;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px}
-.faqItem summary::-webkit-details-marker{display:none}
-.faqItem summary:focus-visible{outline:2px solid var(--action);outline-offset:4px;border-radius:6px}
-.faqItem summary span{position:relative;width:30px;height:30px;flex:none;border-radius:50%;background:rgba(37,99,235,.1)}
-.faqItem summary span::before,.faqItem summary span::after{content:"";position:absolute;background:var(--action);border-radius:2px;left:50%;top:50%;transform:translate(-50%,-50%)}
-.faqItem summary span::before{width:14px;height:2.5px}
-.faqItem summary span::after{width:2.5px;height:14px;transition:opacity .15s}
-.faqItem[open] summary span::after{opacity:0}
-.faqItem p{color:var(--muted);line-height:1.8;font-size:16px;margin:16px 0 0}
 /* Dark mode */
 @media (prefers-color-scheme:dark){
 .band{background:linear-gradient(180deg,#0d2450,#0b1e3a)}
-.hero{background:radial-gradient(720px 360px at 50% -60px,rgba(37,99,235,.28),transparent 65%),radial-gradient(circle,rgba(147,197,253,.14) 1px,transparent 1.4px);background-size:auto,22px 22px}
+.hero{background:radial-gradient(760px 420px at 82% 8%,rgba(37,99,235,.24),transparent 65%)}
 .kicker{background:rgba(11,30,58,.7)}
 .table tbody tr:hover{background:rgba(147,197,253,.07)}
 }
 /* Mobile */
 @media (max-width:820px){
-.hero{padding:44px 0 52px}
 .band,.white{padding:44px 0}
-.grid,.faqGrid,.founderCard{grid-template-columns:1fr}
-.faqGrid{gap:26px}
-.faqHead{position:static}
+.grid,.founderCard{grid-template-columns:1fr}
+.heroGrid{grid-template-columns:1fr;gap:40px}
+.hero{padding:48px 0 56px}
 .founderCard{gap:28px;padding:18px}
 .founderPhoto img{min-height:0;aspect-ratio:4/3}
 .founderText{padding:0 6px 8px}
@@ -92,3 +91,4 @@
 .button{animation:none}
 .wideCard,.tableCard,.card,.helpCard,.founderCard,.founderPhoto img{transition:none}
 }
+@media (max-width:560px){.heroCards{grid-template-columns:1fr;padding:6px}.heroCard::after{display:none}.heroCards::after{display:none}}
