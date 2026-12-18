@@ -22,7 +22,25 @@ export default function AboutPage() {
         </div>
       </header>
 
-      <section className={styles.band} aria-labelledby="mission">
+      <section className={styles.band} aria-labelledby="founder">
+        <div className={styles.wrap}>
+          <span className={styles.kicker}><i />Founder</span>
+          <h2 id="founder">Our Founder and Development Team</h2>
+          <article className={styles.founderCard}>
+            <figure className={styles.founderPhoto}>
+              <img src="/about/amir-nazir-founder.webp" alt="Amir Nazir, founder of AENural" width={800} height={668} />
+              <figcaption>Amir Nazir · Founder</figcaption>
+            </figure>
+            <div className={styles.founderText}>
+              <h3>Amir Nazir</h3>
+              <p>AENural was founded by <a href="https://www.linkedin.com/in/amir-nazir-131741229/" target="_blank" rel="noreferrer">Amir Nazir</a>, whose professional background includes video editing, animation and production. His familiarity with creative workflows informs the direction of the platform.</p>
+              <p>The project is made by <a href="https://www.linkedin.com/company/pentium-solutions/posts/" target="_blank" rel="noreferrer">Pentium Solutions</a>, a technology company focused on developing practical software and digital solutions for real working needs.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.white} aria-labelledby="mission">
         <div className={styles.wrap}>
           <span className={styles.kicker}><i />Mission</span>
           <h2 id="mission">The AENural Mission</h2>
@@ -33,7 +51,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.white} aria-labelledby="online-tools">
+      <section className={styles.band} aria-labelledby="online-tools">
         <div className={styles.wrap}>
           <span className={styles.kicker}><i />Tools</span>
           <h2 id="online-tools">Free Online Tools</h2>
@@ -55,7 +73,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className={styles.band} aria-label="Privacy and product development">
+      <section className={styles.white} aria-label="Privacy and product development">
         <div className={styles.wrap}>
           <div className={styles.grid}>
             <article className={styles.card}>
@@ -68,24 +86,6 @@ export default function AboutPage() {
               <p>Source Window forms part of our work on editing software integrations, with a focus on captioning and preparation tasks for video editors. Development plans and product availability may change, so we encourage users to check the product&apos;s current status rather than assume that an announced feature is ready to use.</p>
             </article>
           </div>
-        </div>
-      </section>
-
-      <section className={styles.white} aria-labelledby="founder">
-        <div className={styles.wrap}>
-          <span className={styles.kicker}><i />Founder</span>
-          <h2 id="founder">Our Founder and Development Team</h2>
-          <article className={styles.founderCard}>
-            <figure className={styles.founderPhoto}>
-              <img src="/about/amir-nazir-founder.webp" alt="Amir Nazir, founder of AENural" width={800} height={668} />
-              <figcaption>Amir Nazir · Founder</figcaption>
-            </figure>
-            <div className={styles.founderText}>
-              <h3>Amir Nazir</h3>
-              <p>AENural was founded by <a href="https://www.linkedin.com/in/amir-nazir-131741229/" target="_blank" rel="noreferrer">Amir Nazir</a>, whose professional background includes video editing, animation and production. His familiarity with creative workflows informs the direction of the platform.</p>
-              <p>The project is made by <a href="https://www.linkedin.com/company/pentium-solutions/posts/" target="_blank" rel="noreferrer">Pentium Solutions</a>, a technology company focused on developing practical software and digital solutions for real working needs.</p>
-            </div>
-          </article>
         </div>
       </section>
 
