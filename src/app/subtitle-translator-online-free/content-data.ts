@@ -44,10 +44,10 @@ export const content: ToolContentData = {
   faqId: "srt-translator-faq",
   faqHeading: "SRT translator questions",
   faq: [
-    { q: "Does translating change my subtitle timings?", a: ["No. Cue numbers and timestamps are copied exactly; only the text is translated, so the file stays in sync with the same video."] },
-    { q: "Is my SRT file uploaded to a server?", a: ["No. Translation runs in your browser with a local model. The model itself is downloaded once and cached on your device."] },
-    { q: "Which languages can I translate between?", a: ["100 languages are supported, including Urdu, Hindi, Arabic, Spanish, French, German, Russian and Chinese. Pick any source and target pair in the tool."] },
-    { q: "Why does the first translation take longer?", a: ["The language model (about 110–650 MB depending on the pair) downloads once and is then cached. Later translations reuse it and start faster."] },
-    { q: "Is it free, and do I need an account?", a: ["Yes, it is free and no account or signup is needed."] },
+    { q: "Does translating change my subtitle timings?", a: [["No. Cue numbers and timestamps are copied exactly; only the text is translated, so the file stays in sync with the same video."]] },
+    { q: "Is my SRT file uploaded to a server?", a: [["No. Translation runs in your browser with a local model. The model itself is downloaded once and cached on your device."]] },
+    { q: "Which languages can I translate between?", a: [["100 languages are supported, including Urdu, Hindi, Arabic, Spanish, French, German, Russian and Chinese. Pick any source and target pair in the tool."]] },
+    { q: "Why does the first translation take longer?", a: [["The language model (about 110–650 MB depending on the pair) downloads once and is then cached. Later translations reuse it and start faster."]] },
+    { q: "Is it free, and do I need an account?", a: [["Yes, it is free and no account or signup is needed."]] },
   ],
 };

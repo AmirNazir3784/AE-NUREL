@@ -12,7 +12,7 @@
 .aen-brand-tagline { font-family: var(--font-platform); font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0; color: #cbd5e1; white-space: nowrap; }
 /* Header only: slightly larger AE mark; icon, wordmark and tagline share one centre line. */
 .aen-nav .aen-brand { align-items: center; }
-.aen-nav .aen-brand-mark { width: 52px; height: 31px; align-self: center; }
+.aen-brand .aen-official-logo { width: 72px; height: 40px; align-self: center; }
 .aen-nav .aen-brand-name, .aen-nav .aen-brand-divider, .aen-nav .aen-brand-tagline { align-self: center; }
 .aen-nav .aen-brand-divider { height: 26px; }
 @media (max-width: 1100px) { .aen-brand-tagline, .aen-brand-divider { display: none; } }
@@ -252,7 +252,7 @@
 @media (max-width: 1100px) { .aen-nav-inner { gap: 16px; } .aen-nav-links > a, .aen-tools-menu > summary { padding-inline: 10px; } .aen-nav-right { gap: 4px; } }
 @media (max-width: 380px) {
   .aen-nav .aen-nav-inner { padding-inline: 12px; }
-  .aen-nav .aen-official-logo { width: 110px; height: 55px; }
+  .aen-nav .aen-official-logo { width: 54px; height: 30px; }
 }
 @media (max-width: 960px) {
   .aen-sign-in-desktop { display: none; }
@@ -265,7 +265,7 @@
 @media (max-width: 560px) {
   .aen-band { padding: 54px 0; } .aen-tools-grid, .aen-steps { grid-template-columns: 1fr; }
   .aen-cta { padding: 38px 22px; } .aen-footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 24px; } .aen-brand-mark { width: 38px; height: 22px; }
+  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 24px; } .aen-brand .aen-official-logo { width: 60px; height: 34px; }
   .aen-wrap { padding-inline: 16px; } .aen-hero { padding-top: 54px; } .aen-hero h1 { font-size: clamp(32px,8vw,40px); }
   .aen-lede { font-size: 17px; } .aen-preview { padding: 8px; } .aen-screen-label { font-size: 10px; left: 10px; bottom: 10px; } .aen-screen-note { font-size: 10px; }
   .aen-category-heading { flex-direction: column; gap: 10px; } .aen-directory-section { padding-top: 48px; }

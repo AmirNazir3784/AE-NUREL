@@ -12,7 +12,7 @@ import { menuNames } from "@/lib/discovery";
 import { FreeToolsMenu, MenuToolTile, menuToolCategory } from "./free-tools-menu";
 import { AuthPreviewModal } from "./auth-preview-modal";
 import styles from "./header-search.module.css";
-import { AE_LOGO_DATA_URI } from "./ae-logo";
+import { Brand } from "./brand";
 import { useMemberIdentity } from "./use-member-identity";
 export function Header({ membershipPreview = process.env.NODE_ENV === "development", accountsEnabled=false }: { membershipPreview?: boolean;accountsEnabled?:boolean }) {
   const identity=useMemberIdentity(accountsEnabled);
@@ -68,7 +68,7 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
 
   return <>
     <header className="aen-nav"><div className="aen-wrap aen-nav-inner">
-      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><img className="aen-brand-mark" src={AE_LOGO_DATA_URI} alt="" aria-hidden="true" width={44} height={27} /><span className="aen-brand-name">AENural</span><span className="aen-brand-divider" aria-hidden="true" /><span className="aen-brand-tagline">tools for the people who edit</span></Link>
+      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><span className="aen-brand-name">AENural</span><span className="aen-brand-divider" aria-hidden="true" /><span className="aen-brand-tagline">tools for the people who edit</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
         {membershipPreview && <PricingLink href="/pricing" onClick={closeMenus} aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</PricingLink>}
