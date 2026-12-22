@@ -1,7 +1,7 @@
 import Link from "@/components/site/page-link";
 import { PricingLink } from "@/components/site/pricing-link";
 import { accountPreviewAvailable } from "@/lib/account-preview";
-import { AE_LOGO_DATA_URI } from "./ae-logo";
+import { Brand } from "./brand";
 // Footer (AI design images, Dec 10, 2026; full-width band fix, Dec 10,
 // 2026): the footer is a full-bleed band — the pale var(--footer)
 // background spans the viewport — with the content contained in the
@@ -25,7 +25,7 @@ export function Footer() {
         <div className="aen-footer-top">
           <div className="aen-footer-brand">
             <Link href="/" className="aen-brand" aria-label="AENural home">
-              <img className="aen-brand-mark" src={AE_LOGO_DATA_URI} alt="" aria-hidden="true" width={44} height={27} /><span className="aen-brand-name">AENural</span>
+              <Brand /><span className="aen-brand-name">AENural</span>
             </Link>
             <p>Tools for people who edit. Home to Auto Caption Generator for Premiere Pro and free online video tools.</p>
             <div className="aen-footer-social" aria-hidden="true">
