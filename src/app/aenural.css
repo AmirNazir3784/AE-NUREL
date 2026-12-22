@@ -504,3 +504,14 @@
   .aen-hero .aen-hero-actions .aen-btn-ghost:hover { background: #16264a !important; border-color: #60a5fa !important; }
   .hero-dot-matrix { background-image: radial-gradient(rgba(96,165,250,.16) 1.2px, transparent 1.2px); }
 }
+
+/* Footer dark navy to match header (22 Dec 2026) — light + dark both */
+.aen-footer { background: #0a1020 !important; color: #fff; border-top: 1px solid rgba(255,255,255,.08); }
+.aen-footer-brand .aen-brand, .aen-footer-brand .aen-brand-name { color: #fff; }
+.aen-footer-brand p { color: #a8b6cc; }
+.aen-footer-social { color: #a8b6cc; }
+.aen-footer nav h2 { color: #fff; }
+.aen-footer nav h2 svg { color: #60a5fa; }
+.aen-footer nav a { color: #dbe6f5; }
+.aen-footer nav a:hover { color: #7db8ff; }
+.aen-footer-bottom { color: #a8b6cc; border-top-color: rgba(255,255,255,.12); }
