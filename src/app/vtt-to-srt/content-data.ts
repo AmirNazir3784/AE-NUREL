@@ -176,10 +176,7 @@ export const content: ToolContentData = {
               "code": "00:01:02,500"
             },
             "; both represent one minute and 2.5 seconds. See the ",
-            {
-              "a": "SRT vs VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT vs VTT guide",
             " for more examples."
           ]
         }
@@ -284,10 +281,7 @@ export const content: ToolContentData = {
               "code": ".srt"
             },
             " file. Adobe documents importing an SRT into Premiere as a caption track, making this output useful for Premiere Pro projects. Follow the ",
-            {
-              "a": "Premiere Pro import guide",
-              "href": "https://aenural.com/blog/import-srt-premiere-pro"
-            },
+            "Premiere Pro import guide",
             "."
           ]
         },
@@ -360,10 +354,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "If validation fails, correct the source VTT rather than changing only its extension. Keep the original until the SRT opens in the destination app. For YouTube, use the timed-file upload path and check the first, middle and last cues with the ",
-            {
-              "a": "YouTube caption upload guide",
-              "href": "https://aenural.com/blog/upload-srt-youtube-captions"
-            },
+            "YouTube caption upload guide",
             "."
           ]
         }

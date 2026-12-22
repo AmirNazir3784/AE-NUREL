@@ -83,7 +83,6 @@ const howSteps: { num: string; title: string; text: string; icon: IconName }[] =
 
 // (g) Practical Guides — linked to the corresponding published guides.
 const guides: { tag: string; title: string; text: string; href: string }[] = [
-  { tag: "Subtitle Formats", title: "SRT vs VTT: Which Subtitle Format Should You Use?", text: "Understand the differences between subtitle formats and choose the right one for your project.", href: "/blog/srt-vs-vtt-subtitle-formats" },
   { tag: "Sync & Timing", title: "How to Fix Subtitles That Are Out of Sync", text: "Learn how to correct subtitle timing without rewriting the dialogue.", href: "/blog/fix-subtitles-out-of-sync" },
   { tag: "Transcription", title: "How to Convert Audio to Text Online for Free", text: "Turn audio recordings into searchable text and timed subtitle files.", href: "/blog/convert-audio-to-text-online-free" },
 ];

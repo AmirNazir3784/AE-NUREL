@@ -275,10 +275,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "VTT can contain cue settings that basic SRT does not represent. Read AENural's ",
-            {
-              "a": "SRT vs VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT vs VTT guide",
             " when choosing a delivery format."
           ]
         },

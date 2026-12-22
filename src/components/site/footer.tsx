@@ -89,7 +89,6 @@ export function Footer() {
           <nav aria-label="Footer images and guides">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 7h8M8 11h8M8 15h5" /></svg>Images &amp; Guides</h2>
             <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
-            <Link href="/blog/srt-vs-vtt-subtitle-formats">SRT vs VTT subtitle formats</Link>
             <Link href="/blog/fix-subtitles-out-of-sync">Fix subtitles out of sync</Link>
             <Link href="/blog/convert-audio-to-text-online-free">Convert audio to text online free</Link>
           </nav>

@@ -141,7 +141,6 @@ export function searchTools(query: string, collection: readonly Tool[] = tools):
 }
 
 export const blogPosts = [
-  { title: "SRT vs VTT subtitle formats", href: "/blog/srt-vs-vtt-subtitle-formats" },
   { title: "Fix subtitles out of sync", href: "/blog/fix-subtitles-out-of-sync" },
   { title: "Convert audio to text online free", href: "/blog/convert-audio-to-text-online-free" },
 ] as const;

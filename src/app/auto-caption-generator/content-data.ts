@@ -108,10 +108,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "For vertical clips, check the preview from beginning to end. Keep captions clear of faces, product details, important on-screen text and app controls, especially when the subject moves. Our ",
-            {
-              "a": "vertical caption placement guide",
-              "href": "https://aenural.com/blog/vertical-video-caption-placement"
-            },
+            "vertical caption placement guide",
             " explains how to keep text readable within a phone-sized frame."
           ]
         }
@@ -196,10 +193,7 @@ export const content: ToolContentData = {
               "href": "https://support.google.com/youtube/answer/2734796?hl=en"
             },
             " explain how creators add timed caption files through YouTube Studio. See our ",
-            {
-              "a": "SRT vs VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT vs VTT guide",
             " when choosing a format."
           ]
         }

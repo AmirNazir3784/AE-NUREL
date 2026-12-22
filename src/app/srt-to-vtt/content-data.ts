@@ -120,10 +120,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "For a destination-based comparison, read AENural's ",
-            {
-              "a": "SRT vs VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT vs VTT guide",
             ". Choose the format your player accepts rather than changing an SRT file without a reason."
           ]
         }
@@ -325,10 +322,7 @@ export const content: ToolContentData = {
               "code": "default"
             },
             " attribute can mark the preferred track, but MDN says it should be used on no more than one track for a media element. See the ",
-            {
-              "a": "WebVTT playback guide",
-              "href": "https://aenural.com/blog/webvtt-captions-not-showing-html-video"
-            },
+            "WebVTT playback guide",
             " if captions do not appear."
           ]
         },

@@ -245,10 +245,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "Creators can use SRT or VTT as a starting point for captions, then check reading speed and synchronization. For long files, split a copy only when needed and record each part's original start time. See ",
-            {
-              "a": "long audio sections",
-              "href": "https://aenural.com/blog/transcribe-long-audio-in-sections"
-            },
+            "long audio sections",
             " for boundary checks."
           ]
         }

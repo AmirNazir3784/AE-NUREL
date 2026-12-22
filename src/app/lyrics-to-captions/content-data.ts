@@ -207,10 +207,7 @@ export const content: ToolContentData = {
               "href": "https://support.google.com/youtube/answer/2734796?hl=en"
             },
             " explains how to upload a file with existing timing. Follow this ",
-            {
-              "a": "SRT upload workflow",
-              "href": "https://aenural.com/blog/upload-srt-youtube-captions"
-            },
+            "SRT upload workflow",
             ", select the correct language, and check the published track against the final video."
           ]
         },
