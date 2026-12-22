@@ -1,16 +1,18 @@
 import Link from "@/components/site/page-link";
 import { PricingLink } from "@/components/site/pricing-link";
 import { accountPreviewAvailable } from "@/lib/account-preview";
+import { publishedPosts } from "@/content/blog/registry";
 import { AE_LOGO_DATA_URI } from "./ae-logo";
-// Footer restructured 22 Dec 2026 in the CaptionX style/strategy Faisal
-// asked for, keeping AENural's dark navy colour, exact AE logo, white
-// text and social icons: top row brand + Quick Links + Automatic
-// Captions / More Apps, then full-width Free Video Tools and Free
-// Caption Tools link grids (4 columns), then Language Guides with the
-// real guide links only. Source Window / Premiere wording removed;
-// every link is a real AENural page. Social icons stay decorative (no
-// profile URLs exist in the codebase — never invent URLs).
+// Footer audit fix 22 Dec 2026: CaptionX design/layout only (top brand +
+// link columns, then full-width link-grid sections with dividers), dark
+// navy kept. Content is AENural's original categories — Products &
+// Company, Subtitle Editors, Subtitle Converters, Video & Audio Tools,
+// Images — every tool appears exactly once, no duplication. Blog Guides
+// is its own section listing only published (indexed, in-sitemap) guides
+// via publishedPosts(), so unpublished guides never appear and a
+// republished guide joins automatically. No Source Window / Premiere.
 export function Footer() {
+  const guides = publishedPosts();
   return (
     <footer className="aen-footer">
       <div className="aen-wrap">
@@ -28,63 +30,42 @@ export function Footer() {
               <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" /></svg></span>
             </div>
           </div>
-          <nav aria-label="Footer quick links">
-            <h2>Quick Links</h2>
+          <nav aria-label="Footer products and company">
+            <h2>Products &amp; Company</h2>
             <Link href="/tools">All tools</Link>
             {accountPreviewAvailable() && <PricingLink href="/pricing">Plans &amp; pricing</PricingLink>}
             <Link href="/about">About AENural</Link>
             {accountPreviewAvailable() && <Link href="/account">Account workspace</Link>}
             <Link href="/privacy">Privacy</Link>
-            <Link href="/help">File &amp; download help</Link>
             <Link href="/#faq">Common questions</Link>
             <Link href="/help" className="aen-footer-help">Need help? Visit Help Center <span aria-hidden="true">→</span></Link>
           </nav>
-          <nav aria-label="Footer automatic captions and more apps">
-            <h2>Automatic Captions</h2>
-            <Link href="/auto-caption-generator">Auto Caption Generator</Link>
-            <Link href="/subtitle-translator-online-free">Subtitle Translator</Link>
-            <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
-            <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
-            <Link href="/podcast-to-captions">Podcast to Captions</Link>
-            <h2 className="aen-footer-subhead">More Apps</h2>
-            <Link href="/ai-eye-contact">AI Eye Contact</Link>
-            <Link href="/free-green-screen-remover">Green Screen Remover</Link>
+          <nav aria-label="Footer images">
+            <h2>Images</h2>
             <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
+            <Link href="/blog">Blog guides</Link>
           </nav>
         </div>
-        <nav className="aen-footer-section" aria-label="Footer free video tools">
-          <h2>Free Video Tools</h2>
+        <nav className="aen-footer-section" aria-label="Footer subtitle editors">
+          <h2>Subtitle Editors</h2>
           <div className="aen-footer-grid">
-              <Link href="/video-compressor">Free Video Compressor</Link>
-              <Link href="/compress-mp4">Compress MP4</Link>
-              <Link href="/video-cropper">Free Video Cropper</Link>
-              <Link href="/free-green-screen-remover">Free Green Screen Remover</Link>
-              <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
-              <Link href="/reduce-video-file-size">Reduce Video File Size</Link>
-              <Link href="/compress-video-for-whatsapp">Compress Video for WhatsApp</Link>
-              <Link href="/mov-compressor">Free MOV Compressor</Link>
-          </div>
-        </nav>
-        <nav className="aen-footer-section" aria-label="Footer free caption tools">
-          <h2>Free Caption Tools</h2>
-          <div className="aen-footer-grid">
-              <Link href="/tools">All Free Tools</Link>
-              <Link href="/auto-caption-generator">Auto Caption Generator</Link>
-              <Link href="/subtitle-translator-online-free">Subtitle Translator</Link>
-              <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
               <Link href="/srt-editor-online">SRT Editor</Link>
               <Link href="/srt-timing-adjuster">SRT Timing Adjuster</Link>
               <Link href="/srt-merger">SRT Merger</Link>
               <Link href="/srt-splitter">SRT Splitter</Link>
               <Link href="/subtitle-sync-fixer">Subtitle Sync Fixer</Link>
               <Link href="/subtitle-overlap-fixer">Subtitle Overlap Fixer</Link>
-              <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
-              <Link href="/podcast-to-captions">Podcast to Captions</Link>
+              <Link href="/subtitle-translator-online-free">Subtitle Translator</Link>
+          </div>
+        </nav>
+        <nav className="aen-footer-section" aria-label="Footer subtitle converters">
+          <h2>Subtitle Converters</h2>
+          <div className="aen-footer-grid">
               <Link href="/srt-to-vtt">SRT to VTT</Link>
               <Link href="/vtt-to-srt">VTT to SRT</Link>
-              <Link href="/srt-to-ass">SRT to ASS</Link>
               <Link href="/srt-to-txt">SRT to TXT</Link>
               <Link href="/ass-to-srt">ASS to SRT</Link>
+              <Link href="/srt-to-ass">SRT to ASS</Link>
               <Link href="/sbv-to-srt">SBV to SRT</Link>
               <Link href="/srt-to-sbv">SRT to SBV</Link>
               <Link href="/srt-to-mp4">SRT to MP4</Link>
@@ -92,12 +73,31 @@ export function Footer() {
               <Link href="/vtt-to-txt">VTT to TXT</Link>
           </div>
         </nav>
-        <nav className="aen-footer-section" aria-label="Footer language guides">
-          <h2>Language Guides</h2>
-          <p className="aen-footer-guides-note">Browse subtitle and transcription guides in one place.</p>
+        <nav className="aen-footer-section" aria-label="Footer video & audio tools">
+          <h2>Video & Audio Tools</h2>
           <div className="aen-footer-grid">
-              <Link href="/blog/fix-subtitles-out-of-sync">Fix subtitles out of sync</Link>
-              <Link href="/blog/convert-audio-to-text-online-free">Convert audio to text online free</Link>
+              <Link href="/auto-caption-generator">Auto Caption Generator</Link>
+              <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
+              <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
+              <Link href="/podcast-to-captions">Podcast to Captions</Link>
+              <Link href="/video-compressor">Video Compressor</Link>
+              <Link href="/video-cropper">Video Cropper</Link>
+              <Link href="/free-green-screen-remover">Green Screen Remover</Link>
+              <Link href="/ai-eye-contact">AI Eye Contact</Link>
+              <Link href="/compress-mp4">Compress MP4</Link>
+              <Link href="/compress-video-to-10mb">Compress Video to 10MB</Link>
+              <Link href="/reduce-video-file-size">Reduce Video File Size</Link>
+              <Link href="/compress-video-for-whatsapp">Compress Video for WhatsApp</Link>
+              <Link href="/mov-compressor">MOV Compressor</Link>
+          </div>
+        </nav>
+        <nav className="aen-footer-section" aria-label="Footer blog guides">
+          <h2>Blog Guides</h2>
+          <p className="aen-footer-guides-note">Subtitle, caption and transcription guides from the AENural blog.</p>
+          <div className="aen-footer-grid">
+            {guides.map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}`}>{post.title}</Link>
+            ))}
           </div>
         </nav>
         <div className="aen-footer-bottom">
