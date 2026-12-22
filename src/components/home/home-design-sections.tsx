@@ -32,7 +32,7 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>VIDEO PREP</Eyebrow><h2>Prepare videos for sharing and editing</h2></div>
+   <div className={styles.headSplit}><div><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
    <div className={styles.grid2}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
