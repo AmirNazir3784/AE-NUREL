@@ -5,7 +5,6 @@ import { autoCaptionVisible } from "@/lib/caption-release";
 import Link from "@/components/site/page-link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Brand } from "./brand";
 import { Icon } from "@/components/ui/icon";
 import { ToolIcon } from "@/components/ui/icon-tile";
 import { searchTools, searchBlogs } from "@/lib/tools";
@@ -69,7 +68,7 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
   return <>
     <div className="aen-topbar"><b>Source Window</b> — a new Premiere Pro &amp; After Effects tool from AENural. <Link href="/source-window">Explore →</Link></div>
     <header className="aen-nav"><div className="aen-wrap aen-nav-inner">
-      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><Brand /><span>AENural</span></Link>
+      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><span>AENural</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
         {membershipPreview && <PricingLink href="/pricing" onClick={closeMenus} aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</PricingLink>}
