@@ -43,7 +43,7 @@ const menuLook: Record<string, { title: string; icon: IconName; tone: IconTone }
   "/srt-splitter": { title: "SRT Splitter", icon: "scissors", tone: "red" },
   "/subtitle-sync-fixer": { title: "Subtitle Sync Fixer", icon: "sync-arrows", tone: "cyan" },
   "/subtitle-overlap-fixer": { title: "Subtitle Overlap Fixer", icon: "subtitle-overlap", tone: "pink" },
-  "/srt-translator-online": { title: "SRT Translator", icon: "srt-translate", tone: "indigo" },
+  "/subtitle-translator-online-free": { title: "SRT Translator", icon: "srt-translate", tone: "indigo" },
   "/srt-to-vtt": { title: "SRT to VTT", icon: "doc", tone: "sky" },
   "/vtt-to-srt": { title: "VTT to SRT", icon: "doc", tone: "emerald" },
   "/srt-to-txt": { title: "SRT to TXT", icon: "srt-to-txt", tone: "indigo" },

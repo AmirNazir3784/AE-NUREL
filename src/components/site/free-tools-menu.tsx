@@ -57,7 +57,7 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
       { title: "SRT Splitter", href: "/srt-splitter", icon: "scissors", tone: "red" },
       { title: "Subtitle Sync Fixer", href: "/subtitle-sync-fixer", icon: "sync-arrows", tone: "cyan" },
       { title: "Subtitle Overlap Fixer", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", tone: "pink" },
-      { title: "SRT Translator", href: "/srt-translator-online", icon: "srt-translate", tone: "indigo" },
+      { title: "SRT Translator", href: "/subtitle-translator-online-free", icon: "srt-translate", tone: "indigo" },
       { title: "SRT to VTT", href: "/srt-to-vtt", icon: "doc", tone: "sky" },
       { title: "VTT to SRT", href: "/vtt-to-srt", icon: "doc", tone: "emerald" },
       { title: "SRT to TXT", href: "/srt-to-txt", icon: "srt-to-txt", tone: "indigo" },

@@ -69,7 +69,7 @@ export const tools: readonly Tool[] = [
   {
     title: "SRT Translator",
     description: "Translate SRT subtitles into 100 languages, keeping every timestamp unchanged.",
-    href: "/srt-translator-online",
+    href: "/subtitle-translator-online-free",
     category: "Subtitle Tools",
     categoryId: "subtitle-tools",
     group: "Timing & Editing",

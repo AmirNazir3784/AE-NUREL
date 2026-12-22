@@ -41,7 +41,7 @@ export const SMALL_TOOL_ROUTES = [
   "/srt-merger",
   "/srt-splitter",
   "/srt-editor-online",
-  "/srt-translator-online",
+  "/subtitle-translator-online-free",
   "/subtitle-sync-fixer",
   "/subtitle-overlap-fixer",
   "/srt-to-vtt",
