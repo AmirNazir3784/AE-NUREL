@@ -537,3 +537,22 @@
 .vt68{font-style:normal}.vt68::before{content:"uh ×"}
 .vt69{font-style:normal}.vt69::before{content:"like ×"}
 .vt70{font-style:normal}.vt70::before{content:"Ready to remove 6 filler words"}
+
+/* Explore directory: footer dark navy in light + dark mode (22 Dec 2026) */
+.section.dirSection{background:#0a1020;color:#e6eefc;border-top-color:rgba(255,255,255,.08)}
+.dirSection h2,.dirSection h3{color:#fff}
+.dirSection p{color:#a8b6cc}
+.dirSection .eyebrow{color:#7db8ff}
+.dirSection .search input{background:#101a33;border-color:#2c4170;color:#fff}
+.dirSection .search input::placeholder{color:#8aa0c2}
+.dirSection .search input:focus{border-color:#3b82f6}
+.dirSection .directory{background:#0f1830;border-color:#22345a;box-shadow:0 24px 60px -30px rgba(0,0,0,.7)}
+.dirSection .tabs{border-bottom-color:#22345a}
+.dirSection .tabs button{color:#aebdd6}
+.dirSection .tabs button:hover{color:#fff}
+.dirSection .tabs button span,.dirSection .count{background:#1b2c52;color:#dbe7ff}
+.dirSection .toolGrid a{background:#131f3d;border-color:#2c4170;color:#e6eefc}
+.dirSection .toolGrid a:hover{border-color:#3b82f6;color:#fff}
+.dirSection .dirFeature a{color:#7db8ff;font-weight:700;text-decoration:none}
+.dirSection .dirFeature a:hover{color:#93c5fd;text-decoration:underline}
+@media(prefers-color-scheme:dark){.search input::placeholder{color:#8aa0c2}}

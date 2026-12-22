@@ -104,7 +104,7 @@ export function HomeDesignSections(){
    <p className={styles.bestNote}>Also explore Video Compressor, Video Cropper, AI Eye Contact, and Green Screen Remover.<br/>An AI video transcriber saves typing time—always review names, wording, and timing.</p>
   </div></section>
 
-  <section className={styles.section}><div className={styles.wrap}>
+  <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Explore the AENural tools directory</h2><p>AENural’s free tools grouped by task:</p></div>
    <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
    <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
