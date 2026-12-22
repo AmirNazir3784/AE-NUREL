@@ -12,6 +12,7 @@ import { menuNames } from "@/lib/discovery";
 import { FreeToolsMenu, MenuToolTile, menuToolCategory } from "./free-tools-menu";
 import { AuthPreviewModal } from "./auth-preview-modal";
 import styles from "./header-search.module.css";
+import { AE_LOGO_DATA_URI } from "./ae-logo";
 import { useMemberIdentity } from "./use-member-identity";
 export function Header({ membershipPreview = process.env.NODE_ENV === "development", accountsEnabled=false }: { membershipPreview?: boolean;accountsEnabled?:boolean }) {
   const identity=useMemberIdentity(accountsEnabled);
@@ -68,7 +69,7 @@ export function Header({ membershipPreview = process.env.NODE_ENV === "developme
   return <>
     <div className="aen-topbar"><b>Source Window</b> — a new Premiere Pro &amp; After Effects tool from AENural. <Link href="/source-window">Explore →</Link></div>
     <header className="aen-nav"><div className="aen-wrap aen-nav-inner">
-      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><svg className="aen-brand-mark" viewBox="0 0 48 28" aria-hidden="true" focusable="false"><defs><linearGradient id="aen-ae-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#22d3ee" /><stop offset=".55" stopColor="#3b82f6" /><stop offset="1" stopColor="#8b5cf6" /></linearGradient></defs><g fill="url(#aen-ae-grad)"><path d="M1 26 L14 3 L27 26 L20.5 26 L14 13.5 L7.5 26 Z" /><path d="M10.8 26 L14 20 L17.2 26 Z" /><path d="M29 3 H47 L45.2 7.8 H30.8 Z" /><path d="M32 11.8 H42 L40.6 16.6 H33.4 Z" /><path d="M32 20.8 H45 L46.8 26 H33.8 Z" /></g></svg><span className="aen-brand-name">AENural</span><span className="aen-brand-divider" aria-hidden="true" /><span className="aen-brand-tagline">tools for the people who edit</span></Link>
+      <Link href="/" className="aen-brand" aria-label="AENural home" onClick={closeMenus}><img className="aen-brand-mark" src={AE_LOGO_DATA_URI} alt="" aria-hidden="true" width={44} height={27} /><span className="aen-brand-name">AENural</span><span className="aen-brand-divider" aria-hidden="true" /><span className="aen-brand-tagline">tools for the people who edit</span></Link>
       <nav className="aen-nav-links" aria-label="Main navigation">
         <FreeToolsMenu pathname={pathname} onNavigate={closeMenus} />
         {membershipPreview && <PricingLink href="/pricing" onClick={closeMenus} aria-current={pathname === "/pricing" ? "page" : undefined}>Pricing</PricingLink>}
