@@ -62,7 +62,7 @@ export function HomeDesignSections(){
 
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <span className={styles.swPill}>⚡ AENURAL AUTO CAPTION STUDIO</span>
-   <h2>From Raw Video to Styled Captions in 3 Simple Steps</h2>
+   <h2>Get Styled Captions on Raw Video Footage</h2>
    <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
    <Link className={styles.swBtn} href="/auto-caption-generator">Open Auto Caption Studio →</Link>
    <div className={styles.swMock} data-nosnippet>
