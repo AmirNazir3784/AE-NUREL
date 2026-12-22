@@ -252,10 +252,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "For YouTube, verify the exported SRT is plain UTF-8. For format differences, read the ",
-            {
-              "a": "SRT vs VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT vs VTT guide",
             "."
           ]
         },
@@ -377,10 +374,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "If a source has invalid timestamps or numbering, repair it first. For large projects, see how to ",
-            {
-              "a": "split SRT files",
-              "href": "https://aenural.com/blog/split-srt-files-keep-reset-timestamps"
-            },
+            "split SRT files",
             "."
           ]
         }

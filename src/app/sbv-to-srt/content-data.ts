@@ -288,10 +288,7 @@ export const content: ToolContentData = {
               "href": "https://support.google.com/youtube/answer/2734796?hl=en"
             },
             " explains this workflow; AENural's ",
-            {
-              "a": "YouTube caption upload",
-              "href": "https://aenural.com/blog/upload-srt-youtube-captions"
-            },
+            "YouTube caption upload",
             " guide offers a related walkthrough."
           ]
         }

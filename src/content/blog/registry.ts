@@ -138,15 +138,60 @@ export const blogPosts: readonly BlogPost[] = [{
   readMinutes: readMinutesForArticle(article),
 }))];
 
+// Unpublished Dec 22, 2026 (Faisal): Search Console reported these 37 guides
+// as "Discovered - currently not indexed". They stay in code as backup and
+// will be republished one per day after tool pages recrawl — remove a slug
+// from this set to republish that guide (page, listing, search and sitemap
+// all follow publishedPosts/readablePosts).
+export const UNPUBLISHED_BLOG_SLUGS: ReadonlySet<string> = new Set([
+  "after-effects-caption-text-animators",
+  "after-effects-subtitles-srt-workflow",
+  "capcut-auto-captions-review",
+  "choose-free-caption-software",
+  "davinci-resolve-import-srt",
+  "davinci-resolve-subtitle-export",
+  "davinci-resolve-subtitle-track-style",
+  "export-srt-premiere-pro",
+  "fix-garbled-subtitle-characters",
+  "fix-overlapping-subtitles",
+  "import-srt-capcut-desktop-web",
+  "import-srt-premiere-pro",
+  "merge-srt-files-correct-offsets",
+  "mp4-transcription-no-audio-track",
+  "open-closed-captions-subtitles-difference",
+  "podcast-captions-multiple-speakers",
+  "podcast-clips-caption-timing",
+  "premiere-caption-styles-vs-animation",
+  "premiere-pro-transcript-to-captions",
+  "speaker-labels-sound-cues-captions",
+  "split-srt-files-keep-reset-timestamps",
+  "srt-ass-conversion-styling-loss",
+  "srt-to-json-timestamps-data",
+  "srt-to-mp4-subtitle-video-explained",
+  "srt-to-text-readable-transcript",
+  "srt-vs-vtt-subtitle-formats",
+  "subtitle-delivery-quality-checklist",
+  "subtitle-reading-speed-cps",
+  "subtitle-timestamps-frame-rate-explained",
+  "transcribe-long-audio-in-sections",
+  "transcript-vs-subtitles-timestamps",
+  "translated-subtitles-too-long",
+  "upload-srt-youtube-captions",
+  "vertical-video-caption-placement",
+  "webvtt-captions-not-showing-html-video",
+  "youtube-auto-captions-not-available",
+  "youtube-transcript-own-video-download",
+]);
+
 export function publishedPosts(posts: readonly BlogPost[] = blogPosts): BlogPost[] {
-  return posts.filter(post => post.status === "published" && post.publishedAt)
+  return posts.filter(post => post.status === "published" && post.publishedAt && !UNPUBLISHED_BLOG_SLUGS.has(post.slug))
     .sort((a, b) => Date.parse(b.publishedAt!) - Date.parse(a.publishedAt!) || a.slug.localeCompare(b.slug));
 }
 
 // Drafts are visible exclusively to the local development server. No flag can
 // expose them in a production build, sitemap, or published related-post list.
 export function readablePosts(posts: readonly BlogPost[] = blogPosts) {
-  return process.env.NODE_ENV === "development" ? [...posts] : publishedPosts(posts);
+  return process.env.NODE_ENV === "development" ? posts.filter(post => !UNPUBLISHED_BLOG_SLUGS.has(post.slug)) : publishedPosts(posts);
 }
 
 export function postForSlug(slug: string, posts: readonly BlogPost[] = blogPosts) {

@@ -267,10 +267,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "Format notes and file limits: for SRT and VTT files, keep the output format your player expects. VTT can contain cue settings beyond plain dialogue; conversion may not preserve every feature. Read the ",
-            {
-              "a": "format guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "format guide",
             " before converting a styled track."
           ]
         },

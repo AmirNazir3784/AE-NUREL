@@ -165,10 +165,7 @@ export const content: ToolContentData = {
           "kind": "p",
           "text": [
             "When posting with captions, check faces, hands, and text after reframing. Burned-in captions can be cut off, so review the ",
-            {
-              "a": "caption placement guide",
-              "href": "https://aenural.com/blog/vertical-video-caption-placement"
-            },
+            "caption placement guide",
             "."
           ]
         }

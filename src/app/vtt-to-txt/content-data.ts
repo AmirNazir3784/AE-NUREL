@@ -356,10 +356,7 @@ export const content: ToolContentData = {
               "code": "WEBVTT"
             },
             " header and uses a period before milliseconds; conventional SRT timing uses a comma. VTT can also carry positioning and styling information that plain text cannot preserve. See AENural's ",
-            {
-              "a": "SRT and VTT guide",
-              "href": "https://aenural.com/blog/srt-vs-vtt-subtitle-formats"
-            },
+            "SRT and VTT guide",
             " for the format differences."
           ]
         },
