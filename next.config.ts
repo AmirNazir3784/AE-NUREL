@@ -9,29 +9,6 @@ const nextConfig: NextConfig = {
   experimental: { turbopackFileSystemCacheForDev: process.platform !== "win32" || process.env.AENURAL_DEV_DISK_CACHE === "1" },
   // Separate opt-in loopback QA instance; ordinary development/production stay unchanged.
   ...(process.env.NODE_ENV === "development" && process.env.AENURAL_HYBRID_QA === "1" ? { distDir: ".next-hybrid-dev" } : {}),
-  // Naveed (Dec 4, 2026): 21 tool pages moved from /tools/<slug> to
-  // /<slug> (slugs unchanged). Permanent (301) redirects keep old links,
-  // bookmarks and search results working.
-  // Faisal (Dec 11, 2026): 15 pages moved again to new slugs with NO
-  // redirects and no /tools prefix; their old addresses 404 and the
-  // redirect rules that pointed at them were removed.
-  async redirects() {
-    return [
-      { source: "/tools/srt-timing-adjuster", destination: "/srt-timing-adjuster", permanent: true },
-      { source: "/tools/srt-merger", destination: "/srt-merger", permanent: true },
-      { source: "/tools/srt-splitter", destination: "/srt-splitter", permanent: true },
-      { source: "/tools/subtitle-sync-fixer", destination: "/subtitle-sync-fixer", permanent: true },
-      { source: "/tools/subtitle-overlap-fixer", destination: "/subtitle-overlap-fixer", permanent: true },
-      { source: "/tools/video-compressor", destination: "/video-compressor", permanent: true },
-      { source: "/tools/video-cropper", destination: "/video-cropper", permanent: true },
-      { source: "/tools/free-green-screen-remover", destination: "/free-green-screen-remover", permanent: true },
-      { source: "/tools/free-audio-to-text-converter-online", destination: "/free-audio-to-text-converter-online", permanent: true },
-      { source: "/tools/auto-caption-generator", destination: "/auto-caption-generator", permanent: true },
-      { source: "/tools/compress-video-to-10mb", destination: "/compress-video-to-10mb", permanent: true },
-      { source: "/tools/reduce-video-file-size", destination: "/reduce-video-file-size", permanent: true },
-      { source: "/tools/compress-video-for-whatsapp", destination: "/compress-video-for-whatsapp", permanent: true },
-    ];
-  },
   // Product videos change rarely: let browsers keep them for 30 days and the CDN for a year,
   // instead of re-downloading ~3 MB per video on repeat visits.
   async headers() {
