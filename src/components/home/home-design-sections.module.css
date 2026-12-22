@@ -465,3 +465,75 @@
 .cardHead span{color:#a78bfa}
 .cardHead .labelGreen{color:#4ade80}
 }
+
+/* Homepage mockup illustration text: visual only (CSS-generated), not DOM/SEO text */
+.vt1{font-style:normal}.vt1::before{content:"00:04"}
+.vt2{font-style:normal}.vt2::before{content:"So today’s video is all about building better habits."}
+.vt3{font-style:normal}.vt3::before{content:"00:08"}
+.vt4{font-style:normal}.vt4::before{content:"Small steps every day make a big difference."}
+.vt5{font-style:normal}.vt5::before{content:"00:12"}
+.vt6{font-style:normal}.vt6::before{content:"Captions help everyone follow along."}
+.vt7{font-style:normal}.vt7::before{content:"00:16"}
+.vt8{font-style:normal}.vt8::before{content:"Export SRT, VTT, or the captioned video."}
+.vt9{font-style:normal}.vt9::before{content:"✦"}
+.vt10{font-style:normal}.vt10::before{content:"AENural Auto Caption Generator in Premiere Pro"}
+.vt11{font-style:normal}.vt11::before{content:"▤"}
+.vt12{font-style:normal}.vt12::before{content:"Transcript"}
+.vt13{font-style:normal}.vt13::before{content:"15 lines"}
+.vt14{font-style:normal}.vt14::before{content:"Timeline"}
+.vt15{font-style:normal}.vt15::before{content:"0:00"}
+.vt16{font-style:normal}.vt16::before{content:"Quick tip before you hit record,"}
+.vt17{font-style:normal}.vt17::before{content:"0:02"}
+.vt18{font-style:normal}.vt18::before{content:"move your mic slightly closer"}
+.vt19{font-style:normal}.vt19::before{content:"0:04"}
+.vt20{font-style:normal}.vt20::before{content:"so your audio sounds"}
+.vt21{font-style:normal}.vt21::before{content:"0:05"}
+.vt22{font-style:normal}.vt22::before{content:"clear."}
+.vt23{font-style:normal}.vt23::before{content:"0:07"}
+.vt24{font-style:normal}.vt24::before{content:"Most rooms create subtle echo"}
+.vt25{font-style:normal}.vt25::before{content:"0:09"}
+.vt26{font-style:normal}.vt26::before{content:"when you sit too far back."}
+.vt27{font-style:normal}.vt27::before{content:"0:11"}
+.vt28{font-style:normal}.vt28::before{content:"Angle the capsule off-axis"}
+.vt29{font-style:normal}.vt29::before{content:"0:13"}
+.vt30{font-style:normal}.vt30::before{content:"to cut harsh breath pops."}
+.vt31{font-style:normal}.vt31::before{content:"0:15"}
+.vt32{font-style:normal}.vt32::before{content:"Drop a rug under your desk"}
+.vt33{font-style:normal}.vt33::before{content:"0:17"}
+.vt34{font-style:normal}.vt34::before{content:"to soften hard floor bounce."}
+.vt35{font-style:normal}.vt35::before{content:"0:19"}
+.vt36{font-style:normal}.vt36::before{content:"Record ten seconds of silence"}
+.vt37{font-style:normal}.vt37::before{content:"0:22"}
+.vt38{font-style:normal}.vt38::before{content:"so cleanup stays super natural."}
+.vt39{font-style:normal}.vt39::before{content:"0:25"}
+.vt40{font-style:normal}.vt40::before{content:"Trim long pauses in one pass,"}
+.vt41{font-style:normal}.vt41::before{content:"0:28"}
+.vt42{font-style:normal}.vt42::before{content:"check names in your captions,"}
+.vt43{font-style:normal}.vt43::before{content:"0:30"}
+.vt44{font-style:normal}.vt44::before{content:"then export with confidence."}
+.vt45{font-style:normal}.vt45::before{content:"Click a line to edit it. Captions update on your timeline."}
+.vt46{font-style:normal}.vt46::before{content:"your audio sounds "}
+.vt47{font-style:normal}.vt47::before{content:"clear"}
+.vt48{font-style:normal}.vt48::before{content:"▶"}
+.vt49{font-style:normal}.vt49::before{content:"0:05 / 0:32"}
+.vt50{font-style:normal}.vt50::before{content:"Auto Captions & Styling"}
+.vt51{font-style:normal}.vt51::before{content:"Transcribe spoken audio & style captions"}
+.vt52{font-style:normal}.vt52::before{content:"✓ Clean"}
+.vt53{font-style:normal}.vt53::before{content:"Bold"}
+.vt54{font-style:normal}.vt54::before{content:"Highlight"}
+.vt55{font-style:normal}.vt55::before{content:"Preset / Typography"}
+.vt56{font-style:normal}.vt56::before{content:"Caption Styles"}
+.vt57{font-style:normal}.vt57::before{content:"Templates"}
+.vt58{font-style:normal}.vt58::before{content:"Make it yours"}
+.vt59{font-style:normal}.vt59::before{content:"Highlight"}
+.vt60{font-style:normal}.vt60::before{content:"POP"}
+.vt61{font-style:normal}.vt61::before{content:"✂"}
+.vt62{font-style:normal}.vt62::before{content:"Silence & Pause Remover"}
+.vt63{font-style:normal}.vt63::before{content:"14 pauses detected"}
+.vt64{font-style:normal}.vt64::before{content:"Auto-trim dead air and conversational pauses"}
+.vt65{font-style:normal}.vt65::before{content:"💬"}
+.vt66{font-style:normal}.vt66::before{content:"Filler Words Cleanup"}
+.vt67{font-style:normal}.vt67::before{content:"um ×"}
+.vt68{font-style:normal}.vt68::before{content:"uh ×"}
+.vt69{font-style:normal}.vt69::before{content:"like ×"}
+.vt70{font-style:normal}.vt70::before{content:"Ready to remove 6 filler words"}
