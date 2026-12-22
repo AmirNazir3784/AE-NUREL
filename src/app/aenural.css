@@ -523,3 +523,24 @@
 
 /* Homepage hero centred text above, video below (restored 22 Dec 2026) */
 .aen-home .aen-hero-explore { margin-top: 10px; }
+
+/* Footer CaptionX-style structure (22 Dec 2026): dark navy kept.
+   Top brand/Quick Links/Automatic Captions, then full-width
+   4-column Free Video Tools / Free Caption Tools / Language Guides. */
+.aen-footer-top { grid-template-columns: minmax(220px, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.aen-footer-brand p { max-width: 38ch; }
+.aen-footer nav h2 { font-size: 13px; text-transform: none; letter-spacing: 0; padding-bottom: 0; margin-bottom: 14px; }
+.aen-footer nav h2::after { content: none; }
+.aen-footer-subhead { margin-top: 26px !important; }
+.aen-footer-section { margin-top: 36px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.12); }
+.aen-footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
+.aen-footer-guides-note { color: #a8b6cc; font-size: 13px; margin: -6px 0 12px; }
+@media (max-width: 900px) {
+  .aen-footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aen-footer-brand { grid-column: 1 / -1; }
+  .aen-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .aen-footer-top { grid-template-columns: minmax(0, 1fr); }
+  .aen-footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
