@@ -105,7 +105,7 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Explore the AENural tools directory</h2><p>AENural’s free tools grouped by task:</p></div>
+   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Search a Tool for your Next Edit</h2><p>AENural’s free tools grouped by task:</p></div>
    <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
    <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
     <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
