@@ -61,10 +61,10 @@ export function HomeDesignSections(){
    </div></div></section>
 
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
-   <span className={styles.swPill}>⚡ PREMIERE PRO EXTENSION</span>
-   <h2>Auto Caption Generator in Premiere Pro</h2>
-   <p className={styles.swDesc}>On-device AI captions, silence removal, filler word cleanup, and instant MKV-to-MP4 remuxing right inside your Premiere Pro workspace.</p>
-   <Link className={styles.swBtn} href="/source-window">Explore Auto Caption Generator in Premiere Pro →</Link>
+   <span className={styles.swPill}>⚡ AENURAL AUTO CAPTION STUDIO</span>
+   <h2>From Raw Video to Styled Captions in 3 Simple Steps</h2>
+   <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
+   <Link className={styles.swBtn} href="/auto-caption-generator">Open Auto Caption Studio →</Link>
    <div className={styles.swMock} data-nosnippet>
     <div className={styles.swTopBar} aria-hidden="true"><span className={styles.swSpark}><i className={styles.vt9} aria-hidden="true"/></span><div><strong><i className={styles.vt10} aria-hidden="true"/></strong></div></div>
     <div className={styles.swCols}>
@@ -89,9 +89,9 @@ export function HomeDesignSections(){
      </aside>
     </div>
    </div>
-   <ol className={styles.swSteps}><li><b>01</b><div><strong>Install on Windows</strong><p>Install the Auto Caption Generator extension for Windows and close Premiere Pro during setup.</p></div></li>
-   <li><b>02</b><div><strong>Open the panel</strong><p>Reopen Premiere Pro and launch AENural from Window &gt; Extensions.</p></div></li>
-   <li><b>03</b><div><strong>Prep the timeline</strong><p>Generate captions, remove silent gaps or remux an OBS MKV recording, then review the result.</p></div></li></ol>
+   <ol className={styles.swSteps}><li><b>01</b><div><strong>Upload or Drop Your Clip</strong><p>Supports MP4, MOV, and WebM with local browser processing.</p></div></li>
+   <li><b>02</b><div><strong>Edit Transcript &amp; Clean Audio</strong><p>Fix wording live, adjust font/stroke/safe zones, and cut dead air or filler words on a dedicated CC track.</p></div></li>
+   <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
