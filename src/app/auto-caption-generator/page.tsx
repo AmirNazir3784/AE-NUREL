@@ -35,9 +35,11 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
     <CaptionMotion />
     <div className="cap-website-top">
       <div className="cap-tool-hero aen-wrap">
-        <header className="cap-website-intro"><span className="cap-kicker">AI Tools · Auto Caption Generator</span><h1>Auto Caption Generator{" "}<span className="cap-h1-blue">for Video</span></h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p></header>
+        <div className="cap-hero-copy">
+          <header className="cap-website-intro"><span className="cap-kicker">AI Tools · Auto Caption Generator</span><h1>Auto Caption Generator{" "}<span className="cap-h1-blue">for Video</span></h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p></header>
+          <div className="cap-website-trust"><span><Icon name="check" size={14} />Editable transcription</span><span><Icon name="check" size={14} />Real word timing</span><span><Icon name="check" size={14} />Video + subtitle exports</span></div>
+        </div>
         <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
-        <div className="cap-website-trust"><span><Icon name="check" size={14} />Editable transcription</span><span><Icon name="check" size={14} />Real word timing</span><span><Icon name="check" size={14} />Video + subtitle exports</span></div>
       </div>
     </div>
     <div className="aen-wrap cap-content"><ToolContent data={content} route="/auto-caption-generator" /><SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>

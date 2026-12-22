@@ -6,6 +6,22 @@
   color-scheme: light;
   color: #101a2a;
   font: 15px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  position: relative;
+  z-index: 0;
+}
+
+/* Dotted hero background spans the full page width (like other tool
+   heroes), while the card itself stays in the centred container. */
+.front::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  z-index: -1;
+  pointer-events: none;
   background-color: #f8fafc;
   background-image:
     radial-gradient(circle, #a0b4d060 1px, transparent 1.25px),
@@ -130,6 +146,8 @@
   .trust li + li::before { display: none; }
 }
 
+:global(body):has(.front) { overflow-x: clip; }
+
 /* Remove the old host frame only while this front screen is present. */
 :global(.cap-workbench):has(> .front),
 :global(.cap-tool-hero) :global(.cap-workbench):has(> .front) {
@@ -149,3 +167,9 @@
 .features li:hover{transform:translateY(-3px);border-color:#2563eb;box-shadow:0 12px 26px rgba(37,99,235,.16)}
 .features li:hover::before{transform:scale(1.35)}
 .features li:hover::after{transform:scale(1.5)}
+
+/* In the two-column hero the tool box sits in the right column, so the
+   front screen uses tighter padding and the card fills that column.
+   The dotted background still spans the full page width. */
+:global(.cap-tool-hero) .front { padding: clamp(16px, 2.5vw, 32px) clamp(12px, 2vw, 24px); }
+:global(.cap-tool-hero) .card { max-width: none; }
