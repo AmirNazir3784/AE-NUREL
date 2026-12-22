@@ -10,6 +10,11 @@
 .aen-brand-mark { width: 44px; height: 26px; flex: none; display: block; }
 .aen-brand-divider { width: 1px; height: 24px; flex: none; background: rgba(255,255,255,.22); margin-inline: 7px; }
 .aen-brand-tagline { font-family: var(--font-platform); font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0; color: #cbd5e1; white-space: nowrap; }
+/* Header only: slightly larger AE mark; icon, wordmark and tagline share one centre line. */
+.aen-nav .aen-brand { align-items: center; }
+.aen-nav .aen-brand-mark { width: 52px; height: 31px; align-self: center; }
+.aen-nav .aen-brand-name, .aen-nav .aen-brand-divider, .aen-nav .aen-brand-tagline { align-self: center; }
+.aen-nav .aen-brand-divider { height: 26px; }
 @media (max-width: 1100px) { .aen-brand-tagline, .aen-brand-divider { display: none; } }
 /* brand.png is 1774x887 but its visible content is 1480x354 (4.18:1, wide and short). At 132px wide the content is ~110x26, matching the 36px wordmark cap height ~25px. */
 .aen-official-logo { display: block; position: relative; width: 132px; height: 66px; overflow: hidden; flex: none; }

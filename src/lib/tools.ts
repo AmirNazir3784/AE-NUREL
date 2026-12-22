@@ -67,6 +67,16 @@ export const tools: readonly Tool[] = [
     processing: "local",
   },
   {
+    title: "SRT Translator",
+    description: "Translate SRT subtitles into 100 languages, keeping every timestamp unchanged.",
+    href: "/subtitle-translator-online-free",
+    category: "Subtitle Tools",
+    categoryId: "subtitle-tools",
+    group: "Timing & Editing",
+    icon: "srt-translate",
+    processing: "local",
+  },
+  {
     title: "Subtitle Sync Fixer",
     description: "Fix subtitles that gradually go out of sync using two reference times.",
     href: "/subtitle-sync-fixer",

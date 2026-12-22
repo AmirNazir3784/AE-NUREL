@@ -22,7 +22,7 @@ function PremiereProIcon() {
 
 // Menu order and grouping set by Faisal (Dec 11, 2026): Video tools first,
 // then Audio tools, Subtitle tools and Images & more, with the Auto Caption
-// Generator and Premiere Pro Captions featured at the top.
+// Generator and SRT Editor featured at the top.
 const groups: { id: string; label: string; tools: MenuTool[] }[] = [
   {
     id: "video-tools",
@@ -52,12 +52,12 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
     id: "subtitle-tools",
     label: "Subtitle tools",
     tools: [
-      { title: "SRT Editor", href: "/srt-editor-online", icon: "srt-editor", tone: "indigo" },
       { title: "SRT Timing Adjuster", href: "/srt-timing-adjuster", icon: "stopwatch", tone: "orange" },
       { title: "SRT Merger", href: "/srt-merger", icon: "srt-merge", tone: "purple" },
       { title: "SRT Splitter", href: "/srt-splitter", icon: "scissors", tone: "red" },
       { title: "Subtitle Sync Fixer", href: "/subtitle-sync-fixer", icon: "sync-arrows", tone: "cyan" },
       { title: "Subtitle Overlap Fixer", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", tone: "pink" },
+      { title: "SRT Translator", href: "/subtitle-translator-online-free", icon: "srt-translate", tone: "indigo" },
       { title: "SRT to VTT", href: "/srt-to-vtt", icon: "doc", tone: "sky" },
       { title: "VTT to SRT", href: "/vtt-to-srt", icon: "doc", tone: "emerald" },
       { title: "SRT to TXT", href: "/srt-to-txt", icon: "srt-to-txt", tone: "indigo" },
@@ -103,9 +103,9 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
         <span className={styles.featuredText}><b>Auto Caption Generator</b><small>Auto caption generator, styled video captions.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
-      <Link href="/source-window" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/source-window" ? "page" : undefined}>
-        <span className={styles.premiereIcon}><PremiereProIcon /></span>
-        <span className={styles.featuredText}><b>Premiere Pro Captions</b><small>Offline AI captions, silence remover &amp; MKV remux</small></span>
+      <Link href="/srt-editor-online" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/srt-editor-online" ? "page" : undefined}>
+        <span className={`${styles.featuredIcon} ${styles.gradIndigo}`}><Icon name="srt-editor" size={28} /></span>
+        <span className={styles.featuredText}><b>SRT Editor</b><small>Edit, fix and export SRT subtitle files online.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
     </div>

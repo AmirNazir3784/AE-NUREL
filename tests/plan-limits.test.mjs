@@ -15,11 +15,11 @@ function memoryStore() {
   };
 }
 
-it("classifies 12 major and 17 small tools with no overlap", () => {
+it("classifies 12 major and 18 small tools with no overlap", () => {
   assert.equal(limits.MAJOR_TOOL_ROUTES.length, 12);
-  assert.equal(limits.SMALL_TOOL_ROUTES.length, 17);
+  assert.equal(limits.SMALL_TOOL_ROUTES.length, 18);
   assert.equal(new Set(limits.MAJOR_TOOL_ROUTES).size, 12);
-  assert.equal(new Set(limits.SMALL_TOOL_ROUTES).size, 17);
+  assert.equal(new Set(limits.SMALL_TOOL_ROUTES).size, 18);
   const overlap = limits.MAJOR_TOOL_ROUTES.filter((route) => limits.SMALL_TOOL_ROUTES.includes(route));
   assert.deepEqual(overlap, []);
   assert.equal(limits.toolPlan("/video-compressor"), "major");

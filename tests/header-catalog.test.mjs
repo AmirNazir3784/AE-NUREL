@@ -27,7 +27,7 @@ describe('single Tools navigation with all released free utilities',()=>{
   assert.equal(free.querySelector('summary').textContent,'Tools');
   assert.equal(document.querySelectorAll('.aen-nav-links > a[href="/tools/ai-tools"]').length,0);
   assert.deepEqual([...free.querySelectorAll('section a')].map(a=>a.getAttribute('href')).sort(),[...new Set([...tools.map(t=>t.href).filter(h=>h!=='/auto-caption-generator'),'/free-audio-to-text-converter-online','/tools/podcast-to-captions'])].sort());
-  assert.equal(free.querySelectorAll('section a').length,29);
+  assert.equal(free.querySelectorAll('section a').length,30);
   assert.deepEqual([...free.querySelectorAll('section h2')].map(h=>h.textContent),['Video tools','Audio tools','Subtitle tools','Images & more']);
   assert.deepEqual([...free.querySelector('section[aria-labelledby="free-tools-audio-tools"]').querySelectorAll('a')].map(a=>a.textContent.trim()),['Audio to Text','Podcast to Captions','Lyrics to Captions']);
   assert.equal(free.querySelector('.aen-mega-footer a').getAttribute('href'),'/tools');

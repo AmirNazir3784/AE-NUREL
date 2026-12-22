@@ -56,6 +56,7 @@ export function Footer() {
             <Link href="/srt-splitter">SRT Splitter</Link>
             <Link href="/subtitle-sync-fixer">Subtitle Sync Fixer</Link>
             <Link href="/subtitle-overlap-fixer">Subtitle Overlap Fixer</Link>
+            <Link href="/subtitle-translator-online-free">SRT Translator</Link>
           </nav>
           <nav aria-label="Footer subtitle converters">
             <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 21l-4-4 4-4" /></svg>Subtitle Converters</h2>
