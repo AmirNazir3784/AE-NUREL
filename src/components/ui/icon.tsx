@@ -11,6 +11,7 @@ const productPaths = {
   "srt-to-json": <><path d="M8 3H6v6l-3 3 3 3v6h2m8-18h2v6l3 3-3 3v6h-2" /><path className="icon-accent" d="M10 9h4m-4 6h4" /></>,
   "srt-to-vtt": <><path d="M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4m6-18h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M6 8h3m6 8h3" /><path className="icon-accent" d="M7 12h10m-3-3 3 3-3 3" /></>,
   "subtitle-overlap": <><rect x="2" y="4" width="14" height="10" rx="2" /><rect x="8" y="10" width="14" height="10" rx="2" /><path d="M5 8h6m1 8h6" /><path className="icon-accent" d="M10 10h5v4h-5z" /></>,
+  "srt-translate": <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M6 9h5M8.5 7v2c0 2-1.2 3.6-2.5 4.5M6.5 11c.8 1.4 2.2 2.5 4 3" /><path className="icon-accent" d="m14.5 16 2.3-5 2.3 5M15.4 14.2h2.8" /></>,
   "subtitle-sync": <><rect x="2" y="4" width="20" height="16" rx="3" /><path d="M6 9h8M6 13h3" /><path className="icon-accent" d="m13 13 2-2 2 2m-2-2v7m3-2 2 2 2-2m-2 2v-7" /></>,
   "srt-editor": <><path d="M10 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M7 9h8M7 13h3" /><path className="icon-accent" d="m14 20-3 1 1-3 7-7 2 2-7 7Z" /></>,
   "srt-split": <><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M6 10h3m-3 4h3m6-4h3m-3 4h3" /><path className="icon-accent" d="M12 3v3m0 4v4m0 4v3" /></>,

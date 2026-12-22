@@ -1,0 +1,29 @@
+import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
+import { MoreTools } from "@/components/tools/more-tools";
+import { SourceWindowPromo } from "@/components/tools/source-window-promo";
+import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
+import { SrtTranslator } from "@/features/srt-translator/srt-translator";
+import { tools } from "@/lib/tools";
+import { relevantRoutes } from "@/lib/discovery";
+import { pageMetadata } from "@/lib/site-metadata";
+import { content } from "./content-data";
+export const metadata = pageMetadata("SRT Translator Online — Translate Subtitles, Keep Timings",
+  "Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, and translation runs on your device.",
+  "/srt-translator-online", { absoluteTitle: true });
+
+export default function ToolPage() {
+  return (
+    <ToolLayout title="SRT Translator" category="Subtitle Tools" categoryHref="/tools">
+      <ToolHero title="SRT Translator: Translate Subtitles Into Another Language"
+        description="Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, and translation runs on your device."
+        kicker="SUBTITLE TOOLS · SRT TRANSLATOR" />
+      <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}>
+        <ToolWorkspace label="SRT Translator"><SrtTranslator /></ToolWorkspace></div>
+      <ToolShowcase ticks={["Translate SRT subtitles online", "Timings stay unchanged", "Free — no signup"]} />
+      <DesignedContent data={content} route="/srt-translator-online" />
+      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages"
+        intro="Continue your subtitle workflow with the tools closest to this one."
+        tools={(relevantRoutes["/srt-translator-online"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
+    </ToolLayout>
+  );
+}

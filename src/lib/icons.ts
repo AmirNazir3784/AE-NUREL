@@ -9,6 +9,7 @@ export const productIcons = {
   "subtitle-overlap": { tone: "editing" },
   "subtitle-sync": { tone: "editing" },
   "srt-editor": { tone: "editing" },
+  "srt-translate": { tone: "editing" },
   "srt-split": { tone: "editing" },
   "srt-timing": { tone: "editing" },
   "srt-merge": { tone: "editing" },

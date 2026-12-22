@@ -4,11 +4,11 @@ import { categories, tools, toolsInCategory, searchTools, relatedTools } from ".
 
 describe("released tool discovery", () => {
   it("lists released subtitle tools including Lyrics, without other previews", () => {
-    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/ass-to-srt", "/srt-to-ass", "/srt-to-json", "/vtt-to-txt", "/sbv-to-srt", "/srt-to-sbv", "/srt-to-mp4", "/lyrics-to-captions"]);
+    assert.deepEqual(tools.filter(tool => tool.categoryId === "subtitle-tools").map((tool) => tool.href), ["/srt-timing-adjuster", "/srt-merger", "/srt-splitter", "/srt-editor-online", "/srt-translator-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/ass-to-srt", "/srt-to-ass", "/srt-to-json", "/vtt-to-txt", "/sbv-to-srt", "/srt-to-sbv", "/srt-to-mp4", "/lyrics-to-captions"]);
     assert.ok(tools.every((tool) => tool.processing === "local"));
   });
   it("derives category availability from released tools", () => {
-    assert.equal(toolsInCategory("subtitle-tools").length, 17);
+    assert.equal(toolsInCategory("subtitle-tools").length, 18);
     assert.equal(toolsInCategory("video-tools").length, 9);
     assert.equal(toolsInCategory("image-tools").length, 1);
     assert.equal(categories.reduce((count, category) => count + toolsInCategory(category.id).length, 0), tools.length);

@@ -1,7 +1,7 @@
 // Free vs Premium plan limits for AENural tools.
 //
 // Single source of truth for the plan approved 2026-11-22:
-// Free ($0): 12 major tools with limits, 17 small tools unlimited.
+// Free ($0): 12 major tools with limits, 18 small tools unlimited.
 // Premium ($20 one-time in code): 12 major tools unlimited, advanced
 // features on small tools.
 //
@@ -33,7 +33,7 @@ export const MAJOR_TOOL_ROUTES = [
   "/srt-to-mp4",
 ] as const;
 
-// The 17 small tools (Green Screen + Compress Image + 15 subtitle tools).
+// The 18 small tools (Green Screen + Compress Image + 16 subtitle tools).
 export const SMALL_TOOL_ROUTES = [
   "/free-green-screen-remover",
   "/compress-image-to-20kb",
@@ -41,6 +41,7 @@ export const SMALL_TOOL_ROUTES = [
   "/srt-merger",
   "/srt-splitter",
   "/srt-editor-online",
+  "/srt-translator-online",
   "/subtitle-sync-fixer",
   "/subtitle-overlap-fixer",
   "/srt-to-vtt",

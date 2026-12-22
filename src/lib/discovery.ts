@@ -23,7 +23,7 @@ export const menuNames: Record<string, string> = {
   "/ass-to-srt": "ASS / SSA to SRT", "/srt-to-ass": "SRT to ASS", "/srt-to-json": "SRT to JSON",
   "/srt-editor-online": "Subtitle Editor", "/srt-timing-adjuster": "Adjust SRT Timing",
   "/subtitle-sync-fixer": "Fix Subtitle Drift", "/subtitle-overlap-fixer": "Fix Overlaps",
-  "/srt-merger": "Merge SRT", "/srt-splitter": "Split SRT", "/srt-to-vtt": "SRT to VTT",
+  "/srt-translator-online": "Translate SRT", "/srt-merger": "Merge SRT", "/srt-splitter": "Split SRT", "/srt-to-vtt": "SRT to VTT",
 };
 export const subtitleTasks = [
   { label: "Render SRT captions as an MP4 video", href: "/srt-to-mp4" },
@@ -31,6 +31,7 @@ export const subtitleTasks = [
   { label: "Convert SBV captions to SRT", href: "/sbv-to-srt" },
   { label: "Extract VTT transcript text", href: "/vtt-to-txt" },
   { label: "Edit words or times", href: "/srt-editor-online" },
+  { label: "Translate subtitles to another language", href: "/srt-translator-online" },
   { label: "Same delay through the whole file", href: "/srt-timing-adjuster" },
   { label: "Gradually goes out of sync", href: "/subtitle-sync-fixer" },
   { label: "Overlapping subtitles", href: "/subtitle-overlap-fixer" },
@@ -67,6 +68,7 @@ export const relevantRoutes: Record<string, readonly string[]> = {
   "/ass-to-srt": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/vtt-to-txt", "/srt-to-ass", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],
   "/srt-to-ass": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/vtt-to-txt", "/ass-to-srt", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],
   "/srt-to-json": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-to-vtt", "/vtt-to-srt", "/srt-to-txt", "/vtt-to-txt", "/srt-to-ass", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],
+  "/srt-translator-online": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-timing-adjuster", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-merger", "/srt-splitter", "/srt-to-vtt", "/video-compressor", "/video-cropper", "/free-green-screen-remover"],
   "/srt-timing-adjuster": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-merger", "/srt-splitter", "/srt-to-vtt", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],
   "/srt-merger": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-timing-adjuster", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-splitter", "/srt-to-vtt", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],
   "/srt-splitter": ["/auto-caption-generator", "/lyrics-to-captions", "/srt-editor-online", "/srt-timing-adjuster", "/subtitle-sync-fixer", "/subtitle-overlap-fixer", "/srt-merger", "/srt-to-vtt", "/video-compressor", "/video-cropper", "/free-green-screen-remover", "/ai-eye-contact"],

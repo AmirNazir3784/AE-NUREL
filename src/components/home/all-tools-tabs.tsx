@@ -33,6 +33,7 @@ const groups: ToolGroup[] = [
       { title: "SRT Splitter", description: "Split SRT files into smaller parts.", href: "/srt-splitter", icon: "srt-split", keywords: "srt split divide parts" },
       { title: "Subtitle Sync Fixer", description: "Subtitle sync fixer, fix subtitles out of sync.", href: "/subtitle-sync-fixer", icon: "subtitle-sync", keywords: "subtitle sync drift fix timing" },
       { title: "Subtitle Overlap Fixer", description: "Subtitle overlap fixer, fix lines that overlap.", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", keywords: "subtitle overlap fix timing" },
+      { title: "SRT Translator", description: "Translate SRT subtitles into another language.", href: "/srt-translator-online", icon: "srt-translate", keywords: "srt translate translator subtitle language urdu hindi arabic" },
       { title: "SRT to VTT", description: "SRT converter, SRT file to WebVTT.", href: "/srt-to-vtt", icon: "srt-to-vtt", keywords: "srt vtt convert webvtt" },
       { title: "VTT to SRT", description: "SRT converter, WebVTT file back to SRT.", href: "/vtt-to-srt", icon: "vtt-to-srt", keywords: "vtt srt convert webvtt" },
       { title: "SRT to TXT", description: "SRT to TXT, subtitles to plain text.", href: "/srt-to-txt", icon: "srt-to-txt", keywords: "srt txt text transcript" },
