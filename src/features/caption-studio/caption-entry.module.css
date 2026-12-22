@@ -167,3 +167,9 @@
 .features li:hover{transform:translateY(-3px);border-color:#2563eb;box-shadow:0 12px 26px rgba(37,99,235,.16)}
 .features li:hover::before{transform:scale(1.35)}
 .features li:hover::after{transform:scale(1.5)}
+
+/* In the two-column hero the tool box sits in the right column, so the
+   front screen uses tighter padding and the card fills that column.
+   The dotted background still spans the full page width. */
+:global(.cap-tool-hero) .front { padding: clamp(16px, 2.5vw, 32px) clamp(12px, 2vw, 24px); }
+:global(.cap-tool-hero) .card { max-width: none; }
