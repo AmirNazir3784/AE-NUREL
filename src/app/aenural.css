@@ -4,12 +4,13 @@
 .aen-topbar { position: relative; z-index: 61; background: linear-gradient(90deg,rgba(37,99,235,.16),rgba(37,99,235,.16)); border-bottom: 1px solid var(--border); text-align: center; padding: 8px 16px; font-family: var(--font-heading); font-size: 13px; font-weight: 500; color: var(--muted); }
 .aen-topbar b { color: var(--foreground); }
 .aen-topbar a { color: var(--orange-ink); font-weight: 600; display: inline-flex; align-items: center; min-height: 28px; padding-inline: 4px; }
-/* Logo box is 66px tall with the visible mark centred inside it, so the
-   brand row centres logo + name together; the tagline alone sits at the
-   right bottom (align-self + padding keeps its baseline near the name's). */
-.aen-brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 36px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
-.aen-brand-tagline { align-self: flex-end; font-family: var(--font-platform); font-size: 12.5px; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--muted); white-space: nowrap; padding-bottom: 19px; }
-@media (max-width: 1100px) { .aen-brand-tagline { display: none; } }
+/* Header brand (Dec 22, 2026 reference): small AE gradient mark, wordmark,
+   vertical divider, then the tagline on one centred line. */
+.aen-brand { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 27px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
+.aen-brand-mark { width: 40px; height: 26px; flex: none; display: block; }
+.aen-brand-divider { width: 1px; height: 24px; flex: none; background: var(--border); margin-inline: 7px; }
+.aen-brand-tagline { font-family: var(--font-platform); font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+@media (max-width: 1100px) { .aen-brand-tagline, .aen-brand-divider { display: none; } }
 /* brand.png is 1774x887 but its visible content is 1480x354 (4.18:1, wide and short). At 132px wide the content is ~110x26, matching the 36px wordmark cap height ~25px. */
 .aen-official-logo { display: block; position: relative; width: 132px; height: 66px; overflow: hidden; flex: none; }
 .aen-official-logo .aen-logo-image { position: absolute; top: 50%; left: 0; width: 100%; height: auto; max-width: none; transform: translateY(-50%); }
@@ -259,7 +260,7 @@
 @media (max-width: 560px) {
   .aen-band { padding: 54px 0; } .aen-tools-grid, .aen-steps { grid-template-columns: 1fr; }
   .aen-cta { padding: 38px 22px; } .aen-footer-top { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 30px; }
+  .aen-nav-cta { display: none; } .aen-nav-inner { gap: 8px; } .aen-nav-right { gap: 0; } .aen-brand { font-size: 24px; } .aen-brand-mark { width: 34px; height: 22px; }
   .aen-wrap { padding-inline: 16px; } .aen-hero { padding-top: 54px; } .aen-hero h1 { font-size: clamp(32px,8vw,40px); }
   .aen-lede { font-size: 17px; } .aen-preview { padding: 8px; } .aen-screen-label { font-size: 10px; left: 10px; bottom: 10px; } .aen-screen-note { font-size: 10px; }
   .aen-category-heading { flex-direction: column; gap: 10px; } .aen-directory-section { padding-top: 48px; }
