@@ -173,3 +173,8 @@
    The dotted background still spans the full page width. */
 :global(.cap-tool-hero) .front { padding: clamp(16px, 2.5vw, 32px) clamp(12px, 2vw, 24px); }
 :global(.cap-tool-hero) .card { max-width: none; }
+
+/* The dotted background now lives on the whole hero section
+   (.cap-website-top::before in caption-editorial-visuals.css), so the
+   tool box no longer paints its own offset copy over the hero text. */
+:global(.cap-tool-hero) .front::before { display: none; }
