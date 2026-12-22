@@ -364,7 +364,7 @@
    RIGHT. Exact words, entry split (image + upload) and functions are
    unchanged; only the hero composition moves. Stacks on smaller screens,
    and returns to one full-width column once editing starts. */
-.cap-page .cap-tool-hero { display:grid; grid-template-columns:minmax(320px,.82fr) minmax(0,1.38fr); gap:clamp(32px,4vw,56px); align-items:center; text-align:left; max-width:1400px; padding-block:40px 48px; }
+.cap-page .cap-tool-hero { display:grid; grid-template-columns:minmax(320px,.82fr) minmax(0,1.38fr); gap:clamp(32px,4vw,56px); align-items:start; text-align:left; max-width:1400px; padding-block:16px 48px; }
 .cap-hero-copy { min-width:0; }
 .cap-page .cap-tool-hero .cap-website-intro { max-width:none; margin:0; padding-top:0; }
 .cap-page .cap-tool-hero .cap-website-intro h1 { font-size:clamp(40px,4vw,58px); margin:0 0 18px; }
@@ -375,7 +375,7 @@
 .cap-page .cap-tool-hero:has([aria-label="Video preview"]) { grid-template-columns:minmax(0,1fr); gap:14px; }
 .cap-page .cap-tool-hero:has([aria-label="Video preview"]) .cap-website-trust { display:none; }
 @media(max-width:1150px) {
- .cap-page .cap-tool-hero { grid-template-columns:minmax(0,1fr); gap:28px; text-align:center; padding-block:32px 40px; }
+ .cap-page .cap-tool-hero { grid-template-columns:minmax(0,1fr); gap:28px; text-align:center; padding-block:16px 40px; }
  .cap-page .cap-tool-hero .cap-website-intro { max-width:820px; margin-inline:auto; }
  .cap-page .cap-tool-hero .cap-website-intro > p { margin-inline:auto; }
  .cap-page .cap-tool-hero .cap-website-trust { justify-content:center; }
