@@ -369,7 +369,7 @@
 .cap-page .cap-tool-hero .cap-website-intro { max-width:none; margin:0; padding-top:0; }
 .cap-page .cap-tool-hero .cap-website-intro h1 { font-size:clamp(40px,4vw,58px); margin:0 0 18px; }
 .cap-page .cap-tool-hero .cap-website-intro > p { margin:0; max-width:42ch; }
-.cap-page .cap-tool-hero .cap-website-trust { justify-content:flex-start; margin:26px 0 0; padding-top:22px; border-top:1px solid var(--border); font-size:14px; font-weight:600; color:var(--foreground); }
+.cap-page .cap-tool-hero .cap-website-trust { justify-content:flex-start; gap:12px; margin:26px 0 0; padding-top:22px; border-top:1px solid var(--border); font-size:14px; font-weight:600; color:var(--foreground); }
 .cap-page .cap-tool-hero .cap-website-trust svg { color:#16a34a; }
 .cap-page .cap-tool-hero .cap-workbench { min-width:0; width:100%; }
 .cap-page .cap-tool-hero:has([aria-label="Video preview"]) { grid-template-columns:minmax(0,1fr); gap:14px; }

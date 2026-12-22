@@ -128,6 +128,10 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
             {(freeFeatures || !accessEnabled ? ["Free", "No sign-up", "No watermark"] : ["Free to start", "Runs in your browser"]).map(label =>
               <li key={label}><Icon name="check" size={15} />{label}</li>)}
           </ul>
+          {showClipMaker && <div className={css.ready}>
+            <span className={css.clipIcon}><Icon name="spark" size={17} /></span>
+            <strong>Get Your Video Ready For Posting</strong>
+          </div>}
           {showClipMaker && <div className={css.clip}>
             <button className={css.clipToggle} type="button" aria-expanded={clipOpen} aria-controls={`${uid}-clip`}
               onClick={() => setClipOpen(value => !value)}>
