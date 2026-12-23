@@ -74,10 +74,23 @@ function ToolsMarquee(){
  </div></div></section>;
 }
 
-export function HomeDesignSections(){
- const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
+function ToolDirectorySectionBackup(){
+ const [cat,setCat]=useState("video"); const [q,setQ]=useState("");
  const active=cats.find(c=>c.id===cat) ?? cats[0];
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
+ return (
+  <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>
+   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Search a Tool for your Next Edit</h2><p>AENural’s free tools grouped by task:</p></div>
+   <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
+   <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
+    <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
+    <div><h3>{active.label}</h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
+  </div></section>
+ );
+}
+
+export function HomeDesignSections(){
+ const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
  return <div className={styles.root}>
   {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
@@ -119,13 +132,7 @@ export function HomeDesignSections(){
    </div>
   </div></section>
 
-  <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Search a Tool for your Next Edit</h2><p>AENural’s free tools grouped by task:</p></div>
-   <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
-   <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
-    <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
-    <div><h3>{active.label}</h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
-  </div></section>
+  {/* Search a Tool directory section removed; code kept in ToolDirectorySectionBackup above for restore */}
 
   <section className={`${styles.section} ${styles.faqSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <Eyebrow>HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
