@@ -696,3 +696,6 @@
 .section.faqSection,.section.dirSection,.section.whatSection,.section.audioSection{padding-top:64px}
 @media(max-width:1023px){.section.faqSection,.section.dirSection,.section.whatSection,.section.audioSection{padding-top:52px}}
 @media(max-width:767px){.section.faqSection,.section.dirSection,.section.whatSection,.section.audioSection{padding-top:40px}}
+
+/* What does section content up: split margin-top removed (Faisal, 23 Dec 2026) */
+.whatSection .split{margin-top:0}
