@@ -816,3 +816,18 @@
 .marqueeCard:hover .marqueeArrow{border-color:#2456d6;color:#2456d6}
 @media(max-width:767px){.marqueeCard{min-height:184px}}
 @media(prefers-color-scheme:dark){.bestCard p,.task p{color:#aebdd6}.videoSection .task p{color:#3d4a66}.bestCat,.task>span{color:#8aa0c2}.openTool{background:transparent;border-color:#3b4d78;color:#e6eefc}.openTool:hover{border-color:#7db8ff;color:#7db8ff}.videoSection .openTool{background:#fff;border-color:#cbd5e1;color:#101832}.videoSection .openTool:hover{border-color:#2456d6;color:#2456d6}}
+
+/* Homepage buttons consistent pill + footer navy (Faisal, 23 Dec 2026): hero buttons untouched (separate file) */
+.btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow{border-radius:999px!important;background:#0a1020!important;color:#fff!important;border:1px solid #0a1020!important;animation:none!important;box-shadow:0 12px 26px -14px rgba(10,16,32,.65)}
+.btn:hover,.btnWide:hover,.btnGhost:hover,.swBtn:hover,.openTool:hover,.marqueeCard:hover .marqueeArrow{background:#1b2c52!important;border-color:#1b2c52!important;color:#fff!important}
+.openTool{padding:10px 18px}
+.marqueeArrow{padding:9px 16px}
+/* Dark-background sections: lighter button so it stays clearly visible */
+.whatSection .whatBtn{background:#2563eb;color:#fff;border:1px solid #2563eb;border-radius:999px;box-shadow:0 14px 30px -14px #2563eb}
+.whatSection .whatBtn:hover{background:#3b82f6;border-color:#3b82f6}
+@media(prefers-color-scheme:dark){
+.btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+.btn:hover,.btnWide:hover,.btnGhost:hover,.swBtn:hover,.openTool:hover,.marqueeCard:hover .marqueeArrow{background:#3b82f6!important;border-color:#3b82f6!important}
+.videoSection .openTool{background:#0a1020!important;border-color:#0a1020!important;color:#fff!important}
+.videoSection .openTool:hover{background:#1b2c52!important;border-color:#1b2c52!important}
+}
