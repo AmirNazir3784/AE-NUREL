@@ -32,7 +32,7 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><h2>Free Online Video Editing Tools</h2></div>
+   <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
    <div className={styles.grid2}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
@@ -48,7 +48,6 @@ export function HomeDesignSections(){
      <div className={styles.pair}><figure><img src={IMG_eyeBefore} alt="Man looking down at a script off-camera"/><figcaption>BEFORE · OFF-CAMERA GAZE</figcaption></figure><figure><img src={IMG_eyeAfter} alt="Man looking directly into the camera"/><figcaption>AFTER · EYE CONTACT FIXED</figcaption></figure></div>
 <Link className={styles.btnWide} href="/ai-eye-contact">Try AI Eye Correction →</Link></article>
    </div>
-   <p className={styles.disclaimer}>These are visual demos, not file uploaders. File sizes are measured from a short example encode; your results will vary.</p>
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
@@ -94,7 +93,7 @@ export function HomeDesignSections(){
    <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
   </div></section>
 
-  <section className={styles.section}><div className={styles.wrap}>
+  <section className={`${styles.section} ${styles.bestSection}`}><div className={styles.wrap}>
    <div className={styles.bestHead}><Eyebrow>QUICK START</Eyebrow><h2>Best tools to start with</h2></div>
    <div className={styles.grid3}>
     <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/auto-caption-generator" /></div><span className={styles.bestCat}>BROWSER CAPTIONS</span><h3>Need captions for short videos?</h3><p>Turn spoken speech into styled captioned video, SRT, or VTT exports right in your browser.</p><span className={`${styles.bestPill} ${styles.pillGreen}`}>MP4 · SRT · VTT</span><Link className={styles.btnWide} href="/auto-caption-generator">Try Auto Caption Generator →</Link></article>
