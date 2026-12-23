@@ -2,8 +2,8 @@
 body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page { padding-block: 12px 40px; }
 .aen-tool-page.aen-tool-page-wide { width: 100%; max-width: none; padding: 0; }
-.aen-tool-page.aen-tool-page-wide .aen-related { width: min(1280px, calc(100% - 64px)); margin: 0 auto; padding: 40px 0; border-top: 0; }
-@media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: calc(100% - 32px); padding: 28px 0; } }
+.aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); margin: 0 auto; padding: 40px 0; border-top: 0; }
+@media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); padding: 28px 0; } }
 .aen-tool-page::before, .aen-tool-page::after { display: none; }
 .aen-tool-page .breadcrumb { gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 .aen-tool-page .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding-inline: 3px; }
@@ -266,19 +266,22 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page .v1-support { margin-inline: auto; }
 /* FAQ design matches the homepage FAQ (Faisal, Dec 11, 2026): sticky
    heading column left, white accordion cards right, plus/minus toggle. */
-.aen-tool-page .tool-faq-head { position: sticky; top: 96px; }
-.aen-tool-page .tool-faq-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11.5px/1.3 var(--font-code); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 10px; margin-bottom: 16px; }
-.aen-tool-page .tool-faq-list { display: flex; flex-direction: column; gap: 10px; }
-.aen-tool-page .tool-faq-item { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; transition: border-color .2s ease, background .2s ease; }
-.aen-tool-page .tool-faq-item[open] { border-color: var(--accent-border); }
-.aen-tool-page .tool-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; cursor: pointer; padding: 18px 22px; font: 600 15.5px/1.5 var(--font-heading); text-align: left; color: var(--foreground); }
+.aen-tool-page .tool-faq-head { margin-bottom: 28px; text-align: center; }
+.aen-tool-page .tool-faq-eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11.5px/1.3 var(--font-code); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 14px; margin-bottom: 16px; }
+.aen-tool-page .tool-faq-list { max-width: 920px; margin: 0 auto; text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 24px; padding: 10px 28px; box-shadow: 0 24px 60px -36px rgba(16,24,50,.35); }
+.aen-tool-page .tool-faq-item { border-bottom: 1px solid var(--border); }
+.aen-tool-page .tool-faq-item:last-child { border-bottom: 0; }
+
+.aen-tool-page .tool-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; cursor: pointer; padding: 20px 4px; font: 700 16.5px/1.5 var(--font-heading); text-align: left; color: var(--foreground); }
 .aen-tool-page .tool-faq-item summary::-webkit-details-marker { display: none; }
-.aen-tool-page .tool-faq-toggle { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-soft); color: var(--accent); flex: none; transition: background .2s ease, color .2s ease; }
-.aen-tool-page .tool-faq-toggle::before { content: "+"; font-size: 20px; line-height: 1; }
-.aen-tool-page .tool-faq-item[open] .tool-faq-toggle { background: var(--action); color: var(--on-action); }
+.aen-tool-page .tool-faq-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.aen-tool-page .tool-faq-toggle::before { content: "+"; font-size: 18px; line-height: 1; }
+.aen-tool-page .tool-faq-item[open] .tool-faq-toggle { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
 .aen-tool-page .tool-faq-item[open] .tool-faq-toggle::before { content: "\2212"; }
-.aen-tool-page .tool-faq-answer { padding: 0 22px 20px; }
-.aen-tool-page .tool-faq-answer p { margin: 0; font-size: 15px; line-height: 1.7; }
+.aen-tool-page .tool-faq-answer { padding: 0 4px 22px; max-width: 68ch; animation: aen-faq-in .38s cubic-bezier(.4,0,.2,1) both; }
+@keyframes aen-faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aen-tool-page .tool-faq-answer { animation: none; } }
+.aen-tool-page .tool-faq-answer p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
 .aen-tool-page .aen-related { margin-top: 40px; }
 .aen-tool-page .aen-related .v1-related-links a { transition: border-color .25s cubic-bezier(.2,.8,.2,1), background-color .25s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.2,.8,.2,1); }
 .aen-tool-page .aen-related .v1-related-links a:hover { transform: translateY(-2px); }
@@ -372,13 +375,12 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-benefit:nth-child(2) .aen-benefit-icon { background: color-mix(in srgb, #3b82f6 13%, transparent); color: #2563eb; }
 .aen-benefit:nth-child(3) .aen-benefit-icon { background: color-mix(in srgb, #10b981 13%, transparent); color: #059669; }
 .aen-benefit:nth-child(4) .aen-benefit-icon { background: color-mix(in srgb, #8b5cf6 13%, transparent); color: #7c3aed; }
-.aen-tool-page .tool-faq { max-width: 1180px; display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 56px; align-items: start; }
-.aen-tool-page .tool-faq h2 { margin: 0; font-size: clamp(30px, 3.5vw, 42px); line-height: 1.12; font-family: var(--font-heading); letter-spacing: -.04em; font-weight: 720; }
+.aen-tool-page .tool-faq { max-width: 1100px; margin-inline: auto; display: block; text-align: center; }
+.aen-tool-page .tool-faq h2 { margin: 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; font-family: var(--font-heading); letter-spacing: -.01em; font-weight: 720; }
 @media (max-width: 900px) {
-  .aen-tool-page .tool-faq { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .aen-tool-page .tool-faq-head { position: static; }
-  .aen-tool-page .tool-faq-item summary { font-size: 14.5px; padding: 16px; }
-  .aen-tool-page .tool-faq-answer { padding: 0 16px 16px; }
+  .aen-tool-page .tool-faq-list { padding: 6px 18px; border-radius: 18px; }
+  .aen-tool-page .tool-faq-item summary { font-size: 15.5px; padding: 18px 2px; }
+  .aen-tool-page .tool-faq-answer { padding: 0 2px 20px; }
   .aen-tool-page .aen-merger .editor-panel { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -397,13 +399,15 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 /* Pilot v4 — owner review: name colours, clean download card, related cards,
    and a real section rhythm (premium sites space sections ~72-88px apart). */
 .aen-tool-hero h1 { color: var(--foreground); }
-.aen-tool-page .aen-tool-benefits { margin-top: 76px; }
-.aen-tool-page .tool-faq { margin-top: 84px; padding-top: 0; border-top: 0; }
-.aen-tool-page .aen-related { margin-top: 88px; padding-top: 0; border-top: 0; }
+.aen-tool-page .aen-tool-benefits { margin-top: 40px; }
+.aen-tool-page .tool-faq { margin-top: 40px; padding-top: 0; border-top: 0; }
+.aen-tool-page .aen-related { margin-top: 40px; padding-top: 0; border-top: 0; }
 .aen-related-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .aen-related-head h2 { margin: 0; font-size: 24px; font-family: var(--font-heading); letter-spacing: -.01em; }
 .aen-related-head a { display: inline-flex; align-items: center; gap: 6px; color: var(--action); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
-.aen-tool-page .aen-related .v1-related-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+.aen-tool-page .aen-related .v1-related-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+@media (max-width: 1024px) { .aen-tool-page .aen-related .v1-related-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .aen-tool-page .aen-related .v1-related-links { grid-template-columns: minmax(0, 1fr); } }
 .aen-tool-page .aen-related .v1-related-links a { flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; min-height: 148px; padding: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 .aen-tool-page .aen-related .v1-related-links a > svg { margin-top: auto; align-self: flex-end; color: var(--action); }
 .aen-tool-page .aen-related .aen-related-text > span { font-size: 15.5px; font-weight: 600; }
@@ -412,9 +416,9 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page .aen-merger .aen-merger-side .download-section { padding: 20px; }
 .aen-tool-page .aen-merger .aen-merger-side .download-heading { margin-bottom: 12px; }
 @media (max-width: 900px) {
-  .aen-tool-page .aen-tool-benefits { margin-top: 52px; }
-  .aen-tool-page .tool-faq { margin-top: 56px; }
-  .aen-tool-page .aen-related { margin-top: 60px; }
+  .aen-tool-page .aen-tool-benefits { margin-top: 32px; }
+  .aen-tool-page .tool-faq { margin-top: 32px; }
+  .aen-tool-page .aen-related { margin-top: 32px; }
 }
 
 /* Pilot v5 — owner review: full-bleed wash (no rectangle edges), a living hero,
@@ -1535,5 +1539,5 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 
 /* Tool page sections wide like homepage; tool box geometry unchanged */
 .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); }
-.aen-tool-page .tool-faq { max-width: none; width: 100%; }
+.aen-tool-page .tool-faq { max-width: 1100px; width: 100%; }
 @media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); } }

@@ -34,7 +34,7 @@
   --srt-accent: var(--accent-fill);
   --srt-accent-strong: var(--accent);
   --srt-accent-soft: var(--accent-soft);
-  --srt-band: #dbeafe;
+  --srt-band: linear-gradient(180deg,#f7f8fc,#fbfcfe);
   /* Pale blue-grey wash (--srt-wash), only for table headers and small
      time boxes — never the section background. */
   --srt-wash: #edf2f8;
@@ -62,27 +62,27 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .content { --srt-band: #1e3a5f; --srt-muted: #cbd5e1; --srt-wash: #152029; }
+  .content { --srt-band: linear-gradient(180deg,#0d1526,#0a1020); --srt-muted: #cbd5e1; --srt-wash: #152029; }
 }
 
 .content a { color: var(--srt-accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
 .content a:hover { color: var(--srt-ink); }
 .content button, .content summary { font: inherit; }
-.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
-.section { position: relative; margin-inline: calc(50% - 50vw); padding: 56px 0; background: var(--surface); }
+.container { width: min(92vw, 1500px); margin-inline: auto; padding-inline: 0; }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: 40px 0; background: var(--surface); }
 /* Alternating bands (Faisal, Dec 10, 2026): 01, 03, 05 and the FAQ on the
    tinted #dbeafe band, 02, 04 and 06 on white. The intro is a light
    two-column section (.intro below). */
 .sectionSoft { background: var(--srt-band); }
-.section.compact { padding-block: 78px; }
+.section.compact { padding-block: 40px; }
 /* Intro (Faisal's idea image, Dec 11, 2026): light section, two columns —
    kicker pill, heading and the original paragraphs on the left, two
    feature cards on the right. Replaces the solid blue band; the original
    text is kept word for word. */
-.intro { padding-top: clamp(42px, 5vw, 68px); padding-bottom: clamp(48px, 6vw, 76px); }
+.intro { padding-top: 40px; padding-bottom: 40px; }
 .introGrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
 .introKicker { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: var(--srt-accent-soft); color: var(--srt-accent-strong); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
-.introCopy h2 { margin: 18px 0 16px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
+.introCopy h2 { margin: 18px 0 16px; font-family: var(--font-heading); font-size: clamp(26px, 3vw, 34px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
 .introCopy p { margin: 0 0 16px; color: var(--srt-muted); font-size: 16.5px; line-height: 1.8; }
 .introCopy p:last-child { margin-bottom: 0; }
 .introCopy a { color: var(--srt-accent-strong); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -93,8 +93,8 @@
 .introCard h3 { margin: 2px 0 6px; font-family: var(--font-heading); font-size: 16.5px; letter-spacing: -.02em; }
 .introCard p { margin: 0; color: var(--srt-muted); font-size: 14.5px; line-height: 1.7; }
 
-.sectionHead { max-width: 780px; margin-bottom: 42px; }
-.sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(29px, 3.5vw, 43px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
+.sectionHead { max-width: 1100px; margin-bottom: 28px; }
+.sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(26px, 3vw, 34px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
 .sectionHead p { margin: 0; color: var(--srt-muted); font-size: 16px; line-height: 1.8; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--srt-accent-strong); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
 .eyebrowNumber { display: inline-grid; place-items: center; width: 27px; height: 27px; border: 1px solid transparent; border-radius: 50%; background: var(--accent-fill); color: #fff; font-size: 10px; letter-spacing: 0; }
@@ -115,7 +115,7 @@
 .table td { padding: 15px 18px; border-top: 1px solid var(--srt-line); color: var(--srt-muted); vertical-align: top; }
 .table td:first-child { color: var(--srt-ink); font-weight: 650; }
 .table tr:hover td { background: var(--hover-surface); }
-.table code, .copy code, .afterTable code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-band); color: var(--srt-ink); font-size: .9em; }
+.table code, .copy code, .afterTable code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-wash); color: var(--srt-ink); font-size: .9em; }
 .mutedLabel { color: var(--srt-muted); font-size: 12px; }
 .afterTable { margin: 18px 0 0; color: var(--srt-muted); font-size: 14px; line-height: 1.8; }
 
@@ -180,7 +180,7 @@
 
 /* Section 03 — calculation */
 .calcLayout { display: grid; grid-template-columns: .92fr 1.08fr; gap: 55px; align-items: center; }
-.calcCopy h2 { margin: 11px 0 17px; font-family: var(--font-heading); font-size: clamp(29px, 4vw, 42px); line-height: 1.13; letter-spacing: -.04em; }
+.calcCopy h2 { margin: 11px 0 17px; font-family: var(--font-heading); font-size: clamp(26px, 3vw, 34px); line-height: 1.13; letter-spacing: -.04em; }
 .calcPanel { padding: 26px; border-radius: 21px; border: 1px solid var(--accent-border); background: var(--surface); box-shadow: var(--srt-shadow); }
 .panelTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .panelTitle { font-size: 12px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; color: var(--srt-muted); }
@@ -210,7 +210,7 @@
 .calcResult p { margin: 3px 0 0; color: var(--srt-muted); font-size: 12px; line-height: 1.6; }
 .exampleReverse { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--srt-line); color: var(--srt-muted); font-size: 13px; line-height: 1.65; }
 .exampleReverse strong { color: var(--srt-ink); }
-.exampleReverse code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-band); color: var(--srt-ink); font-size: .9em; }
+.exampleReverse code { padding: 2px 5px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--srt-wash); color: var(--srt-ink); font-size: .9em; }
 
 /* Section 04 — fixed delay vs drift (LIGHT: the design file renders this
    section dark; the blue/white-only rule makes it a white section with
@@ -279,25 +279,26 @@
 
 /* Section 07 — FAQ (flat hairline list, as in the supplied design file;
    one open at a time). */
-.faqLayout { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 56px; align-items: start; }
-.faqAside { position: sticky; top: 96px; }
-.faqEyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11.5px/1.3 var(--font-code); letter-spacing: .07em; text-transform: uppercase; color: var(--srt-accent-strong); border: 1px solid var(--border-strong); border-radius: 8px; padding: 5px 10px; margin-bottom: 16px; }
-.faqAside h2 { margin: 0 0 14px; font-family: var(--font-heading); font-size: clamp(30px, 3.5vw, 42px); line-height: 1.12; letter-spacing: -.04em; }
-.faqAside p { margin: 0; color: var(--srt-muted); font-size: 15px; line-height: 1.8; }
-.faqList { display: flex; flex-direction: column; gap: 10px; }
-.faqItem { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; transition: border-color .2s ease, background .2s ease; }
-.faqItem.open { border-color: var(--accent-border); }
+.faqLayout { display: block; text-align: center; }
+.faqAside { margin-bottom: 28px; }
+.faqEyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11.5px/1.3 var(--font-code); letter-spacing: .07em; text-transform: uppercase; color: var(--srt-accent-strong); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 14px; margin-bottom: 16px; }
+.faqAside h2 { margin: 0 0 12px; font-family: var(--font-heading); font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -.01em; }
+.faqAside p { margin: 0 auto; max-width: 68ch; color: var(--srt-muted); font-size: 15px; line-height: 1.8; }
+.faqList { max-width: 920px; margin: 0 auto; text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 24px; padding: 10px 28px; box-shadow: 0 24px 60px -36px rgba(16,24,50,.35); }
+.faqItem { border-bottom: 1px solid var(--border); }
+.faqItem:last-child { border-bottom: 0; }
+
 .faqItem h3 { margin: 0; }
-.faqQuestion { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 22px; border: 0; background: transparent; color: var(--srt-ink); text-align: left; cursor: pointer; }
-.faqQuestion strong { font-size: 15.5px; line-height: 1.5; font-weight: 600; font-family: var(--font-heading); }
-.faqPlus { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 8px; background: var(--surface-soft); color: var(--srt-accent-strong); flex: none; transition: background .2s ease, color .2s ease; }
-.faqPlus::before { content: "+"; font-size: 20px; line-height: 1; }
-.faqItem.open .faqPlus { color: var(--on-action); background: var(--action); }
+.faqQuestion { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 4px; border: 0; background: transparent; color: var(--srt-ink); text-align: left; cursor: pointer; }
+.faqQuestion strong { font-size: 16.5px; line-height: 1.5; font-weight: 700; font-family: var(--font-heading); }
+.faqPlus { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.faqPlus::before { content: "+"; font-size: 18px; line-height: 1; }
+.faqItem.open .faqPlus { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .faqItem.open .faqPlus::before { content: "\2212"; }
-.faqAnswer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
-.faqItem.open .faqAnswer { grid-template-rows: 1fr; }
+.faqAnswer { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .38s; }
+.faqItem.open .faqAnswer { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, visibility 0s; }
 .faqAnswerInner { overflow: hidden; }
-.faqAnswer p { margin: 0; padding: 0 22px 20px; font-size: 15px; line-height: 1.7; }
+.faqAnswer p { margin: 0; padding: 0 4px 22px; max-width: 68ch; font-size: 15.5px; line-height: 1.65; }
 .faqQuestion:focus-visible { outline: 3px solid rgba(37, 99, 235, .28); outline-offset: 4px; border-radius: 8px; }
 
 /* Scroll reveal: content stays visible when JavaScript is disabled — the
@@ -307,19 +308,17 @@
 .stagger > * { transition-delay: calc(var(--i, 0) * 75ms); }
 
 @media (max-width: 900px) {
-  .container { padding-inline: 20px; }
+  .section { padding: 32px 0; }
+  .intro { padding-top: 32px; padding-bottom: 32px; }
   .workflow { grid-template-columns: repeat(3, 1fr); row-gap: 28px; }
   .introGrid { grid-template-columns: 1fr; }
   .calcLayout { grid-template-columns: 1fr; gap: 30px; }
   .checkLayout { grid-template-columns: 1fr; gap: 24px; }
-  .faqLayout { grid-template-columns: 1fr; gap: 32px; }
-  .faqAside { position: static; }
 }
 @media (max-width: 640px) {
-  .container { padding-inline: 18px; }
-  .section { padding: 40px 0; }
-  .section.compact { padding-block: 58px; }
-  .intro { padding-top: 35px; padding-bottom: 45px; }
+  .section { padding: 28px 0; }
+  .section.compact { padding-block: 28px; }
+  .intro { padding-top: 28px; padding-bottom: 28px; }
   .introCopy p { font-size: 15px; }
   .sectionHead { margin-bottom: 30px; }
   .sectionHead p { font-size: 14px; }
@@ -347,13 +346,14 @@
   .checkpointIcon { width: 44px; height: 44px; }
   .checkpoints::before { left: 21px; }
   .checklist { padding: 20px; }
-  .faqQuestion { padding: 16px; }
+  .faqList { padding: 6px 18px; border-radius: 18px; }
+  .faqQuestion { padding: 18px 2px; }
   .faqQuestion strong { font-size: 14.5px; }
-  .faqAnswer p { padding: 0 16px 16px; }
+  .faqAnswer p { padding: 0 2px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jsReady .reveal { opacity: 1; transform: none; transition: none; }
   .faqAnswer { transition: none; }
-  .faqPlus { transition: none; }
+  .faqPlus { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
   .stagger > * { transition-delay: 0ms; }
 }

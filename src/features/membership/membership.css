@@ -11,13 +11,13 @@
 .cm-page button:disabled { opacity:.55; cursor:not-allowed; }
 .cm-text-link { display:inline-flex; align-items:center; gap:9px; color:var(--accent); font-weight:600; font-size:13px; text-decoration:none; }
 .cm-text-link:hover { color:var(--orange-ink); }
-.cm-pricing-hero { padding:48px 0 64px; border-bottom:1px solid var(--border); background:radial-gradient(ellipse at 5% 30%,var(--orange-soft),transparent 55%),radial-gradient(ellipse at 95% 20%,var(--accent-soft),transparent 50%); }
+.cm-pricing-hero { padding:40px 0; border-bottom:1px solid var(--border); background:radial-gradient(ellipse at 5% 30%,var(--orange-soft),transparent 55%),radial-gradient(ellipse at 95% 20%,var(--accent-soft),transparent 50%); }
 .cm-pricing-intro { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:64px; }
 .cm-breadcrumb { display:flex; gap:14px; font-size:12px; margin-bottom:32px; }
 .cm-breadcrumb a { color:var(--accent); }
 .cm-pricing-intro h1 { margin-bottom:23px; }
 .cm-pricing-intro > div > p:not(.cm-breadcrumb) { max-width:51ch; font-size:16px; margin-bottom:26px; }
-.cm-plans { padding-block:70px 76px; scroll-margin-top:95px; }
+.cm-plans { padding-block:40px; scroll-margin-top:95px; }
 .cm-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:30px; margin-bottom:34px; }
 .cm-section-heading h2 { margin-bottom:16px; }
 .cm-section-heading p { margin-bottom:0; max-width:50ch; font-size:14px; }
@@ -42,7 +42,7 @@
 .cm-plan li,.cm-checkout-summary li { display:flex; align-items:flex-start; gap:10px; font-size:12px; line-height:1.8; color:var(--muted); }
 .cm-plan li svg,.cm-checkout-summary li svg { flex:none; margin-top:3px; color:var(--accent); }
 .cm-plan-foot { margin:auto 0 0; padding-top:18px; font-size:11px; border-top:1px solid var(--border); }
-.cm-comparison-band { padding-block:66px; background:var(--surface-soft); border-block:1px solid var(--border); }
+.cm-comparison-band { padding-block:40px; background:var(--surface-soft); border-block:1px solid var(--border); }
 .cm-table-scroll { overflow-x:auto; border:1px solid var(--border-strong); border-radius:15px; background:var(--surface); }
 .cm-table-scroll table { width:100%; min-width:660px; table-layout:fixed; border-collapse:collapse; font-size:13px; }
 .cm-table-scroll :is(th,td) { padding:18px 22px; text-align:left; border-bottom:1px solid var(--border); line-height:1.7; }
@@ -54,21 +54,24 @@
 .cm-table-scroll td { color:var(--muted); }
 .cm-table-scroll tr:last-child :is(th,td) { border-bottom:0; }
 .cm-fine { font-size:11px; margin:15px 0 0; }
-.cm-pricing-faq { display:grid; grid-template-columns:.8fr 1.2fr; gap:70px; padding-block:80px; }
+.cm-pricing-faq { display:block; text-align:center; padding-block:40px; }
+.cm-pricing-faq > div:first-child { margin-bottom:28px; }
+.cm-pricing-faq > div:last-child { max-width:920px; margin:0 auto; text-align:left; background:var(--surface); border:1px solid var(--border-strong); border-radius:24px; padding:10px 28px; box-shadow:0 24px 60px -36px rgba(16,24,50,.35); }
 .cm-pricing-faq > div > p { font-size:14px; }
-.cm-pricing-faq details { border-bottom:1px solid var(--border-strong); }
-.cm-pricing-faq summary { display:flex; justify-content:space-between; align-items:center; gap:18px; cursor:pointer; list-style:none; padding-block:20px; min-height:64px; font-size:14px; font-weight:600; }
+.cm-pricing-faq details { border-bottom:1px solid var(--border); }
+.cm-pricing-faq details:last-child { border-bottom:0; }
+.cm-pricing-faq summary { display:flex; justify-content:space-between; align-items:center; gap:18px; cursor:pointer; list-style:none; padding:20px 4px; min-height:64px; font-size:16.5px; font-weight:700; }
 .cm-pricing-faq summary::-webkit-details-marker { display:none; }
 .cm-pricing-faq summary svg { flex:none; color:var(--orange-ink); }
-.cm-pricing-faq details p { font-size:13px; margin:0 0 20px; }
-.cm-free-close { display:flex; align-items:center; justify-content:space-between; gap:26px; padding:35px 42px; margin-bottom:75px; border:1px solid var(--accent-border); border-radius:20px; background:var(--accent-soft); }
+.cm-pricing-faq details p { font-size:15.5px; line-height:1.65; margin:0 0 22px; padding-inline:4px; max-width:68ch; }
+.cm-free-close { display:flex; align-items:center; justify-content:space-between; gap:26px; padding:35px 42px; margin-bottom:40px; border:1px solid var(--accent-border); border-radius:20px; background:var(--accent-soft); }
 .cm-free-close h2 { font-size:27px; margin:14px 0 10px; }
 .cm-free-close p { font-size:13px; margin:0; }
 .cm-free-close svg { color:var(--accent); }
 
 .cm-account-preview { display:flex; justify-content:center; gap:20px; flex-wrap:wrap; padding:12px 24px; background:var(--orange-soft); border-bottom:1px solid var(--border); font-size:11px; color:var(--muted); }
 .cm-account-preview a { color:var(--orange-ink); font-weight:600; }
-.cm-account-shell { width:min(1360px,calc(100% - 64px)); margin:auto; display:grid; grid-template-columns:225px minmax(0,1fr); gap:48px; padding-block:44px 72px; }
+.cm-account-shell { width:min(92vw,1500px); margin:auto; display:grid; grid-template-columns:225px minmax(0,1fr); gap:48px; padding-block:40px; }
 .cm-account-nav { align-self:start; position:sticky; top:96px; min-width:0; padding-right:22px; border-right:1px solid var(--border); }
 .cm-workspace-name { display:flex; align-items:center; gap:10px; color:var(--foreground); font:600 14px var(--font-heading); margin-bottom:30px; }
 .cm-workspace-name svg { color:var(--orange-ink); }
@@ -140,7 +143,7 @@
 .cm-page input:disabled { opacity:.55; background:var(--surface-soft); }
 .cm-danger-button { padding:10px 14px; border:1px solid var(--error); color:var(--error); border-radius:8px; background:var(--error-soft); font:600 12px var(--font-platform); }
 
-.cm-access-page { padding:65px 32px 80px; background:radial-gradient(ellipse at 15% 20%,var(--orange-soft),transparent 53%),var(--background); }
+.cm-access-page { padding:40px 4vw; background:radial-gradient(ellipse at 15% 20%,var(--orange-soft),transparent 53%),var(--background); }
 .cm-access-layout { display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:85px; width:min(1100px,100%); margin:auto; }
 .cm-access-intro h1 { margin-top:40px; font-size:clamp(36px,4vw,53px); max-width:13ch; }
 .cm-access-intro > p { max-width:45ch; font-size:15px; }
@@ -234,7 +237,7 @@
  .cm-plans { padding-block:44px; }
  .cm-section-heading h2 { font-size:31px; }
  .cm-comparison-band { padding-block:43px; }
- .cm-pricing-faq { padding-block:48px; }
+ .cm-pricing-faq { padding-block:28px; }
  .cm-free-close { display:grid; padding:25px; margin-bottom:45px; }
  .cm-free-close h2 { font-size:25px; }
  .cm-account-shell { width:calc(100% - 28px); padding-top:25px; }

@@ -64,23 +64,25 @@
   text-decoration: none;
   transition: background-color .34s cubic-bezier(.22,.61,.36,1), color .34s cubic-bezier(.22,.61,.36,1), border-color .34s cubic-bezier(.22,.61,.36,1), box-shadow .34s cubic-bezier(.22,.61,.36,1), transform .34s cubic-bezier(.22,.61,.36,1);
 }
-.primary { background: #0a1020; border: 1.5px solid #0a1020; color: #fff; }
-.primary:hover, .primary:focus-visible { background: #fff; border-color: #0a1020; color: #000; transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgba(10,16,32,.45); }
-.secondary { background: var(--surface); color: var(--foreground); border: 1px solid var(--border-strong); }
-.secondary:hover, .secondary:focus-visible { transform: translateY(-1px); border-color: #0a1020; color: #000; }
+.primary { background: linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#0f9d8f); background-size: 220% 220%; border: 1.5px solid transparent; color: #fff; animation: promoLiquid 6s ease-in-out infinite; }
+.primary:hover, .primary:focus-visible { color: #fff; transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgba(37,99,235,.55); }
+@keyframes promoLiquid { 0%,100% { background-position: 100% 50%; } 50% { background-position: 0% 50%; } }
+.secondary { background: #0a1020; color: #fff; border: 1.5px solid #0a1020; }
+.secondary:hover, .secondary:focus-visible { background: #fff; color: #000; border-color: #0a1020; transform: translateY(-1px); box-shadow: 0 10px 24px -16px rgba(10,16,32,.45); }
 .note { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 13px; }
 @media (prefers-color-scheme: dark) {
   .benefit { background: var(--surface-soft); border-color: var(--border); }
   .eyebrowPill { color: var(--muted); }
   .card { box-shadow: 0 24px 50px -30px rgb(0 0 0 / .7); }
-  .primary { background: #2563eb; border-color: #2563eb; }
-  .primary:hover, .primary:focus-visible { background: #fff; border-color: #2563eb; color: #000; }
+  .secondary { background: #2563eb; border-color: #2563eb; }
+  .secondary:hover, .secondary:focus-visible { background: #fff; border-color: #2563eb; color: #000; }
 }
 @media (max-width: 700px) {
   .benefits, .buttons { grid-template-columns: minmax(0, 1fr); }
   .head { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .primary { animation: none; }
   .primary, .secondary { transition: none; }
   .primary:hover, .secondary:hover { transform: none; }
 }

@@ -25,40 +25,41 @@ const tones: Record<IconTone, string> = {
 // registry title and a blue tile.
 const menuLook: Record<string, { title: string; icon: IconName; tone: IconTone }> = {
   "/auto-caption-generator": { title: "Auto Caption Generator", icon: "caption-spark", tone: "purple" },
-  "/video-compressor": { title: "Video Compressor", icon: "video-frame", tone: "blue" },
+  "/video-compressor": { title: "Video Compressor", icon: "compress-v", tone: "blue" },
   "/video-cropper": { title: "Video Cropper", icon: "crop", tone: "teal" },
-  "/compress-video-to-10mb": { title: "Compress Video to 10MB", icon: "video-frame", tone: "blue" },
+  "/compress-video-to-10mb": { title: "Compress Video to 10MB", icon: "shrink-frame", tone: "blue" },
   "/ai-eye-contact": { title: "AI Eye Contact", icon: "eye", tone: "purple" },
-  "/compress-mp4": { title: "Compress MP4", icon: "video-frame", tone: "blue" },
+  "/compress-mp4": { title: "Compress MP4", icon: "film", tone: "blue" },
   "/reduce-video-file-size": { title: "Reduce Video File Size", icon: "download", tone: "green" },
-  "/free-green-screen-remover": { title: "Green Screen Remover", icon: "wand", tone: "emerald" },
-  "/compress-video-for-whatsapp": { title: "Compress Video for WhatsApp", icon: "video-frame", tone: "green" },
-  "/mov-compressor": { title: "MOV Compressor", icon: "video-frame", tone: "blue" },
-  "/free-audio-to-text-converter-online": { title: "Audio to Text", icon: "audio", tone: "orange" },
+  "/free-green-screen-remover": { title: "Green Screen Remover", icon: "wand-min", tone: "emerald" },
+  "/compress-video-for-whatsapp": { title: "Compress Video for WhatsApp", icon: "chat-play", tone: "green" },
+  "/mov-compressor": { title: "MOV Compressor", icon: "sliders", tone: "blue" },
+  "/free-audio-to-text-converter-online": { title: "Audio to Text", icon: "waveform", tone: "orange" },
   "/podcast-to-captions": { title: "Podcast to Captions", icon: "headphones", tone: "coral" },
   "/lyrics-to-captions": { title: "Lyrics to Captions", icon: "music", tone: "purple" },
-  "/srt-editor-online": { title: "SRT Editor", icon: "srt-editor", tone: "indigo" },
+  "/srt-editor-online": { title: "SRT Editor", icon: "pencil-lines", tone: "indigo" },
   "/srt-timing-adjuster": { title: "SRT Timing Adjuster", icon: "stopwatch", tone: "orange" },
-  "/srt-merger": { title: "SRT Merger", icon: "srt-merge", tone: "purple" },
+  "/srt-merger": { title: "SRT Merger", icon: "merge-min", tone: "purple" },
   "/srt-splitter": { title: "SRT Splitter", icon: "scissors", tone: "red" },
   "/subtitle-sync-fixer": { title: "Subtitle Sync Fixer", icon: "sync-arrows", tone: "cyan" },
-  "/subtitle-overlap-fixer": { title: "Subtitle Overlap Fixer", icon: "subtitle-overlap", tone: "pink" },
-  "/subtitle-translator-online-free": { title: "SRT Translator", icon: "srt-translate", tone: "indigo" },
-  "/srt-to-vtt": { title: "SRT to VTT", icon: "doc", tone: "sky" },
-  "/vtt-to-srt": { title: "VTT to SRT", icon: "doc", tone: "emerald" },
-  "/srt-to-txt": { title: "SRT to TXT", icon: "srt-to-txt", tone: "indigo" },
-  "/ass-to-srt": { title: "ASS to SRT", icon: "ass-to-srt", tone: "orange" },
-  "/srt-to-ass": { title: "SRT to ASS", icon: "srt-to-ass", tone: "green" },
-  "/sbv-to-srt": { title: "SBV to SRT", icon: "doc", tone: "pink" },
+  "/subtitle-overlap-fixer": { title: "Subtitle Overlap Fixer", icon: "overlap-min", tone: "pink" },
+  "/subtitle-translator-online-free": { title: "Subtitle Translator", icon: "translate-min", tone: "indigo" },
+  "/srt-to-vtt": { title: "SRT to VTT", icon: "doc-arrow-r", tone: "sky" },
+  "/vtt-to-srt": { title: "VTT to SRT", icon: "doc-arrow-l", tone: "emerald" },
+  "/srt-to-txt": { title: "SRT to TXT", icon: "doc-lines", tone: "indigo" },
+  "/ass-to-srt": { title: "ASS to SRT", icon: "doc-a", tone: "orange" },
+  "/srt-to-ass": { title: "SRT to ASS", icon: "doc-a", tone: "green" },
+  "/sbv-to-srt": { title: "SBV to SRT", icon: "doc-arrow-l", tone: "pink" },
   "/srt-to-sbv": { title: "SRT to SBV", icon: "doc-plus", tone: "cyan" },
   "/srt-to-mp4": { title: "SRT to MP4", icon: "doc-play", tone: "blue" },
-  "/srt-to-json": { title: "SRT to JSON", icon: "srt-to-json", tone: "purple" },
-  "/vtt-to-txt": { title: "VTT to TXT", icon: "srt-to-txt", tone: "orange" },
-  "/compress-image-to-20kb": { title: "Compress Image to 20KB", icon: "image", tone: "sunset" },
+  "/srt-to-json": { title: "SRT to JSON", icon: "doc-braces", tone: "purple" },
+  "/vtt-to-txt": { title: "VTT to TXT", icon: "doc-lines", tone: "orange" },
+  "/compress-image-to-20kb": { title: "Compress Image to 20KB", icon: "image-min", tone: "sunset" },
 };
 
 export function MoreTools({ title, intro, tools = [] }: { title: string; intro?: string; tools?: readonly Tool[] }) {
-  const shown = tools.filter(Boolean);
+  const seen = new Set<string>();
+  const shown = tools.filter((tool) => { if (!tool || seen.has(tool.href)) return false; seen.add(tool.href); return true; }).slice(0, 9);
   if (!shown.length) return null;
   return (
     <section className={styles.section} aria-labelledby="more-tools-title">
@@ -76,7 +77,7 @@ export function MoreTools({ title, intro, tools = [] }: { title: string; intro?:
           return (
             <Link key={tool.href} href={tool.href} className={styles.card}>
               <span className={`${styles.tile} ${tones[look?.tone ?? "blue"]}`}>
-                <Icon name={look?.icon ?? "doc"} size={21} />
+                <Icon name={look?.icon ?? "doc"} size={19} />
               </span>
               <span className={styles.text}>
                 <span className={styles.name}>{look?.title ?? tool.title}</span>

@@ -240,8 +240,8 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
                 <h2 id="tool-content-faq-heading">{data.faqHeading}</h2>
               </header>
               <div className={styles.faqList}>
-                {data.faq.map((item) => (
-                  <details className={styles.faqItem} key={item.q}>
+                {data.faq.map((item, index) => (
+                  <details className={styles.faqItem} key={item.q} open={index === 0}>
                     <summary>
                       {item.q}
                       <span className={styles.faqToggle} aria-hidden="true" />
