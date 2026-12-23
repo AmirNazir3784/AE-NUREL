@@ -26,9 +26,9 @@
   animation-delay: calc(var(--i, 0) * 15ms);
 }
 .menu .featuredRow[aria-current="page"] { background: var(--accent-soft); }
-.featuredIcon { flex: none; width: 32px; height: 32px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-.featuredIcon :global(.icon-tile) { width: 32px; height: 32px; background: transparent; border: 0; box-shadow: none; }
-.featuredIcon :global(.icon-tile) svg { width: 17px; height: 17px; }
+.featuredIcon { flex: none; width: 40px; height: 40px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.featuredIcon :global(.icon-tile) { width: 40px; height: 40px; background: transparent; border: 0; box-shadow: none; }
+.featuredIcon :global(.icon-tile) svg { width: 18px; height: 18px; }
 .featuredText { flex: 1; min-width: 0; }
 .menu .featuredText b { display: block; font: 600 16px/1.4 var(--font-platform); color: var(--foreground); }
 .menu .featuredText small { display: block; margin-top: 4px; color: var(--muted); font: 400 13px/1.5 var(--font-platform); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -38,9 +38,9 @@
 .menu .gridItem { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 0; padding: 7px 10px; border-radius: 10px; transition: background .18s ease-out; }
 .menu .gridItem:hover, .menu .gridItem:focus-visible { background: var(--surface-soft); }
 .menu .gridItem[aria-current="page"] { background: var(--accent-soft); }
-.gridIcon { flex: none; width: 28px; height: 28px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
-.gridIcon :global(.icon-tile) { width: 28px; height: 28px; background: transparent; border: 0; box-shadow: none; }
-.gridIcon :global(.icon-tile) svg { width: 15px; height: 15px; }
+.gridIcon { flex: none; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: #fff; --icon-foreground: #fff; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.gridIcon :global(.icon-tile) { width: 36px; height: 36px; background: transparent; border: 0; box-shadow: none; }
+.gridIcon :global(.icon-tile) svg { width: 16px; height: 16px; }
 .menu .gridLabel { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 600 14px/1.35 var(--font-platform); color: var(--foreground); }
 /* Saturated tile colours for light mode (Faisal's reference image,
    Dec 11, 2026). Each tool keeps its own colour; --icon-accent is the
@@ -112,3 +112,10 @@
       0 0 26px -2px color-mix(in srgb, var(--icon-accent, #2563EB) 55%, transparent);
   }
 }
+
+/* Reference shape (Faisal, Dec 23, 2026): outer tile size restored
+   (featured 40px, grid 36px) with the reference's squarer squircle
+   corners; only the inner glyph is minimal — smaller and thinner
+   strokes, centred with clear padding inside the tile. */
+.gridIcon svg *, .featuredIcon svg * { stroke-width: 1.5; }
+.gridIcon svg text, .featuredIcon svg text { font-weight: 600; }
