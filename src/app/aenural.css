@@ -653,3 +653,6 @@ img, video { max-width: 100%; }
 
 /* Footer help button under brand social icons (23 Dec 2026) */
 .aen-footer-brand a.aen-footer-help{display:inline-flex;align-items:center;gap:6px;width:fit-content;margin-top:28px;padding:8px 13px;border-radius:999px;font-size:12px;font-weight:700}
+
+/* No white gap above footer (Faisal, 23 Dec 2026) */
+.aen-footer{margin-top:0}
