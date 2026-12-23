@@ -28,22 +28,22 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
     id: "video-tools",
     label: "Video tools",
     tools: [
-      { title: "Video Compressor", href: "/video-compressor", icon: "video-frame", tone: "blue" },
+      { title: "Video Compressor", href: "/video-compressor", icon: "compress-v", tone: "blue" },
       { title: "Video Cropper", href: "/video-cropper", icon: "crop", tone: "teal" },
-      { title: "Compress Video to 10MB", href: "/compress-video-to-10mb", icon: "video-frame", tone: "blue" },
+      { title: "Compress Video to 10MB", href: "/compress-video-to-10mb", icon: "shrink-frame", tone: "blue" },
       { title: "AI Eye Contact", href: "/ai-eye-contact", icon: "eye", tone: "purple" },
-      { title: "Compress MP4", href: "/compress-mp4", icon: "video-frame", tone: "blue" },
+      { title: "Compress MP4", href: "/compress-mp4", icon: "film", tone: "blue" },
       { title: "Reduce Video File Size", href: "/reduce-video-file-size", icon: "download", tone: "green" },
-      { title: "Green Screen Remover", href: "/free-green-screen-remover", icon: "wand", tone: "emerald" },
-      { title: "Compress Video for WhatsApp", href: "/compress-video-for-whatsapp", icon: "video-frame", tone: "green" },
-      { title: "MOV Compressor", href: "/mov-compressor", icon: "video-frame", tone: "blue" },
+      { title: "Green Screen Remover", href: "/free-green-screen-remover", icon: "wand-min", tone: "emerald" },
+      { title: "Compress Video for WhatsApp", href: "/compress-video-for-whatsapp", icon: "chat-play", tone: "green" },
+      { title: "MOV Compressor", href: "/mov-compressor", icon: "sliders", tone: "blue" },
     ],
   },
   {
     id: "audio-tools",
     label: "Audio tools",
     tools: [
-      { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "audio", tone: "orange" },
+      { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "waveform", tone: "orange" },
       { title: "Podcast to Captions", href: "/podcast-to-captions", icon: "headphones", tone: "coral" },
       { title: "Lyrics to Captions", href: "/lyrics-to-captions", icon: "music", tone: "purple" },
     ],
@@ -53,28 +53,28 @@ const groups: { id: string; label: string; tools: MenuTool[] }[] = [
     label: "Subtitle tools",
     tools: [
       { title: "SRT Timing Adjuster", href: "/srt-timing-adjuster", icon: "stopwatch", tone: "orange" },
-      { title: "SRT Merger", href: "/srt-merger", icon: "srt-merge", tone: "purple" },
+      { title: "SRT Merger", href: "/srt-merger", icon: "merge-min", tone: "purple" },
       { title: "SRT Splitter", href: "/srt-splitter", icon: "scissors", tone: "red" },
       { title: "Subtitle Sync Fixer", href: "/subtitle-sync-fixer", icon: "sync-arrows", tone: "cyan" },
-      { title: "Subtitle Overlap Fixer", href: "/subtitle-overlap-fixer", icon: "subtitle-overlap", tone: "pink" },
-      { title: "SRT Editor", href: "/srt-editor-online", icon: "srt-editor", tone: "indigo" },
-      { title: "SRT to VTT", href: "/srt-to-vtt", icon: "doc", tone: "sky" },
-      { title: "VTT to SRT", href: "/vtt-to-srt", icon: "doc", tone: "emerald" },
-      { title: "SRT to TXT", href: "/srt-to-txt", icon: "srt-to-txt", tone: "indigo" },
-      { title: "ASS to SRT", href: "/ass-to-srt", icon: "ass-to-srt", tone: "orange" },
-      { title: "SRT to ASS", href: "/srt-to-ass", icon: "srt-to-ass", tone: "green" },
-      { title: "SBV to SRT", href: "/sbv-to-srt", icon: "doc", tone: "pink" },
+      { title: "Subtitle Overlap Fixer", href: "/subtitle-overlap-fixer", icon: "overlap-min", tone: "pink" },
+      { title: "SRT Editor", href: "/srt-editor-online", icon: "pencil-lines", tone: "indigo" },
+      { title: "SRT to VTT", href: "/srt-to-vtt", icon: "doc-arrow-r", tone: "sky" },
+      { title: "VTT to SRT", href: "/vtt-to-srt", icon: "doc-arrow-l", tone: "emerald" },
+      { title: "SRT to TXT", href: "/srt-to-txt", icon: "doc-lines", tone: "indigo" },
+      { title: "ASS to SRT", href: "/ass-to-srt", icon: "doc-a", tone: "orange" },
+      { title: "SRT to ASS", href: "/srt-to-ass", icon: "doc-a", tone: "green" },
+      { title: "SBV to SRT", href: "/sbv-to-srt", icon: "doc-arrow-l", tone: "pink" },
       { title: "SRT to SBV", href: "/srt-to-sbv", icon: "doc-plus", tone: "cyan" },
       { title: "SRT to MP4", href: "/srt-to-mp4", icon: "doc-play", tone: "blue" },
-      { title: "SRT to JSON", href: "/srt-to-json", icon: "srt-to-json", tone: "purple" },
-      { title: "VTT to TXT", href: "/vtt-to-txt", icon: "srt-to-txt", tone: "orange" },
+      { title: "SRT to JSON", href: "/srt-to-json", icon: "doc-braces", tone: "purple" },
+      { title: "VTT to TXT", href: "/vtt-to-txt", icon: "doc-lines", tone: "orange" },
     ],
   },
   {
     id: "images-more",
     label: "Images & more",
     tools: [
-      { title: "Compress Image to 20KB", href: "/compress-image-to-20kb", icon: "image", tone: "sunset" },
+      { title: "Compress Image to 20KB", href: "/compress-image-to-20kb", icon: "image-min", tone: "sunset" },
     ],
   },
 ];
@@ -99,12 +99,12 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
   return <NavigationMenu label="Tools" className={`aen-free-menu ${styles.menu}`}>
     <div className={styles.featured}>
       <Link href="/auto-caption-generator" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/auto-caption-generator" ? "page" : undefined}>
-        <span className={`${styles.featuredIcon} ${styles.gradPurple}`}><Icon name="caption-spark" size={28} /></span>
+        <span className={`${styles.featuredIcon} ${styles.gradPurple}`}><Icon name="caption-spark" size={22} /></span>
         <span className={styles.featuredText}><b>Auto Caption Generator</b><small>Auto caption generator, styled video captions.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
       <Link href="/subtitle-translator-online-free" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/subtitle-translator-online-free" ? "page" : undefined}>
-        <span className={`${styles.featuredIcon} ${styles.gradIndigo}`}><Icon name="srt-translate" size={28} /></span>
+        <span className={`${styles.featuredIcon} ${styles.gradIndigo}`}><Icon name="translate-min" size={22} /></span>
         <span className={styles.featuredText}><b>Subtitle Translator</b><small>Translate SRT subtitle files online, free.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
@@ -131,7 +131,7 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
 export function MenuToolTile({ href }: { href: string }) {
   if (href === "/source-window") return <span className={styles.premiereIcon} style={{ width: 36, height: 36 }}><PremiereProIcon /></span>;
   if (href === "/auto-caption-generator") return <span className={`${styles.gridIcon} ${styles.gradPurple}`}><Icon name="caption-spark" size={20} /></span>;
-  if (href === "/subtitle-translator-online-free") return <span className={`${styles.gridIcon} ${styles.gradIndigo}`}><Icon name="srt-translate" size={20} /></span>;
+  if (href === "/subtitle-translator-online-free") return <span className={`${styles.gridIcon} ${styles.gradIndigo}`}><Icon name="translate-min" size={20} /></span>;
   const tool = groups.flatMap(g => g.tools).find(tool => tool.href === href);
   if (!tool) return <span className={`${styles.gridIcon} ${styles.gradBlue}`}><Icon name="grid" size={20} /></span>;
   return <span className={`${styles.gridIcon} ${tones[tool.tone]}`}><Icon name={tool.icon} size={20} /></span>;

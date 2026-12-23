@@ -115,7 +115,10 @@
 
 /* Reference shape (Faisal, Dec 23, 2026): outer tile size restored
    (featured 40px, grid 36px) with the reference's squarer squircle
-   corners; only the inner glyph is minimal — smaller and thinner
+   corners; only the inner glyph is minimal thin-line (Faisal reference,
+   Dec 23, 2026) — smaller and thinner
    strokes, centred with clear padding inside the tile. */
-.gridIcon svg *, .featuredIcon svg * { stroke-width: 1.5; }
+.gridIcon svg { width: 19px; height: 19px; }
+.featuredIcon svg { width: 22px; height: 22px; }
+.gridIcon svg *, .featuredIcon svg * { stroke-width: 1.4; }
 .gridIcon svg text, .featuredIcon svg text { font-weight: 600; }
