@@ -819,7 +819,7 @@
 
 /* Homepage buttons consistent pill + footer navy (Faisal, 23 Dec 2026): hero buttons untouched (separate file) */
 .btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow{border-radius:999px!important;background:#0a1020!important;color:#fff!important;border:1px solid #0a1020!important;animation:none!important;box-shadow:0 12px 26px -14px rgba(10,16,32,.65)}
-.btn:is(:hover,:focus-visible),.btnWide:is(:hover,:focus-visible),.btnGhost:is(:hover,:focus-visible),.swBtn:is(:hover,:focus-visible),.openTool:is(:hover,:focus-visible),.marqueeCard:is(:hover,:focus-visible) .marqueeArrow{background:#fff!important;border-color:#0a1020!important;color:#000!important}
+.btn:is(:hover,:focus-visible),.btnWide:is(:hover,:focus-visible),.btnGhost:is(:hover,:focus-visible),.swBtn:is(:hover,:focus-visible),.openTool:is(:hover,:focus-visible),.marqueeCard:is(:hover,:focus-visible) .marqueeArrow{background:#fff!important;border-color:#0a1020!important;color:#000!important;box-shadow:0 10px 24px -16px rgba(10,16,32,.45)}
 .openTool{padding:10px 18px}
 .marqueeArrow{padding:9px 16px}
 /* Dark-background sections: lighter button so it stays clearly visible */
@@ -829,8 +829,13 @@
 .btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
 .btn:hover,.btnWide:hover,.btnGhost:hover,.swBtn:hover,.openTool:hover,.marqueeCard:hover .marqueeArrow{background:#3b82f6!important;border-color:#3b82f6!important}
 .videoSection .openTool{background:#0a1020!important;border-color:#0a1020!important;color:#fff!important}
-.videoSection .openTool:is(:hover,:focus-visible){background:#fff!important;border-color:#0a1020!important;color:#000!important}
+.videoSection .openTool:is(:hover,:focus-visible){background:#fff!important;border-color:#0a1020!important;color:#000!important;box-shadow:0 10px 24px -16px rgba(10,16,32,.45)}
 }
+/* Smooth navy-to-white hover colour switch, both directions (Faisal, 23 Dec 2026) */
+@media(prefers-color-scheme:light){.btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow{transition:background-color .34s cubic-bezier(.22,.61,.36,1),color .34s cubic-bezier(.22,.61,.36,1),border-color .34s cubic-bezier(.22,.61,.36,1),box-shadow .34s cubic-bezier(.22,.61,.36,1),transform .34s cubic-bezier(.22,.61,.36,1)}}
+@media(prefers-color-scheme:dark){.videoSection .openTool{transition:background-color .34s cubic-bezier(.22,.61,.36,1),color .34s cubic-bezier(.22,.61,.36,1),border-color .34s cubic-bezier(.22,.61,.36,1),box-shadow .34s cubic-bezier(.22,.61,.36,1),transform .34s cubic-bezier(.22,.61,.36,1)}}
+.btn :is(svg,span),.btnWide :is(svg,span),.btnGhost :is(svg,span),.swBtn :is(svg,span),.openTool :is(svg,span),.marqueeArrow :is(svg,span){transition:color .34s cubic-bezier(.22,.61,.36,1),fill .34s cubic-bezier(.22,.61,.36,1),stroke .34s cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:reduce){.btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow,.btn :is(svg,span),.btnWide :is(svg,span),.btnGhost :is(svg,span),.swBtn :is(svg,span),.openTool :is(svg,span),.marqueeArrow :is(svg,span){transition:none!important}}
 /* FAQ reference design: category tabs + centered accordion card */
 .faqTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px auto 28px;background:#eef3ff;border:1px solid #dbe4f5;border-radius:999px;padding:6px;width:fit-content;max-width:100%}
 .faqTabs button{border:0;background:transparent;padding:10px 22px;border-radius:999px;font:700 .95rem Inter,system-ui,sans-serif;color:#3d4a66;cursor:pointer;transition:background .2s ease,color .2s ease}
