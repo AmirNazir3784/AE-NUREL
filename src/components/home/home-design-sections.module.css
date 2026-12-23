@@ -703,3 +703,5 @@
 /* What does button equal spacing: body/button and button/pills both 25px (Faisal, 23 Dec 2026) */
 .whatSection .whatBtn{margin-top:25px}
 .whatSection .whatTicks{margin-top:25px}
+
+.swIllustration{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
