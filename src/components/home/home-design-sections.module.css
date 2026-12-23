@@ -639,3 +639,17 @@
 .animEditor{width:100%;max-width:none;justify-self:stretch;padding:10px;border:1px solid #4f46e5;border-radius:14px;background:linear-gradient(135deg,#171233 0%,#241b4d 45%,#3b1d63 100%);box-shadow:0 30px 70px -30px rgba(49,32,110,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
 .animScene{border-radius:8px;box-shadow:0 18px 44px -18px rgba(0,0,0,.65)}
 @media(max-width:767px){.animEditor{padding:8px}}
+
+/* Free Online Video Editing Tools — reference card style */
+.videoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:stretch}
+.videoGrid .card{background:#fff;border:1px solid #e3e9f6;border-radius:18px;padding:22px 20px 20px;box-shadow:0 14px 36px -26px rgba(35,72,187,.35)}
+.videoGrid .cardHead{padding:0}
+.videoGrid .cardHead span{font:700 .72rem/1.4 Inter,system-ui,sans-serif;letter-spacing:.08em}
+.videoGrid .cardHead h3{font-size:1.12rem;line-height:1.35;margin:10px 0 0;color:#0f172a}
+.videoGrid .cardHead p{margin:8px 0 0;font-size:.92rem;line-height:1.55;color:#475569}
+.videoShot{margin:18px 0 4px;border:1px solid #e3e9f6;border-radius:14px;overflow:hidden;background:#f8fafc}
+.videoShot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.videoGrid .card .btnWide{margin:18px 0 0}
+@media(max-width:1200px){.videoGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.videoGrid{grid-template-columns:1fr}}
+@media(prefers-color-scheme:dark){.videoGrid .card{background:#0d1730;border-color:#22335e}.videoGrid .cardHead h3{color:#f1f5f9}.videoGrid .cardHead p{color:#b6c3dd}.videoShot{border-color:#22335e;background:#0a1226}}

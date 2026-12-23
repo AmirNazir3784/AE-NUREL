@@ -38,18 +38,18 @@ export function HomeDesignSections(){
   <section className={styles.section}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
-   <div className={styles.grid2}>
+   <div className={styles.videoGrid}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
-     <div className={styles.pair}><figure><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><figcaption>BEFORE · 16:9</figcaption></figure><figure className={styles.vertical}><img src={IMG_a856ef8e} alt="Humpback whale cropped vertical"/><figcaption>AFTER · 9:16</figcaption></figure></div>
+     <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/video-cropper.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/video-cropper">Try Video Cropper →</Link></article>
     <article className={styles.card}><div className={styles.cardHead}><span className={styles.labelGreen}>GREEN SCREEN REMOVER</span><h3>Want to remove or replace a green screen background?</h3><p>Keep the buoy and replace only the green background.</p></div>
-     <div className={styles.pair}><figure className={styles.green}><img className={styles.buoy} src={IMG_7cc3e034} alt="Orange buoy against a green screen"/><figcaption>BEFORE · GREEN SCREEN</figcaption></figure><figure><img src={IMG_f14163b8} alt="Mountain lake replacement background"/><img className={styles.buoyOver} src={IMG_7cc3e034} alt="Orange buoy over lake"/><figcaption>AFTER · NEW BACKGROUND</figcaption></figure></div>
+     <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/green-screen-remover.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={`${styles.btnWide} ${styles.btnWide}`} href="/free-green-screen-remover">Try Green Screen Remover →</Link></article>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO COMPRESSOR</span><h3>Video file too large to upload, share, or send online?</h3><p>Compare the same sample at the same resolution, with a smaller file.</p></div>
-     <div className={styles.pair}><figure><img src={IMG_d60375ed} alt="Waterfall sample frame"/><em>915.3 KiB</em><figcaption>BEFORE · SOURCE MP4</figcaption></figure><figure><img src={IMG_ca6e87f0} alt="Waterfall compressed frame"/><em>217.6 KiB</em><figcaption>AFTER · BALANCED MP4</figcaption></figure></div>
+     <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/video-compressor.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/video-compressor">Try Video Compressor →</Link></article>
     <article className={styles.card}><div className={styles.cardHead}><span>AI EYE CORRECTION</span><h3>Reading from a script while recording a talking-head video?</h3><p>Redirect off-camera eye gaze straight into the lens naturally.</p></div>
-     <div className={styles.pair}><figure><img src={IMG_eyeBefore} alt="Man looking down at a script off-camera"/><figcaption>BEFORE · OFF-CAMERA GAZE</figcaption></figure><figure><img src={IMG_eyeAfter} alt="Man looking directly into the camera"/><figcaption>AFTER · EYE CONTACT FIXED</figcaption></figure></div>
+     <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/ai-eye-correction.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/ai-eye-contact">Try AI Eye Correction →</Link></article>
    </div>
   </div></section>
