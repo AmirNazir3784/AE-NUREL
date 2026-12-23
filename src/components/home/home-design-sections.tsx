@@ -139,7 +139,7 @@ export function HomeDesignSections(){
        <span className={styles.faqQText}>{qq}</span>
        <span className={`${styles.faqToggle} ${openFaq===qq?styles.faqToggleOpen:""}`} aria-hidden="true">{openFaq===qq?"−":"+"}</span>
       </button>
-      {openFaq===qq&&<p className={styles.faqA}>{a}</p>}
+      <div className={`${styles.faqAnswerWrap} ${openFaq===qq?styles.faqAnswerWrapOpen:""}`} aria-hidden={openFaq!==qq}><div className={styles.faqAnswerInner}><p className={styles.faqA}>{a}</p></div></div>
      </div>)))}
    </div>
    <div className={styles.closing}><div><Eyebrow>AENURAL</Eyebrow><h2>Get help with your next edit</h2>

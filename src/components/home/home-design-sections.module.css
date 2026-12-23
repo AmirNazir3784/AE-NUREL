@@ -855,3 +855,11 @@
 .faqA{padding-left:4px}
 @media(max-width:640px){.faqQ{gap:10px}.faqA{padding-left:4px}}
 @media(prefers-color-scheme:dark){.faqToggle{background:#131f3d;border-color:#26365c;color:#aebdd6}.faqQ:hover .faqToggle{color:#fff;border-color:#3a4f82}.faqToggleOpen{background:#1b2c52;color:#7db8ff;border-color:#2c4170}}
+
+/* FAQ answer smooth opening: height + fade (Faisal, 23 Dec 2026) */
+.faqAnswerWrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),opacity .3s ease,visibility 0s linear .38s}
+.faqAnswerWrapOpen{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),opacity .3s ease .05s,visibility 0s}
+.faqAnswerInner{overflow:hidden;min-height:0}
+.faqAnswerWrap .faqA{transform:translateY(-6px);transition:transform .38s cubic-bezier(.4,0,.2,1)}
+.faqAnswerWrapOpen .faqA{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.faqAnswerWrap,.faqAnswerWrapOpen,.faqAnswerWrap .faqA{transition:none}}
