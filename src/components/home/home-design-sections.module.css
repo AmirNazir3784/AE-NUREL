@@ -1081,3 +1081,12 @@
   .marqueeIcon { margin-bottom: 14px; }
   .marqueeCard strong { margin-bottom: 24px; }
 }
+
+/* Marquee cards bottom-right arc lines (Faisal, 23 Dec 2026): same
+   two pale concentric arcs as other homepage cards (.card/.bestCard).
+   ::before already carries the top-right format-tag rays, so both
+   arcs + soft band are drawn as radial rings on ::after, behind the
+   card content (children z-index:1) and clipped by the card's
+   overflow:hidden + radius. Cards stay white in dark mode, so the
+   same pale colours work in both modes. No layout change. */
+.marqueeCard::after{content:"";position:absolute;right:-96px;bottom:-96px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,transparent 0 82px,rgba(109,75,216,.18) 82px 83.5px,transparent 83.5px 104px,rgba(37,99,235,.06) 104px 118px,rgba(37,99,235,.22) 118px 119.5px,transparent 119.5px);pointer-events:none;z-index:0}
