@@ -690,3 +690,28 @@ img, video { max-width: 100%; }
 /* Homepage hero: top and bottom gap equal (Faisal, 23 Dec 2026) */
 .aen-home .aen-hero-exact { padding: 58px 0 !important; }
 @media (max-width: 767px) { .aen-home .aen-hero-exact { padding: 44px 0 !important; } }
+
+/* Animated gradient buttons must loop visibly (Faisal, 23 Dec 2026).
+   Root cause of the stuck look: `background: <gradient> !important`
+   shorthand also sets background-position with !important, which beats
+   the keyframes and freezes the gradient. Use background-image only. */
+@keyframes aenLiquidLoop { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary,
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary:is(:hover,:focus-visible) {
+  background-image: linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#0f9d8f) !important;
+  background-size: 220% 220% !important;
+  animation: aenLiquidLoop 6s ease-in-out infinite !important;
+  color: #fff;
+}
+.aen-home .aen-hero-exact h1 > em { animation: aenLiquidLoop 6s ease-in-out infinite; }
+.aen-footer .aen-footer-help, .aen-footer-brand a.aen-footer-help {
+  background-image: linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8,#0f9d8f) !important;
+  background-size: 220% 220% !important;
+  animation: aenLiquidLoop 6s ease-in-out infinite !important;
+  color: #fff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary,
+  .aen-home .aen-hero-exact h1 > em,
+  .aen-footer .aen-footer-help { animation: none !important; }
+}
