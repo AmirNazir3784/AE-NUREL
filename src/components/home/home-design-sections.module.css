@@ -1141,3 +1141,18 @@
 .whatSection .whatSplit h2{margin-top:12px}
 .marqueeHead h2{margin-top:12px}
 .swSection h2{margin-top:12px}
+
+/* Supported-languages flags (Faisal, 23 Dec 2026): section above FAQ,
+   every flag links to Subtitle Translator with ?lang= preselect. */
+.section.flagsSection{padding-top:40px;padding-bottom:40px;background:linear-gradient(180deg,#f7f8fc,#fbfcfe)}
+.flagsSub{max-width:68ch;margin:12px auto 0}
+.flagsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:18px 14px;max-width:1100px;margin:32px auto 0}
+.flagLink{display:flex;align-items:center;justify-content:center;padding:6px;border-radius:10px;transition:transform .18s ease,box-shadow .18s ease}
+.flagLink:hover,.flagLink:focus-visible{transform:translateY(-3px);box-shadow:0 10px 22px -12px rgba(10,16,32,.35);outline:none}
+.flagImg{display:block;width:52px;height:36px;border-radius:6px;overflow:hidden;box-shadow:0 2px 8px rgba(10,16,32,.18)}
+.flagImg svg{display:block;width:100%;height:100%}
+.flagFallback{display:flex;align-items:center;justify-content:center;width:52px;height:36px;border-radius:6px;background:#e8eefb;color:#2456d6;font:700 .72rem ui-monospace,monospace}
+@media(max-width:1023px){.section.flagsSection{padding-top:32px;padding-bottom:32px}}
+@media(max-width:767px){.section.flagsSection{padding-top:28px;padding-bottom:28px}.flagsGrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:14px 10px}.flagImg,.flagFallback{width:44px;height:31px}}
+@media(prefers-color-scheme:dark){.section.flagsSection{background:linear-gradient(180deg,#0e1830,#101c38)}.flagFallback{background:#1b2c52;color:#7db8ff}}
+@media(prefers-reduced-motion:reduce){.flagLink{transition:none}.flagLink:hover{transform:none}}

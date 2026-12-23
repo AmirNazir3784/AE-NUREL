@@ -96,3 +96,5 @@
   .root :global(.upload-zone.has-file > button) { grid-column: 2; justify-self: start; }
 }
 @media (prefers-color-scheme: dark) { .queuedAction { background: rgba(148,163,184,.25); color: #cbd5e1; } }
+
+.cardPreselected{outline:2px solid #2456d6;outline-offset:2px;box-shadow:0 10px 26px -14px rgba(36,86,214,.55)}

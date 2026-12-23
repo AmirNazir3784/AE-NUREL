@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUpload } from "@/components/tools/file-upload";
 import { StatusMessage } from "@/components/ui/status-message";
 import { Icon } from "@/components/ui/icon";
@@ -32,6 +32,14 @@ export function SrtTranslator() {
   const [states, setStates] = useState<Record<string, LangState>>({});
   const [busyCount, setBusyCount] = useState(0);
   const [previewCode, setPreviewCode] = useState<string | null>(null);
+  const [preselected, setPreselected] = useState<string | null>(null);
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("lang");
+    if (code && SUBTITLE_LANGUAGES.some((l) => l.code === code)) setPreselected(code);
+  }, []);
+  useEffect(() => {
+    if (loaded && preselected) document.getElementById(`lang-${preselected}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [loaded, preselected]);
   const [error, setError] = useState("");
   const controllers = useRef(new Map<string, AbortController>());
   const queue = useRef<Job[]>([]);
@@ -247,7 +255,7 @@ export function SrtTranslator() {
           {languages.map((lang) => {
             const state = states[lang.code] ?? { status: "idle" as const };
             const isSource = lang.code === source;
-            return <div key={lang.code} className={styles.card}>
+            return <div key={lang.code} id={`lang-${lang.code}`} className={`${styles.card}${lang.code === preselected ? ` ${styles.cardPreselected}` : ""}`}>
               <div className={styles.row}>
                 <Flag code={lang.code} />
                 {state.status === "done"
