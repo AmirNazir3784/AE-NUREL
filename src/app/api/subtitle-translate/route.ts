@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
 import {
-  buildDetectPrompt, buildGeminiRequestBody, buildGlossaryPrompt, buildProofreadPrompt,
-  classifyGeminiHttpError, cleanGeminiApiKey, geminiModelCandidates, parseDetectedLanguage,
-  parseGeminiTranslations, parseGlossary, scriptIssue, TranslationRequestError,
-  validateSubtitleApiRequest, type GeminiRequestVariant, type TranslationBatchRequest,
+  buildGeminiRequestBody, classifyGeminiHttpError, cleanGeminiApiKey,
+  geminiModelCandidates, parseGeminiTranslations, scriptIssue,
+  TranslationRequestError, validateSubtitleApiRequest,
+  type GeminiRequestVariant, type TranslationBatchRequest,
 } from "@/lib/gemini-subtitle-translation";
 
 export const runtime = "nodejs";
@@ -25,32 +24,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 class GeminiFailure extends Error {
   category: string;
   constructor(message: string, category: string) { super(message); this.category = category; }
-}
-
-async function callGeminiJson(prompt: string, apiKey: string, models: string[], dummyReq: TranslationBatchRequest) {
-  let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
-  for (const model of models) {
-    for (const variant of ["json", "plain"] as GeminiRequestVariant[]) {
-      try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(90_000),
-          body: JSON.stringify(buildGeminiRequestBody(dummyReq, variant, "", prompt)),
-        });
-        if (response.ok) return await response.json();
-        const body = (await response.text().catch(() => "")).slice(0, 1000);
-        console.error("[subtitle-translate] Gemini HTTP error", { model, variant, status: response.status, body: body.split(apiKey).join("[redacted]").slice(0, 500) });
-        const classified = classifyGeminiHttpError(response.status, body);
-        lastFailure = new GeminiFailure(classified.message, classified.category);
-        if (!classified.trySimpler && !classified.tryNextModel) throw lastFailure;
-        if (classified.tryNextModel && !classified.trySimpler) break;
-      } catch (error) {
-        if (error instanceof GeminiFailure) throw error;
-        lastFailure = new GeminiFailure("Could not reach the translation service. Press RETRY.", "service");
-      }
-    }
-  }
-  throw lastFailure;
 }
 
 async function callGemini(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string) {
@@ -132,37 +105,10 @@ export async function POST(request: Request) {
   }
   try {
     const models = geminiModelCandidates(process.env.GEMINI_MODEL);
-    if (parsed.mode === "detect") {
-      const dummy: TranslationBatchRequest = { source: "en", target: "ur", totalCues: 1, cues: [{ index: 0, text: "x" }], contextBefore: [], contextAfter: [] };
-      try {
-        const payload = await callGeminiJson(buildDetectPrompt(parsed.sample), apiKey, models, dummy);
-        return NextResponse.json(parseDetectedLanguage(payload));
-      } catch (error) {
-        console.error("[subtitle-translate] detect failed, falling back to English", { message: error instanceof Error ? error.message : "unknown" });
-        return NextResponse.json({ code: "en", fallback: true });
-      }
-    }
-    if (parsed.mode === "glossary") {
-      const dummy: TranslationBatchRequest = { source: parsed.source, target: parsed.target, totalCues: 1, cues: [{ index: 0, text: "x" }], contextBefore: [], contextAfter: [] };
-      try {
-        const payload = await callGeminiJson(buildGlossaryPrompt(parsed), apiKey, models, dummy);
-        return NextResponse.json(parseGlossary(payload));
-      } catch (error) {
-        console.error("[subtitle-translate] glossary failed, continuing without it", { message: error instanceof Error ? error.message : "unknown" });
-        return NextResponse.json({ glossary: [], tone: "", fallback: true });
-      }
-    }
-    const req = parsed;
-    const draft = await callGemini(req, apiKey, models);
-    // Second proofread pass: accuracy over speed. If proofread fails, keep
-    // the first translation instead of failing the whole job.
-    try {
-      const translations = await callGemini(req, apiKey, models, buildProofreadPrompt(req, draft));
-      return NextResponse.json({ translations });
-    } catch (error) {
-      console.error("[subtitle-translate] proofread failed, keeping draft", { message: error instanceof Error ? error.message : "unknown" });
-      return NextResponse.json({ translations: draft });
-    }
+    // One Gemini call per batch: auto-detect, names consistency and
+    // self-proofread all happen inside the translation prompt.
+    const translations = await callGemini(parsed, apiKey, models);
+    return NextResponse.json({ translations });
   } catch (error) {
     const failure = error instanceof GeminiFailure ? error : new GeminiFailure("Translation failed. Please try again.", "service");
     return NextResponse.json({ error: failure.message, code: failure.category }, { status: failure.category === "quota" ? 429 : 502 });
