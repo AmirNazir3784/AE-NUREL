@@ -984,3 +984,17 @@
   .whatSection .whatSplit { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .whatSection .animEditor { width: min(100%, 660px); justify-self: center; }
 }
+
+/* Marquee cards: remove ~28px empty space below Open Tool button
+   (Faisal marked gap, 23 Dec 2026). Card min-height 236->208 desktop,
+   220->192 mobile; tighter top/bottom padding and icon/category spacing
+   so two-line-title cards also shrink. Title-to-button gap stays 20px,
+   button stays pinned near bottom via margin-top:auto, equal heights. */
+.marqueeCard { min-height: 208px !important; padding: 20px 26px 14px !important; }
+.marqueeIcon { margin-bottom: 10px; }
+.marqueeCat { margin-bottom: 6px; }
+.marqueeTag { top: 20px; }
+@media (max-width: 640px) {
+  .marqueeCard { min-height: 192px !important; padding: 18px 22px 12px !important; }
+  .marqueeTag { top: 18px; }
+}
