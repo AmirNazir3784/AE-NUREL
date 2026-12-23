@@ -29,13 +29,9 @@ export function HomeDesignSections(){
   <section className={`${styles.section} ${styles.whatSection}`}><div className={styles.wrap}>
    <div className={`${styles.split} ${styles.whatSplit}`}><div><span className={styles.whatPill}><i aria-hidden="true"/>AENURAL CAPTION STUDIO</span><h2>What does AENural's <span className={styles.whatBlue}>Auto Caption</span> Generator Studio Do?</h2><p>AENural brings free auto caption generator studio that helps video editors around the world with video to text, captions and free online video editing right to your browser, no sign-up required. Drop in your video and use the studio as a video transcript generator to turn spoken audio into editable captions. Fix wording and timing, style captions, preview, translate subtitles and export SRT, VTT, or captioned video.</p><Link className={styles.whatBtn} href="/auto-caption-generator">Try Auto Caption Generator →</Link><div className={styles.whatTicks}><span>✓ No sign-up required</span><span>✓ SRT, VTT &amp; TXT Export</span><span>✓ Auto-Translate</span></div></div>
    <div className={styles.animEditor} aria-hidden="true" data-nosnippet>
-    <div className={styles.animTop}><span className={styles.animDots}><i/><i/><i/></span><b className={styles.animTitle}/><span className={styles.animExport}/><span className={styles.animRes}/></div>
     <div className={styles.animScene}><video className={styles.animVideo} src="/home/caption-studio-demo.mp4" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}/>
-     <span className={`${styles.animChip} ${styles.chipWave}`}><i/></span><span className={`${styles.animChip} ${styles.chipSync}`}/>
-     <span className={`${styles.animChip} ${styles.chipActive}`}/><span className={`${styles.animChip} ${styles.chipSrt}`}/>
      <div className={styles.animCaption}><span className={`${styles.capLine} ${styles.capLine1}`}><i className={styles.capA}/><mark className={styles.capB}/><i className={styles.capC}/></span><span className={`${styles.capLine} ${styles.capLine2}`}><i className={styles.capD}/><mark className={styles.capE}/><i className={styles.capF}/></span><span className={`${styles.capLine} ${styles.capLine3}`}><i className={styles.capG}/><mark className={styles.capH}/><i className={styles.capI}/></span></div>
     </div>
-    <div className={styles.animTimeline}><div className={styles.animRuler}/><div className={styles.animWave}><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className={styles.animBlocks}><i/><i/><i/></div><div className={styles.animPlayhead}/></div>
    </div></div>
   </div></section>
 
