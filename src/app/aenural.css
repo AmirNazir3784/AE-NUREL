@@ -656,3 +656,8 @@ img, video { max-width: 100%; }
 
 /* No white gap above footer (Faisal, 23 Dec 2026) */
 .aen-footer{margin-top:0}
+
+/* Hero video frame outline thinner (Faisal, 23 Dec 2026) */
+.aen-home .aen-hero-exact .aen-video-frame{padding:6px;border-width:1px;border-radius:12px}
+.aen-home .aen-hero-exact .aen-video-frame .aen-video-screen{border-radius:7px}
+@media(max-width:767px){.aen-home .aen-hero-exact .aen-video-frame{padding:5px}}

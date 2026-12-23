@@ -773,3 +773,9 @@
 .section.whatSection{padding-top:56px}
 @media(max-width:1023px){.section.whatSection{padding-top:44px}}
 @media(max-width:767px){.section.whatSection{padding-top:36px}}
+
+/* What does video frame thinner + slightly smaller proper fit (Faisal, 23 Dec 2026) */
+.animEditor{width:min(92%,660px);justify-self:end;align-self:center;padding:6px;border-width:1px;border-radius:12px}
+.animScene{border-radius:7px}
+@media(max-width:1023px){.animEditor{width:min(100%,660px);justify-self:center}}
+@media(max-width:767px){.animEditor{padding:5px}}
