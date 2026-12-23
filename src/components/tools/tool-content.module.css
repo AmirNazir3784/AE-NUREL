@@ -309,6 +309,13 @@
 .introPanel .introText:last-child { margin-bottom: 0; }
 .prosePanel .prose:last-child { margin-bottom: 0; }
 .cards[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Similar cards share the row at equal height; extreme imbalance (short
+   prose card beside a tall table/long card) stacks full-width instead,
+   so no giant empty card or empty column is left under the short card. */
+.cards { align-items: stretch; }
+.cardsStacked { grid-template-columns: 1fr; }
+.cardsStacked .card { height: auto; }
+.cardsStacked .tableCard { margin-bottom: 14px; }
 .card { height: auto; }
 .card .prose { max-width: none; }
 .steps, .checks { align-items: stretch; }

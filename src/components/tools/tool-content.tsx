@@ -67,6 +67,36 @@ function RichText({ rich }: { rich: Rich }) {
   );
 }
 
+/* Balanced split cards (Faisal, Dec 23, 2026): a short prose card beside
+   a tall table/long card leaves a huge empty column, so card groups are
+   classified by content weight. Extreme imbalance stacks the cards
+   full-width (order preserved); similar cards keep the side-by-side
+   grid with equal heights. */
+function blockWeight(block: ContentBlock): number {
+  if (block.kind === "p") return Math.max(1, plain(block.text).length / 90);
+  if (block.kind === "table") return 2 + block.rows.length * 1.6;
+  if (block.kind === "code") return 1 + block.text.split("\n").length * 0.7;
+  if (block.kind === "steps" || block.kind === "checks")
+    return block.items.reduce((sum, item) => sum + Math.max(1.6, plain(item).length / 70), 0);
+  return block.items.reduce((sum, card) => sum + cardWeight(card.blocks), 0);
+}
+
+function cardWeight(blocks: readonly ContentBlock[]): number {
+  return 1 + blocks.reduce((sum, block) => sum + blockWeight(block), 0);
+}
+
+function cardsLayoutClass(items: readonly { title: string; blocks: readonly ContentBlock[] }[]): string {
+  if (items.length < 2) return styles.cards;
+  const weights = items.map((card) => cardWeight(card.blocks));
+  const max = Math.max(...weights);
+  const min = Math.min(...weights);
+  const hasTallBlock = items.some((card) =>
+    card.blocks.some((block) => block.kind === "table" || block.kind === "code"),
+  );
+  const extreme = max >= 6 && (max / min >= 2.4 || (hasTallBlock && min <= 3.5));
+  return extreme ? `${styles.cards} ${styles.cardsStacked}` : styles.cards;
+}
+
 function Block({ block }: { block: ContentBlock }) {
   if (block.kind === "p") {
     return (
@@ -143,7 +173,7 @@ function Block({ block }: { block: ContentBlock }) {
     );
   }
   return (
-    <div className={styles.cards} data-count={block.items.length}>
+    <div className={cardsLayoutClass(block.items)} data-count={block.items.length}>
       {block.items.map((card) => (
         <article className={styles.card} key={card.title}>
           <h3>{card.title}</h3>
