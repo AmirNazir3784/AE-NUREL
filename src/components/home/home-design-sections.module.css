@@ -1058,3 +1058,26 @@
   .marqueeCard { flex-basis: 298px; min-height: 224px !important; padding: 18px 22px 10px !important; }
   .marqueeCard strong { font-size: 1.05rem; }
 }
+
+/* Marquee gap balance approved (Faisal, 23 Dec 2026): subtitle-to-cards
+   gap slightly larger and cards-to-container-bottom made equal to it
+   (34/44px -> 40/40px desktop). Inside card, icon-to-category gap
+   smaller (24->16px, name moves up) and name-to-button gap larger
+   (20->28px); card min-height/bottom padding unchanged, so button
+   stays near bottom with ~11px padding. */
+.marqueeHead { margin-bottom: 40px; }
+.marqueePanel { padding-bottom: 40px; }
+.marqueeIcon { margin-bottom: 16px; }
+.marqueeCard strong { margin-bottom: 28px; }
+@media (max-width: 1023px) {
+  .marqueeHead { margin-bottom: 36px; }
+  .marqueePanel { padding-bottom: 36px; }
+  .marqueeIcon { margin-bottom: 15px; }
+  .marqueeCard strong { margin-bottom: 26px; }
+}
+@media (max-width: 767px) {
+  .marqueeHead { margin-bottom: 36px; }
+  .marqueePanel { padding-bottom: 36px; }
+  .marqueeIcon { margin-bottom: 14px; }
+  .marqueeCard strong { margin-bottom: 24px; }
+}
