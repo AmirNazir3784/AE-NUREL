@@ -75,7 +75,7 @@ function ToolsMarquee(){
 }
 
 export function HomeDesignSections(){
- const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all");
+ const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
  const active=cats.find(c=>c.id===cat) ?? cats[0];
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
@@ -129,11 +129,20 @@ export function HomeDesignSections(){
 
   <section className={`${styles.section} ${styles.faqSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <Eyebrow>HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
-   <div className={styles.filters}><button className={faq==="all"?styles.tabOn:""} onClick={()=>setFaq("all")}>All questions</button>
-   {faqGroups.map(g=><button key={g.id} className={faq===g.id?styles.tabOn:""} onClick={()=>setFaq(g.id)}>{g.title}</button>)}</div>
-   <div className={styles.faqList}>{faqGroups.filter(g=>faq==="all"||faq===g.id).map(g=>(
-    <article key={g.id} className={styles.faqGroup}><div><span>{g.n} /</span><h3>{g.title}</h3><small>{g.meta}</small></div>
-    <div>{g.items.map(([qq,a])=><div key={qq} className={styles.faqRow}><b>{qq}</b><p>{a}</p></div>)}</div></article>))}</div>
+   <div className={styles.faqTabs} role="tablist" aria-label="FAQ categories">
+    {[["all","All"],["files","Files"],["captions","Captions"],["export","Export"]].map(([id,label])=><button key={id} role="tab" aria-selected={faq===id} className={faq===id?styles.faqTabOn:""} onClick={()=>setFaq(id)}>{label}</button>)}
+   </div>
+   <div className={styles.faqCard}>
+    {faqGroups.filter(g=>faq==="all"||faq===g.id).flatMap(g=>g.items.map(([qq,a])=>(
+     <div key={qq} className={styles.faqItem}>
+      <button className={styles.faqQ} aria-expanded={openFaq===qq} onClick={()=>setOpenFaq(openFaq===qq?"":qq)}>
+       <span className={styles.faqQText}>{qq}</span>
+       <span className={styles.faqPill}>{g.id==="files"?"Files":g.id==="captions"?"Captions":"Export"}</span>
+       <span className={`${styles.faqChevron} ${openFaq===qq?styles.faqChevronOpen:""}`} aria-hidden="true">⌄</span>
+      </button>
+      {openFaq===qq&&<p className={styles.faqA}>{a}</p>}
+     </div>)))}
+   </div>
    <div className={styles.closing}><div><Eyebrow>AENURAL</Eyebrow><h2>Get help with your next edit</h2>
    <p>For file-format questions, subtitle problems and download guidance, use the Help Center.</p></div>
    <div className={styles.actions}><Link className={styles.btn} href="/help">Visit the Help Center →</Link><Link className={styles.btnGhost} href="/tools">Explore all tools →</Link></div></div>

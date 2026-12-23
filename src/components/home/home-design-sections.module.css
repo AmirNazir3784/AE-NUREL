@@ -831,3 +831,19 @@
 .videoSection .openTool{background:#0a1020!important;border-color:#0a1020!important;color:#fff!important}
 .videoSection .openTool:hover{background:#1b2c52!important;border-color:#1b2c52!important}
 }
+/* FAQ reference design: category tabs + centered accordion card */
+.faqTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px auto 28px;background:#eef3ff;border:1px solid #dbe4f5;border-radius:999px;padding:6px;width:fit-content;max-width:100%}
+.faqTabs button{border:0;background:transparent;padding:10px 22px;border-radius:999px;font:700 .95rem Inter,system-ui,sans-serif;color:#3d4a66;cursor:pointer;transition:background .2s ease,color .2s ease}
+.faqTabs button:hover{color:#101832}
+.faqTabs .faqTabOn{background:#0a1020;color:#fff}
+.faqCard{max-width:920px;margin:0 auto;background:#fff;border:1px solid #dbe4f5;border-radius:24px;padding:10px 28px;box-shadow:0 24px 60px -36px rgba(16,24,50,.35);text-align:left}
+.faqItem{border-bottom:1px solid #e8eef8}
+.faqItem:last-child{border-bottom:0}
+.faqQ{display:flex;align-items:center;gap:16px;width:100%;border:0;background:transparent;padding:20px 4px;cursor:pointer;text-align:left;font:700 1.05rem Inter,system-ui,sans-serif;color:#101832}
+.faqQText{flex:1}
+.faqPill{flex:none;background:#eef3ff;color:#2456d6;border:1px solid #dbe4f5;border-radius:999px;padding:5px 12px;font:700 .72rem ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.faqChevron{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#eef3ff;color:#2456d6;font-size:1.05rem;line-height:1;transition:transform .25s ease,background .2s ease,color .2s ease}
+.faqChevronOpen{transform:rotate(180deg);background:#0a1020;color:#fff}
+.faqA{margin:0;padding:0 4px 22px;max-width:68ch;color:#3d4a66;font-size:.98rem;line-height:1.65}
+@media(max-width:640px){.faqCard{padding:6px 18px;border-radius:18px}.faqTabs button{padding:9px 16px}.faqQ{gap:10px;font-size:1rem}.faqPill{display:none}}
+@media(prefers-color-scheme:dark){.faqTabs{background:#101c38;border-color:#26365c}.faqTabs button{color:#aebdd6}.faqTabs button:hover{color:#fff}.faqTabs .faqTabOn{background:#2563eb;color:#fff}.faqCard{background:#131f3d;border-color:#26365c}.faqItem{border-bottom-color:#22345a}.faqQ{color:#f1f5f9}.faqPill{background:#1b2c52;border-color:#2c4170;color:#7db8ff}.faqChevron{background:#1b2c52;color:#7db8ff}.faqChevronOpen{background:#2563eb;color:#fff}.faqA{color:#aebdd6}}
