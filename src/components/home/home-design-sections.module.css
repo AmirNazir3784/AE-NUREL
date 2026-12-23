@@ -579,9 +579,6 @@
 
 /* What does section — new design */
 .whatSection{position:relative;overflow:hidden;background:#fbfcfe!important}
-.whatSection::before,.whatSection::after{content:"";position:absolute;width:340px;height:220px;background-image:radial-gradient(#c7d6f2 1.6px,transparent 1.7px);background-size:18px 18px;opacity:.55;pointer-events:none}
-.whatSection::before{top:0;right:0}
-.whatSection::after{bottom:0;left:0}
 .whatSplit{position:relative;z-index:1;grid-template-columns:46% 54%;gap:64px}
 .whatPill{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #dbe4f5;border-radius:999px;padding:8px 16px;color:#33415e;font:600 .72rem/1 Inter,sans-serif;letter-spacing:.14em}
 .whatPill i{width:8px;height:8px;border-radius:50%;background:#7c9cf5}
@@ -684,7 +681,6 @@
 .videoSection .videoGrid .cardHead h3{color:#0f172a}
 .videoSection .videoGrid .cardHead p{color:#475569}
 .whatSection{background:#0a1020!important;color:#fff}
-.whatSection::before,.whatSection::after{opacity:.18}
 .whatSection .whatSplit h2{color:#fff}
 .whatSection .whatBlue{color:#7db8ff}
 .whatSection .whatSplit p{color:#c3cee6}
