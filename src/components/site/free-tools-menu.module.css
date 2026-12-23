@@ -130,31 +130,50 @@
    only 40px, so its gradient travels farther and faster than the hero
    button's, with the teal/blue/purple stops close enough together for
    the colour movement to read clearly at tile size. */
+/* Keep the moving colour strictly inside the tile: the gradient lives on
+   an oversized pseudo-element layer clipped by the tile's radius, rather
+   than repainting the tile background itself. The layer extends well past
+   every edge throughout its transform cycle, so no gradient edge, colour,
+   glow or outline can appear outside the tile. */
 @keyframes aen-featured-liquid {
-  0% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
-  100% { background-position: 0% 0%; }
+  0% { transform: translate3d(-12%, -8%, 0) rotate(-7deg); }
+  50% { transform: translate3d(12%, 8%, 0) rotate(7deg); }
+  100% { transform: translate3d(-12%, -8%, 0) rotate(-7deg); }
 }
 .featuredIcon.featuredAutoCaption {
-  background-image: linear-gradient(120deg, #0f9d8f 0%, #2563eb 35%, #6d4bd8 65%, #0f9d8f 100%);
-  background-size: 300% 300%;
-  background-position: 0% 0%;
-  background-repeat: no-repeat;
-  /* The generic tile border, white inset highlight and coloured shadow
-     read as a stray outline at the corners while the gradient moves, so
-     this tile keeps only a soft neutral shadow and clips to its radius. */
-  background-clip: border-box;
-  border-color: transparent;
-  box-shadow: 0 7px 16px -9px rgba(15, 23, 42, .35);
+  position: relative;
   overflow: hidden;
   isolation: isolate;
-  animation-name: aen-featured-liquid;
-  animation-duration: 3s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
+  background: #2563eb;
+  border: 0;
+  box-shadow: none;
   color: #fff;
   --icon-foreground: #fff;
   --icon-accent: #2563eb;
+}
+.featuredIcon.featuredAutoCaption::before {
+  content: "";
+  position: absolute;
+  inset: -70%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, #0f9d8f 0%, #2563eb 32%, #6d4bd8 62%, #0f9d8f 100%);
+  transform: translate3d(-12%, -8%, 0) rotate(-7deg);
+  transform-origin: center;
+  will-change: transform;
+  animation: aen-featured-liquid 3.6s ease-in-out infinite;
+}
+.featuredIcon.featuredAutoCaption > * {
+  position: relative;
+  z-index: 1;
+}
+/* Do not scale this tile on hover: its colour must stay within the
+   original tile bounds at every moment. */
+.menu .featuredRow:hover .featuredIcon.featuredAutoCaption,
+.menu .featuredRow:focus-visible .featuredIcon.featuredAutoCaption {
+  transform: none;
+  border: 0;
+  box-shadow: none;
 }
 .featuredIcon.featuredSubtitleTranslator {
   background: #0a1020;
@@ -163,32 +182,24 @@
   --icon-accent: #2563eb;
 }
 @media (prefers-color-scheme: dark) {
-  /* Keep the animated gradient in dark mode too: the generic dark tile
-     rule above paints featured tiles near-black. */
+  /* Same clipped internal gradient in dark mode, with no external glow. */
   .featuredIcon.featuredAutoCaption {
-    background-image: linear-gradient(120deg, #0f9d8f 0%, #2563eb 35%, #6d4bd8 65%, #0f9d8f 100%);
-    background-size: 300% 300%;
-    background-position: 0% 0%;
-    background-repeat: no-repeat;
-    background-clip: border-box;
-    border-color: transparent;
-    box-shadow: 0 7px 16px -9px rgba(0, 0, 0, .55);
-    overflow: hidden;
-    isolation: isolate;
-    animation-name: aen-featured-liquid;
-    animation-duration: 3s;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
+    background: #2563eb;
+    border: 0;
+    box-shadow: none;
     color: #fff;
     --icon-foreground: #fff;
   }
-  /* Beat the generic dark hover glow for this tile only. */
   .menu .featuredRow:hover .featuredIcon.featuredAutoCaption,
   .menu .featuredRow:focus-visible .featuredIcon.featuredAutoCaption {
-    border-color: transparent;
-    box-shadow: 0 7px 16px -9px rgba(0, 0, 0, .55);
+    transform: none;
+    border: 0;
+    box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .featuredIcon.featuredAutoCaption { animation: none; }
+  .featuredIcon.featuredAutoCaption::before {
+    animation: none;
+    transform: none;
+  }
 }
