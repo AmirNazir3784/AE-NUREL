@@ -232,7 +232,7 @@ export function HomeDesignSections(){
 
 
   <section className={`${styles.section} ${styles.flagsSection}`}><div className={`${styles.wrap} ${styles.center}`}>
-   <Eyebrow>SUBTITLE TRANSLATOR</Eyebrow><h2>Translate subtitles into 100 languages</h2>
+   <Eyebrow>SUBTITLE TRANSLATOR</Eyebrow><h2>Translate subtitles into 100+ languages</h2>
    <p className={styles.flagsSub}>Upload an SRT file and translate it into any of these languages — timings stay exactly the same. Pick a flag to start.</p>
    <div className={styles.flagsGrid}>
     {SUBTITLE_LANGUAGES.map((lang)=>{const svg=FLAG_SVG[LANGUAGE_FLAG_COUNTRY[lang.code]??""];return <Link key={lang.code} className={styles.flagLink} href={`/subtitle-translator-online-free?lang=${lang.code}`} title={lang.name} aria-label={`Translate subtitles into ${lang.name}`}>{svg?<span className={styles.flagImg} aria-hidden="true" dangerouslySetInnerHTML={{__html:svg}}/>:<span className={styles.flagFallback} aria-hidden="true">{lang.code.toUpperCase()}</span>}</Link>})}
