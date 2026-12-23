@@ -48,13 +48,13 @@ export function Footer() {
         <nav className="aen-footer-section" aria-label="Footer subtitle editors">
           <h2>Subtitle Editors</h2>
           <div className="aen-footer-grid">
+              <Link href="/subtitle-translator-online-free">Subtitle Translator</Link>
               <Link href="/srt-editor-online">SRT Editor</Link>
               <Link href="/srt-timing-adjuster">SRT Timing Adjuster</Link>
               <Link href="/srt-merger">SRT Merger</Link>
               <Link href="/srt-splitter">SRT Splitter</Link>
               <Link href="/subtitle-sync-fixer">Subtitle Sync Fixer</Link>
               <Link href="/subtitle-overlap-fixer">Subtitle Overlap Fixer</Link>
-              <Link href="/subtitle-translator-online-free">Subtitle Translator</Link>
           </div>
         </nav>
         <nav className="aen-footer-section" aria-label="Footer subtitle converters">
