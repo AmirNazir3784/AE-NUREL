@@ -140,6 +140,14 @@
   background-size: 300% 300%;
   background-position: 0% 0%;
   background-repeat: no-repeat;
+  /* The generic tile border, white inset highlight and coloured shadow
+     read as a stray outline at the corners while the gradient moves, so
+     this tile keeps only a soft neutral shadow and clips to its radius. */
+  background-clip: border-box;
+  border-color: transparent;
+  box-shadow: 0 7px 16px -9px rgba(15, 23, 42, .35);
+  overflow: hidden;
+  isolation: isolate;
   animation-name: aen-featured-liquid;
   animation-duration: 3s;
   animation-timing-function: ease-in-out;
@@ -162,12 +170,23 @@
     background-size: 300% 300%;
     background-position: 0% 0%;
     background-repeat: no-repeat;
+    background-clip: border-box;
+    border-color: transparent;
+    box-shadow: 0 7px 16px -9px rgba(0, 0, 0, .55);
+    overflow: hidden;
+    isolation: isolate;
     animation-name: aen-featured-liquid;
     animation-duration: 3s;
     animation-timing-function: ease-in-out;
     animation-iteration-count: infinite;
     color: #fff;
     --icon-foreground: #fff;
+  }
+  /* Beat the generic dark hover glow for this tile only. */
+  .menu .featuredRow:hover .featuredIcon.featuredAutoCaption,
+  .menu .featuredRow:focus-visible .featuredIcon.featuredAutoCaption {
+    border-color: transparent;
+    box-shadow: 0 7px 16px -9px rgba(0, 0, 0, .55);
   }
 }
 @media (prefers-reduced-motion: reduce) {
