@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "@/components/site/page-link";
 import { MenuToolTile } from "@/components/site/free-tools-menu";
 import styles from "./home-design-sections.module.css";
@@ -71,11 +71,98 @@ const marqueeTags: Record<string,string> = {
  "/compress-image-to-20kb":"JPG · 20KB","/free-green-screen-remover":"AI · MP4","/subtitle-translator-online-free":"SRT · 100 LANGS",
 };
 function ToolsMarquee(){
+ const viewportRef=useRef<HTMLDivElement>(null);
+ const trackRef=useRef<HTMLDivElement>(null);
+ const suppressClickUntil=useRef(0);
+ useEffect(()=>{
+  const viewport=viewportRef.current, track=trackRef.current;
+  if(!viewport||!track) return;
+  const group=track.children[0] as HTMLElement|undefined;
+  if(!group) return;
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  let loop=group.offsetWidth||1;
+  // Offset always kept in [-loop, 0): increasing = cards move left-to-right,
+  // wrapping by one full set is invisible because the set is duplicated.
+  let offset=-loop;
+  let velocity=0; // px/s, eases back to auto speed after a drag (momentum)
+  let dragging=false, hoverPaused=false, focusPaused=false, suppressHover=false, suppressFocus=false;
+  let startX=0, startOffset=0, moved=0, lastX=0, lastT=0, dragVelocity=0;
+  let raf=0, lastFrame=performance.now();
+  const wrap=(x:number)=>{ const m=((x%loop)+loop)%loop; return m===0?-loop:m-loop; };
+  const autoSpeed=()=>reduced.matches?0:loop/75; // same pace as old 75s CSS loop
+  const apply=()=>{ track.style.transform=`translate3d(${offset.toFixed(2)}px,0,0)`; };
+  const frame=(now:number)=>{
+   const dt=Math.min(50,now-lastFrame)/1000; lastFrame=now;
+   if(!dragging){
+    const target=(hoverPaused||focusPaused)?0:autoSpeed();
+    // Gentle momentum: velocity decays smoothly toward the auto speed,
+    // so release never jumps and direction eases back to left-to-right.
+    velocity+=(target-velocity)*(1-Math.exp(-dt/0.55));
+    if(Math.abs(velocity)>0.01){ offset=wrap(offset+velocity*dt); apply(); }
+   }
+   raf=requestAnimationFrame(frame);
+  };
+  const measure=()=>{ const next=group.offsetWidth; if(next>0&&next!==loop){ offset=wrap(offset*(next/loop)); loop=next; offset=wrap(offset); apply(); } };
+  const ro=new ResizeObserver(measure); ro.observe(group);
+  const onDown=(e:PointerEvent)=>{
+   if(e.pointerType==="mouse"&&e.button!==0) return;
+   dragging=true; moved=0; startX=lastX=e.clientX; startOffset=offset;
+   lastT=performance.now(); dragVelocity=0; velocity=0;
+   viewport.setPointerCapture(e.pointerId);
+   viewport.dataset.dragging="true";
+  };
+  const onMove=(e:PointerEvent)=>{
+   if(!dragging) return;
+   const dx=e.clientX-startX; moved=Math.max(moved,Math.abs(dx));
+   offset=wrap(startOffset+dx); apply();
+   const now=performance.now(), dt=(now-lastT)/1000;
+   if(dt>0){ dragVelocity=0.75*dragVelocity+0.25*((e.clientX-lastX)/dt); lastX=e.clientX; lastT=now; }
+  };
+  const endDrag=(cancelled:boolean)=>{
+   if(!dragging) return;
+   dragging=false; delete viewport.dataset.dragging;
+   if(moved>6) suppressClickUntil.current=performance.now()+350;
+   // Resume on release even while still hovering (Faisal, 23 Dec 2026);
+   // hover-pause only reapplies after the pointer leaves and re-enters.
+   suppressHover=true; hoverPaused=false; suppressFocus=true; focusPaused=false;
+   velocity=cancelled||reduced.matches?0:Math.max(-1400,Math.min(1400,dragVelocity));
+  };
+  const onUp=()=>endDrag(false);
+  const onCancel=()=>endDrag(true);
+  const onEnter=(e:PointerEvent)=>{ if(e.pointerType==="mouse"&&!dragging&&!suppressHover) hoverPaused=true; };
+  const onLeave=()=>{ hoverPaused=false; suppressHover=false; };
+  const onFocusIn=()=>{ if(!suppressFocus) focusPaused=true; };
+  const onFocusOut=()=>{ focusPaused=false; suppressFocus=false; };
+  apply();
+  raf=requestAnimationFrame(frame);
+  viewport.addEventListener("pointerdown",onDown);
+  viewport.addEventListener("pointermove",onMove);
+  viewport.addEventListener("pointerup",onUp);
+  viewport.addEventListener("pointercancel",onCancel);
+  viewport.addEventListener("pointerenter",onEnter);
+  viewport.addEventListener("pointerleave",onLeave);
+  viewport.addEventListener("focusin",onFocusIn);
+  viewport.addEventListener("focusout",onFocusOut);
+  return ()=>{
+   cancelAnimationFrame(raf); ro.disconnect();
+   viewport.removeEventListener("pointerdown",onDown);
+   viewport.removeEventListener("pointermove",onMove);
+   viewport.removeEventListener("pointerup",onUp);
+   viewport.removeEventListener("pointercancel",onCancel);
+   viewport.removeEventListener("pointerenter",onEnter);
+   viewport.removeEventListener("pointerleave",onLeave);
+   viewport.removeEventListener("focusin",onFocusIn);
+   viewport.removeEventListener("focusout",onFocusOut);
+  };
+ },[]);
+ const onClickCapture=(e:React.MouseEvent)=>{
+  if(performance.now()<suppressClickUntil.current){ e.preventDefault(); e.stopPropagation(); }
+ };
  return <section className={`${styles.section} ${styles.marqueeSection}`} aria-label="All AENural tools"><div className={styles.wrap}><div className={styles.marqueePanel}>
   <div className={styles.marqueeHead}><span className={styles.marqueePill}>ALL TOOLS</span><h2>Every AENural tool, ready for your next edit</h2><p>Captions, subtitles, video, audio and image tools — free in your browser.</p></div>
-  <div className={styles.marqueeViewport}><div className={styles.marqueeTrack}>
+  <div className={styles.marqueeViewport} ref={viewportRef} onClickCapture={onClickCapture} onDragStart={e=>e.preventDefault()}><div className={styles.marqueeTrack} ref={trackRef}>
    {[0,1].map(copy=><div key={copy} className={styles.marqueeGroup} aria-hidden={copy===1||undefined}>
-    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeTag} aria-hidden="true">★ {marqueeTags[t.href]}</span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
+    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined} draggable={false}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeTag} aria-hidden="true">★ {marqueeTags[t.href]}</span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
    </div>)}
   </div></div>
  </div></div></section>;

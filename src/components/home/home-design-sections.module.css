@@ -1102,3 +1102,20 @@
 @media (max-width: 767px) {
   .marqueeCard .marqueeArrow { padding: 9px 21px; }
 }
+
+/* Marquee grab/drag (Faisal, 23 Dec 2026): movement is driven by
+   requestAnimationFrame + translate3d in ToolsMarquee (no React state
+   per frame), so the old CSS keyframe loop is off. Cards keep moving
+   left-to-right, can be grabbed and dragged either way, and on release
+   momentum eases back to the auto speed from the dragged position.
+   touch-action:pan-y keeps vertical page scroll working on touch. */
+.marqueeViewport { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.marqueeViewport[data-dragging="true"] { cursor: grabbing; }
+.marqueeViewport[data-dragging="true"] .marqueeCard { transition: none; }
+.marqueeTrack { animation: none; will-change: transform; }
+.marqueeCard { -webkit-user-drag: none; }
+@media (prefers-reduced-motion: reduce) {
+  /* No auto movement (handled in JS); drag still works, so keep the
+     viewport clipped instead of the old native horizontal scroll. */
+  .marqueeViewport { overflow: hidden; }
+}
