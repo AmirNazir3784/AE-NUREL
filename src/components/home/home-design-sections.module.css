@@ -697,3 +697,9 @@
 .whatSplit p{margin:0}
 .whatBtn{margin-top:24px}
 .whatTicks{margin-top:24px}
+
+/* Homepage double-gap sweep: Audio top, Best head, FAQ top */
+.section.audioSection{padding-top:40px}
+.bestHead{margin-top:0}
+.section.faqSection{padding-top:40px}
+@media(max-width:767px){.section.audioSection,.section.faqSection{padding-top:24px}}
