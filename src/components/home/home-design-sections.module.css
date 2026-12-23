@@ -779,3 +779,8 @@
 .animScene{border-radius:7px}
 @media(max-width:1023px){.animEditor{width:min(100%,660px);justify-self:center}}
 @media(max-width:767px){.animEditor{padding:5px}}
+
+/* What does section bottom gap reduce (Faisal, 23 Dec 2026) */
+.section.whatSection{padding-bottom:40px}
+@media(max-width:1023px){.section.whatSection{padding-bottom:32px}}
+@media(max-width:767px){.section.whatSection{padding-bottom:28px}}
