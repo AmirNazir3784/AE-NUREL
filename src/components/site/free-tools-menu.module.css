@@ -48,11 +48,11 @@
 .gradBlue { background: linear-gradient(135deg, #38BDF8, #2563EB); --icon-accent: #2563EB; }
 .gradIndigo { background: linear-gradient(135deg, #818CF8, #4F46E5); --icon-accent: #4F46E5; }
 .gradPurple { background: linear-gradient(135deg, #D946EF, #7C3AED); --icon-accent: #7C3AED; }
-.gradTeal { background: linear-gradient(135deg, #2DD4BF, #0D9488); --icon-accent: #0D9488; }
+.gradTeal { background: linear-gradient(135deg, #FBBF24, #F97316); --icon-accent: #F97316; }
 .gradCyan { background: linear-gradient(135deg, #22D3EE, #0284C7); --icon-accent: #0891B2; }
 .gradSky { background: linear-gradient(135deg, #38BDF8, #0369A1); --icon-accent: #0284C7; }
 .gradGreen { background: linear-gradient(135deg, #4ADE80, #059669); --icon-accent: #16A34A; }
-.gradEmerald { background: linear-gradient(135deg, #34D399, #0D9488); --icon-accent: #059669; }
+.gradEmerald { background: linear-gradient(135deg, #F59E0B, #EA580C); --icon-accent: #EA580C; }
 .gradOrange { background: linear-gradient(135deg, #FBBF24, #F97316); --icon-accent: #F97316; }
 .gradCoral { background: linear-gradient(135deg, #FB7185, #E11D48); --icon-accent: #F43F5E; }
 .gradRed { background: linear-gradient(135deg, #FB923C, #DC2626); --icon-accent: #EF4444; }
