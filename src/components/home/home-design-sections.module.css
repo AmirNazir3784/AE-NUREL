@@ -1119,3 +1119,20 @@
      viewport clipped instead of the old native horizontal scroll. */
   .marqueeViewport { overflow: hidden; }
 }
+
+/* Plain section eyebrows (Faisal, 23 Dec 2026): every non-hero homepage
+   section eyebrow matches VIDEO EDITING TOOLS — plain blue uppercase
+   mono text, no pill background/border/dot. Hero pill is in page.tsx
+   (.aen-hero-pill) and is untouched. Converted: marquee ALL TOOLS,
+   What-does AENURAL CAPTION STUDIO (light blue on dark navy), and the
+   backed-up Get Styled section. Video/Audio/Best/FAQ/Get-help already
+   used the plain .eyebrow. Alignment kept per section (marquee centre,
+   What left). margin-top 6px + heading margin +6px replaces the removed
+   pill height so heading position/gaps stay balanced. */
+.marqueePill,.whatSection .whatPill,.swSection .swPill{display:inline-block;background:transparent;border:0;border-radius:0;padding:0;margin-top:6px;color:#2456d6;font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.whatSection .whatPill{color:#7db8ff}
+.whatPill i{display:none}
+.marqueeHead h2{margin-top:22px}
+.whatSection .whatSplit h2{margin-top:32px}
+.swSection h2{margin-top:16px}
+@media(prefers-color-scheme:dark){.marqueePill,.swSection .swPill{background:transparent;border-color:transparent;color:#7db8ff}}

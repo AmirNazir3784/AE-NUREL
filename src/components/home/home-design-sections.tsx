@@ -24,7 +24,7 @@ function Eyebrow({children}:{children:React.ReactNode}){return <span className={
 function GetStyledSectionBackup(){
  return (
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
-   <span className={styles.swPill}>⚡ AENURAL AUTO CAPTION STUDIO</span>
+   <span className={styles.swPill}>AENURAL AUTO CAPTION STUDIO</span>
    <h2>Get Styled Captions on Raw Video Footage</h2>
    <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
    <Link className={styles.swBtn} href="/auto-caption-generator">Open Auto Caption Generator Studio →</Link>
