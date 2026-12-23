@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { Playfair_Display } from "next/font/google";
 import { pageMetadata } from "@/lib/site-metadata";
 import { Header } from "@/components/site/header";
 import { Footer } from "@/components/site/footer";
@@ -13,6 +14,7 @@ import "./aenural-tools.css";
 
 const sora = localFont({ src: "./fonts/Sora-Variable.woff2", weight: "100 800", display: "swap", variable: "--font-sora" });
 const inter = localFont({ src: "./fonts/Inter-Variable.woff2", weight: "100 900", display: "swap", variable: "--font-inter" });
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal"], display: "swap", variable: "--font-playfair" });
 
 export const metadata = {
   ...pageMetadata("Tools for People Who Edit", "AENural Source Window and free online tools for editors.", "/"),
@@ -29,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${sora.variable} ${inter.variable} h-full antialiased`}
+      className={`${sora.variable} ${inter.variable} ${playfair.variable} h-full antialiased`}
     >
       <head>
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PH4NV7RZ" />
