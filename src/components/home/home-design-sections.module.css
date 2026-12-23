@@ -576,3 +576,22 @@
 
 /* Best tools marked gaps (23 Dec 2026): heading sits close to description */
 .bestCard h3{min-height:0;margin:12px 0 8px}
+
+/* What does section — new design */
+.whatSection{position:relative;overflow:hidden;background:#fbfcfe!important}
+.whatSection::before,.whatSection::after{content:"";position:absolute;width:340px;height:220px;background-image:radial-gradient(#c7d6f2 1.6px,transparent 1.7px);background-size:18px 18px;opacity:.55;pointer-events:none}
+.whatSection::before{top:0;right:0}
+.whatSection::after{bottom:0;left:0}
+.whatSplit{position:relative;z-index:1;grid-template-columns:46% 54%;gap:64px}
+.whatPill{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #dbe4f5;border-radius:999px;padding:8px 16px;color:#33415e;font:600 .72rem/1 Inter,sans-serif;letter-spacing:.14em}
+.whatPill i{width:8px;height:8px;border-radius:50%;background:#7c9cf5}
+.whatSplit h2{font-family:Inter,sans-serif;font-weight:650;letter-spacing:-.03em;color:#111827;margin:26px 0 22px}
+.whatBlue{color:#2456e6}
+.whatSplit p{font-family:Inter,sans-serif;color:#3d4a63;line-height:1.65}
+.whatBtn{display:inline-flex;align-items:center;gap:8px;margin-top:28px;background:#2456e6;color:#fff;padding:15px 28px;border-radius:999px;font:700 1rem Inter,sans-serif;text-decoration:none;box-shadow:0 14px 30px -14px #2456e6}
+.whatTicks{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.whatTicks span{background:#fff;border:1px solid #dbe4f5;border-radius:999px;padding:8px 14px;color:#33415e;font:600 .85rem Inter,sans-serif}
+.whatShot{background:linear-gradient(145deg,#141033,#3b1470);border:1px solid #6d4bd8;border-radius:22px;padding:10px;box-shadow:0 30px 70px -34px #3b1470}
+.whatShot img{border-radius:14px}
+@media(max-width:900px){.whatSplit{grid-template-columns:1fr;gap:36px}}
+@media(prefers-color-scheme:dark){.whatSection{background:#0b1226!important}.whatSplit h2{color:#f2f6ff}.whatSplit p{color:#b9c7e2}.whatPill,.whatTicks span{background:#101c38;border-color:#26365c;color:#dbe7ff}}
