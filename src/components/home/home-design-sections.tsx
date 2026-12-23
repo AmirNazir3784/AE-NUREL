@@ -136,9 +136,9 @@ export function HomeDesignSections(){
     {faqGroups.filter(g=>faq==="all"||faq===g.id).flatMap(g=>g.items.map(([qq,a])=>(
      <div key={qq} className={styles.faqItem}>
       <button className={styles.faqQ} aria-expanded={openFaq===qq} onClick={()=>setOpenFaq(openFaq===qq?"":qq)}>
+       <span className={`${styles.faqPill} ${g.id==="files"?styles.faqPillFiles:g.id==="captions"?styles.faqPillCaptions:styles.faqPillExport}`}>{g.id==="files"?"Files":g.id==="captions"?"Captions":"Export"}</span>
        <span className={styles.faqQText}>{qq}</span>
-       <span className={styles.faqPill}>{g.id==="files"?"Files":g.id==="captions"?"Captions":"Export"}</span>
-       <span className={`${styles.faqChevron} ${openFaq===qq?styles.faqChevronOpen:""}`} aria-hidden="true">⌄</span>
+       <span className={`${styles.faqToggle} ${openFaq===qq?styles.faqToggleOpen:""}`} aria-hidden="true">{openFaq===qq?"−":"+"}</span>
       </button>
       {openFaq===qq&&<p className={styles.faqA}>{a}</p>}
      </div>)))}

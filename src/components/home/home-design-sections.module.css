@@ -847,3 +847,16 @@
 .faqA{margin:0;padding:0 4px 22px;max-width:68ch;color:#3d4a66;font-size:.98rem;line-height:1.65}
 @media(max-width:640px){.faqCard{padding:6px 18px;border-radius:18px}.faqTabs button{padding:9px 16px}.faqQ{gap:10px;font-size:1rem}.faqPill{display:none}}
 @media(prefers-color-scheme:dark){.faqTabs{background:#101c38;border-color:#26365c}.faqTabs button{color:#aebdd6}.faqTabs button:hover{color:#fff}.faqTabs .faqTabOn{background:#2563eb;color:#fff}.faqCard{background:#131f3d;border-color:#26365c}.faqItem{border-bottom-color:#22345a}.faqQ{color:#f1f5f9}.faqPill{background:#1b2c52;border-color:#2c4170;color:#7db8ff}.faqChevron{background:#1b2c52;color:#7db8ff}.faqChevronOpen{background:#2563eb;color:#fff}.faqA{color:#aebdd6}}
+
+/* FAQ pill left of question, plus/minus circle right (reference) */
+.faqQ{gap:18px}
+.faqPill{width:92px;text-align:center;padding:5px 0}
+.faqPillFiles{background:#e3f0fb;color:#1d6fb8;border-color:#cfe5f7}
+.faqPillCaptions{background:#f1eafd;color:#7a4fd0;border-color:#e2d4fa}
+.faqPillExport{background:#fdf3d7;color:#a9760a;border-color:#f7e6b3}
+.faqToggle{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid #dbe4f5;background:#fff;color:#3d4a66;font-size:1.05rem;font-weight:500;line-height:1;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.faqQ:hover .faqToggle{border-color:#b9cdf0;color:#101832}
+.faqToggleOpen{background:#eef3ff;color:#2456d6;border-color:#dbe4f5}
+.faqA{padding-left:114px}
+@media(max-width:640px){.faqQ{gap:10px}.faqPill{display:block;width:64px;font-size:.62rem;padding:4px 0}.faqA{padding-left:4px}}
+@media(prefers-color-scheme:dark){.faqPillFiles{background:#16324d;color:#7db8ff;border-color:#21456b}.faqPillCaptions{background:#2c1f4d;color:#c4a8ff;border-color:#3d2c68}.faqPillExport{background:#3d3312;color:#f2cf6b;border-color:#57481a}.faqToggle{background:#131f3d;border-color:#26365c;color:#aebdd6}.faqQ:hover .faqToggle{color:#fff;border-color:#3a4f82}.faqToggleOpen{background:#1b2c52;color:#7db8ff;border-color:#2c4170}}
