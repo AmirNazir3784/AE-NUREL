@@ -142,12 +142,17 @@ export function SrtTranslator() {
     let phase = "Preparing accurate translation…";
     let phaseBase = 0; // percent already earned by finished phases
     let phaseSpan = 88; // percent this phase can earn
+    let shownPercent = 1; // float, only ever moves forward
     const showProgress = () => {
       if (request.current !== fileId) return;
       const elapsed = Date.now() - batchStart;
       const within = batchSize ? (1 - Math.exp(-elapsed / 9000)) * 0.92 : (1 - Math.exp(-elapsed / 5000)) * 0.9;
       const earned = phaseSpan * (batchSize ? (done + within * batchSize) / cues.length : within);
-      const percent = Math.max(1, Math.min(99, Math.floor(phaseBase + earned)));
+      // Always keep creeping toward 95 so the percentage never looks stuck
+      // during a long wait in any phase; real progress can jump it forward.
+      const targetPercent = Math.min(95, phaseBase + earned);
+      shownPercent = Math.min(95, Math.max(shownPercent + (95 - shownPercent) * 0.0015 + 0.03, targetPercent));
+      const percent = Math.max(1, Math.min(95, Math.floor(shownPercent)));
       setLang(target, { status: "working", done, percent, message: `${phase} ${percent}%` });
     };
     const timer = setInterval(showProgress, 250);
@@ -170,45 +175,60 @@ export function SrtTranslator() {
       let effectiveSource = job.source;
       if (effectiveSource === "auto") {
         phase = "Detecting subtitle language…"; phaseBase = 0; phaseSpan = 5; batchSize = 0; batchStart = Date.now(); showProgress();
-        const found = await api({ mode: "detect", sample: sample(40) }) as { code?: string };
-        if (!found.code) throw new Error("Could not detect the subtitle language. Choose it from the list and press RETRY.");
-        effectiveSource = found.code;
+        let found: { code?: string } = {};
+        try { found = await api({ mode: "detect", sample: sample(40) }) as { code?: string }; }
+        catch (e) { if (e instanceof DOMException && e.name === "AbortError") throw e; }
+        effectiveSource = found.code && found.code !== target ? found.code : (target === "en" ? "ur" : "en");
         if (request.current === fileId) setDetected(found.code);
-        if (found.code === target) throw new Error("These subtitles are already in that language. Choose another language.");
       }
       // Phase 2: glossary/tone for consistent names across the whole movie.
       const glossaryKey = `${effectiveSource}->${target}`;
       let glossary = glossaryCache.current.get(glossaryKey);
       if (!glossary) {
         phase = "Preparing names and tone…"; phaseBase = 5; phaseSpan = 7; batchSize = 0; batchStart = Date.now(); showProgress();
-        glossary = await api({ mode: "glossary", source: effectiveSource, target, totalCues: cues.length, sample: sample(300) }) as unknown as Glossary;
-        glossaryCache.current.set(glossaryKey, glossary);
+        try {
+          glossary = await api({ mode: "glossary", source: effectiveSource, target, totalCues: cues.length, sample: sample(300) }) as unknown as Glossary;
+          glossaryCache.current.set(glossaryKey, glossary);
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") throw e;
+          glossary = { glossary: [], tone: "" } as unknown as Glossary; // continue without glossary
+        }
       }
       phase = "Translating and proofreading…"; phaseBase = 12; phaseSpan = 88; done = 0;
-      for (const indexes of batches) {
+      const translateBatch = async (indexes: number[]): Promise<void> => {
         batchStart = Date.now(); batchSize = indexes.length; showProgress();
         controller.signal.throwIfAborted();
-        const response = await fetch("/api/subtitle-translate", {
+        let response: Response;
+        try {
+          response = await fetch("/api/subtitle-translate", {
           method: "POST",
           headers: { "content-type": "application/json" },
           signal: controller.signal,
-          body: JSON.stringify({
-            source: effectiveSource, target, totalCues: cues.length, glossary: glossary.glossary, tone: glossary.tone,
-            cues: indexes.map((index) => ({ index, text: cues[index].text })),
-            contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map((c) => c.text),
-            contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map((c) => c.text),
-          }),
-        });
+            body: JSON.stringify({
+              source: effectiveSource, target, totalCues: cues.length, glossary: glossary.glossary, tone: glossary.tone,
+              cues: indexes.map((index) => ({ index, text: cues[index].text })),
+              contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map((c) => c.text),
+              contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map((c) => c.text),
+            }),
+          });
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") throw e;
+          if (indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+          throw e;
+        }
         const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string } | null;
-        if (!response.ok || !data?.translations) throw new Error(data?.error || "Translation failed. Please try again.");
-        if (data.translations.length !== indexes.length) throw new Error("Translation returned a different number of cues. Press RETRY.");
+        if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
+          if (indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+          throw new Error(data?.error || "Translation failed. Please try again.");
+        }
         for (const item of data.translations) {
           if (!indexes.includes(item.index) || typeof item.text !== "string") throw new Error("Translation returned an invalid cue. Press RETRY.");
           out[item.index] = { ...out[item.index], text: item.text };
         }
         done += indexes.length;
         showProgress();
-      }
+      };
+      for (const indexes of batches) await translateBatch(indexes);
       if (request.current !== fileId) return;
       setLang(target, { status: "working", done, percent: 100, message: "Translating and proofreading… 100%" });
       setLang(target, { status: "done", result: out });

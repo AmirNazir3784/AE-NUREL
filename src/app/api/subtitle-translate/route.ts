@@ -34,7 +34,7 @@ async function callGeminiJson(prompt: string, apiKey: string, models: string[], 
       try {
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(60_000),
+          signal: AbortSignal.timeout(90_000),
           body: JSON.stringify(buildGeminiRequestBody(dummyReq, variant, "", prompt)),
         });
         if (response.ok) return await response.json();
@@ -66,13 +66,13 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
           response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
             method: "POST",
             headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-            signal: AbortSignal.timeout(60_000),
+            signal: AbortSignal.timeout(90_000),
             body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
           });
         } catch (error) {
           console.error("[subtitle-translate] Gemini network error", { model, variant, message: error instanceof Error ? error.message : "unknown" });
           lastFailure = new GeminiFailure("Could not reach the translation service. Press RETRY.", "service");
-          if (attempt === 0) { await sleep(800); continue; }
+          if (attempt < 2) { await sleep(attempt === 0 ? 1000 : 2500); continue; }
           break;
         }
 
@@ -103,7 +103,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
         const classified = classifyGeminiHttpError(response.status, body);
         lastFailure = new GeminiFailure(classified.message, classified.category);
 
-        if ((response.status === 429 || response.status >= 500) && attempt === 0) { await sleep(1500); continue; }
+        if ((response.status === 429 || response.status >= 500) && attempt < 2) { await sleep(attempt === 0 ? 1500 : 3500); continue; }
         if (classified.trySimpler && variant !== "plain") break; // schema -> json -> plain
         if (classified.tryNextModel) break; // next variant loop ends via flag below
         throw lastFailure;
@@ -134,19 +134,35 @@ export async function POST(request: Request) {
     const models = geminiModelCandidates(process.env.GEMINI_MODEL);
     if (parsed.mode === "detect") {
       const dummy: TranslationBatchRequest = { source: "en", target: "ur", totalCues: 1, cues: [{ index: 0, text: "x" }], contextBefore: [], contextAfter: [] };
-      const payload = await callGeminiJson(buildDetectPrompt(parsed.sample), apiKey, models, dummy);
-      return NextResponse.json(parseDetectedLanguage(payload));
+      try {
+        const payload = await callGeminiJson(buildDetectPrompt(parsed.sample), apiKey, models, dummy);
+        return NextResponse.json(parseDetectedLanguage(payload));
+      } catch (error) {
+        console.error("[subtitle-translate] detect failed, falling back to English", { message: error instanceof Error ? error.message : "unknown" });
+        return NextResponse.json({ code: "en", fallback: true });
+      }
     }
     if (parsed.mode === "glossary") {
       const dummy: TranslationBatchRequest = { source: parsed.source, target: parsed.target, totalCues: 1, cues: [{ index: 0, text: "x" }], contextBefore: [], contextAfter: [] };
-      const payload = await callGeminiJson(buildGlossaryPrompt(parsed), apiKey, models, dummy);
-      return NextResponse.json(parseGlossary(payload));
+      try {
+        const payload = await callGeminiJson(buildGlossaryPrompt(parsed), apiKey, models, dummy);
+        return NextResponse.json(parseGlossary(payload));
+      } catch (error) {
+        console.error("[subtitle-translate] glossary failed, continuing without it", { message: error instanceof Error ? error.message : "unknown" });
+        return NextResponse.json({ glossary: [], tone: "", fallback: true });
+      }
     }
     const req = parsed;
     const draft = await callGemini(req, apiKey, models);
-    // Second proofread pass: accuracy over speed.
-    const translations = await callGemini(req, apiKey, models, buildProofreadPrompt(req, draft));
-    return NextResponse.json({ translations });
+    // Second proofread pass: accuracy over speed. If proofread fails, keep
+    // the first translation instead of failing the whole job.
+    try {
+      const translations = await callGemini(req, apiKey, models, buildProofreadPrompt(req, draft));
+      return NextResponse.json({ translations });
+    } catch (error) {
+      console.error("[subtitle-translate] proofread failed, keeping draft", { message: error instanceof Error ? error.message : "unknown" });
+      return NextResponse.json({ translations: draft });
+    }
   } catch (error) {
     const failure = error instanceof GeminiFailure ? error : new GeminiFailure("Translation failed. Please try again.", "service");
     return NextResponse.json({ error: failure.message, code: failure.category }, { status: failure.category === "quota" ? 429 : 502 });
