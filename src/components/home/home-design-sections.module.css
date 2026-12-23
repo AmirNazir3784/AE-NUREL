@@ -791,3 +791,28 @@
 .videoSection .eyebrow{color:#2456d6}
 .videoSection .taskGrid .task{background:#fff;border-color:#dbe4f5}
 @media(prefers-color-scheme:dark){.videoSection{background:linear-gradient(180deg,#0b1226,#0e1830)!important;color:#f4f8ff}.videoSection h2{color:#f4f8ff}.videoSection .eyebrow{color:#7db8ff}.videoSection .taskGrid .task{background:#fff}}
+
+/* Best tools cards reference style + consistent cards (Faisal, 23 Dec 2026) */
+.bestCard{text-align:left;align-items:stretch;padding:26px;border-radius:16px;font-family:Inter,system-ui,sans-serif}
+.bestTop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.bestIcon{height:52px;margin:0;justify-content:flex-start}
+.bestIcon>*{transform:scale(1.45);transform-origin:left top}
+.bestPill{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:5px 12px;white-space:nowrap}
+.bestCat{margin-top:20px;color:#64748b;font:700 .72rem ui-monospace,monospace;letter-spacing:.12em}
+.bestCard h3{font-family:Inter,system-ui,sans-serif;font-size:1.28rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:10px 0 8px;min-height:0}
+.bestCard p{color:#3d4a66;font-family:Inter,system-ui,sans-serif;font-size:1rem;font-weight:400;line-height:1.6;margin:0 0 22px}
+.openTool{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:auto;background:#fff;border:1px solid #cbd5e1;color:#101832;border-radius:8px;padding:8px 14px;font-family:Inter,system-ui,sans-serif;font-size:.9rem;font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
+.openTool:hover{border-color:#2456d6;color:#2456d6}
+.task{font-family:Inter,system-ui,sans-serif;border-radius:16px}
+.task>span{color:#64748b;font:700 .72rem ui-monospace,monospace;letter-spacing:.12em}
+.task h3{font-family:Inter,system-ui,sans-serif;font-size:1.28rem;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.task p{color:#3d4a66;font-family:Inter,system-ui,sans-serif;font-size:1rem;font-weight:400;line-height:1.6}
+.marqueeCard{display:flex;flex-direction:column;border:1px solid #dbe4f5;border-radius:16px;padding:22px;font-family:Inter,system-ui,sans-serif;min-height:196px}
+.marqueeIcon{height:52px;margin-bottom:16px}
+.marqueeIcon>*{transform:scale(1.45);transform-origin:left top}
+.marqueeCat{color:#64748b;font:700 .72rem ui-monospace,monospace;letter-spacing:.12em;margin-bottom:8px}
+.marqueeCard strong{font-family:Inter,system-ui,sans-serif;font-size:1.15rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;padding-right:0}
+.marqueeArrow{position:static;margin-top:auto;align-self:flex-start;display:inline-flex;background:#fff;border:1px solid #cbd5e1;color:#101832;border-radius:8px;padding:7px 12px;font-size:.88rem;font-weight:600}
+.marqueeCard:hover .marqueeArrow{border-color:#2456d6;color:#2456d6}
+@media(max-width:767px){.marqueeCard{min-height:184px}}
+@media(prefers-color-scheme:dark){.bestCard p,.task p{color:#aebdd6}.videoSection .task p{color:#3d4a66}.bestCat,.task>span{color:#8aa0c2}.openTool{background:transparent;border-color:#3b4d78;color:#e6eefc}.openTool:hover{border-color:#7db8ff;color:#7db8ff}.videoSection .openTool{background:#fff;border-color:#cbd5e1;color:#101832}.videoSection .openTool:hover{border-color:#2456d6;color:#2456d6}}
