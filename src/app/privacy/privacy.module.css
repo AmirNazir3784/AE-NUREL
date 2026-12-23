@@ -1,6 +1,6 @@
 .page{color:var(--text)}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-.hero{padding:48px 0 56px;text-align:center;background:radial-gradient(circle at 50% 0,rgba(37,99,235,.14),transparent 60%)}
+.wrap{width:min(92vw,1500px);margin:0 auto;padding:0}
+.hero{padding:40px 0;text-align:center;background:radial-gradient(circle at 50% 0,rgba(37,99,235,.14),transparent 60%)}
 .hero .wrap{max-width:800px;margin:0 auto;text-align:center}
 .hero h1{font-size:clamp(34px,4.5vw,52px);line-height:1.12;margin:0 0 16px;letter-spacing:-.02em;text-align:center}
 .hero h1 span{color:var(--action)}
@@ -8,7 +8,7 @@
 .hero p:last-child{margin-bottom:0}
 .hero a{color:var(--action);font-weight:600}
 .hero a:hover{text-decoration:underline}
-.band{background:linear-gradient(180deg,#dbeafe,#eaf2fe);padding:56px 0}
+.band{background:linear-gradient(180deg,#f7f8fc,#fbfcfe);padding:40px 0}
 .layout{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start;margin-bottom:32px}
 .toc{position:sticky;top:96px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:24px;box-shadow:0 14px 34px -22px rgba(37,99,235,.35)}
 .tocTitle{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
@@ -29,6 +29,6 @@
 .card th{text-align:left;padding:12px 16px;background:rgba(37,99,235,.08);color:var(--text);font-weight:800}
 .card td{padding:12px 16px;color:var(--muted);border-top:1px solid var(--border);vertical-align:top}
 .card tbody tr:hover td{background:rgba(37,99,235,.04)}
-@media (prefers-color-scheme:dark){.band{background:linear-gradient(180deg,#0b1e3a,#0a1830)}}
+@media (prefers-color-scheme:dark){.band{background:linear-gradient(180deg,#0d1526,#0a1020)}}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static}.band{padding:40px 0}.card{padding:24px}.hero{padding:36px 0 44px}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static}.band{padding:28px 0}.card{padding:24px}.hero{padding:28px 0}}

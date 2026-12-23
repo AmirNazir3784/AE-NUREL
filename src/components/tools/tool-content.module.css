@@ -1,8 +1,8 @@
 /* Designed tool-page content sections (Dec 11, 2026) — the shared system
    for the 26-page content rollout, following Faisal's taught rules:
    blue/white only (no dark, beige, cream or teal panels); tinted band
-   backgrounds full-bleed while the text stays in a centred 1200px
-   container, never stretched edge to edge; alternating #dbeafe bands and
+   backgrounds full-bleed while the text stays in a wide min(92vw,1500px)
+   container, prose kept readable; alternating hero-gradient bands and
    white sections; intro text centred, no intro kicker; solid white cards
    with a light shadow on hover and equal heights; FAQ like the homepage
    (sticky heading column, white accordion cards, plus/minus toggle);
@@ -13,7 +13,7 @@
   --tc-accent: var(--accent-fill);
   --tc-accent-strong: var(--accent);
   --tc-accent-soft: var(--accent-soft);
-  --tc-band: #dbeafe;
+  --tc-band: linear-gradient(180deg,#f7f8fc,#fbfcfe);
   --tc-wash: #edf2f8;
   --tc-ink: var(--foreground);
   --tc-muted: #334155;
@@ -26,7 +26,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .content { --tc-band: #1e3a5f; --tc-muted: #cbd5e1; --tc-wash: #152029; }
+  .content { --tc-band: linear-gradient(180deg,#0d1526,#0a1020); --tc-muted: #cbd5e1; --tc-wash: #152029; }
 }
 
 .content a { color: var(--tc-accent-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s ease; }
@@ -41,8 +41,8 @@
   overflow-wrap: anywhere;
 }
 
-.container { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
-.section { position: relative; margin-inline: calc(50% - 50vw); padding: 56px 0; background: var(--surface); scroll-margin-top: 96px; }
+.container { width: min(92vw, 1500px); margin-inline: auto; padding-inline: 0; }
+.section { position: relative; margin-inline: calc(50% - 50vw); padding: 40px 0; background: var(--surface); scroll-margin-top: 96px; }
 .sectionSoft { background: var(--tc-band); }
 
 /* Scroll-reveal (the animation Faisal approved on the redesigns). */
@@ -58,7 +58,7 @@
 .introText { margin: 18px 0 0; font-size: 17px; line-height: 1.75; color: var(--tc-muted); }
 
 /* Section head — number pill over a centred heading. */
-.sectionHead { max-width: 860px; margin: 0 auto 44px; text-align: center; }
+.sectionHead { max-width: 860px; margin: 0 auto 28px; text-align: center; }
 .eyebrow {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; padding: 6px 12px; margin-bottom: 18px;
@@ -77,7 +77,7 @@
   text-wrap: balance;
 }
 
-.sectionBody { max-width: 1020px; margin-inline: auto; }
+.sectionBody { max-width: 1500px; margin-inline: auto; }
 .prose { margin: 0 auto 20px; max-width: 880px; font-size: 16.5px; line-height: 1.78; color: var(--tc-muted); }
 .prose strong { color: var(--tc-ink); }
 .sectionBody > .prose:last-child { margin-bottom: 0; }
@@ -198,7 +198,7 @@
 /* FAQ — homepage design: sticky heading column left, white accordion
    cards right, plus when closed and minus when open. */
 .faq {
-  max-width: 1180px; margin-inline: auto;
+  max-width: 1500px; margin-inline: auto;
   display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr);
   gap: 56px; align-items: start;
 }
@@ -247,13 +247,13 @@
 .faqAnswer p:last-child { margin-bottom: 0; }
 
 @media (max-width: 900px) {
-  .section { padding: 48px 0; }
+  .section { padding: 32px 0; }
   .faq { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .faqHead { position: static; }
 }
 @media (max-width: 640px) {
-  .container { padding-inline: 20px; }
-  .section { padding: 40px 0; }
+  .container { width: min(92vw, 1500px); padding-inline: 0; }
+  .section { padding: 28px 0; }
   .checks { grid-template-columns: 1fr; }
   .table th, .table td { padding: 13px 16px; }
 }
@@ -262,7 +262,7 @@
 .introHeading { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.03em; margin: 0 0 16px; color: var(--tc-ink); }
 
 /* Intro like reference (Faisal, Dec 12, 2026). */
-.introSection { padding-top: 56px; }
+.introSection { padding-top: 40px; }
 .introLead { font-size: 17px; font-weight: 400; line-height: 1.75; color: var(--tc-muted); }
 .introHeading { font-size: 34px; }
 
@@ -274,10 +274,10 @@
 .introStep strong { display: block; }
 .introStep { display: flex; align-items: center; gap: 16px; }
 .introStepIcon { margin-bottom: 0; flex: none; }
-.introSection { padding-top: 36px; }
+.introSection { padding-top: 28px; }
 
 /* Intro width/spacing like reference (Faisal, Dec 12, 2026). */
 .intro { max-width: 1100px; }
-.introSection { padding-top: 56px; }
+.introSection { padding-top: 40px; }
 .introSteps { margin-top: 40px; }
-.introSection { padding-top: 36px; }
+.introSection { padding-top: 28px; }

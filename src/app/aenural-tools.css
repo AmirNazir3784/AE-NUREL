@@ -2,8 +2,8 @@
 body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page { padding-block: 12px 40px; }
 .aen-tool-page.aen-tool-page-wide { width: 100%; max-width: none; padding: 0; }
-.aen-tool-page.aen-tool-page-wide .aen-related { width: min(1280px, calc(100% - 64px)); margin: 0 auto; padding: 48px 0 64px; border-top: 0; }
-@media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: calc(100% - 32px); padding: 36px 0 48px; } }
+.aen-tool-page.aen-tool-page-wide .aen-related { width: min(1280px, calc(100% - 64px)); margin: 0 auto; padding: 40px 0; border-top: 0; }
+@media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: calc(100% - 32px); padding: 28px 0; } }
 .aen-tool-page::before, .aen-tool-page::after { display: none; }
 .aen-tool-page .breadcrumb { gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 .aen-tool-page .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; border-radius: 8px; padding-inline: 3px; }
