@@ -784,3 +784,10 @@
 .section.whatSection{padding-bottom:40px}
 @media(max-width:1023px){.section.whatSection{padding-bottom:32px}}
 @media(max-width:767px){.section.whatSection{padding-bottom:28px}}
+
+/* Video Editing Tools section background like hero (Faisal, 23 Dec 2026) */
+.videoSection{background:linear-gradient(180deg,#f7f8fc 0%,#fbfcfe 100%)!important;color:#111827}
+.videoSection h2{color:#111827}
+.videoSection .eyebrow{color:#2456d6}
+.videoSection .taskGrid .task{background:#fff;border-color:#dbe4f5}
+@media(prefers-color-scheme:dark){.videoSection{background:linear-gradient(180deg,#0b1226,#0e1830)!important;color:#f4f8ff}.videoSection h2{color:#f4f8ff}.videoSection .eyebrow{color:#7db8ff}.videoSection .taskGrid .task{background:#fff}}
