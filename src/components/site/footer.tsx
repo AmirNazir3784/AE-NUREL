@@ -43,7 +43,6 @@ export function Footer() {
           <nav aria-label="Footer images">
             <h2>Images</h2>
             <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
-            <Link href="/blog">Blog guides</Link>
           </nav>
         </div>
         <nav className="aen-footer-section" aria-label="Footer subtitle editors">
