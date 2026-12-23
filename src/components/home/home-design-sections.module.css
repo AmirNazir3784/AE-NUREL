@@ -1132,3 +1132,12 @@
 .whatSection .whatSplit h2{margin-top:32px}
 .swSection h2{margin-top:16px}
 @media(prefers-color-scheme:dark){.marqueePill,.swSection .swPill{background:transparent;border-color:transparent;color:#7db8ff}}
+
+/* Eyebrow-to-heading gap fix (Faisal, 23 Dec 2026): plain-eyebrow
+   conversion added +6px heading margin to replace pill height, but
+   What-does heading already had 26px top margin, so tag-to-heading
+   gap became 32px vs ~10px on Video/Audio/Best/FAQ (.root h2).
+   All converted sections now 12px, matching the other sections. */
+.whatSection .whatSplit h2{margin-top:12px}
+.marqueeHead h2{margin-top:12px}
+.swSection h2{margin-top:12px}
