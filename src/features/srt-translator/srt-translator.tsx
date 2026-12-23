@@ -18,6 +18,7 @@ type LangState =
   | { status: "done"; result: TranslatedCue[] }
   | { status: "error"; message: string };
 type Job = { target: string; fileId: number; source: string; loaded: Loaded };
+type Glossary = { tone: string; glossary: Array<{ source: string; target: string; note?: string }> };
 
 function Flag({ code }: { code: string }) {
   const svg = FLAG_SVG[LANGUAGE_FLAG_COUNTRY[code] ?? ""];
@@ -27,7 +28,8 @@ function Flag({ code }: { code: string }) {
 
 export function SrtTranslator() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [source, setSource] = useState("en");
+  const [source, setSource] = useState("auto");
+  const [detected, setDetected] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [states, setStates] = useState<Record<string, LangState>>({});
   const [busyCount, setBusyCount] = useState(0);
@@ -37,6 +39,7 @@ export function SrtTranslator() {
   const queue = useRef<Job[]>([]);
   const running = useRef(0);
   const request = useRef(0);
+  const glossaryCache = useRef(new Map<string, Glossary>());
   const busy = busyCount > 0;
 
   const total = loaded?.document.cues.length ?? 0;
@@ -55,7 +58,7 @@ export function SrtTranslator() {
   async function readFile(file: File) {
     const id = ++request.current;
     cancelAll();
-    setError(""); setStates({}); setPreviewCode(null); setQuery("");
+    setError(""); setStates({}); setPreviewCode(null); setQuery(""); setDetected(null); glossaryCache.current.clear();
     try {
       validateSrtFile(file);
       const bytes = await file.arrayBuffer();
@@ -77,7 +80,7 @@ export function SrtTranslator() {
   function reset() {
     request.current++;
     cancelAll();
-    setLoaded(null); setStates({}); setPreviewCode(null); setError(""); setQuery("");
+    setLoaded(null); setStates({}); setPreviewCode(null); setError(""); setQuery(""); setDetected(null); glossaryCache.current.clear();
   }
 
   function cancelLanguage(target: string) {
@@ -88,7 +91,7 @@ export function SrtTranslator() {
   }
 
   function translate(target: string) {
-    if (!loaded || target === source) return;
+    if (!loaded || target === source || (source === "auto" && target === detected)) return;
     const state = states[target];
     if (state?.status === "queued" || state?.status === "working" || state?.status === "done") return;
     if (loaded.document.cues.length > 3000) {
@@ -136,16 +139,52 @@ export function SrtTranslator() {
     let done = 0;
     let batchStart = Date.now();
     let batchSize = batches[0]?.length ?? 0;
+    let phase = "Preparing accurate translation…";
+    let phaseBase = 0; // percent already earned by finished phases
+    let phaseSpan = 88; // percent this phase can earn
     const showProgress = () => {
       if (request.current !== fileId) return;
       const elapsed = Date.now() - batchStart;
-      const within = batchSize ? (1 - Math.exp(-elapsed / 7000)) * 0.92 : 0;
-      const percent = Math.max(1, Math.min(95, Math.floor(((done + within * batchSize) / cues.length) * 100)));
-      setLang(target, { status: "working", done, percent, message: `Translating with Gemini… ${percent}% (${done} of ${cues.length})` });
+      const within = batchSize ? (1 - Math.exp(-elapsed / 9000)) * 0.92 : (1 - Math.exp(-elapsed / 5000)) * 0.9;
+      const earned = phaseSpan * (batchSize ? (done + within * batchSize) / cues.length : within);
+      const percent = Math.max(1, Math.min(99, Math.floor(phaseBase + earned)));
+      setLang(target, { status: "working", done, percent, message: `${phase} ${percent}%` });
     };
     const timer = setInterval(showProgress, 250);
+    const api = async (body: unknown) => {
+      const response = await fetch("/api/subtitle-translate", { method: "POST", headers: { "content-type": "application/json" }, signal: controller.signal, body: JSON.stringify(body) });
+      const data = await response.json().catch(() => null) as Record<string, unknown> | null;
+      if (!response.ok || !data) throw new Error((data?.error as string) || "Translation failed. Please try again.");
+      return data;
+    };
+    const sample = (max: number) => {
+      const texts = cues.map((c) => cuePlainText(c.text)).filter(Boolean);
+      if (texts.length <= max) return texts;
+      const step = texts.length / max; const out: string[] = [];
+      for (let i = 0; i < max; i++) out.push(texts[Math.floor(i * step)]);
+      return out;
+    };
     try {
       showProgress();
+      // Phase 1: detect source language when Auto-detect is selected.
+      let effectiveSource = job.source;
+      if (effectiveSource === "auto") {
+        phase = "Detecting subtitle language…"; phaseBase = 0; phaseSpan = 5; batchSize = 0; batchStart = Date.now(); showProgress();
+        const found = await api({ mode: "detect", sample: sample(40) }) as { code?: string };
+        if (!found.code) throw new Error("Could not detect the subtitle language. Choose it from the list and press RETRY.");
+        effectiveSource = found.code;
+        if (request.current === fileId) setDetected(found.code);
+        if (found.code === target) throw new Error("These subtitles are already in that language. Choose another language.");
+      }
+      // Phase 2: glossary/tone for consistent names across the whole movie.
+      const glossaryKey = `${effectiveSource}->${target}`;
+      let glossary = glossaryCache.current.get(glossaryKey);
+      if (!glossary) {
+        phase = "Preparing names and tone…"; phaseBase = 5; phaseSpan = 7; batchSize = 0; batchStart = Date.now(); showProgress();
+        glossary = await api({ mode: "glossary", source: effectiveSource, target, totalCues: cues.length, sample: sample(300) }) as unknown as Glossary;
+        glossaryCache.current.set(glossaryKey, glossary);
+      }
+      phase = "Translating and proofreading…"; phaseBase = 12; phaseSpan = 88; done = 0;
       for (const indexes of batches) {
         batchStart = Date.now(); batchSize = indexes.length; showProgress();
         controller.signal.throwIfAborted();
@@ -154,10 +193,10 @@ export function SrtTranslator() {
           headers: { "content-type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
-            source: job.source, target, totalCues: cues.length,
+            source: effectiveSource, target, totalCues: cues.length, glossary: glossary.glossary, tone: glossary.tone,
             cues: indexes.map((index) => ({ index, text: cues[index].text })),
-            contextBefore: cues.slice(Math.max(0, indexes[0] - 3), indexes[0]).map((c) => c.text),
-            contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 4).map((c) => c.text),
+            contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map((c) => c.text),
+            contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map((c) => c.text),
           }),
         });
         const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string } | null;
@@ -171,7 +210,7 @@ export function SrtTranslator() {
         showProgress();
       }
       if (request.current !== fileId) return;
-      setLang(target, { status: "working", done, percent: 100, message: `Translating with Gemini… 100% (${done} of ${cues.length})` });
+      setLang(target, { status: "working", done, percent: 100, message: "Translating and proofreading… 100%" });
       setLang(target, { status: "done", result: out });
       setPreviewCode(target);
     } catch (e) {
@@ -205,6 +244,7 @@ export function SrtTranslator() {
           <label className={styles.field}>Subtitles are in
             <select aria-label="Source language" className={styles.select} value={source} disabled={busy}
               onChange={(e) => { request.current++; cancelAll(); setSource(e.target.value); setStates({}); setPreviewCode(null); }}>
+              <option value="auto">Auto-detect language</option>
               {SUBTITLE_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
             </select>
           </label>
@@ -213,11 +253,12 @@ export function SrtTranslator() {
           </label>
           <button type="button" className={styles.changeFile} disabled={busy} onClick={reset}><Icon name="reset" size={16} />Change file</button>
         </div>
+        {source === "auto" && detected && <p className={styles.note}>Detected subtitle language: <strong>{SUBTITLE_LANGUAGES.find((l) => l.code === detected)?.name ?? detected}</strong>. You can change it above if needed.</p>}
         <p className={styles.note}>Press <strong>TRANSLATE</strong> on any language. When it finishes, the button turns green — press <strong>DOWNLOAD</strong> to save that file. You can translate the same upload into as many languages as you like; finished downloads stay ready.</p>
         <div className={styles.grid}>
           {languages.map((lang) => {
             const state = states[lang.code] ?? { status: "idle" as const };
-            const isSource = lang.code === source;
+            const isSource = lang.code === source || (source === "auto" && lang.code === detected);
             return <div key={lang.code} className={styles.card}>
               <div className={styles.row}>
                 <Flag code={lang.code} />

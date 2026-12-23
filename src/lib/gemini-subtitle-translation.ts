@@ -2,10 +2,16 @@ export const SUBTITLE_TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca 
 export const MAX_SUBTITLE_CUES = 3000;
 export const MAX_BATCH_CUES = 25;
 export type TranslationCueInput = { index: number; text: string };
+export type GlossaryEntry = { source: string; target: string; note?: string };
 export type TranslationBatchRequest = {
   source: string; target: string; totalCues: number;
   cues: TranslationCueInput[]; contextBefore: string[]; contextAfter: string[];
+  glossary?: GlossaryEntry[]; tone?: string;
 };
+export type DetectRequest = { mode: "detect"; sample: string[] };
+export type GlossaryRequest = { mode: "glossary"; source: string; target: string; totalCues: number; sample: string[] };
+export type TranslateRequest = TranslationBatchRequest & { mode?: "translate" };
+export type SubtitleApiRequest = DetectRequest | GlossaryRequest | TranslateRequest;
 export class TranslationRequestError extends Error { status: number; constructor(message: string, status = 400) { super(message); this.status = status; } }
 
 export function languageName(code: string): string {
@@ -35,8 +41,27 @@ export function validateTranslationBatch(value: unknown): TranslationBatchReques
   }
   if (chars > 60000) throw new TranslationRequestError("This subtitle batch is too large.", 413);
   if (new Set(cues.map((c) => c.index)).size !== cues.length) throw new TranslationRequestError("Duplicate subtitle cue.");
-  const context = (x: unknown): string[] => Array.isArray(x) ? x.filter((s): s is string => typeof s === "string" && s.length <= 1000).slice(0, 3) : [];
-  return { source, target, totalCues: v.totalCues as number, cues, contextBefore: context(v.contextBefore), contextAfter: context(v.contextAfter) };
+  const context = (x: unknown): string[] => Array.isArray(x) ? x.filter((s): s is string => typeof s === "string" && s.length <= 1000).slice(0, 5) : [];
+  const glossary = Array.isArray(v.glossary) ? v.glossary.filter((g): g is GlossaryEntry => !!g && typeof g === "object" && typeof (g as GlossaryEntry).source === "string" && typeof (g as GlossaryEntry).target === "string").slice(0, 80).map((g) => ({ source: g.source.slice(0, 120), target: g.target.slice(0, 120), note: typeof g.note === "string" ? g.note.slice(0, 160) : undefined })) : [];
+  return { source, target, totalCues: v.totalCues as number, cues, contextBefore: context(v.contextBefore), contextAfter: context(v.contextAfter), glossary, tone: typeof v.tone === "string" ? v.tone.slice(0, 300) : undefined };
+}
+function sampleList(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) throw new TranslationRequestError("Invalid subtitle sample.");
+  const sample = value.filter((x): x is string => typeof x === "string" && x.trim().length > 0).map((x) => x.slice(0, 1000)).slice(0, max);
+  if (!sample.length || sample.join("").length > 120000) throw new TranslationRequestError("Invalid subtitle sample.");
+  return sample;
+}
+export function validateSubtitleApiRequest(value: unknown): SubtitleApiRequest {
+  if (!value || typeof value !== "object") throw new TranslationRequestError("Invalid translation request.");
+  const v = value as Record<string, unknown>;
+  if (v.mode === "detect") return { mode: "detect", sample: sampleList(v.sample, 60) };
+  if (v.mode === "glossary") {
+    const source = typeof v.source === "string" ? v.source : ""; const target = typeof v.target === "string" ? v.target : "";
+    if (!SUBTITLE_TRANSLATION_CODES.includes(source) || !SUBTITLE_TRANSLATION_CODES.includes(target) || source === target) throw new TranslationRequestError("Choose two different supported languages.");
+    if (!Number.isInteger(v.totalCues) || (v.totalCues as number) < 1 || (v.totalCues as number) > MAX_SUBTITLE_CUES) throw new TranslationRequestError("Invalid subtitle file.", 413);
+    return { mode: "glossary", source, target, totalCues: v.totalCues as number, sample: sampleList(v.sample, 400) };
+  }
+  return { ...validateTranslationBatch(value), mode: "translate" };
 }
 
 export function buildGeminiPrompt(req: TranslationBatchRequest): string {
@@ -46,7 +71,10 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     "Rules:",
     "- Return exactly one translation for every input index, in the same order. Never merge, split, skip, or add cues.",
     "- Use the surrounding context to resolve pronouns, tone, idioms, and ambiguous words, but do not translate the context lines.",
-    "- Translate meaning naturally for subtitles; do not translate word-for-word when that would sound wrong.",
+    "- Translate meaning naturally for subtitles; do not translate word-for-word when that would sound wrong. Idioms, slang, profanity, jokes and insults must keep their force and intent in natural target-language equivalents, not literal wording.",
+    "- Infer speaker tone, relationships, pronouns and grammatical gender from scene context. Keep dialogue speakable and readable at subtitle speed; do not add or remove meaning.",
+    req.tone ? `- Overall tone/register: ${req.tone}` : "",
+    req.glossary?.length ? `- Use this glossary EXACTLY for names/places/terms (source => preferred target rendering): ${JSON.stringify(req.glossary)}` : "",
     "- Preserve names, numbers, URLs, placeholders, formatting tags (such as <i>...</i>), and intentional line breaks inside each cue.",
     "- Keep repeated lines translated consistently.",
     "- If a cue has no linguistic content (music symbols, numbers, punctuation), copy it unchanged.",
@@ -83,6 +111,44 @@ export function parseGeminiTranslations(payload: unknown, req: TranslationBatchR
   });
 }
 
+export function buildDetectPrompt(sample: string[]): string {
+  return `Identify the language of these movie subtitle lines. Choose exactly one code from: ${SUBTITLE_TRANSLATION_CODES.join(" ")}. Judge by vocabulary/grammar, not only script. Return ONLY JSON {"code":"en","confidence":0.95}. Lines: ${JSON.stringify(sample)}`;
+}
+export function parseDetectedLanguage(payload: unknown): { code: string; confidence: number } {
+  const root = payload as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  const text = root?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+  const parsed = JSON.parse(text) as { code?: unknown; confidence?: unknown };
+  if (typeof parsed.code !== "string" || !SUBTITLE_TRANSLATION_CODES.includes(parsed.code)) throw new Error("Could not detect the subtitle language.");
+  return { code: parsed.code, confidence: typeof parsed.confidence === "number" ? Math.max(0, Math.min(1, parsed.confidence)) : 0 };
+}
+export function buildGlossaryPrompt(req: GlossaryRequest): string {
+  return [
+    `You are preparing an accurate movie subtitle translation from ${languageName(req.source)} (${req.source}) to ${languageName(req.target)} (${req.target}), written only in ${targetScript(req.target).name}.`,
+    "From the sample dialogue, extract recurring character names, places, organizations, invented terms, titles, catchphrases and culturally specific terms that must stay consistent. For each, give the preferred natural target rendering/transliteration. Do not invent entries not supported by the sample. Also describe overall tone/register, relationships and formality in one short sentence.",
+    'Return ONLY JSON {"tone":"...","glossary":[{"source":"...","target":"...","note":"..."}]} with at most 60 entries.',
+    `Sample cues (${req.totalCues} total): ${JSON.stringify(req.sample)}`,
+  ].join("\n");
+}
+export function parseGlossary(payload: unknown): { tone: string; glossary: GlossaryEntry[] } {
+  const root = payload as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+  const text = root?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+  const parsed = JSON.parse(text) as { tone?: unknown; glossary?: unknown };
+  const glossary = Array.isArray(parsed.glossary) ? parsed.glossary.filter((g): g is GlossaryEntry => !!g && typeof g === "object" && typeof (g as GlossaryEntry).source === "string" && typeof (g as GlossaryEntry).target === "string").slice(0, 60) : [];
+  return { tone: typeof parsed.tone === "string" ? parsed.tone.slice(0, 300) : "", glossary };
+}
+export function buildProofreadPrompt(req: TranslationBatchRequest, draft: TranslationCueInput[]): string {
+  return [
+    `You are a senior subtitle proofreader. Compare each ${languageName(req.source)} source cue with its ${languageName(req.target)} draft and return the corrected final cue.`,
+    `Write ONLY in ${targetScript(req.target).name} with correct native spelling/grammar. Fix mistranslations, wrong pronouns/gender, unnatural idioms/slang/profanity/humor, inconsistent names and awkward literal wording. Keep meaning, tone, tags, line breaks, names/numbers and readable subtitle length.`,
+    req.tone ? `Overall tone/register: ${req.tone}` : "",
+    req.glossary?.length ? `Glossary to follow exactly: ${JSON.stringify(req.glossary)}` : "",
+    req.contextBefore.length ? `Context before: ${JSON.stringify(req.contextBefore)}` : "",
+    req.contextAfter.length ? `Context after: ${JSON.stringify(req.contextAfter)}` : "",
+    "Return exactly one final translation per index, same order; never merge/split/skip cues.",
+    `Source cues: ${JSON.stringify(req.cues)}`,
+    `Draft translations: ${JSON.stringify(draft)}`,
+  ].filter(Boolean).join("\n");
+}
 export const GEMINI_RESPONSE_SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -130,15 +196,15 @@ export function classifyGeminiHttpError(status: number, body: string): { categor
   return { category: "service", message: "The translation service had a temporary problem. Press RETRY.", trySimpler: false, tryNextModel: status >= 500 };
 }
 
-export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant, correction = "") {
-  const prompt = buildGeminiPrompt(req) + (correction ? `\nCORRECTION: ${correction}` : "") + (variant === "plain"
+export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant, correction = "", promptOverride?: string) {
+  const prompt = (promptOverride ?? buildGeminiPrompt(req)) + (correction ? `\nCORRECTION: ${correction}` : "") + (variant === "plain"
     ? '\nReturn ONLY valid JSON in this exact shape: {"translations":[{"index":0,"text":"..."}]}'
     : "");
   return {
     systemInstruction: { parts: [{ text: "You are a professional subtitle translator. Follow the cue indexes exactly and return only the requested JSON." }] },
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
-      thinkingConfig: { thinkingLevel: "MEDIUM" },
+      thinkingConfig: { thinkingLevel: "HIGH" },
       maxOutputTokens: 16384,
       ...(variant !== "plain" ? { responseMimeType: "application/json" } : {}),
       ...(variant === "schema" ? { responseSchema: GEMINI_RESPONSE_SCHEMA } : {}),
@@ -193,7 +259,13 @@ export function scriptIssue(translations: TranslationCueInput[], req: Translatio
   for (const cue of translations) {
     if (/[\uFFFD\uE000-\uF8FF]/.test(cue.text))
       return `Cue ${cue.index} contained garbled characters. Rewrite every cue cleanly in ${script.name} with correct spelling.`;
-    if (!script.ranges.length) continue;
+    if (!script.ranges.length) {
+      const letters = [...cue.text.replace(/<[^>]*>/g, "")].filter((ch) => /\p{L}/u.test(ch));
+      const nonLatin = letters.filter((ch) => (ch.codePointAt(0) ?? 0) >= 0x0250).length;
+      if (letters.length > 3 && nonLatin > letters.length * 0.4)
+        return `Cue ${cue.index} was written in the wrong script. Rewrite EVERY cue in the native script of ${languageName(req.target)}.`;
+      continue;
+    }
     let expected = 0, foreign = 0;
     for (const ch of cue.text.replace(/<[^>]*>/g, "")) {
       const cp = ch.codePointAt(0) ?? 0;
