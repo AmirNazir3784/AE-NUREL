@@ -10,6 +10,18 @@
   border: 1px solid var(--border);
   border-radius: 24px;
   padding: 40px;
+  position: relative;
+}
+/* Separating line between the promo section above and Related Pages,
+   centred in the existing top gap (Faisal, 23 Dec 2026). */
+.section::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  height: 1px;
+  background: var(--border-strong);
 }
 .eyebrow {
   display: block;
@@ -105,9 +117,10 @@
   .card, .wideCard { background: var(--surface-soft); }
   .eyebrow { color: var(--muted); }
 }
-@media (max-width: 1023px) { .section { margin-top: 32px; margin-bottom: 32px; padding: 32px; } }
+@media (max-width: 1023px) { .section { margin-top: 32px; margin-bottom: 32px; padding: 32px; } .section::before { top: -16px; } }
 @media (max-width: 600px) {
   .section { margin-top: 28px; margin-bottom: 28px; padding: 28px 20px; }
+  .section::before { top: -14px; }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
