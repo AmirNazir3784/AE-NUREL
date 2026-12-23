@@ -898,3 +898,7 @@
 .marqueeCard{display:flex!important;flex-direction:column!important;height:232px;min-height:232px}
 .marqueeCard .marqueeArrow{position:relative!important;margin-top:auto!important;align-self:flex-start}
 @media(max-width:767px){.marqueeCard{height:216px;min-height:216px}}
+/* Marquee button near bottom, small empty space below (Dec 23) */
+.marqueeCard{height:212px!important;min-height:212px!important;padding:24px 26px 20px!important}
+.marqueeCard .marqueeArrow{margin-top:auto!important}
+@media(max-width:767px){.marqueeCard{height:200px!important;min-height:200px!important;padding:22px 22px 18px!important}}
