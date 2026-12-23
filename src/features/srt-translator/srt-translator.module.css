@@ -98,3 +98,32 @@
 @media (prefers-color-scheme: dark) { .queuedAction { background: rgba(148,163,184,.25); color: #cbd5e1; } }
 
 .cardPreselected{outline:2px solid #2456d6;outline-offset:2px;box-shadow:0 10px 26px -14px rgba(36,86,214,.55)}
+
+/* Tool box and languages are separate sections. */
+.panel { padding: 18px 0 2px; }
+.languagesSection {
+  width: 100%; margin-top: 40px; padding-top: 32px;
+  border-top: 1px solid var(--border-strong, #cbd5e1);
+  display: grid; gap: 18px; text-align: left;
+}
+@media (max-width: 639px) { .languagesSection { margin-top: 28px; padding-top: 24px; } }
+@media (prefers-color-scheme: dark) { .languagesSection { border-top-color: rgba(148,163,184,.35); } }
+
+/* Uploaded-file bar: icon fully inside its own column, no overlap. */
+.root :global(.upload-zone.has-file) {
+  box-sizing: border-box; width: 100%; max-width: 920px;
+  padding: 18px 20px; column-gap: 14px; overflow: visible;
+}
+.root :global(.upload-zone.has-file .upload-icon) {
+  width: 48px; height: 48px; min-width: 48px; padding: 0;
+  display: grid; place-items: center; border-radius: 14px;
+  transform: none; overflow: visible;
+}
+.root :global(.upload-zone.has-file .upload-icon svg) { width: 22px; height: 22px; display: block; }
+.root :global(.upload-zone.has-file .upload-title) { margin: 0; line-height: 1.35; }
+.root :global(.upload-zone.has-file .upload-description) { margin: 2px 0 0; line-height: 1.4; }
+.root :global(.upload-zone.has-file > button) { align-self: center; white-space: nowrap; }
+@media (max-width: 639px) {
+  .root :global(.upload-zone.has-file) { padding: 16px; }
+  .root :global(.upload-zone.has-file .upload-icon) { width: 44px; height: 44px; min-width: 44px; }
+}

@@ -236,7 +236,7 @@ export function SrtTranslator() {
   return <div className={`srt-converter aen-converter aen-translator ${styles.root}`}>
     <section className="conversion-station" aria-label="SRT translation">
       <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="SRT only · up to 10 MB · timings stay unchanged" filename={loaded?.filename} detail={loaded ? `SRT · ${total} subtitles · ${(loaded.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={setError} />
-      {loaded && <section aria-label="Choose a language to translate into" className={styles.panel}>
+      {loaded && <div className={styles.panel}>
         <div className={styles.toolbar}>
           <label className={styles.field}>Subtitles are in
             <select aria-label="Source language" className={styles.select} value={source} disabled={busy}
@@ -251,6 +251,10 @@ export function SrtTranslator() {
           <button type="button" className={styles.changeFile} disabled={busy} onClick={reset}><Icon name="reset" size={16} />Change file</button>
         </div>
         <p className={styles.note}>Press <strong>TRANSLATE</strong> on any language. When it finishes, the button turns green — press <strong>DOWNLOAD</strong> to save that file. You can translate the same upload into as many languages as you like; finished downloads stay ready.</p>
+      </div>}
+      {error && <StatusMessage tone="error">{error}</StatusMessage>}
+    </section>
+    {loaded && <section aria-label="Choose a language to translate into" className={styles.languagesSection}>
         <div className={styles.grid}>
           {languages.map((lang) => {
             const state = states[lang.code] ?? { status: "idle" as const };
@@ -299,9 +303,7 @@ export function SrtTranslator() {
           {preview.result.length > 20 && <p className={styles.note}>Showing the first 20 of {preview.result.length} subtitles. The download contains all of them.</p>}
           <StatusMessage tone="warning">Machine translation is a draft. Check names, idioms and meaning before you publish.</StatusMessage>
         </section>}
-      </section>}
-      {error && <StatusMessage tone="error">{error}</StatusMessage>}
-      {(loaded || error) && !busy && <div className="conversion-reset"><button className="text-button" type="button" onClick={reset}><Icon name="reset" size={16} />Start over</button></div>}
-    </section>
+    </section>}
+    {(loaded || error) && !busy && <div className="conversion-reset"><button className="text-button" type="button" onClick={reset}><Icon name="reset" size={16} />Start over</button></div>}
   </div>;
 }
