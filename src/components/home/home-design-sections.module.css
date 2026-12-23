@@ -567,3 +567,9 @@
 .section.bestSection{padding-top:0}
 .section.faqSection{padding-bottom:40px}
 @media(max-width:767px){.section.faqSection{padding-bottom:32px}}
+
+/* Homepage wide container like hero (23 Dec 2026) */
+.wrap{width:min(92vw,1500px)}
+.split p,.headSplit>p{max-width:68ch}
+.swMock,.swSteps{width:100%;max-width:1420px;margin-inline:auto;transform:none}
+.root{overflow-x:clip}

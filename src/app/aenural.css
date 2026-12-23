@@ -623,3 +623,6 @@
 .aen-home .aen-hero-exact h1 { font-family: var(--font-inter, Inter, sans-serif); font-weight: 760; letter-spacing: -.045em; }
 .aen-home .aen-hero-exact h1 > em { font-family: var(--font-playfair, "Playfair Display", Georgia, serif); font-style: normal; font-weight: 500; letter-spacing: -.015em; transform: scaleY(1.08); transform-origin: left center; }
 .aen-home .aen-hero-exact .aen-lede, .aen-home .aen-hero-exact .aen-hero-pill, .aen-home .aen-hero-exact .aen-hero-actions .aen-btn, .aen-home .aen-hero-exact .aen-hero-account-pill, .aen-home .aen-hero-exact .aen-hero-sub { font-family: var(--font-inter, Inter, sans-serif); }
+
+/* Header + footer wide container like homepage hero (23 Dec 2026) */
+.aen-nav .aen-nav-inner, .aen-footer > .aen-wrap { width: min(92vw, 1500px); max-width: 1500px; padding-inline: 0; }
