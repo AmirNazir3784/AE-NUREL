@@ -100,7 +100,6 @@ export function HomeDesignSections(){
     <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span className={styles.bestCat}>AUDIO TOOLS</span><h3>Transcribing an audio recording?</h3><p>Convert interviews and voice recordings into editable TXT, SRT, or VTT transcripts fast.</p><span className={`${styles.bestPill} ${styles.pillAmber}`}>TXT · SRT · VTT</span><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Try Audio to Text →</Link></article>
     <article className={styles.bestCard}><div className={styles.bestIcon}><MenuToolTile href="/subtitle-translator-online-free" /></div><span className={styles.bestCat}>SUBTITLE TRANSLATOR</span><h3>Need subtitles in another language?</h3><p>Translate SRT subtitle files into 100 languages, timings unchanged, free in your browser.</p><span className={`${styles.bestPill} ${styles.pillPurple}`}>SRT · 100 LANGUAGES</span><Link className={styles.btnWide} href="/subtitle-translator-online-free">Try Subtitle Translator →</Link></article>
    </div>
-   <p className={styles.bestNote}>Also explore Video Compressor, Video Cropper, AI Eye Contact, and Green Screen Remover.<br/>An AI video transcriber saves typing time—always review names, wording, and timing.</p>
   </div></section>
 
   <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>

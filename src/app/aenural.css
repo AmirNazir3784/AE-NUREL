@@ -626,3 +626,8 @@
 
 /* Header + footer wide container like homepage hero (23 Dec 2026) */
 .aen-nav .aen-nav-inner, .aen-footer > .aen-wrap { width: min(92vw, 1500px); max-width: 1500px; padding-inline: 0; }
+
+/* Hero video frame thinner like reference (23 Dec 2026) */
+.aen-home .aen-hero-exact .aen-video-frame { padding: 10px; border-width: 1px; border-radius: 14px; }
+.aen-home .aen-hero-exact .aen-video-frame .aen-video-screen { border-radius: 8px; }
+@media (max-width: 767px) { .aen-home .aen-hero-exact .aen-video-frame { padding: 8px; } }

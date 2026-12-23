@@ -573,3 +573,6 @@
 .split p,.headSplit>p{max-width:68ch}
 .swMock,.swSteps{width:100%;max-width:1420px;margin-inline:auto;transform:none}
 .root{overflow-x:clip}
+
+/* Best tools marked gaps (23 Dec 2026): heading sits close to description */
+.bestCard h3{min-height:0;margin:12px 0 8px}
