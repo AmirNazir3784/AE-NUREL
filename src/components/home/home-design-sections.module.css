@@ -634,3 +634,8 @@
 @media(max-width:900px){.animEditor{justify-self:center}}
 @media(max-width:640px){.capLine{font-size:.8rem;padding:7px 11px}.chipWave{display:none}.chipSync{top:18px}}
 @media(prefers-reduced-motion:reduce){.animEditor *{animation:none!important}.capLine1{opacity:1}}
+
+/* What does video placeholder: exact hero video frame style/size */
+.animEditor{width:100%;max-width:none;justify-self:stretch;padding:10px;border:1px solid #4f46e5;border-radius:14px;background:linear-gradient(135deg,#171233 0%,#241b4d 45%,#3b1d63 100%);box-shadow:0 30px 70px -30px rgba(49,32,110,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
+.animScene{border-radius:8px;box-shadow:0 18px 44px -18px rgba(0,0,0,.65)}
+@media(max-width:767px){.animEditor{padding:8px}}
