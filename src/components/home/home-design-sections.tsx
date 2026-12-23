@@ -80,7 +80,6 @@ export function HomeDesignSections(){
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
   {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
-  <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    </div>
@@ -91,6 +90,7 @@ export function HomeDesignSections(){
      <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/ai-eye-contact" /></div><span>AI EYE CONTACT</span><h3>Fix Eye Contact in Videos with AI</h3><p>Redirect off-camera script reading into natural, direct lens gaze in seconds.</p><Link className={styles.openTool} href="/ai-eye-contact">Fix Eye Contact →</Link></article>
    </div>
   </div></section>
+  <ToolsMarquee/>
 
   <section className={`${styles.section} ${styles.audioHeadSection}`}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Subtitle Tools</h2></div>
    </div>
