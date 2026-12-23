@@ -665,3 +665,14 @@
 .swSection .swSteps p{color:#475569}
 .swSection .swSteps li{border-right-color:#e3ebfa}
 @media(prefers-color-scheme:dark){.swSection{background:#0a1020!important}.swSection .swSteps{background:#131f3d;border-color:#26365c}.swSection .swSteps strong{color:#f1f6ff}.swSection .swSteps p{color:#aebdd6}.swSection .swSteps li{border-right-color:#22345a}}
+
+/* Get Styled Captions — same background as homepage hero */
+.swSection{background:linear-gradient(180deg,#f7f8fc 0%,#fbfcfe 100%)!important;color:#111827;border-top-color:#e6eaf2}
+.swSection h2{color:#111827}
+.swSection .swDesc{color:#3f4756}
+.swSection .swPill{background:#eef5ff;border-color:#c7dbff;color:#2456d6}
+.swSection .swSteps{background:#fff;border-color:#e3e9f6}
+.swSection .swSteps strong{color:#0f172a}
+.swSection .swSteps p{color:#475569}
+.swSection .swSteps li{border-right-color:#e3ebfa}
+@media(prefers-color-scheme:dark){.swSection{background:linear-gradient(180deg,#0b1226,#0e1830)!important;color:#f4f8ff;border-top-color:#1c2a4a}.swSection h2{color:#f4f8ff}.swSection .swDesc{color:#c3d2ea}.swSection .swPill{background:#16264c;border-color:#2c4170;color:#7db8ff}.swSection .swSteps{background:#131f3d;border-color:#26365c}.swSection .swSteps strong{color:#f1f6ff}.swSection .swSteps p{color:#aebdd6}.swSection .swSteps li{border-right-color:#22345a}}
