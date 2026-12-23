@@ -60,12 +60,29 @@ function GetStyledSectionBackup(){
  );
 }
 
+const marqueeTools = [
+ ...cats.flatMap(c=>c.tools.map(([title,href])=>({title,href,cat:c.label}))),
+ {title:"Subtitle Translator",href:"/subtitle-translator-online-free",cat:"Subtitle editing"},
+];
+function ToolsMarquee(){
+ const rows=[marqueeTools.slice(0,16),marqueeTools.slice(16)];
+ return <section className={`${styles.section} ${styles.marqueeSection}`} aria-label="All AENural tools"><div className={styles.wrap}><div className={styles.marqueePanel}>
+  <div className={styles.marqueeHead}><span className={styles.marqueePill}>ALL TOOLS</span><h2>Every AENural tool, ready for your next edit</h2><p>Captions, subtitles, video, audio and image tools — free in your browser.</p></div>
+  {rows.map((row,i)=><div key={i} className={styles.marqueeViewport}><div className={`${styles.marqueeTrack} ${i?styles.marqueeReverse:""}`}>
+   {[0,1].map(copy=><div key={copy} className={styles.marqueeGroup} aria-hidden={copy===1||undefined}>
+    {row.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">→</span></Link>)}
+   </div>)}
+  </div></div>)}
+ </div></div></section>;
+}
+
 export function HomeDesignSections(){
  const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all");
  const active=cats.find(c=>c.id===cat) ?? cats[0];
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
   {/* Get Styled second section temporarily removed; see GetStyledSectionBackup above. */}
+  <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
