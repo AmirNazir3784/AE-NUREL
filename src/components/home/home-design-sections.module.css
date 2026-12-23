@@ -1090,3 +1090,15 @@
    overflow:hidden + radius. Cards stay white in dark mode, so the
    same pale colours work in both modes. No layout change. */
 .marqueeCard::after{content:"";position:absolute;right:-96px;bottom:-96px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,transparent 0 82px,rgba(109,75,216,.18) 82px 83.5px,transparent 83.5px 104px,rgba(37,99,235,.06) 104px 118px,rgba(37,99,235,.22) 118px 119.5px,transparent 119.5px);pointer-events:none;z-index:0}
+
+/* Marquee Open Tool button slightly wider, less compact (Faisal,
+   23 Dec 2026): horizontal padding 16px -> 25px each side (+18px
+   total width), height/text/left position/bottom gap unchanged.
+   Arc clearance: card 340px, button left edge at 44px (26px padding
+   + 18px margin), button ~139px wide so right edge ~183px; outer
+   arc band starts ~197px at button height, leaving ~14px clear.
+   Mobile padding 21px (+10px) for the narrower 298px card. */
+.marqueeCard .marqueeArrow { padding: 9px 25px; justify-content: center; }
+@media (max-width: 767px) {
+  .marqueeCard .marqueeArrow { padding: 9px 21px; }
+}
