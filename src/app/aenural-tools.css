@@ -3,6 +3,7 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page { padding-block: 12px 40px; }
 .aen-tool-page.aen-tool-page-wide { width: 100%; max-width: none; padding: 0; }
 .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); margin: 0 auto; padding: 40px 0; border-top: 0; }
+@media (max-width: 1023px) { .aen-tool-page.aen-tool-page-wide .aen-related { padding: 32px 0; } }
 @media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); padding: 28px 0; } }
 .aen-tool-page::before, .aen-tool-page::after { display: none; }
 .aen-tool-page .breadcrumb { gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
@@ -401,7 +402,7 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-hero h1 { color: var(--foreground); }
 .aen-tool-page .aen-tool-benefits { margin-top: 40px; }
 .aen-tool-page .tool-faq { margin-top: 40px; padding-top: 0; border-top: 0; }
-.aen-tool-page .aen-related { margin-top: 40px; padding-top: 0; border-top: 0; }
+.aen-tool-page .aen-related { margin-top: 40px; margin-bottom: 40px; padding-top: 0; padding-bottom: 0; border-top: 0; }
 .aen-related-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .aen-related-head h2 { margin: 0; font-size: 24px; font-family: var(--font-heading); letter-spacing: -.01em; }
 .aen-related-head a { display: inline-flex; align-items: center; gap: 6px; color: var(--action); font-weight: 600; font-size: 14.5px; white-space: nowrap; }
@@ -418,7 +419,13 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 @media (max-width: 900px) {
   .aen-tool-page .aen-tool-benefits { margin-top: 32px; }
   .aen-tool-page .tool-faq { margin-top: 32px; }
-  .aen-tool-page .aen-related { margin-top: 32px; }
+  .aen-tool-page .aen-related { margin-top: 32px; margin-bottom: 32px; }
+}
+@media (max-width: 1023px) {
+  .aen-tool-page .aen-related { margin-top: 32px; margin-bottom: 32px; }
+}
+@media (max-width: 600px) {
+  .aen-tool-page .aen-related { margin-top: 28px; margin-bottom: 28px; }
 }
 
 /* Pilot v5 — owner review: full-bleed wash (no rectangle edges), a living hero,
