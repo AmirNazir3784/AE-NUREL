@@ -676,3 +676,18 @@
 .swSection .swSteps p{color:#475569}
 .swSection .swSteps li{border-right-color:#e3ebfa}
 @media(prefers-color-scheme:dark){.swSection{background:linear-gradient(180deg,#0b1226,#0e1830)!important;color:#f4f8ff;border-top-color:#1c2a4a}.swSection h2{color:#f4f8ff}.swSection .swDesc{color:#c3d2ea}.swSection .swPill{background:#16264c;border-color:#2c4170;color:#7db8ff}.swSection .swSteps{background:#131f3d;border-color:#26365c}.swSection .swSteps strong{color:#f1f6ff}.swSection .swSteps p{color:#aebdd6}.swSection .swSteps li{border-right-color:#22345a}}
+
+/* Video Editing Tools + What does sections footer navy (Faisal, 23 Dec 2026) */
+.videoSection{background:#0a1020!important;color:#fff}
+.videoSection h2{color:#fff}
+.videoSection .headSplit>p{color:#c3cee6}
+.videoSection .eyebrow{color:#7db8ff}
+.videoSection .videoGrid .card{background:#fff;border-color:#e3e9f6}
+.videoSection .videoGrid .cardHead h3{color:#0f172a}
+.videoSection .videoGrid .cardHead p{color:#475569}
+.whatSection{background:#0a1020!important;color:#fff}
+.whatSection::before,.whatSection::after{opacity:.18}
+.whatSection .whatSplit h2{color:#fff}
+.whatSection .whatBlue{color:#7db8ff}
+.whatSection .whatSplit p{color:#c3cee6}
+.whatSection .whatPill,.whatSection .whatTicks span{background:#101c38;border-color:#26365c;color:#dbe7ff}
