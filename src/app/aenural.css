@@ -592,3 +592,28 @@
   .aen-hero-account-pill { background: rgba(37,99,235,.16); border-color: #33497a; color: #93c5fd; }
   .aen-home .aen-hero-exact .aen-hero-sub { color: #9db1cf; }
 }
+
+/* Homepage hero reference comparison fix (23 Dec 2026): wider, closer to reference scale */
+.aen-home .aen-hero-exact { padding: 58px 0 74px !important; }
+.aen-home .aen-hero-exact .aen-hero-inner { width: min(92vw, 1500px); max-width: 1500px; padding-inline: 0; grid-template-columns: minmax(0,46fr) minmax(0,54fr); gap: clamp(44px,4vw,72px); }
+.aen-home .aen-hero-exact .aen-hero-copy { max-width: none; }
+.aen-home .aen-hero-exact .aen-hero-crown { width: 68px; height: 50px; margin: 0 0 10px -24px; transform: rotate(-10deg); }
+.aen-home .aen-hero-exact .aen-hero-pill { margin-bottom: 26px; }
+.aen-home .aen-hero-exact h1 { font-size: clamp(48px,4.45vw,64px); line-height: 1.04; letter-spacing: -.04em; }
+.aen-home .aen-hero-exact .aen-hero-h1-line { display: block; white-space: nowrap; }
+.aen-home .aen-hero-exact h1 > em { margin-top: 2px; font-size: clamp(52px,4.25vw,64px); line-height: 1.05; white-space: nowrap; }
+.aen-home .aen-hero-exact .aen-lede { max-width: 610px; margin-top: 28px !important; font-size: 18px; line-height: 1.62; }
+.aen-home .aen-hero-exact .aen-hero-actions { margin-top: 32px; }
+.aen-home .aen-hero-exact .aen-video-frame { padding: 18px; border-radius: 18px; }
+.aen-home .aen-hero-exact .aen-video-frame .aen-video-screen { aspect-ratio: 16 / 9; border-radius: 10px; }
+.aen-home .aen-hero-exact .aen-video-frame video { height: 100%; }
+@media (max-width: 1024px) {
+  .aen-home .aen-hero-exact .aen-hero-inner { grid-template-columns: minmax(0,1fr); }
+  .aen-home .aen-hero-exact .aen-hero-copy { max-width: 720px; }
+  .aen-home .aen-hero-exact .aen-hero-h1-line, .aen-home .aen-hero-exact h1 > em { white-space: normal; }
+}
+@media (max-width: 640px) {
+  .aen-home .aen-hero-exact .aen-hero-inner { width: min(92vw,1500px); }
+  .aen-home .aen-hero-exact .aen-hero-crown { margin-left: -8px; }
+  .aen-home .aen-hero-exact .aen-video-frame { padding: 12px; }
+}
