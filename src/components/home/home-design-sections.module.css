@@ -998,3 +998,22 @@
   .marqueeCard { min-height: 192px !important; padding: 18px 22px 12px !important; }
   .marqueeTag { top: 18px; }
 }
+
+/* Marquee single-line tool names + button right shift (Faisal, 23 Dec 2026):
+   card widened and title slightly smaller so the longest name
+   (Compress Video for WhatsApp) fits one line without clipping.
+   Button margin-left 8px -> 18px; bottom-gap fix above preserved. */
+.marqueeCard { flex-basis: 308px; }
+.marqueeCard strong { white-space: nowrap; font-size: 1.02rem; }
+.marqueeCard .marqueeArrow { margin-left: 18px !important; }
+@media (max-width: 767px) {
+  .marqueeCard { flex-basis: 268px; }
+  .marqueeCard strong { font-size: .95rem; }
+}
+/* Whole-site buttons audit: dark-mode homepage buttons hover white/black
+   with the same smooth 340ms switch as light mode. */
+@media (prefers-color-scheme: dark) {
+  .btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow { transition: background-color .34s cubic-bezier(.22,.61,.36,1), color .34s cubic-bezier(.22,.61,.36,1), border-color .34s cubic-bezier(.22,.61,.36,1), box-shadow .34s cubic-bezier(.22,.61,.36,1), transform .34s cubic-bezier(.22,.61,.36,1); }
+  .btn:is(:hover,:focus-visible),.btnWide:is(:hover,:focus-visible),.btnGhost:is(:hover,:focus-visible),.swBtn:is(:hover,:focus-visible),.openTool:is(:hover,:focus-visible),.marqueeCard:is(:hover,:focus-visible) .marqueeArrow { background: #fff !important; border-color: #2563eb !important; color: #000 !important; }
+}
+@media (prefers-reduced-motion: reduce) { .btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow { transition: none !important; } }

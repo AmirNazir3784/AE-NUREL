@@ -326,3 +326,8 @@
 @media (max-width: 640px) {
   .introPanel, .prosePanel { padding: 24px 20px; }
 }
+
+/* Whole-site icons audit (23 Dec 2026): step icons thin-line squircle. */
+.introStepIcon { border-radius: 11px; background: linear-gradient(135deg,#38BDF8,#2563EB); color: #fff; box-shadow: 0 7px 16px -7px rgba(37,99,235,.65); }
+.introStepIcon svg * { stroke-width: 1.4; }
+@media (prefers-color-scheme: dark) { .introStepIcon { background: #17181d; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 20px -6px rgba(96,165,250,.55); } }

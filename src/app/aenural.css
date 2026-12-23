@@ -750,3 +750,25 @@ img, video { max-width: 100%; }
 .aen-footer .aen-footer-help::before { animation: none; }
 }
 .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary > *, .aen-footer .aen-footer-help > * { position: relative; z-index: 2; }
+
+/* Whole-site icons/buttons audit (23 Dec 2026). */
+.aen-btn-ghost { background: #fff; border-color: #0a1020; color: #0a1020; }
+.aen-btn-ghost:is(:hover,:focus-visible) { background: #0a1020; border-color: #0a1020; color: #fff; transform: translateY(-1px); }
+.aen-mobile-tool-tile { display: inline-flex; flex: none; }
+.aen-mobile-tool-tile > span { width: 34px; height: 34px; border-radius: 8px; }
+.aen-mobile-tool-tile svg { width: 18px; height: 18px; }
+@media (prefers-color-scheme: dark) {
+  .aen-btn-ghost { background: transparent; border-color: #60a5fa; color: #fff; }
+  .aen-btn-ghost:is(:hover,:focus-visible) { background: #fff; border-color: #60a5fa; color: #000; }
+  .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-ghost:is(:hover,:focus-visible) { background: #fff; border-color: #2563eb; color: #000; }
+}
+
+/* Directory card Open tool as navy pill (whole-site buttons audit). */
+.aen-tool-card .aen-card-open { justify-self: start; padding: 7px 14px; border: 1.5px solid #0a1020; border-radius: 999px; background: #0a1020; color: #fff; transition: background-color .34s cubic-bezier(.22,.61,.36,1), color .34s cubic-bezier(.22,.61,.36,1), border-color .34s cubic-bezier(.22,.61,.36,1); }
+.aen-tool-card .aen-card-open span { color: inherit; }
+.aen-tool-card:is(:hover,:focus-visible) .aen-card-open { background: #fff; color: #000; }
+@media (prefers-color-scheme: dark) {
+  .aen-tool-card .aen-card-open { background: #2563eb; border-color: #2563eb; }
+  .aen-tool-card:is(:hover,:focus-visible) .aen-card-open { background: #fff; border-color: #2563eb; color: #000; }
+}
+@media (prefers-reduced-motion: reduce) { .aen-tool-card .aen-card-open { transition: none; } }

@@ -295,3 +295,8 @@
 .cm-delete-confirm { padding:16px; margin-top:15px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-soft); }
 .cm-account-card label { margin-bottom:15px; }
 @media(max-width:700px){.cm-live-projects{grid-template-columns:1fr}.cm-activity-list li{flex-wrap:wrap}.cm-activity-list li > div{flex-basis:calc(100% - 45px)} }
+
+/* Whole-site icons audit (23 Dec 2026): thin-line glyphs on squircle tiles. */
+.cm-plan-icon { border-radius: 10px; }
+.cm-plan-icon svg *, .cm-access-benefits svg *, .cm-bundle-product > svg * { stroke-width: 1.4; }
+@media (prefers-color-scheme: dark) { .cm-plan-icon { background: #17181d; border-color: rgba(255,255,255,.09); color: #fff; box-shadow: 0 0 20px -6px rgba(96,165,250,.55); } }

@@ -1262,3 +1262,21 @@ html { scroll-padding-top: 90px; }
 .v1-prose section { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 32px 36px; box-shadow: 0 18px 44px -30px rgba(15,45,110,.35); }
 @media (min-width: 1024px) { .v1-prose section { columns: 2; column-gap: 56px; } .v1-prose section > * { break-inside: avoid; } .v1-prose section > h2 { column-span: all; } }
 @media (max-width: 640px) { .v1-prose section { padding: 24px 20px; } }
+
+/* Whole-site icons/buttons audit (23 Dec 2026): current thin-line glyphs and
+   navy pill buttons on shared tool surfaces. Danger/disabled states keep
+   their functional colours. */
+.icon-tile svg *, .upload-icon svg * { stroke-width: 1.4; }
+.button { border-radius: 999px; transition: background-color .34s cubic-bezier(.22,.61,.36,1), color .34s cubic-bezier(.22,.61,.36,1), border-color .34s cubic-bezier(.22,.61,.36,1), box-shadow .34s cubic-bezier(.22,.61,.36,1), transform .34s cubic-bezier(.22,.61,.36,1); }
+.button.button-primary:not(.button-danger):not(:disabled) { background: #0a1020; border-color: #0a1020; color: #fff; box-shadow: 0 12px 26px -14px rgba(10,16,32,.65); }
+.button.button-primary:not(.button-danger):not(:disabled):is(:hover,:focus-visible) { background: #fff; border-color: #0a1020; color: #000; box-shadow: 0 10px 24px -16px rgba(10,16,32,.45); transform: translateY(-1px); }
+.button.button-secondary:not(:disabled) { background: #fff; border: 1.5px solid #0a1020; color: #0a1020; box-shadow: none; }
+.button.button-secondary:not(:disabled):is(:hover,:focus-visible) { background: #0a1020; border-color: #0a1020; color: #fff; transform: translateY(-1px); }
+.download-button { border-radius: 999px; }
+@media (prefers-color-scheme: dark) {
+  .button.button-primary:not(.button-danger):not(:disabled) { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .button.button-primary:not(.button-danger):not(:disabled):is(:hover,:focus-visible) { background: #fff; border-color: #2563eb; color: #000; }
+  .button.button-secondary:not(:disabled) { background: transparent; border-color: #60a5fa; color: #fff; }
+  .button.button-secondary:not(:disabled):is(:hover,:focus-visible) { background: #fff; border-color: #60a5fa; color: #000; }
+}
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } }

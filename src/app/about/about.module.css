@@ -96,3 +96,9 @@
 .wideCard,.tableCard,.card,.helpCard,.founderCard,.founderPhoto img{transition:none}
 }
 @media (max-width:560px){.heroCards{grid-template-columns:1fr;padding:6px}.heroCard::after{display:none}.heroCards::after{display:none}}
+
+/* Whole-site icons audit (23 Dec 2026): thin-line glyphs, squircle tiles. */
+.heroIcon{border-radius:11px}
+.heroIcon svg{width:23px;height:23px}
+.heroIcon svg *{stroke-width:1.4}
+@media(prefers-color-scheme:dark){.heroIcon{background:#17181d;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 20px -6px rgba(96,165,250,.55)}}

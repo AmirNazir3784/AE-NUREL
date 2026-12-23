@@ -1548,3 +1548,11 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); }
 .aen-tool-page .tool-faq { max-width: 1100px; width: 100%; }
 @media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); } }
+
+/* Whole-site icons audit (23 Dec 2026): heading uses the current unique
+   dropdown tile at the old heading size; RelatedTools tiles stay fixed. */
+.aen-heading-tool-tile { display: inline-flex; flex: none; }
+.aen-heading-tool-tile > span { width: 42px; height: 42px; border-radius: 10px; }
+.aen-heading-tool-tile svg { width: 22px; height: 22px; }
+.aen-heading-tool-tile svg * { stroke-width: 1.4; }
+.v1-related-links > a > span:first-child { flex: none; }

@@ -126,3 +126,8 @@
   .primary::before { animation: none; }
 }
 .primary > * { position: relative; z-index: 2; }
+
+/* Whole-site icons audit (23 Dec 2026): promo icons thin-line squircle. */
+.icon { border-radius: 10px; background: linear-gradient(135deg,#38BDF8,#2563EB); }
+.icon svg *, .benefitIcon svg * { stroke-width: 1.4; }
+@media (prefers-color-scheme: dark) { .icon { background: #17181d; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 20px -6px rgba(96,165,250,.55); } }

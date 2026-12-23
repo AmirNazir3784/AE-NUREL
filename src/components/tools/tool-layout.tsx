@@ -3,6 +3,7 @@ import Link from "@/components/site/page-link";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ToolIcon } from "@/components/ui/icon-tile";
+import { MenuToolTile } from "@/components/site/free-tools-menu";
 import type { ProductIconName } from "@/lib/icons";
 import { tools, type Tool } from "@/lib/tools";
 import { JsonLd } from "@/components/site/json-ld";
@@ -12,8 +13,9 @@ import { faqJsonLd, toolJsonLd, type FaqItem } from "@/lib/structured-data";
 // stay in the props type so existing callers keep working unchanged.
 export function ToolLayout({ children, title, fullWidth = false }: { children: ReactNode; title: string; category: string; categoryHref: string; fullWidth?: boolean }) { const tool = tools.find((t) => t.title === title); return <main id="main-content" className={fullWidth ? "tool-page aen-tool-page aen-tool-page-wide" : "container tool-page aen-tool-page"}>{tool ? <JsonLd data={toolJsonLd(tool)} /> : null}{children}</main>; }
 export function ToolHeader({ title, description, toolIcon }: { title: string; description: string; category?: string; categoryIcon?: ComponentProps<typeof Icon>["name"]; toolIcon?: ProductIconName }) {
-  const icon = toolIcon ?? tools.find(tool => tool.title === title)?.icon;
-  return <header className="tool-header aen-tool-heading">{icon ? <div className="tool-title-line"><ToolIcon name={icon} /><h1>{title}</h1></div> : <h1>{title}</h1>}<p>{description}</p></header>;
+  const tool = tools.find(item => item.title === title);
+  const icon = toolIcon ?? tool?.icon;
+  return <header className="tool-header aen-tool-heading">{icon ? <div className="tool-title-line">{tool ? <span className="aen-heading-tool-tile"><MenuToolTile href={tool.href} /></span> : <ToolIcon name={icon} />}<h1>{title}</h1></div> : <h1>{title}</h1>}<p>{description}</p></header>;
 }
 export type ToolShowcaseProps = {
   ticks?: readonly string[];
@@ -62,7 +64,7 @@ export function ToolBenefits({ items }: { items: readonly { icon: ReactNode; tit
   return <section className="aen-tool-benefits" aria-label="Benefits"><div className="aen-benefits-grid">{items.map((item) => <article className="aen-benefit" key={item.title}><span className="aen-benefit-icon">{item.icon}</span><h2>{item.title}</h2><p>{item.text}</p></article>)}</div></section>;
 }
 export function ToolWorkspace({ children, label }: { children: ReactNode; label: string }) { return <section className="tool-frame aen-workspace" aria-label={label}>{children}</section>; }
-export function RelatedTools({ title, tools = [] }: { title: string; tools?: readonly Tool[] }) { const seen = new Set<string>(); const shown = tools.filter((tool) => { if (!tool || seen.has(tool.href)) return false; seen.add(tool.href); return true; }).slice(0, 9); if (!shown.length) return null; return <section className="related-section aen-related" aria-labelledby="related-title"><div className="aen-related-head"><h2 id="related-title">{title}</h2><Link href="/tools">View all tools<Icon name="arrow" size={15} /></Link></div><div className="v1-related-links">{shown.map((tool) => <Link key={tool.href} href={tool.href}><ToolIcon name={tool.icon} compact /><span className="aen-related-text"><span>{tool.title}</span><small>{tool.description}</small></span><Icon name="arrow" size={16} /></Link>)}</div></section>; }
+export function RelatedTools({ title, tools = [] }: { title: string; tools?: readonly Tool[] }) { const seen = new Set<string>(); const shown = tools.filter((tool) => { if (!tool || seen.has(tool.href)) return false; seen.add(tool.href); return true; }).slice(0, 9); if (!shown.length) return null; return <section className="related-section aen-related" aria-labelledby="related-title"><div className="aen-related-head"><h2 id="related-title">{title}</h2><Link href="/tools">View all tools<Icon name="arrow" size={15} /></Link></div><div className="v1-related-links">{shown.map((tool) => <Link key={tool.href} href={tool.href}><MenuToolTile href={tool.href} /><span className="aen-related-text"><span>{tool.title}</span><small>{tool.description}</small></span><Icon name="arrow" size={16} /></Link>)}</div></section>; }
 
 export function ToolFaq({ href, items }: { href: string; items: readonly FaqItem[] }) { if (!items.length) return null; return <section className="v1-support tool-faq" aria-labelledby="tool-faq-title"><header className="tool-faq-head"><span className="tool-faq-eyebrow">FAQ</span><h2 id="tool-faq-title">Frequently asked questions</h2></header><div className="tool-faq-list">{items.map((item, index) => <details className="tool-faq-item" key={item.q} open={index === 0}><summary>{item.q}<span className="tool-faq-toggle" aria-hidden="true" /></summary><div className="tool-faq-answer"><p>{item.a}</p></div></details>)}</div><JsonLd data={faqJsonLd(href, items)} /></section>; }
 
