@@ -141,12 +141,12 @@ export function SrtTranslator() {
       if (request.current !== fileId) return;
       let estimated = done;
       for (const flight of inFlight.values())
-        estimated += flight.size * (1 - Math.exp(-(Date.now() - flight.started) / 8000)) * 0.9;
-      const targetPercent = Math.min(95, (estimated / cues.length) * 100);
-      // Always keep creeping toward 95 so the percentage never looks stuck;
-      // real progress can jump it forward.
-      shownPercent = Math.min(95, Math.max(shownPercent + (95 - shownPercent) * 0.0015 + 0.03, targetPercent));
-      const percent = Math.max(1, Math.min(95, Math.floor(shownPercent)));
+        estimated += flight.size * (1 - Math.exp(-(Date.now() - flight.started) / 25000)) * 0.92;
+      const targetPercent = Math.min(92, (estimated / cues.length) * 100);
+      // Slow asymptotic pacing: ~50% in a typical call, cap 92 while waiting,
+      // tiny visible increments, 100 only when the response actually arrives.
+      shownPercent = Math.min(92, Math.max(shownPercent + (92 - shownPercent) * 0.0008 + 0.01, targetPercent));
+      const percent = Math.max(1, Math.min(92, Math.floor(shownPercent)));
       setLang(target, { status: "working", done, percent, message: `Translating… ${percent}%` });
     };
     const timer = setInterval(showProgress, 250);
@@ -173,12 +173,11 @@ export function SrtTranslator() {
             });
           } catch (e) {
             if (e instanceof DOMException && e.name === "AbortError") throw e;
-            if (indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
-            throw e;
+            throw new Error("Could not reach the translation service. Press RETRY.");
           }
           const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string } | null;
           if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-            if (indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+            if (response.status === 413 && indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
             throw new Error(data?.error || "Translation failed. Please try again.");
           }
           for (const item of data.translations) {

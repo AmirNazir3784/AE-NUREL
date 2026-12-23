@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import {
   buildGeminiRequestBody, classifyGeminiHttpError, cleanGeminiApiKey,
   geminiModelCandidates, parseGeminiTranslations, scriptIssue,
@@ -19,73 +20,74 @@ function rateLimited(request: Request): boolean {
   return recent.length > 900;
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 class GeminiFailure extends Error {
   category: string;
   constructor(message: string, category: string) { super(message); this.category = category; }
 }
 
 async function callGemini(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string) {
+  // Bounded attempts: one try per model. Schema fallback only on explicit
+  // 400/request-format or invalid-JSON errors; timeout/429/503 go straight
+  // to the next model. No same-model retry loops.
   const variants: GeminiRequestVariant[] = ["schema", "json", "plain"];
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
+  let attempts = 0;
+  let correctionUsed = false;
+  const MAX_ATTEMPTS = 6;
 
   for (const model of models) {
-    for (const variant of variants) {
-      let correction = "";
-      for (let attempt = 0; attempt < 3; attempt++) {
-        let response: Response;
-        try {
-          response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-            method: "POST",
-            headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-            signal: AbortSignal.timeout(90_000),
-            body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
-          });
-        } catch (error) {
-          console.error("[subtitle-translate] Gemini network error", { model, variant, message: error instanceof Error ? error.message : "unknown" });
-          lastFailure = new GeminiFailure("Could not reach the translation service. Press RETRY.", "service");
-          if (attempt < 2) { await sleep(attempt === 0 ? 1000 : 2500); continue; }
-          break;
-        }
-
-        if (response.ok) {
-          try {
-            const translations = parseGeminiTranslations(await response.json(), req);
-            const issue = scriptIssue(translations, req);
-            if (issue && !correction) {
-              console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue });
-              correction = issue;
-              continue;
-            }
-            if (issue) throw new Error(issue);
-            console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length });
-            return translations;
-          } catch (error) {
-            console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
-            lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
-            if (variant !== "plain") break; // try simpler JSON mode
-            if (attempt === 0) { await sleep(800); continue; }
-            break;
-          }
-        }
-
-        const body = (await response.text().catch(() => "")).slice(0, 1000);
-        const safeBody = body.split(apiKey).join("[redacted]");
-        console.error("[subtitle-translate] Gemini HTTP error", { model, variant, status: response.status, body: safeBody.slice(0, 500) });
-        const classified = classifyGeminiHttpError(response.status, body);
-        lastFailure = new GeminiFailure(classified.message, classified.category);
-
-        if ((response.status === 429 || response.status >= 500) && attempt < 2) { await sleep(attempt === 0 ? 1500 : 3500); continue; }
-        if (classified.trySimpler && variant !== "plain") break; // schema -> json -> plain
-        if (classified.tryNextModel) break; // next variant loop ends via flag below
-        throw lastFailure;
+    let variantIndex = 0;
+    let correction = "";
+    while (variantIndex < variants.length && attempts < MAX_ATTEMPTS) {
+      const variant = variants[variantIndex];
+      attempts++;
+      let response: Response;
+      try {
+        response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+          signal: AbortSignal.timeout(30_000),
+          body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
+        });
+      } catch (error) {
+        console.error("[subtitle-translate] Gemini timeout/network, next model", { model, variant, message: error instanceof Error ? error.message : "unknown" });
+        lastFailure = new GeminiFailure("The translation service took too long. Press RETRY.", "service");
+        break; // next model immediately
       }
-      // If this model was rejected as unavailable/request-format after all variants, move to next model.
-      if (!["model", "request", "response", "quota", "service"].includes(lastFailure.category)) throw lastFailure;
-      if (variant === "plain" || ["model", "quota", "service"].includes(lastFailure.category)) break;
+
+      if (response.ok) {
+        try {
+          const translations = parseGeminiTranslations(await response.json(), req);
+          const issue = scriptIssue(translations, req);
+          if (issue && !correctionUsed) {
+            console.error("[subtitle-translate] wrong-script output, one correction retry", { model, variant, issue });
+            correctionUsed = true;
+            correction = issue;
+            continue;
+          }
+          if (issue) throw new Error(issue);
+          console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length, attempts });
+          return translations;
+        } catch (error) {
+          console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
+          lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
+          if (variant !== "plain") { variantIndex++; continue; } // simpler JSON mode
+          break; // next model
+        }
+      }
+
+      const body = (await response.text().catch(() => "")).slice(0, 1000);
+      const safeBody = body.split(apiKey).join("[redacted]");
+      console.error("[subtitle-translate] Gemini HTTP error", { model, variant, status: response.status, body: safeBody.slice(0, 500) });
+      const classified = classifyGeminiHttpError(response.status, body);
+      lastFailure = new GeminiFailure(classified.message, classified.category);
+
+      if (classified.category === "key") throw lastFailure;
+      // Schema fallback ONLY on explicit 400 request-format errors.
+      if (response.status === 400 && classified.trySimpler && variant !== "plain") { variantIndex++; continue; }
+      break; // 429/503/404/other: next model immediately, no retry/sleep
     }
-    if (!["model", "request", "response", "quota", "service"].includes(lastFailure.category)) throw lastFailure;
+    if (attempts >= MAX_ATTEMPTS) break;
   }
   throw lastFailure;
 }
