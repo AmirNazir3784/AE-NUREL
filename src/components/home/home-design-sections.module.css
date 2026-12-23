@@ -725,7 +725,8 @@
 @media(prefers-color-scheme:dark){.marqueePanel{background:linear-gradient(135deg,#1c1811,#241d13 58%,#1c1811);border-color:#3a3122}.marqueeHead h2{color:#fff}.marqueeHead p{color:#d8cfba}.marqueePill{background:#2a2317;border-color:#453a28;color:#e8cf96}}
 
 /* Video Editing cards consistent with Audio task cards (Faisal, 23 Dec 2026) */
-.videoSection .taskGrid .task{background:#fff;border-color:#dbe4f5}
-.videoSection .taskGrid .task>span{color:#52678e}
-.videoSection .taskGrid .task h3{color:#101832}
-.videoSection .taskGrid .task p{color:#3d4a66}
+.videoSection .taskGrid .task{background:#fff;border-color:#dbe4f5;font-family:Inter,system-ui,sans-serif}
+.videoSection .taskGrid .task>span{color:#52678e;font:700 .72rem ui-monospace,monospace;letter-spacing:.1em}
+.videoSection .taskGrid .task h3{color:#101832;font-family:Inter,system-ui,sans-serif;font-size:1.28rem;font-weight:700;line-height:1.3;letter-spacing:-.02em}
+.videoSection .taskGrid .task p{color:#3d4a66;font-family:Inter,system-ui,sans-serif;font-size:1rem;font-weight:400;line-height:1.6}
+.videoSection .taskGrid .task .btnWide{font-family:Inter,system-ui,sans-serif;font-size:.92rem;font-weight:700;padding:12px 10px}
