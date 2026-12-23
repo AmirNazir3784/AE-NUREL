@@ -882,3 +882,9 @@
 .section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:40px;padding-bottom:40px}
 @media(max-width:1023px){.section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:32px;padding-bottom:32px}}
 @media(max-width:767px){.section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:28px;padding-bottom:28px}}
+
+/* Marquee card top-right format tag — subtle small rays, reference style */
+.marqueeCard{overflow:hidden}
+.marqueeCard::before{content:"";position:absolute;top:-34px;right:-26px;width:124px;height:124px;border-radius:50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(240,190,70,.10) 0deg 1.5deg,transparent 1.5deg 9deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 68%);mask-image:radial-gradient(circle,#000 0%,transparent 68%);pointer-events:none}
+.marqueeCard>*{position:relative;z-index:1}
+.marqueeTag{position:absolute!important;top:22px;right:20px;z-index:2;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#fff8dc,#fef3c0);border:1px solid #f3e2a4;color:#8a6d1f;border-radius:999px;padding:5px 11px;font:700 .7rem/1 Inter,system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap}
