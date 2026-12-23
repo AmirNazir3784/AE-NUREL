@@ -877,3 +877,8 @@
 .section.whatSection{padding-bottom:56px}
 @media(max-width:1023px){.section.whatSection{padding-bottom:44px}}
 @media(max-width:767px){.section.whatSection{padding-bottom:36px}}
+
+/* All homepage sections: top and bottom gap equal (Faisal, 23 Dec 2026). What section already 56/44/36 equal. */
+.section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:40px;padding-bottom:40px}
+@media(max-width:1023px){.section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:32px;padding-bottom:32px}}
+@media(max-width:767px){.section.videoSection,.section.marqueeSection,.section.audioHeadSection,.section.bestSection,.section.faqSection,.section.swSection,.section.dirSection{padding-top:28px;padding-bottom:28px}}

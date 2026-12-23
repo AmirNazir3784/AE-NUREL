@@ -669,3 +669,7 @@ img, video { max-width: 100%; }
   .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-ghost { background: #2563eb; border-color: #2563eb; color: #fff; }
   .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-ghost:hover { background: #1d4ed8; border-color: #1d4ed8; }
 }
+
+/* Homepage hero: top and bottom gap equal (Faisal, 23 Dec 2026) */
+.aen-home .aen-hero-exact { padding: 58px 0 !important; }
+@media (max-width: 767px) { .aen-home .aen-hero-exact { padding: 44px 0 !important; } }
