@@ -60,7 +60,7 @@ export function HomeDesignSections(){
    <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
   </div></section>
 
-  <section className={styles.section}><div className={styles.wrap}>
+  <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
    <div className={styles.videoGrid}>

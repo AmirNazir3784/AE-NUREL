@@ -653,3 +653,14 @@
 @media(max-width:1200px){.videoGrid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.videoGrid{grid-template-columns:1fr}}
 @media(prefers-color-scheme:dark){.videoGrid .card{background:#0d1730;border-color:#22335e}.videoGrid .cardHead h3{color:#f1f5f9}.videoGrid .cardHead p{color:#b6c3dd}.videoShot{border-color:#22335e;background:#0a1226}}
+
+
+/* Free Online Video Editing Tools — footer navy background */
+.videoSection{background:#0a1020!important;color:#fff}
+.videoSection .eyebrow{color:#7db8ff}
+.videoSection .headSplit h2{color:#fff}
+.videoSection .headSplit>p{color:#c3cee6}
+.videoSection .videoGrid .card{background:#fff;border-color:#e3e9f6}
+.videoSection .videoGrid .cardHead h3{color:#0f172a}
+.videoSection .videoGrid .cardHead p{color:#475569}
+.videoSection .videoShot{border-color:#e3e9f6;background:#f8fafc}
