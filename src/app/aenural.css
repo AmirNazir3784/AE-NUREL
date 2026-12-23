@@ -718,3 +718,35 @@ img, video { max-width: 100%; }
   .aen-home .aen-hero-exact h1 > em,
   .aen-footer .aen-footer-help { animation: none !important; }
 }
+
+/* Perimeter ring: reddish gradient travels clockwise around the button
+   border in a circular loop; fill stays still (Faisal drawing, 23 Dec 2026). */
+@property --aen-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes aenPerimeterRing { from { --aen-angle: 0deg; } to { --aen-angle: 360deg; } }
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary,
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary:is(:hover,:focus-visible),
+.aen-footer .aen-footer-help,
+.aen-footer .aen-footer-help:is(:hover,:focus-visible),
+.aen-footer-brand a.aen-footer-help {
+  position: relative !important; isolation: isolate;
+  background-image: linear-gradient(120deg,#0f9d8f,#2563eb,#6d4bd8) !important;
+  background-size: 100% 100% !important; animation: none !important;
+  border-color: transparent !important; color: #fff !important;
+}
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary::before,
+.aen-footer .aen-footer-help::before {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  border-radius: inherit; padding: 3px; pointer-events: none;
+  --aen-angle: 0deg;
+  background: conic-gradient(from var(--aen-angle),#db2777 0deg,#0f9d8f 90deg,#2563eb 180deg,#6d4bd8 270deg,#db2777 360deg);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: aenPerimeterRing 4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary::before,
+.aen-footer .aen-footer-help::before { animation: none; }
+}
+.aen-home .aen-hero-exact .aen-hero-actions .aen-btn-primary > *, .aen-footer .aen-footer-help > * { position: relative; z-index: 2; }
