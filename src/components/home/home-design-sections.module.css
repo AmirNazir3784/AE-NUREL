@@ -699,3 +699,7 @@
 
 /* What does section content up: split margin-top removed (Faisal, 23 Dec 2026) */
 .whatSection .split{margin-top:0}
+
+/* What does button equal spacing: body/button and button/pills both 25px (Faisal, 23 Dec 2026) */
+.whatSection .whatBtn{margin-top:25px}
+.whatSection .whatTicks{margin-top:25px}
