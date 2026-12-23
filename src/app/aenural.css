@@ -631,3 +631,7 @@
 .aen-home .aen-hero-exact .aen-video-frame { padding: 10px; border-width: 1px; border-radius: 14px; }
 .aen-home .aen-hero-exact .aen-video-frame .aen-video-screen { border-radius: 8px; }
 @media (max-width: 767px) { .aen-home .aen-hero-exact .aen-video-frame { padding: 8px; } }
+
+/* Hero H1 first lines black, lighter weight (23 Dec 2026) */
+.aen-home .aen-hero-exact h1, .aen-home .aen-hero-exact .aen-hero-h1-line { color: #111827; font-weight: 650; }
+@media (prefers-color-scheme: dark) { .aen-home .aen-hero-exact h1, .aen-home .aen-hero-exact .aen-hero-h1-line { color: #f4f8ff; } }
