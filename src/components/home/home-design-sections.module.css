@@ -1017,3 +1017,16 @@
   .btn:is(:hover,:focus-visible),.btnWide:is(:hover,:focus-visible),.btnGhost:is(:hover,:focus-visible),.swBtn:is(:hover,:focus-visible),.openTool:is(:hover,:focus-visible),.marqueeCard:is(:hover,:focus-visible) .marqueeArrow { background: #fff !important; border-color: #2563eb !important; color: #000 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .btn,.btnWide,.btnGhost,.swBtn,.openTool,.marqueeArrow { transition: none !important; } }
+
+/* Marquee title slightly bigger + name/button slightly down (Faisal,
+   23 Dec 2026): title 1.02->1.10rem desktop, .95->1.0rem mobile, card
+   widened so longest name stays single line. Icon margin +7px moves
+   name down; card min-height +7px moves button down the same amount,
+   bottom gap below button unchanged. Button right position unchanged. */
+.marqueeCard { flex-basis: 322px; min-height: 215px !important; }
+.marqueeCard strong { font-size: 1.10rem; }
+.marqueeIcon { margin-bottom: 17px; }
+@media (max-width: 767px) {
+  .marqueeCard { flex-basis: 284px; min-height: 199px !important; }
+  .marqueeCard strong { font-size: 1.0rem; }
+}
