@@ -96,3 +96,51 @@ export const GEMINI_RESPONSE_SCHEMA = {
   },
   required: ["translations"],
 } as const;
+
+export type GeminiRequestVariant = "schema" | "json" | "plain";
+export type GeminiErrorCategory = "key" | "quota" | "model" | "request" | "service" | "response";
+
+export function cleanGeminiApiKey(value: string | undefined): string {
+  let key = (value ?? "").replace(/^\uFEFF/, "").trim();
+  key = key.replace(/^GEMINI_API_KEY\s*=\s*/i, "").trim();
+  if ((key.startsWith('"') && key.endsWith('"')) || (key.startsWith("'") && key.endsWith("'"))) key = key.slice(1, -1).trim();
+  return key.replace(/\s+/g, "");
+}
+
+export function geminiModelCandidates(configured: string | undefined): string[] {
+  let model = (configured ?? "").replace(/^\uFEFF/, "").trim().replace(/^models\//, "");
+  if ((model.startsWith('"') && model.endsWith('"')) || (model.startsWith("'") && model.endsWith("'"))) model = model.slice(1, -1).trim();
+  const candidates = [/^[a-z0-9][a-z0-9.-]*$/i.test(model) ? model : "", "gemini-2.5-flash", "gemini-2.0-flash"];
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+export function classifyGeminiHttpError(status: number, body: string): { category: GeminiErrorCategory; message: string; trySimpler: boolean; tryNextModel: boolean } {
+  const text = body.toLowerCase();
+  if (status === 400 && /api key|api_key|invalid.*key|key.*invalid/.test(text))
+    return { category: "key", message: "The Gemini API key was rejected. Check the key in .env.local (local) or hPanel (live), then restart and press RETRY.", trySimpler: false, tryNextModel: false };
+  if (status === 401 || status === 403)
+    return { category: "key", message: "Gemini rejected the API key or this key cannot use the selected model. Check the key restrictions/model access, then press RETRY.", trySimpler: false, tryNextModel: false };
+  if (status === 429 || /quota|rate limit|resource_exhausted/.test(text))
+    return { category: "quota", message: "Gemini quota/rate limit reached for this key. Wait a moment or check the key quota, then press RETRY.", trySimpler: false, tryNextModel: false };
+  if (status === 404 || /model.*(not found|not supported|unavailable)|not found.*model/.test(text))
+    return { category: "model", message: "The configured Gemini model is not available for this key.", trySimpler: false, tryNextModel: true };
+  if (status === 400)
+    return { category: "request", message: "Gemini rejected the translation request format.", trySimpler: true, tryNextModel: true };
+  return { category: "service", message: "The translation service had a temporary problem. Press RETRY.", trySimpler: false, tryNextModel: false };
+}
+
+export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant) {
+  const prompt = buildGeminiPrompt(req) + (variant === "plain"
+    ? '\nReturn ONLY valid JSON in this exact shape: {"translations":[{"index":0,"text":"..."}]}'
+    : "");
+  return {
+    systemInstruction: { parts: [{ text: "You are a professional subtitle translator. Follow the cue indexes exactly and return only the requested JSON." }] },
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: {
+      temperature: 0.2,
+      maxOutputTokens: 16384,
+      ...(variant !== "plain" ? { responseMimeType: "application/json" } : {}),
+      ...(variant === "schema" ? { responseSchema: GEMINI_RESPONSE_SCHEMA } : {}),
+    },
+  };
+}

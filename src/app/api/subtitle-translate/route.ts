@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import {
-  buildGeminiPrompt, GEMINI_RESPONSE_SCHEMA, parseGeminiTranslations,
-  TranslationRequestError, validateTranslationBatch, type TranslationBatchRequest,
+  buildGeminiRequestBody, classifyGeminiHttpError, cleanGeminiApiKey, geminiModelCandidates,
+  parseGeminiTranslations, TranslationRequestError, validateTranslationBatch,
+  type GeminiRequestVariant, type TranslationBatchRequest,
 } from "@/lib/gemini-subtitle-translation";
 
 export const runtime = "nodejs";
@@ -20,45 +21,68 @@ function rateLimited(request: Request): boolean {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function callGemini(req: TranslationBatchRequest, apiKey: string, model: string) {
-  let lastError: Error = new Error("Translation failed. Please try again.");
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        signal: AbortSignal.timeout(60_000),
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: buildGeminiPrompt(req) }] }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json",
-            responseSchema: GEMINI_RESPONSE_SCHEMA,
-          },
-        }),
-      });
-      if (response.status === 429 || response.status >= 500) {
-        lastError = new Error(response.status === 429
-          ? "Translation is busy right now (rate limit). Wait a moment and press RETRY."
-          : "The translation service had a temporary problem. Press RETRY.");
-        if (attempt === 0) { await sleep(1500); continue; }
-        throw lastError;
+class GeminiFailure extends Error {
+  category: string;
+  constructor(message: string, category: string) { super(message); this.category = category; }
+}
+
+async function callGemini(req: TranslationBatchRequest, apiKey: string, models: string[]) {
+  const variants: GeminiRequestVariant[] = ["schema", "json", "plain"];
+  let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
+
+  for (const model of models) {
+    for (const variant of variants) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let response: Response;
+        try {
+          response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: "POST",
+            headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+            signal: AbortSignal.timeout(60_000),
+            body: JSON.stringify(buildGeminiRequestBody(req, variant)),
+          });
+        } catch (error) {
+          console.error("[subtitle-translate] Gemini network error", { model, variant, message: error instanceof Error ? error.message : "unknown" });
+          lastFailure = new GeminiFailure("Could not reach the translation service. Press RETRY.", "service");
+          if (attempt === 0) { await sleep(800); continue; }
+          throw lastFailure;
+        }
+
+        if (response.ok) {
+          try {
+            return parseGeminiTranslations(await response.json(), req);
+          } catch (error) {
+            console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
+            lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
+            if (variant !== "plain") break; // try simpler JSON mode
+            if (attempt === 0) { await sleep(800); continue; }
+            throw lastFailure;
+          }
+        }
+
+        const body = (await response.text().catch(() => "")).slice(0, 1000);
+        const safeBody = body.split(apiKey).join("[redacted]");
+        console.error("[subtitle-translate] Gemini HTTP error", { model, variant, status: response.status, body: safeBody.slice(0, 500) });
+        const classified = classifyGeminiHttpError(response.status, body);
+        lastFailure = new GeminiFailure(classified.message, classified.category);
+
+        if ((response.status === 429 || response.status >= 500) && attempt === 0) { await sleep(1500); continue; }
+        if (classified.trySimpler && variant !== "plain") break; // schema -> json -> plain
+        if (classified.tryNextModel) break; // next variant loop ends via flag below
+        throw lastFailure;
       }
-      if (!response.ok) throw new Error("The translation service rejected this request. Please try again.");
-      return parseGeminiTranslations(await response.json(), req);
-    } catch (error) {
-      lastError = error instanceof Error ? error : lastError;
-      const retryable = /different number|invalid|empty|missed|duplicate|fetch|timeout|aborted/i.test(lastError.message);
-      if (attempt === 0 && retryable) { await sleep(800); continue; }
-      throw lastError;
+      // If this model was rejected as unavailable/request-format after all variants, move to next model.
+      if (lastFailure.category !== "model" && lastFailure.category !== "request" && lastFailure.category !== "response") throw lastFailure;
+      if (variant === "plain" || lastFailure.category === "model") break;
     }
+    if (lastFailure.category !== "model" && lastFailure.category !== "request") throw lastFailure;
   }
-  throw lastError;
+  throw lastFailure;
 }
 
 export async function POST(request: Request) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return NextResponse.json({ error: "Translation is not set up yet. The site owner needs to add the GEMINI_API_KEY environment variable." }, { status: 503 });
+  const apiKey = cleanGeminiApiKey(process.env.GEMINI_API_KEY);
+  if (!apiKey) return NextResponse.json({ error: "Translation is not set up yet. Add GEMINI_API_KEY to .env.local (local) or hPanel environment variables (live), restart, and try again.", code: "key_missing" }, { status: 503 });
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > 512 * 1024) return NextResponse.json({ error: "This subtitle batch is too large." }, { status: 413 });
   if (rateLimited(request)) return NextResponse.json({ error: "Too many translation requests. Wait a few minutes and try again." }, { status: 429 });
@@ -69,12 +93,11 @@ export async function POST(request: Request) {
     const status = error instanceof TranslationRequestError ? error.status : 400;
     return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid translation request." }, { status });
   }
-  const configured = process.env.GEMINI_MODEL?.trim() ?? "";
-  const model = /^[a-z0-9][a-z0-9.-]*$/i.test(configured) ? configured : "gemini-2.5-flash";
   try {
-    const translations = await callGemini(req, apiKey, model);
+    const translations = await callGemini(req, apiKey, geminiModelCandidates(process.env.GEMINI_MODEL));
     return NextResponse.json({ translations });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Translation failed. Please try again." }, { status: 502 });
+    const failure = error instanceof GeminiFailure ? error : new GeminiFailure("Translation failed. Please try again.", "service");
+    return NextResponse.json({ error: failure.message, code: failure.category }, { status: failure.category === "quota" ? 429 : 502 });
   }
 }
