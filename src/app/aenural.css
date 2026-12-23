@@ -42,10 +42,16 @@
    it re-applies them and the cascade plays again on every open. */
 .aen-tools-menu.aen-anim-off .aen-mega,
 .aen-tools-menu.aen-anim-off .aen-mega * { animation: none !important; }
-/* Backdrop for the open desktop Tools menu: strong blur + deep dim over the
-   whole page so focus stays on the dropdown panel only (Faisal, Dec 23). */
-.aen-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(10, 16, 32, 0.42); backdrop-filter: blur(28px) saturate(0.85); -webkit-backdrop-filter: blur(28px) saturate(0.85); opacity: 0; pointer-events: none; transition: opacity .25s ease-out; }
-.aen-nav:has(.aen-tools-menu[open]) + .aen-menu-backdrop { opacity: 1 !important; pointer-events: auto; }
+/* Backdrop for the open desktop Tools menu: Caption X style strong blur +
+   light gray wash over the whole page so focus stays on the dropdown panel
+   only (Faisal, Dec 23). No opacity on the backdrop itself: an opacity
+   transition groups the element and Chrome then skips its backdrop-filter,
+   which left only the dim visible with no blur. The page content is also
+   blurred directly so the effect cannot silently drop. */
+.aen-menu-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(226, 232, 240, 0.45); backdrop-filter: blur(24px) saturate(0.9); -webkit-backdrop-filter: blur(24px) saturate(0.9); visibility: hidden; pointer-events: none; }
+.aen-nav:has(.aen-tools-menu[open]) + .aen-menu-backdrop { visibility: visible; pointer-events: auto; }
+body > main, body > footer { transition: filter .25s ease-out; }
+body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer { filter: blur(12px) saturate(0.9); }
 .aen-mega::before { content: ""; position: absolute; top: -12px; left: 0; right: 0; height: 12px; }
 .aen-mega h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 8px 6px; display: flex; align-items: center; gap: 7px; line-height: 1.5; }
 .aen-mega h2 i, .aen-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
