@@ -1,6 +1,6 @@
 export const SUBTITLE_TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa pl ps pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu".split(" ");
 export const MAX_SUBTITLE_CUES = 3000;
-export const MAX_BATCH_CUES = 80;
+export const MAX_BATCH_CUES = 25;
 export type TranslationCueInput = { index: number; text: string };
 export type TranslationBatchRequest = {
   source: string; target: string; totalCues: number;
@@ -42,6 +42,7 @@ export function validateTranslationBatch(value: unknown): TranslationBatchReques
 export function buildGeminiPrompt(req: TranslationBatchRequest): string {
   return [
     `You are a professional subtitle translator. Translate every cue from ${languageName(req.source)} (${req.source}) into ${languageName(req.target)} (${req.target}) with maximum accuracy.`,
+    `Write ONLY in ${targetScript(req.target).name}. Never use transliteration (Roman letters for ${languageName(req.target)} words) and never use any other script. Use correct native spelling, grammar and punctuation; re-read each cue before returning it.`,
     "Rules:",
     "- Return exactly one translation for every input index, in the same order. Never merge, split, skip, or add cues.",
     "- Use the surrounding context to resolve pronouns, tone, idioms, and ambiguous words, but do not translate the context lines.",
@@ -77,7 +78,7 @@ export function parseGeminiTranslations(payload: unknown, req: TranslationBatchR
     if (translated === undefined) throw new Error("Gemini missed a cue.");
     const clean = translated.replace(/\r\n?/g, "\n").trim();
     if (cue.text.trim() && !clean) throw new Error("Gemini returned an empty cue.");
-    if (/-->|\n\s*\n|\u0000/.test(clean) || clean.length > Math.max(4000, cue.text.length * 6)) throw new Error("Gemini returned an invalid cue.");
+    if (/-->|\n\s*\n|[\u0000\uFFFD\uE000-\uF8FF]/.test(clean) || clean.length > Math.max(4000, cue.text.length * 6)) throw new Error("Gemini returned an invalid cue.");
     return { index: cue.index, text: clean || cue.text };
   });
 }
@@ -129,18 +130,81 @@ export function classifyGeminiHttpError(status: number, body: string): { categor
   return { category: "service", message: "The translation service had a temporary problem. Press RETRY.", trySimpler: false, tryNextModel: status >= 500 };
 }
 
-export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant) {
-  const prompt = buildGeminiPrompt(req) + (variant === "plain"
+export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant, correction = "") {
+  const prompt = buildGeminiPrompt(req) + (correction ? `\nCORRECTION: ${correction}` : "") + (variant === "plain"
     ? '\nReturn ONLY valid JSON in this exact shape: {"translations":[{"index":0,"text":"..."}]}'
     : "");
   return {
     systemInstruction: { parts: [{ text: "You are a professional subtitle translator. Follow the cue indexes exactly and return only the requested JSON." }] },
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
-      thinkingConfig: { thinkingLevel: "LOW" },
+      thinkingConfig: { thinkingLevel: "MEDIUM" },
       maxOutputTokens: 16384,
       ...(variant !== "plain" ? { responseMimeType: "application/json" } : {}),
       ...(variant === "schema" ? { responseSchema: GEMINI_RESPONSE_SCHEMA } : {}),
     },
   };
+}
+
+
+// Native script expected per target language (major non-Latin scripts).
+const SCRIPT_RANGES: Record<string, { name: string; ranges: Array<[number, number]> }> = {
+  arabic: { name: "Arabic script (Urdu/Arabic/Persian letters)", ranges: [[0x0600,0x06ff],[0x0750,0x077f],[0x08a0,0x08ff],[0xfb50,0xfdff],[0xfe70,0xfeff]] },
+  devanagari: { name: "Devanagari script", ranges: [[0x0900,0x097f]] },
+  bengali: { name: "Bengali script", ranges: [[0x0980,0x09ff]] },
+  gurmukhi: { name: "Gurmukhi script", ranges: [[0x0a00,0x0a7f]] },
+  gujarati: { name: "Gujarati script", ranges: [[0x0a80,0x0aff]] },
+  oriya: { name: "Odia script", ranges: [[0x0b00,0x0b7f]] },
+  tamil: { name: "Tamil script", ranges: [[0x0b80,0x0bff]] },
+  malayalam: { name: "Malayalam script", ranges: [[0x0d00,0x0d7f]] },
+  kannada: { name: "Kannada script", ranges: [[0x0c80,0x0cff]] },
+  sinhala: { name: "Sinhala script", ranges: [[0x0d80,0x0dff]] },
+  thai: { name: "Thai script", ranges: [[0x0e00,0x0e7f]] },
+  khmer: { name: "Khmer script", ranges: [[0x1780,0x17ff]] },
+  myanmar: { name: "Myanmar script", ranges: [[0x1000,0x109f]] },
+  ethiopic: { name: "Ethiopic script", ranges: [[0x1200,0x137f]] },
+  hebrew: { name: "Hebrew script", ranges: [[0x0590,0x05ff]] },
+  greek: { name: "Greek script", ranges: [[0x0370,0x03ff]] },
+  cyrillic: { name: "Cyrillic script", ranges: [[0x0400,0x04ff]] },
+  armenian: { name: "Armenian script", ranges: [[0x0530,0x058f]] },
+  georgian: { name: "Georgian script", ranges: [[0x10a0,0x10ff]] },
+  hangul: { name: "Hangul script", ranges: [[0xac00,0xd7af],[0x1100,0x11ff]] },
+  han: { name: "Chinese Han characters", ranges: [[0x4e00,0x9fff]] },
+  japanese: { name: "Japanese script (hiragana/katakana/kanji)", ranges: [[0x3040,0x30ff],[0x4e00,0x9fff]] },
+};
+const TARGET_SCRIPT: Record<string, string> = {
+  ar:"arabic", fa:"arabic", ps:"arabic", sd:"arabic", ur:"arabic",
+  hi:"devanagari", mr:"devanagari", ne:"devanagari", bn:"bengali", pa:"gurmukhi",
+  gu:"gujarati", or:"oriya", ta:"tamil", ml:"malayalam", kn:"kannada", si:"sinhala",
+  th:"thai", km:"khmer", my:"myanmar", am:"ethiopic", he:"hebrew", yi:"hebrew",
+  el:"greek", bg:"cyrillic", be:"cyrillic", mk:"cyrillic", ru:"cyrillic", sr:"cyrillic", uk:"cyrillic", kk:"cyrillic",
+  hy:"armenian", ka:"georgian", ko:"hangul", zh:"han", ja:"japanese",
+};
+export function targetScript(code: string): { name: string; ranges: Array<[number, number]> } {
+  const key = TARGET_SCRIPT[code];
+  return key ? SCRIPT_RANGES[key] : { name: `the native script of ${languageName(code)}`, ranges: [] };
+}
+function inRanges(cp: number, ranges: Array<[number, number]>): boolean {
+  return ranges.some(([a, b]) => cp >= a && cp <= b);
+}
+// Returns a correction note when translated text uses the wrong script or garbled chars, else null.
+export function scriptIssue(translations: TranslationCueInput[], req: TranslationBatchRequest): string | null {
+  const script = targetScript(req.target);
+  for (const cue of translations) {
+    if (/[\uFFFD\uE000-\uF8FF]/.test(cue.text))
+      return `Cue ${cue.index} contained garbled characters. Rewrite every cue cleanly in ${script.name} with correct spelling.`;
+    if (!script.ranges.length) continue;
+    let expected = 0, foreign = 0;
+    for (const ch of cue.text.replace(/<[^>]*>/g, "")) {
+      const cp = ch.codePointAt(0) ?? 0;
+      if (!/\p{L}/u.test(ch)) continue;
+      if (inRanges(cp, script.ranges)) expected++;
+      else if (cp >= 0x0250) foreign++; // non-Latin letter outside expected script (Latin names/URLs allowed)
+    }
+    if (foreign > 2 && foreign > expected * 0.25)
+      return `Cue ${cue.index} was written in the wrong script. Rewrite EVERY cue only in ${script.name}, correct native spelling, no transliteration and no other script.`;
+    if (expected === 0 && foreign > 0)
+      return `Cue ${cue.index} was not written in ${script.name}. Rewrite EVERY cue only in ${script.name}.`;
+  }
+  return null;
 }

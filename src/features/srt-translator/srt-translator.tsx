@@ -14,7 +14,7 @@ type Loaded = { filename: string; size: number; document: SrtDocument };
 type LangState =
   | { status: "idle" }
   | { status: "queued" }
-  | { status: "working"; done: number; message: string }
+  | { status: "working"; done: number; percent: number; message: string }
   | { status: "done"; result: TranslatedCue[] }
   | { status: "error"; message: string };
 type Job = { target: string; fileId: number; source: string; loaded: Loaded };
@@ -125,18 +125,29 @@ export function SrtTranslator() {
       number: cue.number, start: cue.start, end: cue.end,
       source: cuePlainText(cue.text), text: cue.text,
     }));
-    // Batches of up to 80 cues (50-cue files go in one batch), also capped by size.
+    // Smaller batches (25 cues) for accuracy, also capped by size.
     const batches: number[][] = [];
     let batch: number[] = []; let chars = 0;
     cues.forEach((cue, index) => {
-      if (batch.length && (batch.length >= 80 || chars + cue.text.length > 12000)) { batches.push(batch); batch = []; chars = 0; }
+      if (batch.length && (batch.length >= 25 || chars + cue.text.length > 6000)) { batches.push(batch); batch = []; chars = 0; }
       batch.push(index); chars += cue.text.length;
     });
     if (batch.length) batches.push(batch);
     let done = 0;
+    let batchStart = Date.now();
+    let batchSize = batches[0]?.length ?? 0;
+    const showProgress = () => {
+      if (request.current !== fileId) return;
+      const elapsed = Date.now() - batchStart;
+      const within = batchSize ? (1 - Math.exp(-elapsed / 7000)) * 0.92 : 0;
+      const percent = Math.max(1, Math.min(95, Math.floor(((done + within * batchSize) / cues.length) * 100)));
+      setLang(target, { status: "working", done, percent, message: `Translating with Gemini… ${percent}% (${done} of ${cues.length})` });
+    };
+    const timer = setInterval(showProgress, 250);
     try {
-      setLang(target, { status: "working", done: 0, message: `Translating with Gemini… 0 of ${cues.length}` });
+      showProgress();
       for (const indexes of batches) {
+        batchStart = Date.now(); batchSize = indexes.length; showProgress();
         controller.signal.throwIfAborted();
         const response = await fetch("/api/subtitle-translate", {
           method: "POST",
@@ -157,9 +168,10 @@ export function SrtTranslator() {
           out[item.index] = { ...out[item.index], text: item.text };
         }
         done += indexes.length;
-        if (request.current === fileId) setLang(target, { status: "working", done, message: `Translating with Gemini… ${done} of ${cues.length}` });
+        showProgress();
       }
       if (request.current !== fileId) return;
+      setLang(target, { status: "working", done, percent: 100, message: `Translating with Gemini… 100% (${done} of ${cues.length})` });
       setLang(target, { status: "done", result: out });
       setPreviewCode(target);
     } catch (e) {
@@ -167,6 +179,7 @@ export function SrtTranslator() {
       if (e instanceof DOMException && e.name === "AbortError") setLang(target, { status: "error", message: "Translation cancelled. Press RETRY to start again." });
       else setLang(target, { status: "error", message: e instanceof Error ? e.message : "Translation stopped. Please try again." });
     } finally {
+      clearInterval(timer);
       controllers.current.delete(target);
     }
   }
@@ -216,14 +229,14 @@ export function SrtTranslator() {
                   : state.status === "done"
                     ? <button type="button" className={`${styles.action} ${styles.downloadAction}`} onClick={() => download(lang.code)}>DOWNLOAD</button>
                     : state.status === "working"
-                      ? <button type="button" className={`${styles.action} ${styles.workingAction}`} disabled>{total ? `${state.done}/${total}` : "…"}</button>
+                      ? <button type="button" className={`${styles.action} ${styles.workingAction}`} disabled>{`${state.percent}%`}</button>
                       : state.status === "queued"
                         ? <button type="button" className={`${styles.action} ${styles.queuedAction}`} disabled>QUEUED</button>
                         : <button type="button" className={`${styles.action} ${styles.translateAction}`} onClick={() => translate(lang.code)}>{state.status === "error" ? "RETRY" : "TRANSLATE"}</button>}
               </div>
               {state.status === "working" && <>
-                <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={state.done} aria-label={`Translating into ${lang.name}`}>
-                  <div className={styles.progressBar} style={{ width: `${total ? Math.round((state.done / total) * 100) : 0}%` }} />
+                <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.percent} aria-label={`Translating into ${lang.name}`}>
+                  <div className={styles.progressBar} style={{ width: `${state.percent}%` }} />
                 </div>
                 <div className={styles.rowStatus}><span role="status">{state.message}</span>
                   <button type="button" className={styles.cancel} onClick={() => cancelLanguage(lang.code)}>Cancel</button></div>

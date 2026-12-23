@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   buildGeminiRequestBody, classifyGeminiHttpError, cleanGeminiApiKey, geminiModelCandidates,
-  parseGeminiTranslations, TranslationRequestError, validateTranslationBatch,
+  parseGeminiTranslations, scriptIssue, TranslationRequestError, validateTranslationBatch,
   type GeminiRequestVariant, type TranslationBatchRequest,
 } from "@/lib/gemini-subtitle-translation";
 
@@ -16,7 +16,7 @@ function rateLimited(request: Request): boolean {
   recent.push(now);
   hits.set(ip, recent);
   if (hits.size > 5000) for (const [key, value] of hits) if (!value.some((t) => now - t < 10 * 60 * 1000)) hits.delete(key);
-  return recent.length > 60;
+  return recent.length > 240;
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -32,14 +32,15 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
 
   for (const model of models) {
     for (const variant of variants) {
-      for (let attempt = 0; attempt < 2; attempt++) {
+      let correction = "";
+      for (let attempt = 0; attempt < 3; attempt++) {
         let response: Response;
         try {
           response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
             method: "POST",
             headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
             signal: AbortSignal.timeout(60_000),
-            body: JSON.stringify(buildGeminiRequestBody(req, variant)),
+            body: JSON.stringify(buildGeminiRequestBody(req, variant, correction)),
           });
         } catch (error) {
           console.error("[subtitle-translate] Gemini network error", { model, variant, message: error instanceof Error ? error.message : "unknown" });
@@ -50,7 +51,16 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
 
         if (response.ok) {
           try {
-            return parseGeminiTranslations(await response.json(), req);
+            const translations = parseGeminiTranslations(await response.json(), req);
+            const issue = scriptIssue(translations, req);
+            if (issue && !correction) {
+              console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue });
+              correction = issue;
+              continue;
+            }
+            if (issue) throw new Error(issue);
+            console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length });
+            return translations;
           } catch (error) {
             console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
             lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
