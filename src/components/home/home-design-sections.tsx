@@ -21,7 +21,6 @@ const faqGroups = [
 
 function Eyebrow({children}:{children:React.ReactNode}){return <span className={styles.eyebrow}>{children}</span>}
 
-// Temporarily removed from homepage 2026-12-23 at Faisal request. Keep for restore: render <GetStyledSectionBackup/> as second section.
 function GetStyledSectionBackup(){
  return (
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
@@ -80,7 +79,7 @@ export function HomeDesignSections(){
  const active=cats.find(c=>c.id===cat) ?? cats[0];
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
-  {/* Get Styled second section temporarily removed; see GetStyledSectionBackup above. */}
+  <GetStyledSectionBackup/>
   <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
