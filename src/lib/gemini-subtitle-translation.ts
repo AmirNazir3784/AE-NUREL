@@ -110,7 +110,7 @@ export function cleanGeminiApiKey(value: string | undefined): string {
 export function geminiModelCandidates(configured: string | undefined): string[] {
   let model = (configured ?? "").replace(/^\uFEFF/, "").trim().replace(/^models\//, "");
   if ((model.startsWith('"') && model.endsWith('"')) || (model.startsWith("'") && model.endsWith("'"))) model = model.slice(1, -1).trim();
-  const candidates = [/^[a-z0-9][a-z0-9.-]*$/i.test(model) ? model : "", "gemini-2.5-flash", "gemini-2.0-flash"];
+  const candidates = [/^[a-z0-9][a-z0-9.-]*$/i.test(model) ? model : "", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"];
   return [...new Set(candidates.filter(Boolean))];
 }
 
@@ -121,12 +121,12 @@ export function classifyGeminiHttpError(status: number, body: string): { categor
   if (status === 401 || status === 403)
     return { category: "key", message: "Gemini rejected the API key or this key cannot use the selected model. Check the key restrictions/model access, then press RETRY.", trySimpler: false, tryNextModel: false };
   if (status === 429 || /quota|rate limit|resource_exhausted/.test(text))
-    return { category: "quota", message: "Gemini quota/rate limit reached for this key. Wait a moment or check the key quota, then press RETRY.", trySimpler: false, tryNextModel: false };
+    return { category: "quota", message: "Gemini quota/rate limit reached for this key. Wait a moment or check the key quota, then press RETRY.", trySimpler: false, tryNextModel: true };
   if (status === 404 || /model.*(not found|not supported|unavailable)|not found.*model/.test(text))
     return { category: "model", message: "The configured Gemini model is not available for this key.", trySimpler: false, tryNextModel: true };
   if (status === 400)
     return { category: "request", message: "Gemini rejected the translation request format.", trySimpler: true, tryNextModel: true };
-  return { category: "service", message: "The translation service had a temporary problem. Press RETRY.", trySimpler: false, tryNextModel: false };
+  return { category: "service", message: "The translation service had a temporary problem. Press RETRY.", trySimpler: false, tryNextModel: status >= 500 };
 }
 
 export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: GeminiRequestVariant) {
@@ -137,7 +137,7 @@ export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: Ge
     systemInstruction: { parts: [{ text: "You are a professional subtitle translator. Follow the cue indexes exactly and return only the requested JSON." }] },
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.2,
+      thinkingConfig: { thinkingLevel: "LOW" },
       maxOutputTokens: 16384,
       ...(variant !== "plain" ? { responseMimeType: "application/json" } : {}),
       ...(variant === "schema" ? { responseSchema: GEMINI_RESPONSE_SCHEMA } : {}),

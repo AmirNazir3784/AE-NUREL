@@ -45,7 +45,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
           console.error("[subtitle-translate] Gemini network error", { model, variant, message: error instanceof Error ? error.message : "unknown" });
           lastFailure = new GeminiFailure("Could not reach the translation service. Press RETRY.", "service");
           if (attempt === 0) { await sleep(800); continue; }
-          throw lastFailure;
+          break;
         }
 
         if (response.ok) {
@@ -56,7 +56,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
             lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
             if (variant !== "plain") break; // try simpler JSON mode
             if (attempt === 0) { await sleep(800); continue; }
-            throw lastFailure;
+            break;
           }
         }
 
@@ -72,10 +72,10 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
         throw lastFailure;
       }
       // If this model was rejected as unavailable/request-format after all variants, move to next model.
-      if (lastFailure.category !== "model" && lastFailure.category !== "request" && lastFailure.category !== "response") throw lastFailure;
-      if (variant === "plain" || lastFailure.category === "model") break;
+      if (!["model", "request", "response", "quota", "service"].includes(lastFailure.category)) throw lastFailure;
+      if (variant === "plain" || ["model", "quota", "service"].includes(lastFailure.category)) break;
     }
-    if (lastFailure.category !== "model" && lastFailure.category !== "request") throw lastFailure;
+    if (!["model", "request", "response", "quota", "service"].includes(lastFailure.category)) throw lastFailure;
   }
   throw lastFailure;
 }
