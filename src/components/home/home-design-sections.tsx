@@ -63,19 +63,12 @@ const marqueeTools = [
  ...cats.flatMap(c=>c.tools.map(([title,href])=>({title,href,cat:c.label}))),
  {title:"Subtitle Translator",href:"/subtitle-translator-online-free",cat:"Subtitle editing"},
 ];
-const marqueeTags: Record<string,string> = {
- "/video-compressor":"MP4 · MOV","/video-cropper":"9:16 · 1:1","/compress-video-to-10mb":"10MB · MP4","/compress-mp4":"MP4 · HD","/reduce-video-file-size":"MP4 · MOV","/compress-video-for-whatsapp":"MP4 · WA","/mov-compressor":"MOV · MP4",
- "/free-audio-to-text-converter-online":"MP3 · TXT","/auto-caption-generator":"SRT · VTT","/ai-eye-contact":"AI · 60FPS","/podcast-to-captions":"MP3 · SRT","/lyrics-to-captions":"LRC · SRT",
- "/srt-editor-online":"SRT · EDIT","/srt-timing-adjuster":"SRT · SYNC","/srt-merger":"SRT · MERGE","/srt-splitter":"SRT · SPLIT","/subtitle-sync-fixer":"SRT · SYNC","/subtitle-overlap-fixer":"SRT · FIX",
- "/srt-to-vtt":"SRT · VTT","/vtt-to-srt":"VTT · SRT","/srt-to-txt":"SRT · TXT","/ass-to-srt":"ASS · SRT","/srt-to-ass":"SRT · ASS","/sbv-to-srt":"SBV · SRT","/srt-to-sbv":"SRT · SBV","/srt-to-mp4":"SRT · MP4","/srt-to-json":"SRT · JSON","/vtt-to-txt":"VTT · TXT",
- "/compress-image-to-20kb":"JPG · 20KB","/free-green-screen-remover":"AI · MP4","/subtitle-translator-online-free":"SRT · 100 LANGS",
-};
 function ToolsMarquee(){
  return <section className={`${styles.section} ${styles.marqueeSection}`} aria-label="All AENural tools"><div className={styles.wrap}><div className={styles.marqueePanel}>
   <div className={styles.marqueeHead}><span className={styles.marqueePill}>ALL TOOLS</span><h2>Every AENural tool, ready for your next edit</h2><p>Captions, subtitles, video, audio and image tools — free in your browser.</p></div>
   <div className={styles.marqueeViewport}><div className={styles.marqueeTrack}>
    {[0,1].map(copy=><div key={copy} className={styles.marqueeGroup} aria-hidden={copy===1||undefined}>
-    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeTag} aria-hidden="true">★ {marqueeTags[t.href]}</span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
+    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
    </div>)}
   </div></div>
  </div></div></section>;
