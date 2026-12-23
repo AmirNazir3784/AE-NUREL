@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import Link from "@/components/site/page-link";
 import { MenuToolTile } from "@/components/site/free-tools-menu";
 import styles from "./home-design-sections.module.css";
-import { IMG_09ccc7cc, IMG_eyeBefore, IMG_eyeAfter, IMG_63488541, IMG_6660f2f9, IMG_7cc3e034, IMG_a856ef8e, IMG_ca6e87f0, IMG_caec6ca6, IMG_d60375ed, IMG_f14163b8 } from "./home-v4-images";
+import { IMG_09ccc7cc, IMG_eyeBefore, IMG_eyeAfter, IMG_63488541, IMG_6660f2f9, IMG_7cc3e034, IMG_a856ef8e, IMG_ca6e87f0, IMG_d60375ed, IMG_f14163b8 } from "./home-v4-images";
 
 const cats = [
  { id:"video", label:"Video", tools:[["Video Compressor","/video-compressor"],["Video Cropper","/video-cropper"],["Compress Video to 10MB","/compress-video-to-10mb"],["Compress MP4","/compress-mp4"],["Reduce Video File Size","/reduce-video-file-size"],["Compress Video for WhatsApp","/compress-video-for-whatsapp"],["MOV Compressor","/mov-compressor"]] },
@@ -28,7 +28,15 @@ export function HomeDesignSections(){
  return <div className={styles.root}>
   <section className={`${styles.section} ${styles.whatSection}`}><div className={styles.wrap}>
    <div className={`${styles.split} ${styles.whatSplit}`}><div><span className={styles.whatPill}><i aria-hidden="true"/>AENURAL CAPTION STUDIO</span><h2>What does AENural's <span className={styles.whatBlue}>Auto Caption</span> Generator Studio Do?</h2><p>AENural brings free auto caption generator studio that helps video editors around the world with video to text, captions and free online video editing right to your browser, no sign-up required. Drop in your video and use the studio as a video transcript generator to turn spoken audio into editable captions. Fix wording and timing, style captions, preview, translate subtitles and export SRT, VTT, or captioned video.</p><Link className={styles.whatBtn} href="/auto-caption-generator">Try Auto Caption Generator →</Link><div className={styles.whatTicks}><span>✓ No sign-up required</span><span>✓ SRT, VTT &amp; TXT Export</span><span>✓ Auto-Translate</span></div></div>
-   <div className={`${styles.shot} ${styles.whatShot}`} aria-hidden="true" data-nosnippet><img src={IMG_caec6ca6} alt=""/><div className={styles.txRows} aria-hidden="true" data-nosnippet><span><i className={styles.vt1} aria-hidden="true"/></span><b><i className={styles.vt2} aria-hidden="true"/></b><span><i className={styles.vt3} aria-hidden="true"/></span><b><i className={styles.vt4} aria-hidden="true"/></b><span><i className={styles.vt5} aria-hidden="true"/></span><b><i className={styles.vt6} aria-hidden="true"/></b><span><i className={styles.vt7} aria-hidden="true"/></span><b><i className={styles.vt8} aria-hidden="true"/></b></div></div></div>
+   <div className={styles.animEditor} aria-hidden="true" data-nosnippet>
+    <div className={styles.animTop}><span className={styles.animDots}><i/><i/><i/></span><b className={styles.animTitle}/><span className={styles.animExport}/><span className={styles.animRes}/></div>
+    <div className={styles.animScene}><div className={styles.animSun}/><div className={styles.animHills}/><div className={styles.animSea}/>
+     <span className={`${styles.animChip} ${styles.chipWave}`}><i/></span><span className={`${styles.animChip} ${styles.chipSync}`}/>
+     <span className={`${styles.animChip} ${styles.chipActive}`}/><span className={`${styles.animChip} ${styles.chipSrt}`}/>
+     <div className={styles.animCaption}><span className={styles.capA}/><mark className={styles.capB}/><span className={styles.capC}/></div>
+    </div>
+    <div className={styles.animTimeline}><div className={styles.animRuler}/><div className={styles.animWave}><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className={styles.animBlocks}><i/><i/><i/></div><div className={styles.animPlayhead}/></div>
+   </div></div>
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}>
