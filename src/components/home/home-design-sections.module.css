@@ -909,3 +909,6 @@
 .marqueeCard strong{margin-bottom:20px}
 .marqueeCard .marqueeArrow{position:relative!important;margin-top:auto!important;align-self:flex-start}
 @media(max-width:640px){.marqueeCard{min-height:220px!important;padding:22px 22px 20px!important}}
+
+/* Marquee Open Tool button shifted right, aligned inside card padding (Faisal, 23 Dec 2026) */
+.marqueeCard .marqueeArrow{margin-left:8px!important;left:auto!important;transform:none}
