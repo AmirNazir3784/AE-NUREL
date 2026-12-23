@@ -8,14 +8,14 @@ import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
 import { content } from "./content-data";
 export const metadata = pageMetadata("SRT Translator Online — Translate Subtitles, Keep Timings",
-  "Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, and translation runs on your device.",
+  "Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, translated accurately with Gemini AI.",
   "/subtitle-translator-online-free", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (
     <ToolLayout title="SRT Translator" category="Subtitle Tools" categoryHref="/tools">
       <ToolHero title="SRT Translator: Translate Subtitles Into Another Language"
-        description="Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, and translation runs on your device."
+        description="Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, translated accurately with Gemini AI."
         kicker="SUBTITLE TOOLS · SRT TRANSLATOR" />
       <div style={{ maxWidth: 1180, marginInline: "auto", width: "100%" }}>
         <ToolWorkspace label="SRT Translator"><SrtTranslator /></ToolWorkspace></div>

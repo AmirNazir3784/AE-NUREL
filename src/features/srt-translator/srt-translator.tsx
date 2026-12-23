@@ -5,7 +5,7 @@ import { FileUpload } from "@/components/tools/file-upload";
 import { StatusMessage } from "@/components/ui/status-message";
 import { Icon } from "@/components/ui/icon";
 import { decodeSrt, validateSrtFile, type SrtDocument } from "@/lib/srt";
-import { chunkText, cuePlainText, needsTranslation, openSrtForTranslation, serializeTranslatedSrt, translatedFilename, type TranslatedCue } from "@/lib/srt-translator";
+import { cuePlainText, openSrtForTranslation, serializeTranslatedSrt, translatedFilename, type TranslatedCue } from "@/lib/srt-translator";
 import { SUBTITLE_LANGUAGES } from "@/features/local-asr/translation-core";
 import { FLAG_SVG, LANGUAGE_FLAG_COUNTRY } from "./language-flags";
 import styles from "./srt-translator.module.css";
@@ -13,9 +13,11 @@ import styles from "./srt-translator.module.css";
 type Loaded = { filename: string; size: number; document: SrtDocument };
 type LangState =
   | { status: "idle" }
+  | { status: "queued" }
   | { status: "working"; done: number; message: string }
   | { status: "done"; result: TranslatedCue[] }
   | { status: "error"; message: string };
+type Job = { target: string; fileId: number; source: string; loaded: Loaded };
 
 function Flag({ code }: { code: string }) {
   const svg = FLAG_SVG[LANGUAGE_FLAG_COUNTRY[code] ?? ""];
@@ -28,11 +30,14 @@ export function SrtTranslator() {
   const [source, setSource] = useState("en");
   const [query, setQuery] = useState("");
   const [states, setStates] = useState<Record<string, LangState>>({});
-  const [active, setActive] = useState<string | null>(null);
+  const [busyCount, setBusyCount] = useState(0);
   const [previewCode, setPreviewCode] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const abort = useRef<AbortController | null>(null);
+  const controllers = useRef(new Map<string, AbortController>());
+  const queue = useRef<Job[]>([]);
+  const running = useRef(0);
   const request = useRef(0);
+  const busy = busyCount > 0;
 
   const total = loaded?.document.cues.length ?? 0;
   const languages = useMemo(() => {
@@ -49,8 +54,8 @@ export function SrtTranslator() {
 
   async function readFile(file: File) {
     const id = ++request.current;
-    abort.current?.abort();
-    setError(""); setStates({}); setActive(null); setPreviewCode(null); setQuery("");
+    cancelAll();
+    setError(""); setStates({}); setPreviewCode(null); setQuery("");
     try {
       validateSrtFile(file);
       const bytes = await file.arrayBuffer();
@@ -63,51 +68,97 @@ export function SrtTranslator() {
     }
   }
 
-  function reset() {
-    request.current++;
-    abort.current?.abort();
-    setLoaded(null); setStates({}); setActive(null); setPreviewCode(null); setError(""); setQuery("");
+  function cancelAll() {
+    queue.current = [];
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
   }
 
-  async function translate(target: string) {
-    if (!loaded || active || target === source) return;
-    const fileId = request.current;
-    const controller = new AbortController();
-    abort.current = controller;
-    setActive(target);
+  function reset() {
+    request.current++;
+    cancelAll();
+    setLoaded(null); setStates({}); setPreviewCode(null); setError(""); setQuery("");
+  }
+
+  function cancelLanguage(target: string) {
+    queue.current = queue.current.filter((job) => job.target !== target);
+    setBusyCount(running.current + queue.current.length);
+    controllers.current.get(target)?.abort();
+    setLang(target, { status: "error", message: "Translation cancelled. Press RETRY to start again." });
+  }
+
+  function translate(target: string) {
+    if (!loaded || target === source) return;
+    const state = states[target];
+    if (state?.status === "queued" || state?.status === "working" || state?.status === "done") return;
+    if (loaded.document.cues.length > 3000) {
+      setLang(target, { status: "error", message: "This file has more than 3,000 subtitles. Split it into smaller files and translate each part." });
+      return;
+    }
     setError("");
-    setLang(target, { status: "working", done: 0, message: "Preparing the translation model. The first translation downloads it once (about 110–650 MB depending on the language pair); after that it is cached on this device." });
-    const cues = loaded.document.cues;
-    const out: TranslatedCue[] = [];
-    const cache = new Map<string, string>();
+    setLang(target, { status: "queued" });
+    queue.current.push({ target, fileId: request.current, source, loaded });
+    pumpQueue();
+  }
+
+  function pumpQueue() {
+    while (running.current < 2 && queue.current.length) {
+      const job = queue.current.shift()!;
+      if (job.fileId !== request.current) continue;
+      running.current++;
+      setBusyCount(running.current + queue.current.length);
+      void runJob(job).finally(() => {
+        running.current--;
+        setBusyCount(running.current + queue.current.length);
+        pumpQueue();
+      });
+    }
+    setBusyCount(running.current + queue.current.length);
+  }
+
+  async function runJob(job: Job) {
+    const { target, fileId } = job;
+    const controller = new AbortController();
+    controllers.current.set(target, controller);
+    const cues = job.loaded.document.cues;
+    const out: TranslatedCue[] = cues.map((cue) => ({
+      number: cue.number, start: cue.start, end: cue.end,
+      source: cuePlainText(cue.text), text: cue.text,
+    }));
+    // Batches of up to 80 cues (50-cue files go in one batch), also capped by size.
+    const batches: number[][] = [];
+    let batch: number[] = []; let chars = 0;
+    cues.forEach((cue, index) => {
+      if (batch.length && (batch.length >= 80 || chars + cue.text.length > 12000)) { batches.push(batch); batch = []; chars = 0; }
+      batch.push(index); chars += cue.text.length;
+    });
+    if (batch.length) batches.push(batch);
+    let done = 0;
     try {
-      const { TranslationClient } = await import("@/features/local-asr/translation-client");
-      const client = new TranslationClient();
-      try {
-        for (const cue of cues) {
-          controller.signal.throwIfAborted();
-          const plain = cuePlainText(cue.text);
-          let text = plain;
-          if (needsTranslation(cue.text)) {
-            const cached = cache.get(plain);
-            if (cached !== undefined) text = cached;
-            else {
-              const parts: string[] = [];
-              for (const chunk of chunkText(cue.text)) {
-                parts.push(await client.translate(chunk, source, target, controller.signal, (p) => {
-                  if (request.current !== fileId) return;
-                  if (p.stage === "download" && p.total) setLang(target, { status: "working", done: out.length, message: `Downloading the translation model… ${Math.round(((p.loaded ?? 0) / p.total) * 100)}%` });
-                  else if (p.stage === "loading") setLang(target, { status: "working", done: out.length, message: "Loading the translation model…" });
-                }));
-              }
-              text = parts.join(" ").trim() || plain;
-              cache.set(plain, text);
-            }
-          }
-          out.push({ number: cue.number, start: cue.start, end: cue.end, source: plain, text });
-          if (request.current === fileId) setLang(target, { status: "working", done: out.length, message: `Translating subtitles… ${out.length} of ${cues.length}` });
+      setLang(target, { status: "working", done: 0, message: `Translating with Gemini… 0 of ${cues.length}` });
+      for (const indexes of batches) {
+        controller.signal.throwIfAborted();
+        const response = await fetch("/api/subtitle-translate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            source: job.source, target, totalCues: cues.length,
+            cues: indexes.map((index) => ({ index, text: cues[index].text })),
+            contextBefore: cues.slice(Math.max(0, indexes[0] - 3), indexes[0]).map((c) => c.text),
+            contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 4).map((c) => c.text),
+          }),
+        });
+        const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string } | null;
+        if (!response.ok || !data?.translations) throw new Error(data?.error || "Translation failed. Please try again.");
+        if (data.translations.length !== indexes.length) throw new Error("Translation returned a different number of cues. Press RETRY.");
+        for (const item of data.translations) {
+          if (!indexes.includes(item.index) || typeof item.text !== "string") throw new Error("Translation returned an invalid cue. Press RETRY.");
+          out[item.index] = { ...out[item.index], text: item.text };
         }
-      } finally { client.cancel(); }
+        done += indexes.length;
+        if (request.current === fileId) setLang(target, { status: "working", done, message: `Translating with Gemini… ${done} of ${cues.length}` });
+      }
       if (request.current !== fileId) return;
       setLang(target, { status: "done", result: out });
       setPreviewCode(target);
@@ -116,7 +167,7 @@ export function SrtTranslator() {
       if (e instanceof DOMException && e.name === "AbortError") setLang(target, { status: "error", message: "Translation cancelled. Press RETRY to start again." });
       else setLang(target, { status: "error", message: e instanceof Error ? e.message : "Translation stopped. Please try again." });
     } finally {
-      if (request.current === fileId) { setActive(null); abort.current = null; }
+      controllers.current.delete(target);
     }
   }
 
@@ -135,19 +186,19 @@ export function SrtTranslator() {
 
   return <div className={`srt-converter aen-converter aen-translator ${styles.root}`}>
     <section className="conversion-station" aria-label="SRT translation">
-      <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="SRT only · up to 10 MB · timings stay unchanged" filename={loaded?.filename} detail={loaded ? `SRT · ${total} subtitles · ${(loaded.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={!!active} validateFile={validateSrtFile} onFile={readFile} onError={setError} />
+      <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="SRT only · up to 10 MB · timings stay unchanged" filename={loaded?.filename} detail={loaded ? `SRT · ${total} subtitles · ${(loaded.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={setError} />
       {loaded && <section aria-label="Choose a language to translate into" className={styles.panel}>
         <div className={styles.toolbar}>
           <label className={styles.field}>Subtitles are in
-            <select aria-label="Source language" className={styles.select} value={source} disabled={!!active}
-              onChange={(e) => { setSource(e.target.value); setStates({}); setPreviewCode(null); }}>
+            <select aria-label="Source language" className={styles.select} value={source} disabled={busy}
+              onChange={(e) => { request.current++; cancelAll(); setSource(e.target.value); setStates({}); setPreviewCode(null); }}>
               {SUBTITLE_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
             </select>
           </label>
           <label className={styles.field}>Find a language
             <input aria-label="Search languages" className={styles.search} type="search" placeholder="Search 100 languages…" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
-          <button type="button" className={styles.changeFile} disabled={!!active} onClick={reset}><Icon name="reset" size={16} />Change file</button>
+          <button type="button" className={styles.changeFile} disabled={busy} onClick={reset}><Icon name="reset" size={16} />Change file</button>
         </div>
         <p className={styles.note}>Press <strong>TRANSLATE</strong> on any language. When it finishes, the button turns green — press <strong>DOWNLOAD</strong> to save that file. You can translate the same upload into as many languages as you like; finished downloads stay ready.</p>
         <div className={styles.grid}>
@@ -166,15 +217,19 @@ export function SrtTranslator() {
                     ? <button type="button" className={`${styles.action} ${styles.downloadAction}`} onClick={() => download(lang.code)}>DOWNLOAD</button>
                     : state.status === "working"
                       ? <button type="button" className={`${styles.action} ${styles.workingAction}`} disabled>{total ? `${state.done}/${total}` : "…"}</button>
-                      : <button type="button" className={`${styles.action} ${styles.translateAction}`} disabled={!!active} onClick={() => translate(lang.code)}>{state.status === "error" ? "RETRY" : "TRANSLATE"}</button>}
+                      : state.status === "queued"
+                        ? <button type="button" className={`${styles.action} ${styles.queuedAction}`} disabled>QUEUED</button>
+                        : <button type="button" className={`${styles.action} ${styles.translateAction}`} onClick={() => translate(lang.code)}>{state.status === "error" ? "RETRY" : "TRANSLATE"}</button>}
               </div>
               {state.status === "working" && <>
                 <div className={styles.progress} role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={state.done} aria-label={`Translating into ${lang.name}`}>
                   <div className={styles.progressBar} style={{ width: `${total ? Math.round((state.done / total) * 100) : 0}%` }} />
                 </div>
                 <div className={styles.rowStatus}><span role="status">{state.message}</span>
-                  <button type="button" className={styles.cancel} onClick={() => abort.current?.abort()}>Cancel</button></div>
+                  <button type="button" className={styles.cancel} onClick={() => cancelLanguage(lang.code)}>Cancel</button></div>
               </>}
+              {state.status === "queued" && <div className={styles.rowStatus}><span role="status">Waiting in queue — two languages translate at a time.</span>
+                <button type="button" className={styles.cancel} onClick={() => cancelLanguage(lang.code)}>Cancel</button></div>}
               {state.status === "error" && <p className={styles.rowError} role="alert">{state.message}</p>}
               {state.status === "done" && <p className={styles.rowDone}>{translatedFilename(loaded.filename, lang.code)} · timings unchanged</p>}
             </div>;
@@ -196,7 +251,7 @@ export function SrtTranslator() {
         </section>}
       </section>}
       {error && <StatusMessage tone="error">{error}</StatusMessage>}
-      {(loaded || error) && !active && <div className="conversion-reset"><button className="text-button" type="button" onClick={reset}><Icon name="reset" size={16} />Start over</button></div>}
+      {(loaded || error) && !busy && <div className="conversion-reset"><button className="text-button" type="button" onClick={reset}><Icon name="reset" size={16} />Start over</button></div>}
     </section>
   </div>;
 }

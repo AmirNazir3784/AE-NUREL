@@ -46,7 +46,9 @@ export function wrapCueText(text: string, width = 42): string {
 
 /** Timings and cue numbers are copied exactly; only the text changes. */
 export function serializeTranslatedSrt(cues: readonly TranslatedCue[]): string {
-  return cues.map((cue) => `${cue.number}\n${formatTimestamp(cue.start)} --> ${formatTimestamp(cue.end)}\n${wrapCueText(cue.text)}\n`).join("\n");
+  // Preserve intentional line breaks (and tags on them); wrap only long lines.
+  const body = (text: string) => text.split("\n").map((line) => wrapCueText(line)).join("\n");
+  return cues.map((cue) => `${cue.number}\n${formatTimestamp(cue.start)} --> ${formatTimestamp(cue.end)}\n${body(cue.text)}\n`).join("\n");
 }
 
 export function translatedFilename(filename: string, target: string): string {
