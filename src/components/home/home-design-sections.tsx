@@ -79,7 +79,7 @@ export function HomeDesignSections(){
  const active=cats.find(c=>c.id===cat) ?? cats[0];
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
-  <GetStyledSectionBackup/>
+  {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
   <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
