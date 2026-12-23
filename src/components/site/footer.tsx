@@ -38,12 +38,12 @@ export function Footer() {
             {accountPreviewAvailable() && <Link href="/account">Account workspace</Link>}
             <Link href="/privacy">Privacy</Link>
             <Link href="/#faq">Common questions</Link>
-            <Link href="/help" className="aen-footer-help">Need help? Visit Help Center <span aria-hidden="true">→</span></Link>
           </nav>
           <nav aria-label="Footer images">
             <h2>Images</h2>
             <Link href="/compress-image-to-20kb">Compress Image to 20KB</Link>
             <Link href="/blog">Blog guides</Link>
+            <Link href="/help" className="aen-footer-help">Need help? Visit Help Center <span aria-hidden="true">→</span></Link>
           </nav>
         </div>
         <nav className="aen-footer-section" aria-label="Footer subtitle editors">
