@@ -732,3 +732,9 @@
 .videoSection .taskGrid .task .btnWide{font-family:Inter,system-ui,sans-serif;font-size:.92rem;font-weight:700;padding:12px 10px}
 .audioHeadSection .headSplit{grid-template-columns:1fr}
 @media(min-width:901px){.audioHeadSection h2{white-space:nowrap}}
+
+/* Marquee to Video section spacing balance (Faisal, 23 Dec 2026) */
+.section.marqueeSection{padding-bottom:40px}
+.section.videoSection{padding-top:48px}
+@media(max-width:1023px){.section.marqueeSection{padding-bottom:32px}.section.videoSection{padding-top:40px}}
+@media(max-width:767px){.section.marqueeSection{padding-bottom:28px}.section.videoSection{padding-top:32px}}
