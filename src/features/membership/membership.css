@@ -265,7 +265,7 @@
  .cm-checkout-steps li { gap:13px; }
 }
 /* One package: Source Window includes premium caption access. */
-.cm-plan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:1040px; margin-inline:auto; gap:28px; }
+.cm-plan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-width:none; margin-inline:auto; gap:28px; align-items:start; }
 .cm-plan-source-window { border-color:var(--action); background:linear-gradient(150deg,var(--orange-soft),var(--surface) 65%); box-shadow:0 24px 48px -31px color-mix(in srgb,var(--action) 45%,transparent); }
 .cm-plan-source-window::before { background:var(--action); }
 .cm-plan-source-window .cm-plan-icon { background:var(--orange-soft); color:var(--orange-ink); border-color:var(--action); }

@@ -139,7 +139,7 @@ body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer
 .aen-band { padding: 40px 0; }
 .aen-alt { background: linear-gradient(180deg,#f7f8fc,#fbfcfe); }
 @media (prefers-color-scheme: dark) { .aen-alt { background: linear-gradient(180deg,#0d1526,#0a1020); } }
-.aen-section-head { max-width: 1100px; margin: 0 auto 28px; text-align: center; }
+.aen-section-head { max-width: none; margin: 0 auto 28px; text-align: center; }
 .aen-section-head .aen-eyebrow { margin-bottom: 16px; }
 .aen-section-head h2, .aen-cta h2 { font-size: clamp(26px,3vw,34px); line-height: 1.15; letter-spacing: -.02em; }
 .aen-section-head p { color: var(--muted); font-size: 15px; margin-top: 12px; }
@@ -220,7 +220,7 @@ body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer
 .aen-category-switch .aen-category-product:hover { background: var(--orange-soft); border-color: var(--orange-ink); }
 .aen-directory-section { padding: 40px 0 0; scroll-margin-top: 90px; }
 .aen-directory-section:last-child { padding-bottom: 40px; }
-.aen-category-heading { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; max-width: 1100px; }
+.aen-category-heading { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; max-width: none; }
 .aen-category-heading h2 { font-size: 24px; line-height: 1.25; }
 .aen-category-heading p { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
 .aen-category-badge { flex: none; font-family: var(--font-heading); font-weight: 700; font-size: 12px; letter-spacing: .03em; padding: 7px 13px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }

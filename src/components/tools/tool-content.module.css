@@ -53,12 +53,12 @@
 }
 
 /* Intro — centred text, no kicker pill. */
-.intro { max-width: 1100px; margin-inline: auto; text-align: center; }
+.intro { max-width: none; margin-inline: auto; text-align: center; }
 .introLead { margin: 0; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.65; font-weight: 550; color: var(--tc-ink); }
 .introText { margin: 18px 0 0; font-size: 17px; line-height: 1.75; color: var(--tc-muted); }
 
 /* Section head — number pill over a centred heading. */
-.sectionHead { max-width: 1100px; margin: 0 auto 28px; text-align: center; }
+.sectionHead { max-width: none; margin: 0 auto 28px; text-align: center; }
 .eyebrow {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 44px; padding: 6px 12px; margin-bottom: 18px;
@@ -78,7 +78,7 @@
 }
 
 .sectionBody { max-width: 1500px; margin-inline: auto; }
-.prose { margin: 0 auto 20px; max-width: 1100px; font-size: 16.5px; line-height: 1.78; color: var(--tc-muted); }
+.prose { margin: 0 0 20px; max-width: none; font-size: 16.5px; line-height: 1.78; color: var(--tc-muted); }
 .prose strong { color: var(--tc-ink); }
 .sectionBody > .prose:last-child { margin-bottom: 0; }
 
@@ -166,7 +166,7 @@
 
 /* H3 groups — white cards, equal height in the row. */
 .cards {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start;
   margin: 8px 0 28px;
 }
 .card {
@@ -199,7 +199,7 @@
    heading, one centred white card (max 920px, radius 24px), accordion rows
    with the question left and a plus/minus circle right, first row open,
    smooth answer animation, no category tabs (tool data has none). */
-.faq { max-width: 1100px; margin-inline: auto; text-align: center; }
+.faq { max-width: none; margin-inline: auto; text-align: center; }
 .faqHead { margin-bottom: 28px; }
 .faqEyebrow {
   display: inline-flex; align-items: center; gap: 8px;
@@ -277,7 +277,45 @@
 .introSection { padding-top: 28px; }
 
 /* Intro width/spacing like reference (Faisal, Dec 12, 2026). */
-.intro { max-width: 1100px; }
+.intro { max-width: none; }
 .introSection { padding-top: 40px; }
 .introSteps { margin-top: 40px; }
 .introSection { padding-top: 28px; }
+
+/* Homepage layout geometry (Faisal, Dec 23, 2026): section content spans
+   the same min(92vw,1500px) edges as homepage/header/footer. Prose-only
+   sections and the intro sit in a wide white panel with balanced two
+   columns on desktop instead of a narrow centred column floating in a
+   pale band; split cards keep natural height so a short card never
+   stretches into a giant empty box beside a tall table card. */
+.introPanel, .prosePanel {
+  position: relative; overflow: hidden; text-align: left;
+  background: var(--surface); border: 1px solid var(--tc-line);
+  border-radius: 24px; padding: 36px 40px;
+  box-shadow: 0 18px 44px -30px rgba(15,45,110,.35);
+}
+.introPanel::after, .prosePanel::after {
+  content: ""; position: absolute; right: -46px; bottom: -46px;
+  width: 160px; height: 160px; border: 2px solid rgba(37,99,235,.14);
+  border-radius: 50%; box-shadow: 20px 20px 0 -2px rgba(37,99,235,.06);
+  pointer-events: none;
+}
+.introProse, .proseColumns { position: relative; z-index: 1; }
+@media (min-width: 1024px) {
+  .introProse, .proseColumns { columns: 2; column-gap: 56px; }
+  .introProse > p, .proseColumns > .prose { break-inside: avoid; }
+}
+.introPanel .introLead, .introPanel .introText { margin: 0 0 18px; }
+.introPanel .introText:last-child { margin-bottom: 0; }
+.prosePanel .prose:last-child { margin-bottom: 0; }
+.cards[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card { height: auto; }
+.card .prose { max-width: none; }
+.steps, .checks { align-items: stretch; }
+@media (max-width: 900px) {
+  .cards[data-count="2"] { grid-template-columns: 1fr; }
+  .introPanel, .prosePanel { padding: 28px 24px; border-radius: 20px; }
+}
+@media (max-width: 640px) {
+  .introPanel, .prosePanel { padding: 24px 20px; }
+}

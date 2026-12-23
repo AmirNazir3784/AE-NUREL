@@ -7,10 +7,10 @@
 .breadcrumb [aria-current] { max-width: min(60ch, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .draftNotice { margin: 24px 0 0; display: inline-block; padding: 7px 12px; border: 1px solid var(--border-strong); border-radius: 6px; color: var(--muted); background: var(--surface); font-size: 12px; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 64px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--border-strong); }
-.textHero { display: block; max-width: 900px; }
+.textHero { display: block; max-width: none; }
 .eyebrow { display: block; font-size: 11px; line-height: 1.5; font-weight: 700; text-transform: uppercase; letter-spacing: .11em; color: var(--accent); }
 .hero h1, .directoryHero h1 { font-family: var(--font-heading); font-size: clamp(2rem, 3.4vw, 3.25rem); line-height: 1.17; font-weight: 650; letter-spacing: -.045em; margin: 18px 0 24px; text-wrap: balance; }
-.lede { font-size: 18px; line-height: 1.75; color: var(--muted); margin: 0; max-width: 72ch; }
+.lede { font-size: 18px; line-height: 1.75; color: var(--muted); margin: 0; max-width: 95ch; }
 .meta { display: flex; flex-wrap: wrap; gap: 12px 20px; color: var(--muted); font-size: 12px; margin-top: 24px; }
 .workflow { background: var(--nav-bg); color: var(--nav-text); border: 1px solid var(--dark-border); border-radius: 20px; padding: 28px 24px; box-shadow: var(--shadow-card); }
 .workflowHeading { font-size: 12px; font-weight: 500; color: var(--nav-muted); }
@@ -23,7 +23,7 @@
 .workflowSteps li { display: grid; gap: 8px; justify-items: center; counter-increment: workflow; }
 .workflowSteps li::before { content: "0" counter(workflow); color: #80d2c0; font-family: var(--font-code); font-size: 10px; }
 .outputs { display: flex; justify-content: center; gap: 16px; margin-top: 28px; font-family: var(--font-code); font-size: 12px; color: var(--nav-muted); }
-.articleGrid { display: grid; grid-template-columns: 220px minmax(0, 820px); gap: 40px; justify-content: center; padding-top: 40px; }
+.articleGrid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; justify-content: start; padding-top: 40px; }
 .desktopToc nav { position: sticky; top: 100px; }
 .desktopToc ol, .mobileToc ol { list-style: none; padding: 0; margin: 20px 0 24px; }
 .desktopToc li, .mobileToc li { margin: 0; }
@@ -76,7 +76,7 @@
 .articleEnd { border-top: 1px solid var(--border-strong); padding-top: 24px; display: flex; justify-content: space-between; gap: 20px; font-size: 13px; }
 .page :is(a, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 5px; border-radius: 4px; }
 .hero h1 { scroll-margin-top: 100px; }
-.directoryHero { max-width: 1100px; padding: 40px 0 0; }
+.directoryHero { max-width: none; padding: 40px 0 0; }
 .directoryHero p { font-size: 18px; line-height: 1.7; color: var(--muted); }
 /* Blog directory: search, category chips and photo cards (see reference). */
 .searchRow { margin-top: 28px; }
@@ -156,3 +156,8 @@
 .searchBox:focus-within{outline:none!important;box-shadow:none!important;border-color:#c7d7f5}
 .searchBox input:focus{outline:none!important}
 .searchBox kbd{display:none}
+
+/* Homepage layout geometry (Dec 23, 2026): article shell aligns to
+   container edges; prose column fills its grid track readably. */
+.prose { max-width: 95ch; }
+.cardGrid { align-items: stretch; }

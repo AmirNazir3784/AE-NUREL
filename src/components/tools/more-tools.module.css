@@ -18,7 +18,7 @@
   text-transform: uppercase;
   color: #64748b;
 }
-.intro { margin: 12px 0 0; max-width: 1100px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+.intro { margin: 12px 0 0; max-width: none; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .head h2 { margin: 0; font-size: 24px; font-family: var(--font-heading); letter-spacing: -.01em; color: var(--foreground); }
 .viewAll { display: inline-flex; align-items: center; gap: 6px; color: var(--action); font-weight: 600; font-size: 14.5px; white-space: nowrap; }

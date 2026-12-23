@@ -98,7 +98,7 @@
 }
 
 .bandHead {
-  max-width: 72ch;
+  max-width: none;
   margin-bottom: 36px;
 }
 
@@ -925,3 +925,7 @@
     transform: none;
   }
 }
+
+/* Homepage layout geometry (Dec 23, 2026): band copy spans container. */
+.bandHead p, .bodyCopy { max-width: none; }
+.overviewGrid { align-items: start; }

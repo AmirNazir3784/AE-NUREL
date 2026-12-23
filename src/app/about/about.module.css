@@ -31,15 +31,15 @@
 .white{padding:40px 0}
 .band h2,.white h2{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.015em;margin:0 0 28px}
 .founderSection{padding-top:40px}
-.intro{max-width:95ch;color:var(--muted);line-height:1.75;font-size:16.5px;margin:0 0 22px}
+.intro{max-width:none;color:var(--muted);line-height:1.75;font-size:16.5px;margin:0 0 22px}
 /* Cards — white, soft border/shadow, arc lines, hover lift */
 .wideCard,.tableCard,.card,.helpCard,.founderCard{background:var(--surface);border:1px solid var(--border);border-radius:26px;position:relative;overflow:hidden;box-shadow:0 14px 34px -24px rgba(15,45,110,.35);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .wideCard:hover,.tableCard:hover,.card:hover,.helpCard:hover,.founderCard:hover{transform:translateY(-4px);border-color:rgba(37,99,235,.35);box-shadow:0 26px 48px -22px rgba(37,99,235,.4)}
 .wideCard::after,.card::after,.helpCard::after,.founderCard::after{content:"";position:absolute;right:-46px;bottom:-46px;width:160px;height:160px;border:2px solid rgba(37,99,235,.16);border-radius:50%;box-shadow:20px 20px 0 -2px rgba(37,99,235,.07);pointer-events:none}
 .wideCard{padding:38px 40px}
-.wideCard p{color:var(--muted);line-height:1.8;font-size:16.5px;margin:0 0 16px;max-width:95ch}
+.wideCard p{color:var(--muted);line-height:1.8;font-size:16.5px;margin:0 0 16px;max-width:none}
 .wideCard p:last-child{margin-bottom:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:stretch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
 .card,.helpCard{padding:36px}
 .card h2,.helpCard h2{margin-top:0}
 .card p,.helpCard p{color:var(--muted);line-height:1.8;font-size:16.5px;margin:0 0 16px}

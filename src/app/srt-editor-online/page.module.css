@@ -175,7 +175,7 @@
 .previewStatus { color: var(--srt-accent-strong); font-size: 11px; font-weight: 700; }
 
 /* Section 02 — capabilities */
-.capabilityLayout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .75fr); gap: 24px; align-items: stretch; }
+.capabilityLayout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, .75fr); gap: 24px; align-items: start; }
 .capabilityMain { padding: 25px; }
 .capabilityMainHead { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 18px; }
 .capabilityMainHead h3 { margin: 0; font-family: var(--font-heading); font-size: 18px; letter-spacing: -.025em; }
@@ -301,7 +301,7 @@
 .metric::after { content: ""; position: absolute; right: -23px; bottom: -35px; width: 100px; height: 100px; border: 1px solid color-mix(in srgb, var(--accent-fill) 12%, transparent); border-radius: 50%; box-shadow: 0 0 0 13px color-mix(in srgb, var(--accent-fill) 3.5%, transparent), 0 0 0 27px color-mix(in srgb, var(--accent-fill) 2.5%, transparent); }
 .metric strong { display: block; margin-bottom: 6px; color: var(--srt-accent-strong); font-size: clamp(27px, 3vw, 38px); letter-spacing: -.05em; }
 .metric span { color: var(--srt-muted); font-size: 12px; }
-.privacyLayout { display: grid; grid-template-columns: minmax(0,1fr) minmax(290px,.78fr); gap: 24px; align-items: stretch; }
+.privacyLayout { display: grid; grid-template-columns: minmax(0,1fr) minmax(290px,.78fr); gap: 24px; align-items: start; }
 .session { padding: 25px; }
 .session h3 { margin: 0 0 22px; font-family: var(--font-heading); font-size: 18px; letter-spacing: -.025em; }
 .sessionStep { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 13px; padding-bottom: 23px; }
@@ -442,3 +442,10 @@
   .faqAnswer { animation: none; }
   .stepIcon, .context, .metric, .capabilityItem, .issue, .faqToggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 }
+
+/* Homepage layout geometry (Dec 23, 2026): split grids keep natural
+   height; standalone copy spans the container in a white panel. */
+.formatGrid, .compareContext, .issueExample { align-items: start; }
+.container > .copy { background: var(--surface); border: 1px solid var(--srt-line); border-radius: 24px; padding: 32px 36px; box-shadow: 0 18px 44px -30px rgba(15,45,110,.35); }
+@media (min-width: 1024px) { .container > .copy { columns: 2; column-gap: 56px; } .container > .copy > p { break-inside: avoid; } }
+@media (max-width: 640px) { .container > .copy { padding: 24px 20px; } }

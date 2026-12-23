@@ -143,7 +143,7 @@ function Block({ block }: { block: ContentBlock }) {
     );
   }
   return (
-    <div className={styles.cards}>
+    <div className={styles.cards} data-count={block.items.length}>
       {block.items.map((card) => (
         <article className={styles.card} key={card.title}>
           <h3>{card.title}</h3>
@@ -191,11 +191,15 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
         <section className={`${styles.section} ${styles.introSection}`} aria-label="About this tool">
           <div className={styles.container}>
             <div className={`${styles.intro} ${styles.reveal}`} data-reveal><span className="aen-tool-kicker">HOW IT WORKS</span>{toolName ? <h2 className={styles.introHeading}>AENural&apos;s {toolName}</h2> : null}
-              {data.intro.map((paragraph, index) => (
-                <p className={index === 0 ? styles.introLead : styles.introText} key={index}>
-                  <RichText rich={paragraph} />
-                </p>
-              ))}
+              <div className={styles.introPanel}>
+                <div className={styles.introProse}>
+                  {data.intro.map((paragraph, index) => (
+                    <p className={index === 0 ? styles.introLead : styles.introText} key={index}>
+                      <RichText rich={paragraph} />
+                    </p>
+                  ))}
+                </div>
+              </div>
               <div className={styles.introSteps}>
                 <div className={styles.introStep}><span className={styles.introStepIcon}><Icon name="upload" size={22} /></span><strong>1. Upload your file</strong></div>
                 <div className={styles.introStep}><span className={styles.introStepIcon}><Icon name="wrench" size={22} /></span><strong>2. Choose settings</strong></div>
@@ -219,9 +223,19 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
               <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             </div>
             <div className={`${styles.sectionBody} ${styles.reveal}`} data-reveal>
-              {section.blocks.map((block, blockIndex) => (
-                <Block block={block} key={blockIndex} />
-              ))}
+              {section.blocks.every((block) => block.kind === "p") ? (
+                <div className={styles.prosePanel}>
+                  <div className={styles.proseColumns}>
+                    {section.blocks.map((block, blockIndex) => (
+                      <Block block={block} key={blockIndex} />
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                section.blocks.map((block, blockIndex) => (
+                  <Block block={block} key={blockIndex} />
+                ))
+              )}
             </div>
           </div>
         </section>

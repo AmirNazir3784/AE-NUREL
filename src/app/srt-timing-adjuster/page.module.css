@@ -93,7 +93,7 @@
 .introCard h3 { margin: 2px 0 6px; font-family: var(--font-heading); font-size: 16.5px; letter-spacing: -.02em; }
 .introCard p { margin: 0; color: var(--srt-muted); font-size: 14.5px; line-height: 1.7; }
 
-.sectionHead { max-width: 1100px; margin-bottom: 28px; }
+.sectionHead { max-width: none; margin-bottom: 28px; }
 .sectionHead h2 { margin: 0 0 15px; font-family: var(--font-heading); font-size: clamp(26px, 3vw, 34px); line-height: 1.13; letter-spacing: -.04em; font-weight: 720; }
 .sectionHead p { margin: 0; color: var(--srt-muted); font-size: 16px; line-height: 1.8; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--srt-accent-strong); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
@@ -357,3 +357,8 @@
   .faqPlus { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
   .stagger > * { transition-delay: 0ms; }
 }
+
+/* Homepage layout geometry (Dec 23, 2026). */
+.directionGrid, .syncGrid, .codeGrid { align-items: start; }
+.container > .copy { background: var(--surface); border: 1px solid var(--srt-line); border-radius: 24px; padding: 32px 36px; box-shadow: 0 18px 44px -30px rgba(15,45,110,.35); }
+@media (max-width: 640px) { .container > .copy { padding: 24px 20px; } }
