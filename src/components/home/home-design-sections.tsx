@@ -81,15 +81,7 @@ export function HomeDesignSections(){
  const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
  return <div className={styles.root}>
   {/* Get Styled second section temporarily removed; see GetStyledSectionBackup above. */}
-  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
-   <p>Transcribe voice recordings, sync song lyrics, shift out-of-sync timestamps, and convert SRT to VTT right in your browser—no sign-up required. Choose a dedicated audio or subtitle utility below to fix and export clean caption files in seconds.</p></div>
-   <div className={styles.taskGrid}>
-     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span>AUDIO TO TEXT</span><h3>Free Audio to Text Converter Online</h3><p>Transcribe MP3, WAV, M4A, or voice recordings into editable text, SRT, or VTT files.</p><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Convert Audio to Text →</Link></article>
-     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/lyrics-to-captions" /></div><span>LYRICS GENERATOR</span><h3>Song Lyrics to Timed Captions (SRT/VTT)</h3><p>Sync MP3 or WAV song lyrics into timed subtitle cues for lyric videos and social clips.</p><Link className={styles.btnWide} href="/lyrics-to-captions">Sync Lyrics to Captions →</Link></article>
-     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-timing-adjuster" /></div><span>SUBTITLE SHIFTER</span><h3>SRT Timing Adjuster &amp; Sync Fixer</h3><p>Shift subtitle delay forward or backward in milliseconds to fix out-of-sync captions.</p><Link className={styles.btnWide} href="/srt-timing-adjuster">Fix SRT Timing →</Link></article>
-     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-to-vtt" /></div><span>SUBTITLE CONVERTER</span><h3>Free SRT to VTT Converter Online</h3><p>Convert SubRip (.srt) subtitle files into WebVTT (.vtt) format for HTML5 web players.</p><Link className={styles.btnWide} href="/srt-to-vtt">Convert SRT to VTT →</Link></article>
-   </div></div></section>
-
+  <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
@@ -109,7 +101,14 @@ export function HomeDesignSections(){
    </div>
   </div></section>
 
-  <ToolsMarquee/>
+  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
+   <p>Transcribe voice recordings, sync song lyrics, shift out-of-sync timestamps, and convert SRT to VTT right in your browser—no sign-up required. Choose a dedicated audio or subtitle utility below to fix and export clean caption files in seconds.</p></div>
+   <div className={styles.taskGrid}>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span>AUDIO TO TEXT</span><h3>Free Audio to Text Converter Online</h3><p>Transcribe MP3, WAV, M4A, or voice recordings into editable text, SRT, or VTT files.</p><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Convert Audio to Text →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/lyrics-to-captions" /></div><span>LYRICS GENERATOR</span><h3>Song Lyrics to Timed Captions (SRT/VTT)</h3><p>Sync MP3 or WAV song lyrics into timed subtitle cues for lyric videos and social clips.</p><Link className={styles.btnWide} href="/lyrics-to-captions">Sync Lyrics to Captions →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-timing-adjuster" /></div><span>SUBTITLE SHIFTER</span><h3>SRT Timing Adjuster &amp; Sync Fixer</h3><p>Shift subtitle delay forward or backward in milliseconds to fix out-of-sync captions.</p><Link className={styles.btnWide} href="/srt-timing-adjuster">Fix SRT Timing →</Link></article>
+     <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/srt-to-vtt" /></div><span>SUBTITLE CONVERTER</span><h3>Free SRT to VTT Converter Online</h3><p>Convert SubRip (.srt) subtitle files into WebVTT (.vtt) format for HTML5 web players.</p><Link className={styles.btnWide} href="/srt-to-vtt">Convert SRT to VTT →</Link></article>
+   </div></div></section>
 
   <section className={`${styles.section} ${styles.whatSection}`}><div className={styles.wrap}>
    <div className={`${styles.split} ${styles.whatSplit}`}><div><span className={styles.whatPill}><i aria-hidden="true"/>AENURAL CAPTION STUDIO</span><h2>What does AENural's <span className={styles.whatBlue}>Auto Caption</span> Generator Studio Do?</h2><p>AENural brings free auto caption generator studio that helps video editors around the world with video to text, captions and free online video editing right to your browser, no sign-up required. Drop in your video and use the studio as a video transcript generator to turn spoken audio into editable captions. Fix wording and timing, style captions, preview, translate subtitles and export SRT, VTT, or captioned video.</p><Link className={styles.whatBtn} href="/auto-caption-generator">Try Auto Caption Generator →</Link><div className={styles.whatTicks}><span>✓ No sign-up required</span><span>✓ SRT, VTT &amp; TXT Export</span><span>✓ Auto-Translate</span></div></div>
