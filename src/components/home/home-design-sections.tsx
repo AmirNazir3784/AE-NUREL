@@ -84,7 +84,7 @@ export function HomeDesignSections(){
   <ToolsMarquee/>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
-   <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
+   </div>
    <div className={styles.videoGrid}>
     <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
      <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/video-cropper.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
@@ -102,7 +102,7 @@ export function HomeDesignSections(){
   </div></section>
 
   <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
-   <p>Transcribe voice recordings, sync song lyrics, shift out-of-sync timestamps, and convert SRT to VTT right in your browser—no sign-up required. Choose a dedicated audio or subtitle utility below to fix and export clean caption files in seconds.</p></div>
+   </div>
    <div className={styles.taskGrid}>
      <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span>AUDIO TO TEXT</span><h3>Free Audio to Text Converter Online</h3><p>Transcribe MP3, WAV, M4A, or voice recordings into editable text, SRT, or VTT files.</p><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Convert Audio to Text →</Link></article>
      <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/lyrics-to-captions" /></div><span>LYRICS GENERATOR</span><h3>Song Lyrics to Timed Captions (SRT/VTT)</h3><p>Sync MP3 or WAV song lyrics into timed subtitle cues for lyric videos and social clips.</p><Link className={styles.btnWide} href="/lyrics-to-captions">Sync Lyrics to Captions →</Link></article>
