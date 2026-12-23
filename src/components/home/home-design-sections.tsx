@@ -86,16 +86,16 @@ export function HomeDesignSections(){
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    </div>
    <div className={styles.videoGrid}>
-    <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3><p>Reframe a landscape shot without stretching the subject.</p></div>
+    <article className={styles.card}><div className={styles.cardHead}><span>VIDEO CROPPER</span><h3>Create clips from a video for Instagram, YouTube &amp; TikTok?</h3></div>
      <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/video-cropper.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/video-cropper">Try Video Cropper →</Link></article>
-    <article className={styles.card}><div className={styles.cardHead}><span className={styles.labelGreen}>GREEN SCREEN REMOVER</span><h3>Want to remove or replace a green screen background?</h3><p>Keep the buoy and replace only the green background.</p></div>
+    <article className={styles.card}><div className={styles.cardHead}><span className={styles.labelGreen}>GREEN SCREEN REMOVER</span><h3>Want to remove or replace a green screen background?</h3></div>
      <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/green-screen-remover.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={`${styles.btnWide} ${styles.btnWide}`} href="/free-green-screen-remover">Try Green Screen Remover →</Link></article>
-    <article className={styles.card}><div className={styles.cardHead}><span>VIDEO COMPRESSOR</span><h3>Video file too large to upload, share, or send online?</h3><p>Compare the same sample at the same resolution, with a smaller file.</p></div>
+    <article className={styles.card}><div className={styles.cardHead}><span>VIDEO COMPRESSOR</span><h3>Video file too large to upload, share, or send online?</h3></div>
      <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/video-compressor.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/video-compressor">Try Video Compressor →</Link></article>
-    <article className={styles.card}><div className={styles.cardHead}><span>AI EYE CORRECTION</span><h3>Reading from a script while recording a talking-head video?</h3><p>Redirect off-camera eye gaze straight into the lens naturally.</p></div>
+    <article className={styles.card}><div className={styles.cardHead}><span>AI EYE CORRECTION</span><h3>Reading from a script while recording a talking-head video?</h3></div>
      <div className={styles.videoShot} aria-hidden="true" data-nosnippet><img src="/home/ai-eye-correction.webp" alt="" loading="lazy" decoding="async" width="800" height="533"/></div>
 <Link className={styles.btnWide} href="/ai-eye-contact">Try AI Eye Correction →</Link></article>
    </div>
