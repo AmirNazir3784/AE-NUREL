@@ -21,11 +21,9 @@ const faqGroups = [
 
 function Eyebrow({children}:{children:React.ReactNode}){return <span className={styles.eyebrow}>{children}</span>}
 
-export function HomeDesignSections(){
- const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all");
- const active=cats.find(c=>c.id===cat) ?? cats[0];
- const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
- return <div className={styles.root}>
+// Temporarily removed from homepage 2026-12-23 at Faisal request. Keep for restore: render <GetStyledSectionBackup/> as second section.
+function GetStyledSectionBackup(){
+ return (
   <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <span className={styles.swPill}>⚡ AENURAL AUTO CAPTION STUDIO</span>
    <h2>Get Styled Captions on Raw Video Footage</h2>
@@ -59,7 +57,15 @@ export function HomeDesignSections(){
    <li><b>02</b><div><strong>Edit Transcript &amp; Clean Audio</strong><p>Fix wording live, adjust font/stroke/safe zones, and cut dead air or filler words on a dedicated CC track.</p></div></li>
    <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
   </div></section>
+ );
+}
 
+export function HomeDesignSections(){
+ const [cat,setCat]=useState("video"); const [q,setQ]=useState(""); const [faq,setFaq]=useState("all");
+ const active=cats.find(c=>c.id===cat) ?? cats[0];
+ const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
+ return <div className={styles.root}>
+  {/* Get Styled second section temporarily removed; see GetStyledSectionBackup above. */}
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    <p>Beyond video to text, use Video Cropper for vertical framing, Green Screen Remover for background swaps, and Video Compressor or Compress MP4 for smaller exports. Try the video compressor for Discord and keep your original file until you check the copy.</p></div>
