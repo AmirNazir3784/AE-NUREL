@@ -65,14 +65,13 @@ const marqueeTools = [
  {title:"Subtitle Translator",href:"/subtitle-translator-online-free",cat:"Subtitle editing"},
 ];
 function ToolsMarquee(){
- const rows=[marqueeTools.slice(0,16),marqueeTools.slice(16)];
  return <section className={`${styles.section} ${styles.marqueeSection}`} aria-label="All AENural tools"><div className={styles.wrap}><div className={styles.marqueePanel}>
   <div className={styles.marqueeHead}><span className={styles.marqueePill}>ALL TOOLS</span><h2>Every AENural tool, ready for your next edit</h2><p>Captions, subtitles, video, audio and image tools — free in your browser.</p></div>
-  {rows.map((row,i)=><div key={i} className={styles.marqueeViewport}><div className={`${styles.marqueeTrack} ${i?styles.marqueeReverse:""}`}>
+  <div className={styles.marqueeViewport}><div className={styles.marqueeTrack}>
    {[0,1].map(copy=><div key={copy} className={styles.marqueeGroup} aria-hidden={copy===1||undefined}>
-    {row.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">→</span></Link>)}
+    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">→</span></Link>)}
    </div>)}
-  </div></div>)}
+  </div></div>
  </div></div></section>;
 }
 
