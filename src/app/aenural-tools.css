@@ -1532,3 +1532,8 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-tool-page { position: relative; }
 .aen-tool-page .hero-canvas-layer, .aen-tool-page .hero-dot-matrix { height: 720px; bottom: auto; }
 .aen-tool-page > *:not(.hero-canvas-layer):not(.hero-dot-matrix) { position: relative; z-index: 5; }
+
+/* Tool page sections wide like homepage; tool box geometry unchanged */
+.aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); }
+.aen-tool-page .tool-faq { max-width: none; width: 100%; }
+@media (max-width: 600px) { .aen-tool-page.aen-tool-page-wide .aen-related { width: min(92vw, 1500px); } }

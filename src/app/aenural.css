@@ -635,3 +635,11 @@
 /* Hero H1 first lines black, lighter weight (23 Dec 2026) */
 .aen-home .aen-hero-exact h1, .aen-home .aen-hero-exact .aen-hero-h1-line { color: #111827; font-weight: 650; }
 @media (prefers-color-scheme: dark) { .aen-home .aen-hero-exact h1, .aen-home .aen-hero-exact .aen-hero-h1-line { color: #f4f8ff; } }
+
+/* All pages wide sections like homepage (Faisal, Dec 23, 2026) */
+:root { --content-max: 1500px; --gutter: 4vw; }
+.aen-wrap { width: min(92vw, 1500px); max-width: 1500px; padding-inline: 0; }
+.container { width: min(92vw, 1500px); }
+.v1-info-page { max-width: none; }
+html, body { overflow-x: clip; }
+img, video { max-width: 100%; }
