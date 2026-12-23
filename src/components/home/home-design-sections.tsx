@@ -31,21 +31,28 @@ export function HomeDesignSections(){
    <h2>Get Styled Captions on Raw Video Footage</h2>
    <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
    <Link className={styles.swBtn} href="/auto-caption-generator">Open Auto Caption Generator Studio →</Link>
-   <div className={`${styles.swMock} ${styles.codeEditor}`} data-nosnippet aria-hidden="true">
-    <div className={styles.codeTop}><span>✦</span><strong>AENural Auto Caption Generator Studio</strong></div>
-    <div className={styles.codeBody}>
-     <div className={styles.codeTranscript}><div className={styles.codeTabs}><b>Transcript</b><span>Timeline</span></div>
-      <div className={`${styles.codeLine} ${styles.codeLine1}`}><time>0:00</time><span>Quick tip before you hit record,</span></div>
-      <div className={`${styles.codeLine} ${styles.codeLine2}`}><time>0:02</time><span>move your mic slightly closer</span></div>
-      <div className={`${styles.codeLine} ${styles.codeLine3}`}><time>0:04</time><span>so your audio sounds</span></div>
-      <div className={`${styles.codeLine} ${styles.codeLine4}`}><time>0:06</time><span>clear.</span></div>
-      <div className={`${styles.codeLine} ${styles.codeLine5}`}><time>0:08</time><span>Most rooms create subtle echo</span></div>
-      <p>Click any line to edit live.</p></div>
-     <div className={styles.codeVideo}><i className={styles.codeWindow}/><i className={styles.codePlant}/><i className={styles.codeDesk}/><i className={styles.codePerson}><b/><em/></i><i className={styles.codeMic}/><div className={styles.codeCaption}>your audio sounds <b>clear</b></div><div className={styles.codeControls}><span>▶</span><div><i/></div><time>0:06 / 0:30</time></div></div>
-     <div className={styles.codeStyle}><strong>Caption Style</strong><div className={styles.codeStyles}><b>Clean</b><span>Bold</span><span>Highlight</span></div>
-      <div className={styles.codeToggleRow}><div><strong>Remove Pauses</strong><small>12 detected</small></div><i/></div>
-      <strong>Filler Words</strong><div className={styles.codeChips}><span>um ×</span><span>uh ×</span><span>like ×</span></div>
-      <div className={styles.codeTry}>Try Free in Browser →</div></div>
+   <div className={styles.swMock} data-nosnippet>
+    <div className={styles.swTopBar} aria-hidden="true"><span className={styles.swSpark}><i className={styles.vt9} aria-hidden="true"/></span><div><strong><i className={styles.vt10} aria-hidden="true"/></strong></div></div>
+    <div className={styles.swCols}>
+     <div className={styles.swTranscript} aria-hidden="true">
+      <div className={styles.swColHead}><span className={styles.swDocIcon}><i className={styles.vt11} aria-hidden="true"/></span><strong><i className={styles.vt12} aria-hidden="true"/></strong><span><i className={styles.vt13} aria-hidden="true"/></span><span><i className={styles.vt14} aria-hidden="true"/></span></div>
+      <ul className={styles.swLines}><li><span><i className={styles.vt15} aria-hidden="true"/></span><i className={styles.vt16} aria-hidden="true"/></li><li><span><i className={styles.vt17} aria-hidden="true"/></span><i className={styles.vt18} aria-hidden="true"/></li><li><span><i className={styles.vt19} aria-hidden="true"/></span><i className={styles.vt20} aria-hidden="true"/></li><li className={styles.swLineOn}><span><i className={styles.vt21} aria-hidden="true"/></span><i className={styles.vt22} aria-hidden="true"/></li><li><span><i className={styles.vt23} aria-hidden="true"/></span><i className={styles.vt24} aria-hidden="true"/></li><li><span><i className={styles.vt25} aria-hidden="true"/></span><i className={styles.vt26} aria-hidden="true"/></li><li><span><i className={styles.vt27} aria-hidden="true"/></span><i className={styles.vt28} aria-hidden="true"/></li><li><span><i className={styles.vt29} aria-hidden="true"/></span><i className={styles.vt30} aria-hidden="true"/></li><li><span><i className={styles.vt31} aria-hidden="true"/></span><i className={styles.vt32} aria-hidden="true"/></li><li><span><i className={styles.vt33} aria-hidden="true"/></span><i className={styles.vt34} aria-hidden="true"/></li><li><span><i className={styles.vt35} aria-hidden="true"/></span><i className={styles.vt36} aria-hidden="true"/></li><li><span><i className={styles.vt37} aria-hidden="true"/></span><i className={styles.vt38} aria-hidden="true"/></li><li><span><i className={styles.vt39} aria-hidden="true"/></span><i className={styles.vt40} aria-hidden="true"/></li><li><span><i className={styles.vt41} aria-hidden="true"/></span><i className={styles.vt42} aria-hidden="true"/></li><li><span><i className={styles.vt43} aria-hidden="true"/></span><i className={styles.vt44} aria-hidden="true"/></li></ul>
+      <p className={styles.swHint}><i className={styles.vt45} aria-hidden="true"/></p>
+     </div>
+     <div className={styles.swCenter} aria-hidden="true">
+      <div className={styles.swPortrait}><img src={IMG_63488541} alt=""/><b className={styles.swWordPill}><i className={styles.vt46} aria-hidden="true"/><mark><i className={styles.vt47} aria-hidden="true"/></mark></b>
+       <div className={styles.swPlayer}><span><i className={styles.vt48} aria-hidden="true"/></span><i className={styles.swTrack}><em/></i><span><i className={styles.vt49} aria-hidden="true"/></span></div>
+      </div>
+     </div>
+     <aside className={styles.swPanel}>
+      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><svg className={styles.swCrown} viewBox="0 0 24 24" width="18" height="18" fill="#f5b301" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg><span className={styles.swFeatTitle}><i className={styles.vt50} aria-hidden="true"/></span></strong></div><p><i className={styles.vt51} aria-hidden="true"/></p><div className={styles.swSegment}><span className={styles.swSegOn}><i className={styles.vt52} aria-hidden="true"/></span><span><i className={styles.vt53} aria-hidden="true"/></span><span><i className={styles.vt54} aria-hidden="true"/></span></div><div className={styles.swPreset}><span><i className={styles.vt55} aria-hidden="true"/></span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
+      <div className={styles.swStyles} aria-hidden="true"><div className={styles.swStylesHead}><strong><i className={styles.vt56} aria-hidden="true"/></strong><em><i className={styles.vt57} aria-hidden="true"/></em></div>
+       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}><mark><i className={styles.vt58} aria-hidden="true"/></mark></div><div className={styles.swStyleMeta}><strong><i className={styles.vt59} aria-hidden="true"/></strong><em><i className={styles.vt60} aria-hidden="true"/></em></div></div>
+      </div>
+      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}><i className={styles.vt61} aria-hidden="true"/></span><i className={styles.vt62} aria-hidden="true"/></strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i className={styles.vt63} aria-hidden="true"/></em><p><i className={styles.vt64} aria-hidden="true"/></p></div>
+      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}><i className={styles.vt65} aria-hidden="true"/></span><i className={styles.vt66} aria-hidden="true"/></strong></div><div className={styles.swFillers}><span><i className={styles.vt67} aria-hidden="true"/></span><span><i className={styles.vt68} aria-hidden="true"/></span><span><i className={styles.vt69} aria-hidden="true"/></span></div><p><i className={styles.vt70} aria-hidden="true"/></p></div>
+      <Link className={styles.swApply} href="/auto-caption-generator">Try Free in Browser →</Link>
+     </aside>
     </div>
    </div>
    <ol className={styles.swSteps}><li><b>01</b><div><strong>Upload or Drop Your Clip</strong><p>Supports MP4, MOV, and WebM with local browser processing.</p></div></li>
