@@ -12,10 +12,10 @@ export const content: ToolContentData = {
       blocks: [
         { kind: "steps", items: [
           [{ b: "Upload your SRT file." }, " Drop it on the box above or click to choose it. Files up to 10 MB are accepted."],
-          [{ b: "Choose the languages." }, " Set the language your subtitles are in now and the language you want. Use the swap button to reverse them."],
-          [{ b: "Translate." }, " Press Translate and watch the progress. The first run downloads the language model once; later runs start from the cache."],
+          [{ b: "Choose a language." }, " Set the language your subtitles are in, then find the language you want in the list of 100 languages."],
+          [{ b: "Translate." }, " Press TRANSLATE on that language and watch the progress on its row. The first run downloads the language model once; later runs start from the cache. You can translate the same file into more languages afterwards."],
           [{ b: "Check the preview." }, " Compare the first subtitles side by side. Machine translation is a draft, so check names and idioms."],
-          [{ b: "Download the translated SRT." }, " The file is named with the target language, for example ", { code: "movie.ur.srt" }, ", and loads in VLC, YouTube and most editors."],
+          [{ b: "Download the translated SRT." }, " When the button turns green, press DOWNLOAD. The file is named with the target language, for example ", { code: "movie.ur.srt" }, ", and loads in VLC, YouTube and most editors."],
         ]},
       ],
     },
