@@ -1044,3 +1044,18 @@
   .marqueeCard { flex-basis: 298px; min-height: 206px !important; }
   .marqueeCard strong { font-size: 1.05rem; }
 }
+
+/* Marquee name/button down to bottom mark (Faisal, 23 Dec 2026):
+   title size and card width unchanged (1.16rem/340px desktop,
+   1.05rem/298px mobile, single line). Icon margin +18px moves
+   name and button down; bottom padding
+   trimmed to 11px/10px so button bottom sits near card bottom
+   edge with only ~10-12px below it, not touching the border.
+   Button right position (margin-left 18px) unchanged. */
+.marqueeCard { flex-basis: 340px; min-height: 232px !important; padding: 20px 26px 11px !important; }
+.marqueeCard strong { font-size: 1.16rem; }
+.marqueeIcon { margin-bottom: 42px; }
+@media (max-width: 767px) {
+  .marqueeCard { flex-basis: 298px; min-height: 224px !important; padding: 18px 22px 10px !important; }
+  .marqueeCard strong { font-size: 1.05rem; }
+}
