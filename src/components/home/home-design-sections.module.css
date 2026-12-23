@@ -1030,3 +1030,17 @@
   .marqueeCard { flex-basis: 284px; min-height: 199px !important; }
   .marqueeCard strong { font-size: 1.0rem; }
 }
+
+/* Marquee title a bit bigger again + name/button a bit more down
+   (Faisal, 23 Dec 2026): title 1.10->1.16rem desktop, 1.0->1.05rem
+   mobile, card widened in proportion so longest name stays single
+   line without clipping. Icon margin +7px more moves name down;
+   card min-height +7px more moves button down the same amount,
+   bottom gap below button unchanged. Button right position unchanged. */
+.marqueeCard { flex-basis: 340px; min-height: 222px !important; }
+.marqueeCard strong { font-size: 1.16rem; }
+.marqueeIcon { margin-bottom: 24px; }
+@media (max-width: 767px) {
+  .marqueeCard { flex-basis: 298px; min-height: 206px !important; }
+  .marqueeCard strong { font-size: 1.05rem; }
+}
