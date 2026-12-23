@@ -919,3 +919,7 @@
 @media(max-width:1023px){.section.helpSection{padding-top:32px;padding-bottom:32px}}
 @media(max-width:767px){.section.helpSection{padding-top:28px;padding-bottom:28px}}
 @media(prefers-color-scheme:dark){.section.helpSection{background:#0b1226;border-top-color:#22345a}}
+
+/* Light blue section bands use hero light gradient (Dec 23, 2026) */
+.section:nth-child(even){background:linear-gradient(180deg,#f7f8fc 0%,#fbfcfe 100%)}
+@media(prefers-color-scheme:dark){.section:nth-child(even){background:#101c38}}
