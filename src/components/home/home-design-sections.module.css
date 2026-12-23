@@ -912,3 +912,10 @@
 
 /* Marquee Open Tool button shifted right, aligned inside card padding (Faisal, 23 Dec 2026) */
 .marqueeCard .marqueeArrow{margin-left:8px!important;left:auto!important;transform:none}
+
+/* FAQ and Get help are separate sections (Dec 23, 2026) */
+.section.helpSection{background:#fff;border-top:1px solid #dbe4f5;padding-top:40px;padding-bottom:40px}
+.helpSection .closing{margin-top:0}
+@media(max-width:1023px){.section.helpSection{padding-top:32px;padding-bottom:32px}}
+@media(max-width:767px){.section.helpSection{padding-top:28px;padding-bottom:28px}}
+@media(prefers-color-scheme:dark){.section.helpSection{background:#0b1226;border-top-color:#22345a}}

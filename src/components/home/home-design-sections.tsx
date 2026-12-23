@@ -156,6 +156,9 @@ export function HomeDesignSections(){
       <div className={`${styles.faqAnswerWrap} ${openFaq===qq?styles.faqAnswerWrapOpen:""}`} aria-hidden={openFaq!==qq}><div className={styles.faqAnswerInner}><p className={styles.faqA}>{a}</p></div></div>
      </div>)))}
    </div>
+  </div></section>
+
+  <section className={`${styles.section} ${styles.helpSection}`}><div className={styles.wrap}>
    <div className={styles.closing}><div><Eyebrow>AENURAL</Eyebrow><h2>Get help with your next edit</h2>
    <p>For file-format questions, subtitle problems and download guidance, use the Help Center.</p></div>
    <div className={styles.actions}><Link className={styles.btn} href="/help">Visit the Help Center →</Link><Link className={styles.btnGhost} href="/tools">Explore all tools →</Link></div></div>
