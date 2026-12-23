@@ -31,7 +31,23 @@ export function HomeDesignSections(){
    <h2>Get Styled Captions on Raw Video Footage</h2>
    <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
    <Link className={styles.swBtn} href="/auto-caption-generator">Open Auto Caption Generator Studio →</Link>
-   <div className={styles.swMock} data-nosnippet aria-hidden="true"><img className={styles.swIllustration} src="/home/auto-caption-studio-illustration.webp" alt="" loading="lazy" decoding="async" width="1600" height="900"/></div>
+   <div className={`${styles.swMock} ${styles.codeEditor}`} data-nosnippet aria-hidden="true">
+    <div className={styles.codeTop}><span>✦</span><strong>AENural Auto Caption Generator Studio</strong></div>
+    <div className={styles.codeBody}>
+     <div className={styles.codeTranscript}><div className={styles.codeTabs}><b>Transcript</b><span>Timeline</span></div>
+      <div className={`${styles.codeLine} ${styles.codeLine1}`}><time>0:00</time><span>Quick tip before you hit record,</span></div>
+      <div className={`${styles.codeLine} ${styles.codeLine2}`}><time>0:02</time><span>move your mic slightly closer</span></div>
+      <div className={`${styles.codeLine} ${styles.codeLine3}`}><time>0:04</time><span>so your audio sounds</span></div>
+      <div className={`${styles.codeLine} ${styles.codeLine4}`}><time>0:06</time><span>clear.</span></div>
+      <div className={`${styles.codeLine} ${styles.codeLine5}`}><time>0:08</time><span>Most rooms create subtle echo</span></div>
+      <p>Click any line to edit live.</p></div>
+     <div className={styles.codeVideo}><i className={styles.codeWindow}/><i className={styles.codePlant}/><i className={styles.codeDesk}/><i className={styles.codePerson}><b/><em/></i><i className={styles.codeMic}/><div className={styles.codeCaption}>your audio sounds <b>clear</b></div><div className={styles.codeControls}><span>▶</span><div><i/></div><time>0:06 / 0:30</time></div></div>
+     <div className={styles.codeStyle}><strong>Caption Style</strong><div className={styles.codeStyles}><b>Clean</b><span>Bold</span><span>Highlight</span></div>
+      <div className={styles.codeToggleRow}><div><strong>Remove Pauses</strong><small>12 detected</small></div><i/></div>
+      <strong>Filler Words</strong><div className={styles.codeChips}><span>um ×</span><span>uh ×</span><span>like ×</span></div>
+      <div className={styles.codeTry}>Try Free in Browser →</div></div>
+    </div>
+   </div>
    <ol className={styles.swSteps}><li><b>01</b><div><strong>Upload or Drop Your Clip</strong><p>Supports MP4, MOV, and WebM with local browser processing.</p></div></li>
    <li><b>02</b><div><strong>Edit Transcript &amp; Clean Audio</strong><p>Fix wording live, adjust font/stroke/safe zones, and cut dead air or filler words on a dedicated CC track.</p></div></li>
    <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
