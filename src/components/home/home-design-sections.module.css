@@ -691,15 +691,3 @@
 .whatSection .whatBlue{color:#7db8ff}
 .whatSection .whatSplit p{color:#c3cee6}
 .whatSection .whatPill,.whatSection .whatTicks span{background:#101c38;border-color:#26365c;color:#dbe7ff}
-
-/* What does section — remove excess top gap, equal body/button/pills spacing */
-.whatSplit{margin-top:0}
-.whatSplit p{margin:0}
-.whatBtn{margin-top:24px}
-.whatTicks{margin-top:24px}
-
-/* Homepage double-gap sweep: Audio top, Best head, FAQ top */
-.section.audioSection{padding-top:40px}
-.bestHead{margin-top:0}
-.section.faqSection{padding-top:40px}
-@media(max-width:767px){.section.audioSection,.section.faqSection{padding-top:24px}}

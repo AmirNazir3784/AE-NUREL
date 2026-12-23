@@ -79,7 +79,7 @@ export function HomeDesignSections(){
    </div>
   </div></section>
 
-  <section className={`${styles.section} ${styles.audioSection}`}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
+  <section className={styles.section}><div className={styles.wrap}><div className={styles.headSplit}><div><Eyebrow>AUDIO &amp; SUBTITLE TOOLS</Eyebrow><h2>Free Audio to Text &amp; Online Subtitle Tools</h2></div>
    <p>Transcribe voice recordings, sync song lyrics, shift out-of-sync timestamps, and convert SRT to VTT right in your browser—no sign-up required. Choose a dedicated audio or subtitle utility below to fix and export clean caption files in seconds.</p></div>
    <div className={styles.taskGrid}>
      <article className={styles.task}><div className={styles.taskIcon}><MenuToolTile href="/free-audio-to-text-converter-online" /></div><span>AUDIO TO TEXT</span><h3>Free Audio to Text Converter Online</h3><p>Transcribe MP3, WAV, M4A, or voice recordings into editable text, SRT, or VTT files.</p><Link className={styles.btnWide} href="/free-audio-to-text-converter-online">Convert Audio to Text →</Link></article>
