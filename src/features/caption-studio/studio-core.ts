@@ -1128,10 +1128,43 @@ export function paintStudioCaptions(
     }
     ctx.globalAlpha = style.opacity * motion.opacity;
     const lineHeight =
-        size * (rtl ? Math.max(1.38, style.lineHeight) : style.lineHeight),
-      widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
-    const boxWidth = widest + (size * style.paddingX) / 50,
-      boxHeight = lineHeight * lines.length + (size * style.paddingY) / 50;
+        size * (rtl ? Math.max(1.38, style.lineHeight) : style.lineHeight);
+    // Measure the real glyph ink, not just the em box: Devanagari matras,
+    // Arabic marks, Thai vowels and Latin diacritics rise well above the
+    // cap height, so a background added manually to a preset that shipped
+    // without one (small default paddingY, tight lineHeight) let the text
+    // poke out of the top of its own box. textBaseline "middle" makes
+    // actualBoundingBoxAscent/Descent relative to each line's centre.
+    ctx.textBaseline = "middle";
+    const lineMetrics = lines.map((line) => ctx.measureText(line));
+    const widest = Math.max(...lineMetrics.map((metric) => metric.width));
+    // Scripts whose marks stack above/below the baseline get a floor in
+    // case a browser reports conservative ink metrics for them.
+    const stackedMarks = /[\u0900-\u097F\u0980-\u09FF\u0A00-\u0A7F\u0A80-\u0AFF\u0B00-\u0B7F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F\u0D80-\u0DFF\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u0E00-\u0E7F\u0E80-\u0EFF\u1000-\u109F\u1780-\u17FF\u0F00-\u0FFF]/u.test(text);
+    const glyphAscent = Math.max(
+      size * (stackedMarks ? 0.92 : 0.72),
+      ...lineMetrics.map((metric) => metric.actualBoundingBoxAscent || 0),
+    );
+    const glyphDescent = Math.max(
+      size * (stackedMarks ? 0.42 : 0.28),
+      ...lineMetrics.map((metric) => metric.actualBoundingBoxDescent || 0),
+    );
+    const outlineHalf = (size * style.outline) / 200;
+    const boxWidth = widest + (size * style.paddingX) / 50;
+    let boxHeight = lineHeight * lines.length + (size * style.paddingY) / 50;
+    if (style.background) {
+      // The box must contain the first line's ink top and the last line's
+      // ink bottom, plus a real pad on both sides, whatever paddingY and
+      // lineHeight the preset (or the user) chose.
+      const padY = Math.max((size * style.paddingY) / 100, size * 0.16);
+      boxHeight = Math.max(
+        boxHeight,
+        (lines.length - 1) * lineHeight +
+          glyphAscent +
+          glyphDescent +
+          2 * (padY + outlineHalf),
+      );
+    }
     const angle = (style.rotation * Math.PI) / 180,
       boundWidth =
         Math.abs(boxWidth * Math.cos(angle)) +
@@ -1349,6 +1382,7 @@ export function paintStudioCaptions(
           style.wordBackgroundColor,
           ranges,
           style.wordBackgroundOpacity,
+          { ascent: glyphAscent + outlineHalf, descent: glyphDescent + outlineHalf },
         );
       }
       // Chromatic ghosting draws shaped full lines; no word-width guesses,

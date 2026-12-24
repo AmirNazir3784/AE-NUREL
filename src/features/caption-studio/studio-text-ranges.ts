@@ -28,9 +28,16 @@ export const measureStudioTextRange: StudioRangeMeasurer = (ctx, line, from, to)
 // guessed word widths. No background is drawn for absent timing spans.
 export function drawStudioWordBackground(
   ctx: CanvasRenderingContext2D, left: number, y: number, size: number,
-  lineHeight: number, color: string, ranges: readonly StudioTextRange[], opacity = 1
+  lineHeight: number, color: string, ranges: readonly StudioTextRange[], opacity = 1,
+  ink?: { ascent: number; descent: number }
 ) {
-  const pad = size * .1, height = Math.min(lineHeight * .92, size * 1.2);
+  const pad = size * .1;
+  // Size the pill to the real glyph ink (Devanagari/Arabic/Thai marks rise
+  // above the em box), not a fixed em fraction that clipped them at the top.
+  const ascent = Math.max(size * .72, ink?.ascent ?? 0) + size * .1;
+  const descent = Math.max(size * .28, ink?.descent ?? 0) + size * .1;
+  const height = Math.max(Math.min(lineHeight * .92, size * 1.2), ascent + descent);
+  const top = y - ascent - Math.max(0, height - ascent - descent) / 2;
   ctx.save();
   try {
     // Keep existing caption opacity but never duplicate the text shadow here.
@@ -40,7 +47,7 @@ export function drawStudioWordBackground(
     for (const range of ranges) {
       if (!Number.isFinite(range.left) || !Number.isFinite(range.right) || range.right <= range.left) continue;
       ctx.beginPath();
-      ctx.roundRect(left + range.left - pad, y - height / 2, range.right - range.left + pad * 2, height, size * .16);
+      ctx.roundRect(left + range.left - pad, top, range.right - range.left + pad * 2, height, size * .16);
       ctx.fill();
     }
   } finally { ctx.restore(); }
