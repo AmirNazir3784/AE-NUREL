@@ -128,3 +128,13 @@
 .groupHead.groupHead{font-size:15px;letter-spacing:0;text-transform:none;color:#102747;margin:14px 0 4px}
 .form.form details p{margin:4px 0}
 .form.form summary{padding:4px 0}
+
+/* Guide clean reference: search */
+.shell.shell .search{display:flex;align-items:center;gap:10px;border:1px solid #dbe4f0;border-radius:12px;padding:0 12px;background:#fff;min-height:50px;box-sizing:border-box}
+.shell.shell .search svg{flex:none;color:#64748f}
+.shell.shell .search input{flex:1;min-width:0;border:0;background:transparent;padding:12px 0;font-size:15px;outline:none;color:#0f1e38}
+.shell.shell .searchKbd{flex:none;border:1px solid #dbe4f0;background:#f6f8fb;color:#43536a;border-radius:7px;padding:3px 8px;font:600 12px StudioDM,system-ui,sans-serif}
+.shell.shell .search:focus-within{border-color:#2456d6;box-shadow:0 0 0 3px rgba(36,86,214,.14)}
+.shell.shell .search{flex-wrap:wrap}
+.shell.shell .search button{flex:1 1 100%;text-align:left}
+.shell.shell .search p{flex:1 1 100%;margin:0 0 10px;color:#5b6b82;font-size:13px}

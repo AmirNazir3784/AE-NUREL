@@ -3,6 +3,8 @@ import { useState } from "react";
 import {
   ArrowRight,
   AudioLines,
+  Music,
+  ChevronRight,
   Subtitles,
   RectangleVertical,
   ScanFace,
@@ -109,15 +111,27 @@ export function SmartGuide({
     icon: React.ReactNode,
     action: () => void,
     hint?: string,
+    badge?: string,
+    selected?: boolean,
   ) {
     return (
-      <div className={skin.task} data-picked={batch.includes(id) || undefined}>
-        <button onClick={action} disabled={locked}>
-          {icon}
-          <span>
-            <strong>{label}</strong>
+      <div
+        className={skin.task}
+        data-picked={batch.includes(id) || undefined}
+        data-selected={selected || undefined}
+      >
+        <button type="button" onClick={action} disabled={locked}>
+          <span className={skin.taskIcon} aria-hidden="true">
+            {icon}
+          </span>
+          <span className={skin.taskText}>
+            <strong>
+              {label}
+              {badge && <em className={skin.taskBadge}>{badge}</em>}
+            </strong>
             {hint && <small>{hint}</small>}
           </span>
+          <ChevronRight className={skin.taskChevron} size={18} aria-hidden="true" />
         </button>
         {choose(id, label)}
       </div>
@@ -132,8 +146,9 @@ export function SmartGuide({
     .join(" · ");
   return (
     <div className={skin.assist}>
+      {review && (
       <div className={skin.head}>
-        <strong>{review ? "Review cuts" : "Quick edits"}</strong>
+        <strong>Review cuts</strong>
         <button
           aria-label={review ? "Close review" : "Skip to timeline"}
           onClick={() => (review ? setReview(false) : close())}
@@ -141,6 +156,7 @@ export function SmartGuide({
           <X size={16} />
         </button>
       </div>
+      )}
       {review ? (
         <>
           <p>Uncheck anything to keep it. Select a time to listen.</p>
@@ -202,15 +218,98 @@ export function SmartGuide({
         </>
       ) : (
         <>
-          <div className={skin.findings} data-primary-step>
-            <h3>{captions ? "Captions ready" : ready ? "Detected captions ready" : "Step 1 · Generate captions"}</h3>
-            <p>{captions ? "Edit, style or translate your captions." : ready ? (info || "Use the detected captions on your video.") : "Create editable, word-timed captions for this video."}</p>
-            <div className={skin.bar}>
-              <button type="button" data-cta disabled={locked} onClick={ready && !captions ? addDraft : () => go("style")}>
-                {captions ? "Edit captions" : ready ? "Use detected captions" : "Generate Captions"}
+          {options.length > 0 && (
+            <div className={skin.smartCard}>
+              <div className={skin.smartHead}>
+                <h3>Smart Suggestions</h3>
+                <span className={skin.readyBadge}>
+                  {options.filter((id) => !skipRec.includes(id)).length} ready
+                </span>
+              </div>
+              {!!candidates.length && (
+                <p className={skin.smartNote}>
+                  {[
+                    pauses.length
+                      ? pauses.length + (pauses.length === 1 ? " pause" : " pauses")
+                      : "",
+                    fillers.length
+                      ? fillers.length +
+                        " possible filler" +
+                        (fillers.length === 1 ? "" : "s")
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" and ")}
+                  {savings > 0 &&
+                    " · Save " + (savings / 1000).toFixed(1) + " s by cutting pauses."}
+                </p>
+              )}
+              <button
+                type="button"
+                data-cta
+                className={skin.smartApply}
+                disabled={locked || options.every((id) => skipRec.includes(id))}
+                onClick={() => apply(options.filter((id) => !skipRec.includes(id)))}
+              >
+                Apply all recommendations
               </button>
+              <details className={skin.smartDetails}>
+                <summary>Choose edits</summary>
+                {options.map((id) => {
+                  const label =
+                    id === "pause"
+                      ? `Remove ${pauses.length} pause${pauses.length === 1 ? "" : "s"}`
+                      : id === "filler"
+                        ? `Remove ${fillers.length} filler word${fillers.length === 1 ? "" : "s"}`
+                        : id === "vertical"
+                          ? "Make vertical 9:16"
+                          : "Use detected captions";
+                  return (
+                    <label key={id} className={skin.recRow}>
+                      <input
+                        type="checkbox"
+                        disabled={locked}
+                        checked={!skipRec.includes(id)}
+                        onChange={(e) =>
+                          setSkipRec(
+                            e.target.checked
+                              ? skipRec.filter((k) => k !== id)
+                              : [...skipRec, id],
+                          )
+                        }
+                      />
+                      <span>{label}</span>
+                    </label>
+                  );
+                })}
+                {!!candidates.length && (
+                  <div className={skin.smartLinks}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        exclude([]);
+                        setReview(true);
+                      }}
+                    >
+                      Review cuts
+                    </button>
+                    <button
+                      type="button"
+                      disabled={locked}
+                      onClick={() =>
+                        apply(options.filter((k) => k === "pause" || k === "filler"))
+                      }
+                    >
+                      Remove all pauses &amp; fillers
+                    </button>
+                  </div>
+                )}
+                {!ready && !captions && hasAudio && (
+                  <p>Generate captions first to include them in Apply All.</p>
+                )}
+              </details>
             </div>
-          </div>
+          )}
           {progress !== null && (
             <div className={skin.bar} role="status">
               Scanning audio {progress}% <button onClick={cancel}>Stop</button>
@@ -223,139 +322,64 @@ export function SmartGuide({
             </div>
           )}
           {note && <p>{note}</p>}
-          {!!candidates.length && (
-            <div className={skin.findings}>
-              <h3 aria-live="polite">
-                {[
-                  pauses.length
-                    ? pauses.length +
-                      (pauses.length === 1 ? " pause" : " pauses")
-                    : "",
-                  fillers.length
-                    ? fillers.length +
-                      " possible filler" +
-                      (fillers.length === 1 ? "" : "s")
-                    : "",
-                ]
-                  .filter(Boolean)
-                  .join(" and ")}
-              </h3>
-              {savings > 0 && (
-                <p>Save {(savings / 1000).toFixed(1)} s by cutting pauses.</p>
-              )}
-              <div className={skin.bar}>
-                <button
-                  data-cta
-                  onClick={() => {
-                    exclude([]);
-                    setReview(true);
-                  }}
-                >
-                  Review cuts
-                </button>
-                <button
-                  disabled={locked}
-                  onClick={() =>
-                    apply(
-                      options.filter((k) => k === "pause" || k === "filler"),
-                    )
-                  }
-                >
-                  Remove all pauses &amp; fillers
-                </button>
-              </div>
-            </div>
-          )}
           {!hasAudio && <p>No audio track. Import captions or add music.</p>}
-          {options.length > 0 && (
-            <div className={skin.findings}>
-              <h3>Recommended edits</h3>
-              {options.map((id) => {
-                const label =
-                  id === "pause"
-                    ? `Remove ${pauses.length} pause${pauses.length === 1 ? "" : "s"}`
-                    : id === "filler"
-                      ? `Remove ${fillers.length} filler word${fillers.length === 1 ? "" : "s"}`
-                      : id === "vertical"
-                        ? "Make vertical 9:16"
-                        : "Use detected captions";
-                return (
-                  <label key={id} className={skin.recRow}>
-                    <input
-                      type="checkbox"
-                      disabled={locked}
-                      checked={!skipRec.includes(id)}
-                      onChange={(e) =>
-                        setSkipRec(
-                          e.target.checked
-                            ? skipRec.filter((k) => k !== id)
-                            : [...skipRec, id],
-                        )
-                      }
-                    />
-                    <span>{label}</span>
-                  </label>
-                );
-              })}
-              {!ready && !captions && hasAudio && (
-                <p>
-                  Generate captions first to include them in Apply All.
-                </p>
-              )}
-              <div className={skin.bar}>
-                <button
-                  data-cta
-                  disabled={locked || options.every((id) => skipRec.includes(id))}
-                  onClick={() => apply(options.filter((id) => !skipRec.includes(id)))}
-                >
-                  Apply all recommendations
-                </button>
-              </div>
-            </div>
+          <p className={skin.groupLabel}>Start here</p>
+          {row(
+            "caption",
+            captions ? "Edit captions" : ready ? "Use detected captions" : "Generate captions",
+            <Subtitles size={20} />,
+            ready && !captions ? addDraft : () => go("style"),
+            captions
+              ? "Edit, style or translate"
+              : ready
+                ? info || "Detected captions ready"
+                : "Auto-transcribe & style",
           )}
           {vertical &&
             row(
               "vertical",
               "Make vertical",
-              <RectangleVertical />,
+              <RectangleVertical size={20} />,
               () => apply(["vertical"]),
-              insights.isHorizontal ? "9:16 · Center crop" : "Crop to 9:16",
+              "Center crop for Reels & Shorts",
+              "9:16",
+              true,
             )}
-          <p className={css.groupLabel}>Shortcuts</p>
+          <p className={skin.groupLabel}>Quick tools</p>
           {row(
             "audio",
-            "Music & replace audio",
-            <AudioLines />,
+            "Music & audio",
+            <Music size={20} />,
             () => go("audio", "music"),
-            "Opens Audio",
+            "Add tracks or replace sound",
           )}
           {row(
             "blur",
-            "Blur a face or object",
-            <ScanFace />,
+            "Blur face or object",
+            <ScanFace size={20} />,
             () => go("layers"),
-            "Opens Overlays · Blur",
+            "Privacy & focus overlays",
           )}
           {more && (
             <>
               {row(
                 "images",
                 "Add an image or emoji",
-                <ImagePlus />,
+                <ImagePlus size={20} />,
                 () => go("video", "visuals"),
                 "Opens Overlays · Images",
               )}
               {row(
                 "cuts",
                 "Add transitions",
-                <Blend />,
+                <Blend size={20} />,
                 () => go("cuts"),
                 "Opens Overlays · Transitions",
               )}
               {row(
                 "translate",
                 "Translate captions",
-                <Languages />,
+                <Languages size={20} />,
                 () => (captions ? go("publish", "translate") : go("style")),
                 captions ? "Opens Captions · Translate" : "Add captions first",
               )}
@@ -363,18 +387,16 @@ export function SmartGuide({
                 row(
                   "framing",
                   "Adjust framing",
-                  <RectangleVertical />,
+                  <RectangleVertical size={20} />,
                   () => go("video"),
                   "Opens Video",
                 )}
-              {/* Pause/filler shortcuts only when the findings card above
-                  is not already offering Review / Remove all for them. */}
               {hasAudio &&
                 !candidates.length &&
                 row(
                   "pause",
                   "Remove pauses",
-                  <Scissors />,
+                  <Scissors size={20} />,
                   () => go("audio", "cleanup"),
                   insights.silencesCount === 0 ? "No pauses found" : undefined,
                 )}
@@ -383,7 +405,7 @@ export function SmartGuide({
                 row(
                   "filler",
                   "Remove filler words",
-                  <AudioLines />,
+                  <AudioLines size={20} />,
                   () => go("audio", "cleanup", "filler"),
                   insights.fillerWordsCount === null
                     ? "Needs word timing"
@@ -391,8 +413,9 @@ export function SmartGuide({
                 )}
             </>
           )}
-          <div data-footer className={skin.bar}>
+          <div data-footer className={skin.guideFooter}>
             <button
+              type="button"
               className={skin.more}
               aria-expanded={more}
               onClick={() => {
@@ -404,6 +427,7 @@ export function SmartGuide({
             </button>
             {batch.length ? (
               <button
+                type="button"
                 data-cta
                 disabled={locked}
                 onClick={() => {
@@ -414,8 +438,8 @@ export function SmartGuide({
                 Apply selected ({batch.length})
               </button>
             ) : (
-              <button onClick={close}>
-                Open timeline <ArrowRight size={14} />
+              <button type="button" className={skin.timelineBtn} onClick={close}>
+                Open timeline <ArrowRight size={15} />
               </button>
             )}
           </div>

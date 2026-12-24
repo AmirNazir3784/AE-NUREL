@@ -37,6 +37,7 @@ import {
   Replace,
   Blend,
   Keyboard,
+  Search,
 } from "lucide-react";
 import { frameIndex, projectFrames } from "./frame-index";
 import { Grade, SourceTools } from "./scene-tools";
@@ -4040,10 +4041,11 @@ function EditorWorkspace({
         >
           {source && workflow === "captions" && (
             <div className={g.search}>
+              <Search size={17} aria-hidden="true" />
               <input
                 type="search"
                 ref={searchBox}
-                placeholder="Search tools     Ctrl K"
+                placeholder="Search tools..."
                 aria-label="Search tools"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -4052,6 +4054,7 @@ function EditorWorkspace({
                   if (e.key === "Enter") matches[0]?.[1]();
                 }}
               />
+              {!search && <kbd className={g.searchKbd}>Ctrl K</kbd>}
               {search &&
                 (matches.length ? (
                   matches.map(([name, fn]) => (

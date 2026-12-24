@@ -1295,3 +1295,39 @@
 .root.root .assist .bar{display:flex;gap:8px}
 .root.root .assist .bar button{flex:1 1 0;white-space:nowrap}
 .root.root .assist .groupLabel{letter-spacing:.08em}
+
+/* Guide clean reference 2026-12-24 */
+.root.root .assist{gap:12px;padding:4px 2px 0}
+.root.root .smartCard{background:linear-gradient(180deg,#eef4ff,#f7faff);border:1px solid #d7e6fb;border-radius:16px;padding:16px;display:grid;gap:12px}
+.root.root .smartHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.root.root .smartHead h3{margin:0;font-size:16px;font-weight:750;color:#0f1e38;letter-spacing:-.01em}
+.root.root .readyBadge{flex:none;background:#e3edff;color:#2456d6;border:1px solid #c9dcff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:650}
+.root.root .smartNote{margin:0;font-size:13px;color:#4b617e}
+.root.root .assist .smartApply{width:100%;min-height:46px;border-radius:11px;font-size:15px;font-weight:700}
+.root.root .smartDetails{font-size:13px;color:#4b617e}
+.root.root .smartDetails summary{cursor:pointer;font-weight:650;color:#2456d6;padding:2px 0}
+.root.root .smartDetails .recRow{margin-top:8px;background:#fff}
+.root.root .smartLinks{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.root.root .smartLinks button{border:0;background:none;color:#2456d6;font-weight:650;cursor:pointer;padding:0;font-size:13px}
+.root.root .assist .groupLabel{margin:10px 0 -2px;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#5b6b82}
+.root.root .assist .task{border:1px solid #e1e8f2;border-radius:14px;background:#fff;padding:8px 10px;margin:0;min-height:72px;box-shadow:0 1px 2px rgba(15,30,56,.04)}
+.root.root .assist .task[data-selected]{background:#eef4ff;border-color:#c9dcff}
+.root.root .assist .task button{gap:14px;padding:4px 2px;min-height:56px}
+.root.root .assist .task button::after{content:none}
+.root.root .taskIcon{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#eef4ff;color:#2456d6}
+.root.root .task[data-selected] .taskIcon{background:#2456d6;color:#fff}
+.root.root .taskText{display:grid;gap:2px;min-width:0;flex:1}
+.root.root .taskText strong{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:720;color:#0f1e38;line-height:1.25}
+.root.root .taskText small{font-size:13px;color:#5b6b82;line-height:1.35}
+.root.root .taskBadge{font-style:normal;background:#e3edff;color:#2456d6;border:1px solid #c9dcff;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+.root.root .taskChevron{flex:none;color:#8aa0ba}
+.root.root .task[data-selected] .taskChevron{color:#2456d6}
+.root.root .assist .guideFooter{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e1e8f2;padding:14px 2px 6px;margin-top:6px;background:var(--paper)}
+.root.root .assist .guideFooter .more{color:#2456d6;font-weight:700;font-size:14.5px;padding:8px 2px}
+.root.root .assist .timelineBtn{display:inline-flex;align-items:center;gap:8px;border:1px solid #d5deea;background:#fff;color:#0f1e38;border-radius:11px;padding:11px 18px;font-weight:700;font-size:14.5px;cursor:pointer;min-height:44px}
+.root.root .assist .timelineBtn:hover{border-color:#2456d6;color:#2456d6;background:#f7faff}
+@media(max-width:420px){.root.root .taskText strong{font-size:14.5px}.root.root .taskIcon{width:42px;height:42px}}
+.root.root[data-mode="dark"] .smartCard{background:var(--tint);border-color:var(--edge)}
+.root.root[data-mode="dark"] .smartHead h3,.root.root[data-mode="dark"] .taskText strong,.root.root[data-mode="dark"] .assist .timelineBtn{color:var(--ink)}
+.root.root[data-mode="dark"] .assist .task,.root.root[data-mode="dark"] .assist .timelineBtn{background:var(--paper);border-color:var(--edge)}
+.root.root[data-mode="dark"] .taskText small,.root.root[data-mode="dark"] .smartNote{color:var(--soft)}
