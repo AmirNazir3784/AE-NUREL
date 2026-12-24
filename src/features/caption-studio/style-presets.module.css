@@ -235,3 +235,11 @@
 .toggleRow{border-top-color:#22385c}
 .toggleRow strong{color:#f2f7ff}
 }
+
+/* Caption Styles single column (2026-12-24): same card design, one
+   full-width card per row so specimen and label text are not truncated. */
+.gallery.gallery{grid-template-columns:minmax(0,1fr);gap:10px}
+.gallery.gallery .card{width:100%;min-width:0}
+.gallery.gallery .boardLabel{max-width:calc(100% - 16px);overflow:visible;text-overflow:clip;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.gallery.gallery .specimen{max-width:100%}
+.gallery.gallery .specLine{white-space:normal;overflow-wrap:break-word;text-wrap:balance}
