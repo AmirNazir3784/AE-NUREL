@@ -500,3 +500,16 @@
 .chooseLabel{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;user-select:none}
 .chooseLabel[aria-disabled=true]{cursor:wait;opacity:.65;pointer-events:none}
 .drop:has(.fileInput:focus-visible) .chooseLabel{outline:2px solid #245bea;outline-offset:3px}
+
+/* Entry style box polish (Faisal, 2026-12-24): no white outline line
+   around the box, caption style vertically in the middle. The gallery
+   stylesheet loads after this one, so its .card border/background and
+   .stage bottom alignment were winning at equal specificity; these
+   two-class rules win back. Equal top/bottom padding keeps the
+   specimen at the true centre under the small label pill. */
+.stylesDemo .styleCard{border:0;background:transparent;box-shadow:none}
+.stylesDemo .styleCard:hover{border-color:transparent;box-shadow:none;transform:none}
+.stylesDemo .styleStage{align-items:center;justify-content:center;padding:44px 16px}
+@container caption-front (max-width:650px){
+ .stylesDemo .styleStage{padding:40px 10px}
+}
