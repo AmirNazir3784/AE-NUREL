@@ -8,11 +8,11 @@ import { textSeparator } from "./text-boundaries.ts";
 export type TimedWord = { text: string; startMs: number; endMs: number };
 export type SegmentedCue = { text: string; start: number; end: number };
 
-export const MAX_LINE_CHARS = 42;
+export const MAX_LINE_CHARS = 72;
 export const MAX_CUE_CHARS = MAX_LINE_CHARS * 2;
-const MAX_CUE_MS = 7000;
+const MAX_CUE_MS = 9000;
 const MIN_CUE_MS = 900;
-const MAX_CPS = 21; // readable chars per second
+const MAX_CPS = 25; // readable chars per second; completeness first
 const SENTENCE_END = /[.!?…。！？؟۔।॥][”’"')\]]*$/u;
 const CLAUSE_END = /[,;:،؛、—–-][”’"')\]]*$/u;
 
@@ -26,18 +26,25 @@ export function joinWords(words: readonly { text: string }[]): string {
   return text;
 }
 
-/** Balanced two-line break: each line <=42 chars when possible. */
+/** Balanced two-line break: each line <=72 chars when possible. */
 export function balanceLines(text: string): string {
   const clean = text.replace(/\s+/gu, " ").trim();
   if (clean.length <= MAX_LINE_CHARS) return clean;
   const words = clean.split(" ");
-  if (words.length < 2) return clean;
+  if (words.length < 2) {
+    // CJK / unspaced scripts: break by grapheme near the middle so the
+    // dialogue still shows as two balanced lines, order preserved.
+    const graphemes = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(clean)].map((p) => p.segment);
+    if (graphemes.length < 8) return clean;
+    const mid = Math.ceil(graphemes.length / 2);
+    return graphemes.slice(0, mid).join("") + "\n" + graphemes.slice(mid).join("");
+  }
   let best = -1, bestScore = Infinity;
   let left = "";
   for (let i = 0; i < words.length - 1; i++) {
     left = left ? left + " " + words[i] : words[i];
     const right = words.slice(i + 1).join(" ");
-    // Prefer clause punctuation at the break, then balance, then <=42.
+    // Prefer clause punctuation at the break, then balance, then <=72.
     const clauseBonus = CLAUSE_END.test(words[i]) ? -12 : 0;
     const over = Math.max(0, left.length - MAX_LINE_CHARS) + Math.max(0, right.length - MAX_LINE_CHARS);
     const score = over * 100 + Math.abs(left.length - right.length) + clauseBonus;
@@ -176,11 +183,11 @@ export function segmentTimedWords(input: readonly TimedWord[], names: readonly s
     // A complete sentence gets its own appearance; never glue the next
     // sentence onto it (that made the crowded two-line walls).
     if (sentenceEnd && (text.length >= 12 || gapMs > 250 || durationMs >= 800)) { flush(); continue; }
-    if (gapMs > 700) { flush(); continue; } // speaker paused
+    if (gapMs > 450 && text.length >= 20) { flush(); continue; } // dialogue pause: finish this line before the next
     const nextText = joinWords([...current, next]);
     const nextDuration = next.endMs - current[0].startMs;
     const wouldOverflow = nextText.length > MAX_CUE_CHARS || nextDuration > MAX_CUE_MS;
-    const tooFast = text.length >= 42 && text.length / Math.max(0.4, durationMs / 1000) > MAX_CPS && durationMs >= MIN_CUE_MS;
+    const tooFast = text.length >= 90 && text.length / Math.max(0.4, durationMs / 1000) > MAX_CPS && durationMs >= 2500;
     if (wouldOverflow || tooFast) {
       // Prefer splitting at the last clause boundary inside the cue when
       // the tail still reads as a phrase; otherwise split here.
@@ -201,6 +208,62 @@ export function segmentTimedWords(input: readonly TimedWord[], names: readonly s
     }
   }
   flush();
+
+  // Punctuation restoration (2026-12-24): Gemini/Whisper word streams
+  // often carry no full stops at all, so a finished dialogue showed with
+  // no ending punctuation and the next line started lower-case. A cue
+  // that ends at a real pause (or the last cue) is a complete dialogue:
+  // give it its terminator in its own script, and capitalise the next
+  // sentence. Mid-sentence clause splits keep their comma, untouched.
+  const QUESTION_START = /^(who|what|where|when|why|how|do|does|did|is|are|was|were|can|could|will|would|should|kya|kyun|kaise|kab|kahan)\b/iu;
+  for (let i = 0; i < cues.length; i++) {
+    const cue = cues[i];
+    const flat = cue.text.replace(/\n/g, " ").trim();
+    const gapAfter = cues[i + 1] ? cues[i + 1].start - cue.end : Infinity;
+    const finished = gapAfter > 350 || i === cues.length - 1;
+    if (finished && flat && !SENTENCE_END.test(flat) && !CLAUSE_END.test(flat)) {
+      const question =
+        QUESTION_START.test(flat) ||
+        /^(क्या|क्यों|कैसे|کیا|کیوں|کیسے|هل|ما|من|كيف|لماذا|آیا|چرا|چگونه|কী|কেন|কীভাবে|என்ன|ஏன்|எப்படி|ఏమి|ఎందుకు|ఎలా|무엇|왜|어떻게|kim|ne|neden|nasıl|apa|mengapa|bagaimana|gì|tại sao|อะไร|ทำไม|ποιος|τι|γιατί|מי|מה|למה|kto|co|dlaczego|wie|wat|waarom|chi|cosa|perché|wer|was|wie|warum|quem|como|porque|кто|что|как|почему|хто|що|як|чому)/iu.test(flat) ||
+        /(کیا|क्या|吗|嗎|呢|か|까)\s*$/u.test(flat);
+      // Terminator in the dialogue's own script, all languages:
+      // Urdu ۔/؟, Arabic/Persian ./؟, Hindi-Marathi-Nepali danda,
+      // other Indic ./, CJK 。/？, Armenian ։/՞, Ethiopic ።,
+      // Myanmar ။, Khmer ។, Tibetan །, Greek ./; (question mark),
+      // Thai/Lao take no full stop, everything else ./?
+      const urduScript = /[ےھٹڈڑںۓ]/u.test(flat);
+      const terminator = urduScript
+        ? (question ? "\u061F" : "\u06D4")
+        : /[\u0600-\u06FF\u0750-\u077F]/u.test(flat)
+          ? (question ? "\u061F" : ".")
+          : /[\u0900-\u097F]/u.test(flat)
+            ? (question ? "?" : "\u0964")
+            : /[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF]/u.test(flat)
+              ? (question ? "\uFF1F" : "\u3002")
+              : /[\u0530-\u058F]/u.test(flat)
+                ? (question ? "\u055E" : "\u0589")
+                : /[\u1200-\u137F]/u.test(flat)
+                  ? (question ? "?" : "\u1362")
+                  : /[\u1000-\u109F]/u.test(flat)
+                    ? (question ? "?" : "\u104B")
+                    : /[\u1780-\u17FF]/u.test(flat)
+                      ? (question ? "?" : "\u17D4")
+                      : /[\u0F00-\u0FFF]/u.test(flat)
+                        ? "\u0F0D"
+                        : /[\u0370-\u03FF]/u.test(flat)
+                          ? (question ? ";" : ".")
+                          : /[\u0E00-\u0E7F\u0E80-\u0EFF]/u.test(flat)
+                            ? (question ? "?" : "")
+                            : (question ? "?" : ".");
+      cue.text = balanceLines(flat + terminator);
+    }
+    // Capitalise a sentence start (Latin/Greek/Cyrillic) when the
+    // previous cue ended a sentence, or for the very first cue.
+    const prevFlat = i > 0 ? cues[i - 1].text.replace(/\n/g, " ").trim() : "";
+    if ((i === 0 || SENTENCE_END.test(prevFlat)) && /^\p{Ll}/u.test(cue.text)) {
+      cue.text = cue.text.charAt(0).toLocaleUpperCase() + cue.text.slice(1);
+    }
+  }
 
   // Readable minimum duration: extend into following silence only,
   // never over the next cue / next speech.

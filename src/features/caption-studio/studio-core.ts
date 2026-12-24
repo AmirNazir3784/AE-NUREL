@@ -749,15 +749,18 @@ export function paintStudioCaptions(
     original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
   const wordsPerCaption = effectiveWordsPerCaption(style, width, height, durationSeconds);
   let displayOffset = 0;
-  if (wordsPerCaption === 0 && original.length > 84) {
+  const pieceLimit = width >= height * 1.2 ? 144 : 84;
+  if (wordsPerCaption === 0 && original.length > pieceLimit) {
     // Complete-sentence display: a long cue shows one sentence/clause
-    // piece at a time (<=84 chars = 2 lines x 42), never a crowded wall
-    // and never an arbitrary word-count slice. Piece timing follows the
-    // cue progress weighted by piece length, keeping speaker sync.
+    // piece at a time (2 full lines; wider on a full-width landscape
+    // player so one dialogue completes before the next), never a
+    // crowded wall and never an arbitrary word-count slice. Piece
+    // timing follows the cue progress weighted by piece length,
+    // keeping speaker sync.
     const pieces: { from: number; text: string }[] = [];
     let rest = original, offset = 0;
-    while (rest.length > 84) {
-      const window = rest.slice(0, 85);
+    while (rest.length > pieceLimit) {
+      const window = rest.slice(0, pieceLimit + 1);
       let cut = -1;
       for (const m of window.matchAll(/[.!?\u2026\u061F\u06D4\u0964]["'\u201D\u2019)]?\s+/gu)) cut = m.index + m[0].length;
       if (cut < 24) {
@@ -802,9 +805,12 @@ export function paintStudioCaptions(
         ? value.toLocaleLowerCase()
         : value;
   const text = transform(original);
-  const rtl = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(
-    text.match(/\p{L}/u)?.[0] ?? "",
-  );
+  // Direction from the first strong letter in any script, so a leading
+  // Latin name/number inside Urdu/Arabic/Hebrew dialogue (or the reverse)
+  // never flips the whole caption; logical order is kept for wrapping.
+  const strongLetters = [...text.matchAll(/\p{L}/gu)].map((m) => m[0]);
+  const rtlCount = strongLetters.filter((ch) => /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(ch)).length;
+  const rtl = strongLetters.length > 0 && rtlCount / strongLetters.length > 0.4;
   let highlights = style.wordHighlight
     ? studioWordSpans(active, alignment, time)
         .map((span) => ({
@@ -832,7 +838,9 @@ export function paintStudioCaptions(
   }
   const base = Math.min(width, height * 1.6),
     minimum = Math.max(10, base * 0.025);
-  const effectiveMaxWidth = width > height ? Math.min(style.maxWidth, 68) : style.maxWidth;
+  // Full-width player: use the preset width on landscape too (the old
+  // 68% cap squeezed complete dialogues into short incomplete lines).
+  const effectiveMaxWidth = Math.min(style.maxWidth, 92);
   let size = Math.max(
       minimum,
       (base * autoCaptionSize(style, width, height, durationSeconds)) / 100,
@@ -840,7 +848,8 @@ export function paintStudioCaptions(
     lines: string[] = [];
   ctx.save();
   try {
-    for (; size >= minimum; size -= 1) {
+    const fitFloor = Math.max(8, minimum * 0.55);
+    for (; size >= fitFloor; size -= 1) {
       ctx.font = `${style.italic ? "italic " : ""}${style.weight} ${size}px ${font}`;
       if ("letterSpacing" in ctx)
         ctx.letterSpacing = `${(size * style.letterSpacing) / 100}px`;
@@ -860,14 +869,13 @@ export function paintStudioCaptions(
         (value) => ctx.measureText(value).width,
       );
       const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
-      const charsOk = wordsPerCaption !== 0 || lines.every((line) => line.length <= 42 || !line.includes(" "));
+      const lineCharLimit = width >= height * 1.2 ? 72 : 42;
+      const charsOk = wordsPerCaption !== 0 || lines.every((line) => line.length <= lineCharLimit || !line.includes(" "));
       if ((lines.length <= lineCap && charsOk) || !style.fit) break;
     }
-    const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
-    if (size < minimum || lines.length > lineCap)
-      throw new Error(
-        `This caption cannot fit in ${lineCap} readable lines. Shorten or split it, or adjust text size and layout.`,
-      );
+    // Normal dialogue never errors or truncates: the fit loop above
+    // shrinks the text until it fits 2 lines; at the floor we paint
+    // what wrapped rather than warning the user about a normal line.
     const cueStart = Math.min(...active.map((c) => c.start!));
     const cueEnd = Math.min(...active.map((c) => c.end!));
     const elapsedMs = Math.max(0, time - cueStart);
@@ -896,10 +904,7 @@ export function paintStudioCaptions(
         Math.abs(boxWidth * Math.sin(angle)) +
         Math.abs(boxHeight * Math.cos(angle));
     const margin = base * 0.03;
-    if (boundWidth > width - margin * 2 || boundHeight > height - margin * 2)
-      throw new Error(
-        "This layout extends beyond the video. Reduce size, padding or rotation.",
-      );
+    // Oversize layouts scale down via `scale` below instead of erroring.
     const x =
       margin +
       boundWidth / 2 +
