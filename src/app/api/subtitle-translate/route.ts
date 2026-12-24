@@ -33,7 +33,21 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
   let attempts = 0;
   let correctionUsed = false;
-  const MAX_ATTEMPTS = 6;
+  const MAX_ATTEMPTS = 12;
+  // Transient 429/5xx/timeout: after one pass over the model chain, wait and
+  // retry the whole chain once (parallel caption batches can briefly
+  // overload a model; an instant model hop hits the same overload).
+  let transient = false;
+  let retryAfterMs = 0;
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  for (let round = 0; round < 2; round++) {
+  if (round > 0) {
+    if (!transient || attempts >= MAX_ATTEMPTS) break;
+    const wait = Math.min(20000, Math.max(retryAfterMs, 3000) + Math.random() * 2000);
+    console.error("[subtitle-translate] transient failure, backoff retry", { waitMs: Math.round(wait), attempts });
+    await sleep(wait);
+    transient = false; retryAfterMs = 0;
+  }
 
   for (const model of models) {
     let variantIndex = 0;
@@ -46,13 +60,14 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
         response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(30_000),
+          signal: AbortSignal.timeout(45_000),
           body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
         });
       } catch (error) {
         console.error("[subtitle-translate] Gemini timeout/network, next model", { model, variant, message: error instanceof Error ? error.message : "unknown" });
         lastFailure = new GeminiFailure("The translation service took too long. Press RETRY.", "service");
-        break; // next model immediately
+        transient = true;
+        break; // next model, then backoff round
       }
 
       if (response.ok) {
@@ -83,11 +98,17 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
       lastFailure = new GeminiFailure(classified.message, classified.category);
 
       if (classified.category === "key") throw lastFailure;
+      if (response.status === 429 || response.status >= 500) {
+        transient = true;
+        const ra = Number(response.headers.get("retry-after"));
+        if (Number.isFinite(ra) && ra > 0) retryAfterMs = Math.max(retryAfterMs, ra * 1000);
+      }
       // Schema fallback ONLY on explicit 400 request-format errors.
       if (response.status === 400 && classified.trySimpler && variant !== "plain") { variantIndex++; continue; }
       break; // 429/503/404/other: next model immediately, no retry/sleep
     }
     if (attempts >= MAX_ATTEMPTS) break;
+  }
   }
   throw lastFailure;
 }
