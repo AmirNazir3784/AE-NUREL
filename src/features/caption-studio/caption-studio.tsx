@@ -3093,7 +3093,6 @@ function EditorWorkspace({
         data-cues={
           (!collapsed &&
             !guide &&
-            inspector === "style" &&
             (!!document.cues.length || workflow === "burn")) ||
           undefined
         }
@@ -3830,36 +3829,11 @@ function EditorWorkspace({
         >
           <div data-transcript-head className={styles.transcriptHeader}>
             <div className={styles.panelTabsRow}>
-              <div className={styles.panelTabs} role="group" aria-label="Caption panel">
-                <button type="button" aria-pressed={!styleTab} onClick={() => stylesOpen(false)}>Transcript</button>
-                <button type="button" aria-pressed={styleTab} onClick={() => stylesOpen(true)}>Styles</button>
-              </div>
+              <strong className={styles.panelTitle}>Transcript</strong>
               <span className={styles.transcriptCount}>
                 {document.cues.length} {document.cues.length === 1 ? "line" : "lines"}
               </span>
             </div>
-            {styleTab && source && (
-              <StyleControls
-                section="customize"
-                style={style}
-                access={accessEnabled ? access : undefined}
-                disabled={!!busy || (membershipGated && accessLoading)}
-                frameWidth={frameSize.width}
-                frameHeight={frameSize.height}
-                durationSeconds={source?.media.duration ?? 0}
-                wordTimingAvailable={usableAlignment.some((cue) => cue.words.length > 0)}
-                onChange={changeStyle}
-                onPreset={(value) => { styleTouched.current = true; setStyle(accessEnabled ? accessibleStyle(value, access.premium) : value); invalidate(); }}
-                onError={setError}
-                captionText={cue?.text ?? ""}
-                onCaptionText={cue ? (value) => { dispatch({ type: "draft", id: cue.id, field: "text", value }); invalidate(); } : undefined}
-                onCaptionCommit={() => dispatch({ type: "commit" })}
-                pipAvailable={overlays.filter(item => item.kind === "image" && item.fit === "popup").length > 0}
-                pipAspect={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.pipAspect ?? "9:16"}
-                pipSize={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.size ?? 28}
-                onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
-              />
-            )}
             {source && workflow === "burn" && (
               <>
 {membershipStatus}
@@ -3905,7 +3879,6 @@ function EditorWorkspace({
             />
           )}
           <section
-            hidden={styleTab}
             id="studio-captions"
             tabIndex={-1}
             className={styles.transcriptBody}
@@ -4091,8 +4064,7 @@ function EditorWorkspace({
             >
               <h3 className="sr-only">{group.title}</h3>
               {source &&
-                group.id === "style" &&
-                !styleTab && (
+                group.id === "style" && (
                   <>
                     {!document.cues.length && (
                       <p className={styles.note}>
@@ -4332,7 +4304,6 @@ function EditorWorkspace({
                 </>
               )}
               {group.id === "style" &&
-                styleTab &&
                 (source ? (
                   <StyleControls
                     section="presets"
@@ -4362,6 +4333,28 @@ function EditorWorkspace({
                     Upload a video first.
                   </p>
                 ))}
+              {group.id === "style" && source && (
+              <StyleControls
+                section="customize"
+                style={style}
+                access={accessEnabled ? access : undefined}
+                disabled={!!busy || (membershipGated && accessLoading)}
+                frameWidth={frameSize.width}
+                frameHeight={frameSize.height}
+                durationSeconds={source?.media.duration ?? 0}
+                wordTimingAvailable={usableAlignment.some((cue) => cue.words.length > 0)}
+                onChange={changeStyle}
+                onPreset={(value) => { styleTouched.current = true; setStyle(accessEnabled ? accessibleStyle(value, access.premium) : value); invalidate(); }}
+                onError={setError}
+                captionText={cue?.text ?? ""}
+                onCaptionText={cue ? (value) => { dispatch({ type: "draft", id: cue.id, field: "text", value }); invalidate(); } : undefined}
+                onCaptionCommit={() => dispatch({ type: "commit" })}
+                pipAvailable={overlays.filter(item => item.kind === "image" && item.fit === "popup").length > 0}
+                pipAspect={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.pipAspect ?? "9:16"}
+                pipSize={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.size ?? 28}
+                onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
+              />
+              )}
               {group.id === "audio" &&
                 (source ? (
                   <>

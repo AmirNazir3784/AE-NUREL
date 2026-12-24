@@ -1028,3 +1028,20 @@
     max-height: calc(var(--editor-h, calc(100dvh - 226px)) - 76px);
   }
 }
+
+/* Transcript left / Styles right (marked correction 2026-12-24):
+   left panel is Transcript only, clean and minimal. These rules outrank
+   the older compact-editor cue grid (24px timestamp column) and the
+   global label column rules that wrapped timestamps and stacked the
+   search icon above its input. */
+.panelTitle { font: 700 15px/1.2 var(--font-platform, system-ui, sans-serif); color: var(--foreground); }
+.captionSide[data-transcript] .transcriptHeader { position: sticky; top: 0; z-index: 3; background: var(--surface); }
+.captionSide[data-transcript] .captionSearchRow { display: flex; align-items: stretch; gap: 8px; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 8px; min-height: 44px; padding: 0 12px; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch::before,
+.captionSide[data-transcript] .captionSearchRow .captionSearch::after { content: none !important; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch svg { flex: none; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch input { flex: 1 1 auto; min-width: 0; width: auto !important; min-height: 42px; padding: 0 !important; }
+.captionSide[data-transcript] .cueList .cueRow .cueSelect { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 5px; padding: 12px 14px; }
+.captionSide[data-transcript] .cueList .cueRow .cueTime { white-space: nowrap !important; overflow-wrap: normal !important; }
+.captionSide[data-transcript] .cueList .cueRow .cueText { min-width: 0; }

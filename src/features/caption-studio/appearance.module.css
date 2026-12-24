@@ -996,7 +996,12 @@
 }
 @media (min-width: 801px) {
   .root.root.root.root.root
-    [data-layout][data-right]:not([data-closed]):not([data-guide]) {
+    [data-layout][data-right][data-cues]:not([data-closed]):not([data-guide]) {
+    grid-template-areas: "rail captions preview style" !important;
+    grid-template-columns: 72px minmax(300px, 340px) minmax(0, 1fr) minmax(285px, 330px) !important;
+  }
+  .root.root.root.root.root
+    [data-layout][data-right]:not([data-cues]):not([data-closed]):not([data-guide]) {
     grid-template-areas: "rail preview style" !important;
     grid-template-columns: 72px minmax(0, 1fr) minmax(285px, 330px) !important;
   }
