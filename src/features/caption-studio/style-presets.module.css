@@ -194,3 +194,44 @@
 .rowX:hover{background:#f2f4f7;color:#101828}
 .addBtn{width:34px;height:34px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;font-size:18px;color:#344054;cursor:pointer}
 .addBtn:hover{border-color:#2563eb;color:#2563eb}
+
+/* Font picker + segmented controls + effect toggles (2026-12-24 reference). */
+.fontPicker{margin:0 0 14px;font-family:var(--font-platform,system-ui,sans-serif)}
+.fontHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.fontHead>span{font-size:12px;font-weight:800;letter-spacing:.12em;color:#526680}
+.fontToggle{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px;font:600 14px/1.2 var(--font-platform,system-ui,sans-serif);color:#344054;cursor:pointer}
+.fontToggle:hover{color:#1853b3}
+.fontGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fontBtn{min-height:48px;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:#edf2f9;color:#1d2939;font-size:17px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.fontBtn:hover{background:#e2ebf7}
+.fontBtnActive{background:#fff;border-color:#d0dbe9;box-shadow:0 2px 8px rgba(16,42,80,.10)}
+.fontBtn:disabled,.segmentBtn:disabled{opacity:.55;cursor:not-allowed}
+.controlBlock{margin:0 0 14px;font-family:var(--font-platform,system-ui,sans-serif)}
+.controlLabel{display:block;margin:0 2px 8px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#526680}
+.segmented{display:flex;gap:4px;padding:4px;border-radius:11px;background:#edf2f9}
+.segmentBtn{flex:1;min-height:36px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#475467;font:650 13.5px/1.2 var(--font-platform,system-ui,sans-serif);cursor:pointer}
+.segmentBtn:hover{color:#1853b3}
+.segmentBtnActive{background:#fff;border-color:#d0dbe9;color:#101828;box-shadow:0 2px 8px rgba(16,42,80,.10)}
+.controlNote{margin:8px 2px 0;font-size:12.5px;line-height:1.45;color:#667085}
+.toggleRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 2px;border-top:1px solid #eef2f7;cursor:pointer;font-family:var(--font-platform,system-ui,sans-serif)}
+.toggleRow>span{display:grid;gap:2px}
+.toggleRow strong{font-size:14px;font-weight:700;color:#101828}
+.toggleRow small{font-size:12.5px;line-height:1.4;color:#667085}
+.toggleRow input{appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:999px;background:#d0d5dd;position:relative;cursor:pointer;transition:background .18s ease}
+.toggleRow input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(16,24,40,.25);transition:transform .18s ease}
+.toggleRow input:checked{background:#2563eb}
+.toggleRow input:checked::after{transform:translateX(20px)}
+.toggleRow input:disabled{opacity:.55;cursor:not-allowed}
+@media (prefers-color-scheme:dark){
+.fontHead>span,.controlLabel{color:#9db4d4}
+.fontToggle{color:#d7e3f5}
+.fontBtn{background:#16263f;color:#e8eefb}
+.fontBtn:hover{background:#1d3355}
+.fontBtnActive{background:#0f1d33;border-color:#33507c}
+.segmented{background:#16263f}
+.segmentBtn{color:#b9cbe4}
+.segmentBtnActive{background:#0f1d33;border-color:#33507c;color:#fff}
+.controlNote,.toggleRow small{color:#9db4d4}
+.toggleRow{border-top-color:#22385c}
+.toggleRow strong{color:#f2f7ff}
+}

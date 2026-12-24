@@ -1,9 +1,9 @@
 "use client";
 import { PricingLink } from "@/components/site/pricing-link";
 
-import { useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
-import { PORTABLE_STUDIO_FONTS, STUDIO_FONTS, STUDIO_PRESETS, autoCaptionSize, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
+import { STUDIO_PRESETS, autoCaptionSize, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
 import { STUDIO_ANIMATIONS, STUDIO_ANIMATION_GROUPS } from "./studio-motion";
 import styles from "./studio.module.css";
 import gallery from "./style-presets.module.css";
@@ -69,6 +69,7 @@ type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordCo
 
 export function StyleControls({ style, disabled, access, wordTimingAvailable = false, frameWidth = 1080, frameHeight = 1920, durationSeconds = 0, section = "all", onChange, onPreset, onError, captionText, onCaptionText, onCaptionCommit, pipAspect, pipSize, pipAvailable, onPip }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; frameWidth?: number; frameHeight?: number; durationSeconds?: number; section?: "all" | "presets" | "customize"; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void; captionText?: string; onCaptionText?: (value: string) => void; onCaptionCommit?: () => void; pipAspect?: string; pipSize?: number; pipAvailable?: boolean; onPip?: (aspect: string, size: number) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  const [fontOpen, setFontOpen] = useState(true);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
   const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
@@ -77,17 +78,66 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   }
   function color(label: string, key: ColorKey) { return <label>{label}<span className={ui.colorWell}><input type="color" value={style[key]} onChange={event => onChange({ [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} /><code title={style[key].toUpperCase()}>{style[key].toUpperCase()}</code></span></label>; }
   function choice(label: string, key: "align" | "textCase", options: readonly (readonly [string,string])[]) { return <label>{label}<select value={style[key]} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>; }
-  function fontChoice() {
-    const groups = [
-      { label: "Built-in fonts", entries: STUDIO_FONTS.filter(font => (PORTABLE_STUDIO_FONTS as readonly string[]).includes(font)) },
-      { label: "Device fonts", entries: STUDIO_FONTS.filter(font => !(PORTABLE_STUDIO_FONTS as readonly string[]).includes(font)) },
+  function fontPicker() {
+    const templateFont = style.templateFont ?? STUDIO_PRESETS.find(item => item.preset === style.preset)?.font ?? style.font;
+    const templateActive = style.fontFromTemplate ?? style.font === templateFont;
+    const entries: readonly { label: string; font: StudioStyle["font"]; weight: number }[] = [
+      { label: "BANGERS", font: "Bangers", weight: 400 },
+      { label: "Barlow Condensed", font: "Barlow Condensed", weight: 600 },
+      { label: "BEBAS NEUE", font: "Bebas Neue", weight: 400 },
+      { label: "Caveat", font: "Caveat", weight: 700 },
+      { label: "LUCKIEST GUY", font: "Luckiest Guy", weight: 400 },
+      { label: "Montserrat", font: "Montserrat", weight: 800 },
+      { label: "Poppins", font: "Poppins", weight: 700 },
+      { label: "Shrikhand", font: "Shrikhand", weight: 400 },
     ];
-    return <label>Font<select value={style.font} onChange={e => onChange({font:e.target.value as StudioStyle["font"]})}>
-      {groups.map(group => <optgroup key={group.label} label={group.label}>{group.entries.map(font => {
-        const locked = !!access && !access.premium && !["Inter", "Sora", "Arial"].includes(font);
-        return <option key={font} value={font} disabled={locked}>{font}{locked ? " · Premium" : ""}</option>;
-      })}</optgroup>)}
-    </select></label>;
+    const specimen = (font: StudioStyle["font"], weight: number): CSSProperties => ({
+      fontFamily: studioFontStack(font, key => `var(${key}, ${font})`),
+      fontWeight: weight,
+    });
+    return <div className={gallery.fontPicker}>
+      <div className={gallery.fontHead}>
+        <span>FONT</span>
+        <button type="button" className={gallery.fontToggle} aria-expanded={fontOpen} disabled={disabled} onClick={() => setFontOpen(open => !open)}>
+          {templateActive ? `Template (${templateFont})` : style.font}
+          <span aria-hidden="true">{fontOpen ? "\u2303" : "\u2304"}</span>
+        </button>
+      </div>
+      {fontOpen && <div className={gallery.fontGrid} role="group" aria-label="Caption font">
+        <button type="button" aria-pressed={templateActive} disabled={disabled}
+          className={gallery.fontBtn + (templateActive ? " " + gallery.fontBtnActive : "")}
+          style={specimen(templateFont, 600)}
+          onClick={() => onChange({ font: templateFont, templateFont, fontFromTemplate: true })}>
+          Template ({templateFont})
+        </button>
+        {entries.map(entry => {
+          const active = !templateActive && style.font === entry.font;
+          return <button key={entry.font} type="button" aria-pressed={active} disabled={disabled}
+            className={gallery.fontBtn + (active ? " " + gallery.fontBtnActive : "")}
+            style={specimen(entry.font, entry.weight)}
+            onClick={() => onChange({ font: entry.font, templateFont, fontFromTemplate: false })}>
+            {entry.label}
+          </button>;
+        })}
+      </div>}
+    </div>;
+  }
+  function segmented<T extends string | number>(label: string, options: readonly { value: T; label: string; active: boolean }[], onPick: (value: T) => void, note?: string) {
+    return <div className={gallery.controlBlock}>
+      <span className={gallery.controlLabel}>{label}</span>
+      <div className={gallery.segmented} role="group" aria-label={label}>
+        {options.map(option => <button key={String(option.value)} type="button" aria-pressed={option.active} disabled={disabled}
+          className={gallery.segmentBtn + (option.active ? " " + gallery.segmentBtnActive : "")}
+          onClick={() => onPick(option.value)}>{option.label}</button>)}
+      </div>
+      {note && <p className={gallery.controlNote}>{note}</p>}
+    </div>;
+  }
+  function effectToggle(label: string, description: string, checked: boolean, onToggle: (checked: boolean) => void) {
+    return <label className={gallery.toggleRow}>
+      <span><strong>{label}</strong><small>{description}</small></span>
+      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onToggle(e.target.checked)} />
+    </label>;
   }
   function animationChoice() {
     return <label>Animation<select disabled={advancedLocked} value={style.animation} onChange={e => onChange({animation:e.target.value as StudioStyle["animation"]})}>
@@ -176,12 +226,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       {section !== "presets" && <>
       <ToolHeading title="Customize captions" description="Changes apply to all captions. Open a group to change its settings." />
       <fieldset className={ui.quickText} aria-label="Font and caption text" disabled={disabled}>
-        <label className={ui.quickFont}>Font
-          <select aria-label="Font" value={style.font} onChange={e => onChange({ font: e.target.value as StudioStyle["font"] })}>
-            <option value={style.font}>Auto · {style.font}</option>
-            {STUDIO_FONTS.filter(font => font !== style.font).map(font => <option key={font} value={font}>{font}</option>)}
-          </select>
-        </label>
+        {fontPicker()}
         <div className={ui.quickRow} role="group" aria-label="Text formatting">
           <button type="button" aria-pressed={style.weight >= 700} title="Bold" onClick={() => onChange({ weight: style.weight >= 700 ? 600 : 800 })}><strong>B</strong></button>
           <button type="button" aria-pressed={style.italic} title="Italic" onClick={() => onChange({ italic: !style.italic })}><em>I</em></button>
@@ -211,15 +256,18 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       </fieldset>
       {advancedLocked && <p className={ui.microcopy}>Advanced controls require the Source Window package.</p>}
       <div className={ui.styleGroups}>
-      {group("Text", "Font, size, weight and letter case", "subtitle", true,
+      {group("Text", "Size, weight and letter case", "subtitle", true,
         <fieldset className={ui.toolFields} aria-label="Text" disabled={disabled}>
-          {fontChoice()}
           {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); return <>
             <label className={ui.rangeControl}><span>Text size{auto ? " (Auto)" : ""}<output>{effective.toFixed(1)}%</output></span><input type="range" min={1.5} max={12} step={.1} value={effective} onChange={event => onChange({ size: Number(event.target.value), sizeAuto: false })} /></label>
             <p className={styles.note}>{auto ? "Auto size fits this video: reels get bigger captions, landscape and long videos get a smaller, clean size. Move the slider to set your own." : "Manual size. "}{!auto && <button type="button" className="button button-secondary" onClick={() => { const factor = autoCaptionSize({ ...style, size: 10, sizeAuto: true }, frameWidth, frameHeight, durationSeconds) / 10 || 1; onChange({ sizeAuto: true, size: Math.min(12, Math.max(2.5, Math.round(style.size / factor * 10) / 10)) }); }}>Reset to Auto size</button>}</p>
           </>; })()}
           {slider("Font weight", "weight", 100, 900, 100)}
-          <div className={ui.fieldPair}>{choice("Letter case", "textCase", [["original","Original"],["upper","UPPERCASE"],["lower","lowercase"]])}</div>
+          {segmented("Text case", [
+            { value: "original", label: "Original", active: style.textCase === "original" },
+            { value: "upper", label: "UPPER", active: style.textCase === "upper" },
+            { value: "lower", label: "Lower", active: style.textCase === "lower" },
+          ], value => onChange({ textCase: value }))}
           {toggle("Italic", "italic")}{toggle("Underline", "underline")}{toggle("Strikethrough", "strikethrough")}
           {slider("Letter spacing", "letterSpacing", -2, 12, .5, "%")}{slider("Word spacing", "wordSpacing", -2, 20, .5, "%")}
           {slider("Line spacing", "lineHeight", 1, 1.8, .05)}{slider("Caption width", "maxWidth", 40, 94, 1, "%")}{slider("Maximum lines", "maxLines", 1, 4)}
@@ -255,19 +303,33 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           {slider("Horizontal position", "x", 0, 100, 1, "%")}{slider("Vertical position", "y", 0, 100, 1, "%")}
           <button type="button" className="button button-secondary" onClick={() => onChange({ x: 50, align: "center" })}>Center horizontally</button>
         </fieldset>)}
-      {group("Animation", "Pop, entrance and blur", "spark", false,
-        <fieldset className={ui.toolFields} aria-label="Animation" disabled={disabled}>
+      {group("Animation and effects", "Pop, blur, drift and caption cleanup", "spark", true,
+        <fieldset className={ui.toolFields} aria-label="Animation and effects" disabled={disabled}>
+          {effectToggle("Pop animation", "Captions scale in with a soft pop as each line appears.", style.animation === "pop", checked => onChange({ animation: checked ? "pop" : "none" }))}
+          {effectToggle("Blur", "Each caption starts softly blurred, then sharpens into focus.", style.entranceBlur > 0, checked => onChange({ entranceBlur: checked ? 55 : 0 }))}
+          {effectToggle("Hover drift", "Captions gently float while they are on screen.", style.hoverDrift, checked => onChange({ hoverDrift: checked }))}
+          {effectToggle("Remove filler words", "Hide um, uh and similar filler words from the captions.", style.removeFillerWords, checked => onChange({ removeFillerWords: checked }))}
+          {effectToggle("Remove punctuation", "Hide full stops, commas and other punctuation marks.", style.removePunctuation, checked => onChange({ removePunctuation: checked }))}
+          {effectToggle("Emojis", "Add a matching emoji to each caption. Free for everyone.", style.emojis, checked => onChange({ emojis: checked }))}
+          {effectToggle("Random highlights", "Give the spoken word a different highlight colour as captions play.", style.randomHighlights, checked => onChange({ randomHighlights: checked, ...(checked ? { wordHighlight: true } : {}) }))}
           {animationChoice()}
           {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
           {slider("Entrance blur", "entranceBlur", 0, 100, 5, "%")}
         </fieldset>)}
       {group("Words and cleanup", "How many words show at once, and text cleanup", "clock", false,
         <fieldset className={ui.toolFields} aria-label="Words and cleanup" disabled={disabled}>
-          <label>Words per caption<select value={style.wordsPerCaption} onChange={e => onChange({ wordsPerCaption: Number(e.target.value) as StudioStyle["wordsPerCaption"], wordsPerCaptionUserSet: true })}>
-            <option value={0}>Full caption</option><option value={1}>1 word</option><option value={3}>3 words</option><option value={5}>5 words</option><option value={8}>8 words</option>
-          </select></label><p>Auto: complete sentences on long landscape video, short word groups on reels/shorts. Your choice here overrides auto.</p>
-          {toggle("Remove punctuation", "removePunctuation")}
-          {toggle("Remove filler words", "removeFillerWords")}
+          {segmented("Words per caption", [
+            { value: 0, label: "Auto", active: !style.wordsPerCaptionUserSet },
+            ...[1, 2, 3, 4, 5].map(value => ({ value, label: String(value), active: !!style.wordsPerCaptionUserSet && style.wordsPerCaption === value })),
+          ], value => value === 0
+            ? onChange({ wordsPerCaption: STUDIO_PRESETS.find(item => item.preset === style.preset)?.wordsPerCaption ?? 5, wordsPerCaptionUserSet: false })
+            : onChange({ wordsPerCaption: value as StudioStyle["wordsPerCaption"], wordsPerCaptionUserSet: true }),
+            "Auto uses complete sentences on long landscape video and short word groups on reels. Changing this regroups the captions and clears manual line-break edits in preview and export.")}
+          {segmented("Words per line", [
+            { value: 0, label: "Auto", active: style.wordsPerLine === 0 },
+            ...[1, 2, 3, 4].map(value => ({ value, label: String(value), active: style.wordsPerLine === value })),
+          ], value => onChange({ wordsPerLine: value as StudioStyle["wordsPerLine"] }),
+            "Auto fits each line to the caption width. A fixed number wraps the line after that many words.")}
           {toggle("Close gaps between captions", "closeGaps")}
         </fieldset>)}
       {group("Save or load style", "Reuse your settings, or reset them", "file", false, <>

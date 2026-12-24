@@ -41,6 +41,10 @@ export const STUDIO_FONTS = [
   "Franklin Gothic Medium",
   "Anton",
   "Bebas Neue",
+  "Barlow Condensed",
+  "Bangers",
+  "Luckiest Guy",
+  "Shrikhand",
   "Oswald",
   "Playfair Display",
   "DM Sans",
@@ -57,6 +61,9 @@ export const STUDIO_FONTS = [
 export type StudioStyle = {
   preset: string;
   font: (typeof STUDIO_FONTS)[number];
+  /** Font supplied by the selected preset, shown as Template in the picker. */
+  templateFont?: (typeof STUDIO_FONTS)[number];
+  fontFromTemplate?: boolean;
   size: number;
   sizeAuto?: boolean;
   weight: number;
@@ -102,7 +109,12 @@ export type StudioStyle = {
   gradient: boolean;
   gradientColor: string;
   entranceBlur: number;
-  wordsPerCaption: 0 | 1 | 3 | 5 | 8;
+  wordsPerCaption: 0 | 1 | 2 | 3 | 4 | 5 | 8;
+  /** 0 = Auto (fit to caption width); otherwise wrap after this many words. */
+  wordsPerLine: 0 | 1 | 2 | 3 | 4;
+  hoverDrift: boolean;
+  emojis: boolean;
+  randomHighlights: boolean;
   /** True only when the user picked Words per caption themselves. */
   wordsPerCaptionUserSet?: boolean;
   removePunctuation: boolean;
@@ -112,6 +124,8 @@ export type StudioStyle = {
 const baseStyle: StudioStyle = {
   preset: "Podcast Pill",
   font: "Inter",
+  templateFont: "Inter",
+  fontFromTemplate: true,
   size: 4.8,
   sizeAuto: true,
   weight: 600,
@@ -159,12 +173,22 @@ const baseStyle: StudioStyle = {
   entranceBlur: 0,
   wordsPerCaption: 0,
   wordsPerCaptionUserSet: false,
+  wordsPerLine: 0,
+  hoverDrift: false,
+  emojis: false,
+  randomHighlights: false,
   removePunctuation: false,
   removeFillerWords: false,
   closeGaps: false,
 };
 function preset(name: string, changes: Partial<StudioStyle> = {}): StudioStyle {
-  return { ...baseStyle, preset: name, ...changes };
+  return {
+    ...baseStyle,
+    preset: name,
+    ...changes,
+    templateFont: changes.font ?? baseStyle.font,
+    fontFromTemplate: true,
+  };
 }
 export const STUDIO_PRESETS: readonly StudioStyle[] = [
   // Only Faisal's reference-board presets (2026-12-24): 16 signature,
@@ -251,12 +275,17 @@ export function validateStudioStyle(style: StudioStyle) {
       style.removePunctuation,
       style.removeFillerWords,
       style.closeGaps,
+      style.hoverDrift,
+      style.emojis,
+      style.randomHighlights,
+      style.fontFromTemplate ?? true,
       style.sizeAuto ?? true,
     ].some((value) => typeof value !== "boolean")
   )
     throw new Error("This caption style is not valid.");
   if (
     !STUDIO_FONTS.includes(style.font) ||
+    (style.templateFont !== undefined && !STUDIO_FONTS.includes(style.templateFont)) ||
     !["left", "center", "right"].includes(style.align) ||
     !STUDIO_ANIMATIONS.some(([value]) => value === style.animation) ||
     !["original", "upper", "lower"].includes(style.textCase)
@@ -305,7 +334,8 @@ export function validateStudioStyle(style: StudioStyle) {
         !Number.isFinite(value) || value < min || value > max,
     ) ||
     !Number.isInteger(style.maxLines) ||
-    ![0, 1, 3, 5, 8].includes(style.wordsPerCaption)
+    ![0, 1, 2, 3, 4, 5, 8].includes(style.wordsPerCaption) ||
+    ![0, 1, 2, 3, 4].includes(style.wordsPerLine)
   )
     throw new Error("A caption style value is outside its supported range.");
 }
@@ -346,7 +376,13 @@ export function parseStudioStyle(text: string): StudioStyle {
             key === "wordsPerCaptionUserSet" ||
             key === "removePunctuation" ||
             key === "removeFillerWords" ||
-            key === "closeGaps"
+            key === "closeGaps" ||
+            key === "randomHighlights" ||
+            key === "emojis" ||
+            key === "hoverDrift" ||
+            key === "wordsPerLine" ||
+            key === "fontFromTemplate" ||
+            key === "templateFont"
           ? baseStyle[key]
           : undefined,
     ]),
@@ -525,6 +561,10 @@ export const PORTABLE_STUDIO_FONTS = [
   "Oswald",
   "Anton",
   "Bebas Neue",
+  "Barlow Condensed",
+  "Bangers",
+  "Luckiest Guy",
+  "Shrikhand",
   "Montserrat",
   "Poppins",
   "Rubik",
@@ -580,7 +620,13 @@ export async function loadStudioFonts(
   if (typeof window === "undefined" || !window.document.fonts) return;
   const fonts = window.document.fonts;
   const signature = `${style.italic ? "italic " : ""}${style.weight} 48px ${studioFont(style)}`;
-  const requested = [fonts.load(signature, "Make every word count.")];
+  const requested = [
+    fonts.load(signature, "Make every word count."),
+    // Display faces such as Bangers/Luckiest Guy/Shrikhand ship one weight;
+    // load it explicitly so preview and export use the real face.
+    fonts.load(`400 48px "${style.font}"`, "Make every word count."),
+    fonts.load(`700 48px "${style.font}"`, "Make every word count."),
+  ];
   for (const cue of cues) {
     const arabic = cue.text.match(/\p{Script=Arabic}/u);
     if (!arabic) continue;
@@ -884,7 +930,26 @@ export function paintStudioCaptions(
       : style.textCase === "lower"
         ? value.toLocaleLowerCase()
         : value;
-  const text = transform(original);
+  let text = transform(original);
+  if (style.emojis && !/\p{Extended_Pictographic}/u.test(text)) {
+    const lower = original.toLocaleLowerCase();
+    const emoji = /\b(fire|hot|amazing|wow|incredible|best)\b/.test(lower)
+      ? "\u{1F525}"
+      : /\b(love|heart|beautiful|pretty)\b/.test(lower)
+        ? "\u2764\uFE0F"
+        : /\b(laugh|funny|haha|lol)\b/.test(lower)
+          ? "\u{1F602}"
+          : /\b(money|rich|price|cost|pay)\b/.test(lower)
+            ? "\u{1F4B0}"
+            : /\b(music|song|sing|dance)\b/.test(lower)
+              ? "\u{1F3B5}"
+              : original.includes("?")
+                ? "\u{1F914}"
+                : original.includes("!")
+                  ? "\u26A1"
+                  : "\u2728";
+    text = `${text} ${emoji}`;
+  }
   // Direction from the first strong letter in any script, so a leading
   // Latin name/number inside Urdu/Arabic/Hebrew dialogue (or the reverse)
   // never flips the whole caption; logical order is kept for wrapping.
@@ -947,15 +1012,33 @@ export function paintStudioCaptions(
         throw new Error(
           "Word spacing is not supported by this browser's video canvas.",
         );
+      const maxTextWidth =
+        (width * effectiveMaxWidth) / 100 - (size * style.paddingX) / 50;
       lines = wrapCaption(
         text,
-        (width * effectiveMaxWidth) / 100 - (size * style.paddingX) / 50,
+        maxTextWidth,
         (value) => ctx.measureText(value).width,
       );
-      const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
+      if (style.wordsPerLine > 0) {
+        const words = text.split(/\s+/u).filter(Boolean);
+        if (words.length > 1) {
+          lines = [];
+          for (let i = 0; i < words.length; i += style.wordsPerLine)
+            lines.push(words.slice(i, i + style.wordsPerLine).join(" "));
+        }
+      }
+      const widthOk = lines.every(
+        (line) => ctx.measureText(line).width <= maxTextWidth,
+      );
+      const lineCap =
+        style.wordsPerLine > 0
+          ? Math.max(style.maxLines, lines.length)
+          : wordsPerCaption === 0
+            ? Math.min(style.maxLines, 2)
+            : style.maxLines;
       const lineCharLimit = fullWidthDialogue ? 72 : 42;
       const charsOk = wordsPerCaption !== 0 || lines.every((line) => line.length <= lineCharLimit || !line.includes(" "));
-      if ((lines.length <= lineCap && charsOk) || !style.fit) break;
+      if ((lines.length <= lineCap && charsOk && widthOk) || !style.fit) break;
     }
     // Normal dialogue never errors or truncates: the fit loop above
     // shrinks the text until it fits 2 lines; at the floor we paint
@@ -974,6 +1057,10 @@ export function paintStudioCaptions(
       durationMs,
       reducedMotion,
     );
+    if (style.hoverDrift && !reducedMotion) {
+      motion.y += Math.sin(time / 650) * 0.09;
+      motion.x += Math.cos(time / 900) * 0.03;
+    }
     ctx.globalAlpha = style.opacity * motion.opacity;
     const lineHeight =
         size * (rtl ? Math.max(1.38, style.lineHeight) : style.lineHeight),
@@ -1249,7 +1336,16 @@ export function paintStudioCaptions(
           size,
           lineHeight,
           (style.preset === "Subtle Lyric" || style.preset === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color,
-          style.wordColor,
+          style.randomHighlights
+            ? ["#00e5ff", "#ff2e88", "#ffe600", "#4ade80", "#a78bfa", "#fb923c"][
+                Math.abs(
+                  [...`${cueStart}:${begin}:${line}`].reduce(
+                    (hash, ch) => (hash * 31 + ch.charCodeAt(0)) | 0,
+                    7,
+                  ),
+                ) % 6
+              ]
+            : style.wordColor,
           ranges,
         );
       }

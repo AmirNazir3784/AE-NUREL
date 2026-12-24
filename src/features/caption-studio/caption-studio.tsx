@@ -346,6 +346,13 @@ function EditorWorkspace({
     [tourStep, setTourStep] = useState(0);
   // Hinglish offer: Hindi (Devanagari) captions can be rewritten in Roman
   // letters, same timings. Free, no watermark, no monthly plan.
+  const [transcriptMenu, setTranscriptMenu] = useState(false),
+    [scriptOpen, setScriptOpen] = useState(false),
+    [scriptText, setScriptText] = useState("");
+  const originalTimings = useRef(new Map<string, { start: number | null; end: number | null }>());
+  const rememberTimings = (doc: EditorDocument) => {
+    originalTimings.current = new Map(doc.cues.map(cue => [cue.id, { start: cue.start, end: cue.end }]));
+  };
   const [hinglishOffer, setHinglishOffer] = useState<EditorDocument | null>(null),
     [hinglishBusy, setHinglishBusy] = useState(0),
     [hinglishError, setHinglishError] = useState("");
@@ -1333,6 +1340,7 @@ function EditorWorkspace({
           document: restored.captions,
           notice: "Your saved caption project is open.",
         });
+        rememberTimings(restored.captions);
         styleTouched.current = true;
         setStyle(restored.style);
         setAlignment(restored.alignment);
@@ -1379,6 +1387,7 @@ function EditorWorkspace({
       if (loaded.cues.length > STUDIO_LIMITS.cues)
         throw new Error("Import up to 5000 captions.");
       dispatch({ type: "apply", document: loaded });
+      rememberTimings(loaded);
       setGeneratedTranslation(null);
       setPendingCaptionTranslation(null);
       setAlignment([]);
@@ -1448,6 +1457,55 @@ function EditorWorkspace({
           : "A caption could not be added.",
       );
     }
+  }
+  function resetTimings() {
+    setTranscriptMenu(false);
+    if (!document.cues.length || busy) return;
+    if (!originalTimings.current.size) {
+      setError("Original timings are not available for these captions yet. Generate or import captions first.");
+      return;
+    }
+    const cues = document.cues.map(cue => {
+      const original = originalTimings.current.get(cue.id);
+      return original ? { ...cue, start: original.start, end: original.end, startDraft: undefined, endDraft: undefined } : cue;
+    });
+    dispatch({ type: "apply", document: { ...document, cues }, notice: "Caption timings reset to the original generated/imported timings. Your text edits were kept." });
+    invalidate();
+  }
+  function applyOwnScript() {
+    const script = scriptText.trim();
+    if (!script || !document.cues.length || busy) return;
+    const lines = script.split(/\n+/).map(line => line.trim()).filter(Boolean);
+    let texts: string[];
+    if (lines.length === document.cues.length) {
+      texts = lines;
+    } else {
+      const sentences = script.replace(/\s+/g, " ").match(/[^.!?…؟۔।]+[.!?…؟۔।]*/g)?.map(part => part.trim()).filter(Boolean) ?? [];
+      if (sentences.length === document.cues.length) {
+        texts = sentences;
+      } else {
+        const words = script.replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+        const weights = document.cues.map(cue => Math.max(1, (cue.end ?? 0) - (cue.start ?? 0)));
+        const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+        let cursor = 0;
+        texts = document.cues.map((cue, index) => {
+          const remainingCues = document.cues.length - index;
+          const share = index === document.cues.length - 1
+            ? words.length - cursor
+            : Math.max(words.length - cursor > remainingCues - 1 ? 1 : 0, Math.round(words.length * weights[index] / totalWeight));
+          const take = Math.min(words.length - cursor, share);
+          const text = words.slice(cursor, cursor + take).join(" ");
+          cursor += take;
+          return text;
+        });
+        if (cursor < words.length && texts.length) texts[texts.length - 1] = `${texts[texts.length - 1]} ${words.slice(cursor).join(" ")}`.trim();
+      }
+    }
+    const cues = document.cues.map((cue, index) => ({ ...cue, text: texts[index] ?? cue.text }));
+    dispatch({ type: "apply", document: { ...document, cues }, notice: "Your script is now on the captions. Timings were kept exactly the same." });
+    setScriptOpen(false);
+    setScriptText("");
+    invalidate();
   }
   function changeStyle(value: Partial<StudioStyle>) {
     if (tracks.CCLock) return;
@@ -1989,6 +2047,7 @@ function EditorWorkspace({
         document: finalCaptions,
         notice: "Your captions are ready to edit." + translationNote + autoStyleNote,
       });
+      rememberTimings(finalCaptions);
       setAlignment(buildStudioAlignment(captions, words));
       setSpeakerState(emptySpeakerState());
       setOverlays((previous) => previous.filter(isTimelineImage));
@@ -2525,6 +2584,7 @@ function EditorWorkspace({
   function addDraft() {
     if (!draft || document.cues.length || busy) return;
     dispatch({ type: "apply", document: draft });
+    rememberTimings(draft);
     setAlignment(buildStudioAlignment(draft, sourceWords));
     setSelected(draft.cues[0]?.id || "");
     if (draft.cues[0]?.start != null) seek(draft.cues[0].start / 1000);
@@ -4057,6 +4117,25 @@ function EditorWorkspace({
               >
                 Timeline
               </button>
+              <span className={g.transcriptMenuWrap}>
+                <button
+                  type="button"
+                  className={g.transcriptMenuBtn}
+                  aria-label="Transcript options"
+                  aria-haspopup="menu"
+                  aria-expanded={transcriptMenu}
+                  disabled={!document.cues.length || !!busy}
+                  onClick={() => setTranscriptMenu(open => !open)}
+                >
+                  …
+                </button>
+                {transcriptMenu && (
+                  <span className={g.transcriptMenu} role="menu">
+                    <button type="button" role="menuitem" onClick={resetTimings}>Reset timings</button>
+                    <button type="button" role="menuitem" onClick={() => { setTranscriptMenu(false); setScriptOpen(true); }}>Use my own script</button>
+                  </span>
+                )}
+              </span>
             </div>
             {source && workflow === "burn" && (
               <>
@@ -5119,6 +5198,26 @@ function EditorWorkspace({
           ))}
         </aside>
       </div>
+      {source && scriptOpen && (
+        <div className={g.hinglishBackdrop} role="presentation">
+          <div className={g.scriptCard} role="dialog" aria-modal="true" aria-label="Use my own script">
+            <button type="button" className={g.hinglishClose} aria-label="Close" onClick={() => setScriptOpen(false)}>×</button>
+            <h3>Use my own script</h3>
+            <p>Paste your exact script. It will replace the caption text and keep every timing exactly the same. One line per caption works best.</p>
+            <textarea
+              dir="auto"
+              rows={10}
+              value={scriptText}
+              placeholder={"Paste your script here…\nOne line per caption, or paste it as paragraphs."}
+              onChange={event => setScriptText(event.target.value)}
+            />
+            <button type="button" className={g.hinglishConvert} disabled={!scriptText.trim() || !!busy} onClick={applyOwnScript}>
+              Use this script
+            </button>
+            <button type="button" className={g.hinglishKeep} onClick={() => setScriptOpen(false)}>Keep current captions</button>
+          </div>
+        </div>
+      )}
       {source && hinglishOffer && busy !== "transcribing" && (
         <div className={g.hinglishBackdrop} role="presentation">
           <div className={g.hinglishCard} role="dialog" aria-modal="true" aria-label="Want these captions in Hinglish?">

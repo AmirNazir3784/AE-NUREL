@@ -351,3 +351,25 @@
 .shell[data-mode="dark"] .hinglishKeep{background:#16233f;border-color:#2c4066;color:#eef4ff}
 .shell[data-mode="dark"] .hinglishConvert{background:#2563eb}
 @media(max-width:520px){.hinglishCard{padding:28px 20px 20px}.hinglishCard h3{font-size:23px}}
+
+/* Transcript … menu + own script 2026-12-24 reference. */
+.transcriptMenuWrap{position:relative;flex:none}
+.transcriptMenuBtn{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#475467;font-size:19px;font-weight:800;line-height:1;cursor:pointer}
+.transcriptMenuBtn:hover{background:#eef4ff;color:#1853b3}
+.transcriptMenuBtn:disabled{opacity:.45;cursor:default}
+.transcriptMenu{position:absolute;top:36px;right:0;z-index:40;display:grid;min-width:196px;padding:6px;border:1px solid #e2eaf6;border-radius:13px;background:#fff;box-shadow:0 18px 44px rgba(15,35,80,.20)}
+.transcriptMenu button{padding:10px 12px;border:0;border-radius:9px;background:none;text-align:left;font:600 14px StudioDM,system-ui,sans-serif;color:#101828;cursor:pointer}
+.transcriptMenu button:hover{background:#eef4ff;color:#1853b3}
+.scriptCard{position:relative;width:min(560px,100%);box-sizing:border-box;padding:30px 34px 24px;border-radius:22px;background:#fff;box-shadow:0 30px 80px rgba(15,35,80,.3);font-family:StudioDM,system-ui,sans-serif;color:#101828}
+.scriptCard h3{margin:0;font-size:24px;font-weight:800}
+.scriptCard p{margin:10px 0 0;font-size:14.5px;line-height:1.55;color:#475467}
+.scriptCard textarea{width:100%;box-sizing:border-box;margin-top:18px;padding:14px;border:1px solid #d0dbe9;border-radius:13px;background:#fbfcfe;font:500 15px/1.55 StudioDM,system-ui,sans-serif;color:#101828;resize:vertical}
+.scriptCard textarea:focus{outline:2px solid #2563eb;outline-offset:1px}
+.shell[data-mode="dark"] .transcriptMenuBtn{color:#b7c6e2}
+.shell[data-mode="dark"] .transcriptMenuBtn:hover{background:#16233f;color:#8db8ff}
+.shell[data-mode="dark"] .transcriptMenu{background:#101c33;border-color:#22355a}
+.shell[data-mode="dark"] .transcriptMenu button{color:#eef4ff}
+.shell[data-mode="dark"] .transcriptMenu button:hover{background:#16233f;color:#8db8ff}
+.shell[data-mode="dark"] .scriptCard{background:#101c33;color:#eef4ff}
+.shell[data-mode="dark"] .scriptCard p{color:#b7c6e2}
+.shell[data-mode="dark"] .scriptCard textarea{background:#16233f;border-color:#2c4066;color:#eef4ff}
