@@ -831,6 +831,14 @@ export function CaptionTimeline({
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
   });
+  function rippleTrim(side: "start" | "end") {
+    if (busy || !sequenceReady) return;
+    const at = Math.round(projectToSource(view, timeMs));
+    const piece = edit.pieces.find((p) => p.start + 20 <= at && at <= p.end - 20);
+    if (!piece) { setAudioMessage("Move the playhead inside a clip to ripple trim it."); return; }
+    const next = { ...edit, pieces: edit.pieces.map((p) => p !== piece ? p : side === "start" ? { ...p, start: at } : { ...p, end: at }) };
+    if (applySequence(next)) setAudioMessage("Ripple trim applied. Use Undo edit to restore.");
+  }
   const selectedMedia = edit.pieces.find((item) => item.id === activePiece);
   const selectedIndex = edit.pieces.findIndex(
     (item) => item.id === activePiece,
@@ -974,6 +982,8 @@ export function CaptionTimeline({
           >
             Clip tools
           </button>
+          <button type="button" className={ui.razorButton} disabled={busy || !sequenceReady} title="Ripple trim clip start to playhead (Q)" onClick={() => rippleTrim("start")}>Ripple ◂</button>
+          <button type="button" className={ui.razorButton} disabled={busy || !sequenceReady} title="Ripple trim clip end to playhead (W)" onClick={() => rippleTrim("end")}>▸ Ripple</button>
           <span className={ui.timelineDivider} aria-hidden="true" />
           <ZoomControls zoom={zoom} zoomTo={zoomTo} />
         </div>
@@ -1156,6 +1166,11 @@ export function CaptionTimeline({
                             <span className={ui.captionText} dir="auto">
                               {captionText || "Empty caption"}
                             </span>
+                            {captionText.trim().split(/\s+/).length > 1 && (
+                              <span className={ui.wordTicks} aria-hidden="true">
+                                {(() => { const words = captionText.trim().split(/\s+/); const total = words.reduce((sum, w) => sum + w.length + 1, 0); let at = 0; return words.slice(0, -1).map((w, i) => { at += w.length + 1; return <i key={i} style={{ left: `${(at / total) * 100}%` }} />; }); })()}
+                              </span>
+                            )}
                           </>
                         ) : (
                           <span className={ui.cueHandle} aria-hidden="true" />

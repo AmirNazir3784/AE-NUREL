@@ -410,6 +410,7 @@ function EditorWorkspace({
   }
   const locked = !!busy;
   const [inspector, setInspector] = useDomain(activeToolTab.section);
+  const [cxTab, setCxTab] = useState<"templates" | "style">("templates");
   const [tool, setTool] = useDomain(activeToolTab.tool);
   const inspectorSections = useRef<
     Partial<Record<InspectorGroup, HTMLElement>>
@@ -2678,7 +2679,7 @@ function EditorWorkspace({
     }
     const next = tourStep + 1;
     setTourStep(next);
-    if (next === 3 || next === 4) go("style");
+    if (next === 3 || next === 4) { go("style"); setCxTab(next === 3 ? "templates" : "style"); }
     if (next === 5) go("export");
   }
   function playCue(item: { start: number | null }) {
@@ -4578,7 +4579,27 @@ function EditorWorkspace({
                   </div>
                 </>
               )}
-              {group.id === "style" &&
+              {group.id === "style" && source && (
+                <div className={g.cxHead}>
+                  <p className={g.cxLabel}>Caption language</p>
+                  <select aria-label="Caption language" className={g.cxSelect} defaultValue="original" disabled={!!busy}
+                    onChange={(e) => { if (e.target.value !== "original") go("publish", "translate"); e.target.value = "original"; }}>
+                    <option value="original">Original (same as the audio)</option>
+                    <option value="hinglish">Hinglish (Hindi in English letters)</option>
+                    <option value="translate">Translate captions…</option>
+                  </select>
+                  <p className={g.cxNote}>Translate the captions into another language — your audio stays exactly as it is. <strong>Free, no watermark.</strong></p>
+                  <div className={g.cxTabs} role="tablist" aria-label="Caption style">
+                    <button type="button" role="tab" aria-selected={cxTab === "templates"} onClick={() => setCxTab("templates")}>Templates</button>
+                    <button type="button" role="tab" aria-selected={cxTab === "style"} onClick={() => setCxTab("style")}>Style</button>
+                  </div>
+                  <button type="button" className={g.cxSavePreset} disabled={!!busy}
+                    onClick={() => { const blob = new Blob([JSON.stringify({ version: 1, style }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "aenural-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell("Preset saved as a file — load it anytime from Style."); }}>
+                    + Save as preset
+                  </button>
+                </div>
+              )}
+              {group.id === "style" && cxTab === "templates" &&
                 (source ? (
                   <StyleControls
                     section="presets"
@@ -4608,7 +4629,7 @@ function EditorWorkspace({
                     Upload a video first.
                   </p>
                 ))}
-              {group.id === "style" && source && (
+              {group.id === "style" && cxTab === "style" && source && (
               <StyleControls
                 section="customize"
                 style={style}
@@ -5143,6 +5164,20 @@ function EditorWorkspace({
               )}
             </section>
           ))}
+          {source && !!document.cues.length && !guide && !search && (
+            <div className={g.cxExportCard}>
+              <button type="button" className={g.cxExportMain} disabled={!!busy} onClick={() => go("export")}>
+                Export captioned video
+              </button>
+              <p>Free export, <strong>no watermark</strong>.</p>
+              <div className={g.cxExportRow}>
+                {captionDownload("srt")}
+                <button type="button" className={g.cxRestart} disabled={!!busy} onClick={() => videoInput.current?.click()}>
+                  Restart
+                </button>
+              </div>
+            </div>
+          )}
         </aside>
       </div>
       {source && scriptOpen && (

@@ -225,6 +225,23 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       </section>}
       {section !== "presets" && <>
       <ToolHeading title="Customize captions" description="Changes apply to all captions. Open a group to change its settings." />
+      <fieldset className={ui.cxPosition} aria-label="Caption position and size" disabled={disabled}>
+        <div className={ui.cxPosHead}><span>Vertical position</span><small>Tip: drag the caption on the video</small></div>
+        <input type="range" min={0} max={100} step={1} value={style.y} aria-label="Vertical position" onChange={e => onChange({ y: Number(e.target.value) })} />
+        <div className={ui.segment} role="group" aria-label="Vertical position preset">
+          {([["top", 12], ["middle", 50], ["bottom", 88]] as const).map(([position, y]) => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position, y })}>{position[0].toUpperCase() + position.slice(1)}</button>)}
+        </div>
+        <div className={ui.cxPosHead}><span>Horizontal position</span></div>
+        <input type="range" min={0} max={100} step={1} value={style.x} aria-label="Horizontal position" onChange={e => onChange({ x: Number(e.target.value) })} />
+        <div className={ui.segment} role="group" aria-label="Horizontal position preset">
+          {([["left", 18], ["center", 50], ["right", 82]] as const).map(([align, x]) => <button key={align} type="button" aria-pressed={style.align === align} onClick={() => onChange({ align, x })}>{align[0].toUpperCase() + align.slice(1)}</button>)}
+        </div>
+        {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); const pct = Math.round(effective / 6.1 * 100); return <>
+          <div className={ui.cxPosHead}><span>Caption size</span><output>{pct}%</output></div>
+          <input type="range" min={40} max={220} step={1} value={pct} aria-label="Caption size percent" onChange={e => onChange({ size: Math.min(12, Math.max(1.5, 6.1 * Number(e.target.value) / 100)), sizeAuto: false })} />
+          {auto && <small className={ui.microcopy}>Auto size for this video — move the slider to set your own.</small>}
+        </>; })()}
+      </fieldset>
       <fieldset className={ui.quickText} aria-label="Font and caption text" disabled={disabled}>
         {fontPicker()}
         <div className={ui.quickRow} role="group" aria-label="Text formatting">

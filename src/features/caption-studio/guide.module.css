@@ -373,3 +373,31 @@
 .shell[data-mode="dark"] .scriptCard{background:#101c33;color:#eef4ff}
 .shell[data-mode="dark"] .scriptCard p{color:#b7c6e2}
 .shell[data-mode="dark"] .scriptCard textarea{background:#16233f;border-color:#2c4066;color:#eef4ff}
+
+/* CaptionX benchmark right panel 2026-12-24: language, Templates/Style tabs, export card. */
+.cxHead{display:grid;gap:10px;margin-bottom:14px;font-family:StudioDM,system-ui,sans-serif}
+.cxLabel{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#475467}
+.cxSelect{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #d0dbe9;border-radius:12px;background:#fff;color:#101828;font:600 14px StudioDM,system-ui,sans-serif}
+.cxNote{margin:0;font-size:13px;line-height:1.5;color:#667085}
+.cxTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#eef2f8}
+.cxTabs button{min-height:40px;border:0;border-radius:9px;background:transparent;color:#475467;font:700 14px StudioDM,system-ui,sans-serif;cursor:pointer}
+.cxTabs button[aria-selected="true"]{background:#fff;color:#1853b3;box-shadow:0 2px 8px rgba(15,35,80,.12)}
+.cxSavePreset{min-height:42px;border:1.5px dashed #c3d2e8;border-radius:12px;background:#fbfcfe;color:#475467;font:600 14px StudioDM,system-ui,sans-serif;cursor:pointer}
+.cxSavePreset:hover:not(:disabled){border-color:#2563eb;color:#1853b3}
+.cxExportCard{position:sticky;bottom:0;display:grid;gap:8px;margin-top:16px;padding:14px;border:1px solid #dbe6f5;border-radius:16px;background:#fff;box-shadow:0 -8px 28px rgba(15,35,80,.10);font-family:StudioDM,system-ui,sans-serif}
+.cxExportMain{min-height:50px;border:0;border-radius:13px;background:linear-gradient(90deg,#2563eb,#1d4ed8);color:#fff;font:800 16px StudioDM,system-ui,sans-serif;cursor:pointer}
+.cxExportMain:hover:not(:disabled){filter:brightness(1.07)}
+.cxExportCard p{margin:0;text-align:center;font-size:13px;color:#667085}
+.cxExportRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cxExportRow :global(.button){min-height:44px;border-radius:12px}
+.cxRestart{min-height:44px;border:1px solid #d0dbe9;border-radius:12px;background:#fff;color:#101828;font:700 14px StudioDM,system-ui,sans-serif;cursor:pointer}
+.cxRestart:hover:not(:disabled){background:#eef4ff;color:#1853b3}
+.shell[data-mode="dark"] .cxLabel{color:#9db4d8}
+.shell[data-mode="dark"] .cxSelect{background:#16233f;border-color:#2c4066;color:#eef4ff}
+.shell[data-mode="dark"] .cxNote,.shell[data-mode="dark"] .cxExportCard p{color:#9db4d8}
+.shell[data-mode="dark"] .cxTabs{background:#16233f}
+.shell[data-mode="dark"] .cxTabs button{color:#9db4d8}
+.shell[data-mode="dark"] .cxTabs button[aria-selected="true"]{background:#22355a;color:#8db8ff}
+.shell[data-mode="dark"] .cxSavePreset{background:#101c33;border-color:#2c4066;color:#b7c6e2}
+.shell[data-mode="dark"] .cxExportCard{background:#101c33;border-color:#22355a}
+.shell[data-mode="dark"] .cxRestart{background:#16233f;border-color:#2c4066;color:#eef4ff}
