@@ -158,3 +158,32 @@
 .controls.controls .range::-moz-range-thumb{width:13px;height:13px;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .controls.controls .guideToggle[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff}
 @media(max-width:680px){.controls.controls{padding:20px 10px 6px}.controls.controls .tools{flex-wrap:nowrap}.controls.controls .scrub{order:initial;flex-basis:auto}}
+
+/* Player controls reference alignment 2026-12-24: play | time |
+   scrub bar (full flexible width) | volume, guides, fullscreen right,
+   all on one row over the bottom gradient. The tools row must grow
+   to the full bar width — without flex:1 it shrank to its content,
+   leaving the scrub bar short and the right icons mid-bar. */
+.controls.controls .tools {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.controls.controls .transport { flex: none; }
+.controls.controls .scrub {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+}
+.controls.controls .scrub .range {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 40px;
+}
+.controls.controls .settings {
+  flex: none;
+  margin-inline-start: auto;
+  align-items: center;
+}
