@@ -957,3 +957,113 @@
 .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-monitor]{height:auto!important;min-height:300px!important}
 .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-monitor] [data-stage]{width:min(100%,calc(58dvh*var(--video-ratio)))!important;max-height:58dvh!important}
 }
+
+/* Style tab: clean, flat controls in reference order. Keep the advanced
+   AENural controls available below instead of removing functionality. */
+.cxPosition.cxPosition,.cxFontSection,.cxPrimarySettings {
+  display:grid; min-width:0; gap:8px; padding:0; border:0; margin:0 0 18px; background:transparent;
+}
+.cxPosition.cxPosition { gap:8px; }
+.cxPosition.cxPosition .cxPosHead { font-size:12px; font-weight:650; letter-spacing:.025em; color:var(--soft,#64748b); line-height:1.4; flex-wrap:wrap; gap:4px; }
+.cxPosition .cxPosHead small { font-size:11px; font-weight:400; }
+.cxPosition input[type=range] { appearance:none; width:100%; height:8px; border-radius:999px; background:var(--sub,#eef2f7); margin:4px 0 8px; cursor:pointer; }
+.cxPosition input[type=range]::-webkit-slider-thumb { appearance:none; width:15px; height:15px; border-radius:50%; background:#2563eb; box-shadow:0 0 0 2px var(--paper,#fff); }
+.cxPosition input[type=range]::-moz-range-thumb { width:15px; height:15px; border:0; border-radius:50%; background:#2563eb; }
+.cxPosition input[type=range]:focus-visible { outline:2px solid #2563eb; outline-offset:3px; }
+.cxPosition .segment { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:4px; margin:0 0 14px; border-radius:11px; background:var(--sub,#eef2f7); }
+.cxPosition .segment button { min-width:0; min-height:33px; padding:6px 3px; border:0; border-radius:8px; color:var(--soft,#64748b); background:transparent; font-size:12px; font-weight:650; }
+.cxPosition .segment button[aria-pressed="true"] { color:var(--ink,#111827); background:var(--paper,#fff); box-shadow:0 1px 3px #0f172a16; }
+.cxEffects { display:grid; min-width:0; padding:8px 12px; margin:0 0 18px; border:1px solid var(--edge,#e5e7eb); border-radius:12px; background:var(--paper,#fff); }
+.cxAdvancedTitle { margin:18px 0 9px; color:var(--soft,#64748b); text-transform:uppercase; letter-spacing:.04em; font-size:12px; font-weight:650; }
+.cxFontSection, .cxPrimarySettings, .cxEffects { box-sizing:border-box; }
+.cxPrimarySettings { gap:3px; }
+.cxEffects > label { padding:9px 0; }
+.cxEffects > label:first-child { border-top:0; }
+.cxEffects > label > span { min-width:0; overflow-wrap:anywhere; }
+
+/* Desktop shell maintains one bounded height while allowing independent
+   scrolling on each panel. Only style mode has a distinct pinned footer. */
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-inspector][data-caption-style-panel] {
+  display:flex!important; flex-direction:column; gap:10px;
+  padding:0!important; overflow:hidden!important; background:transparent!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-inspector][data-caption-style-panel] [data-inspector-scroll] {
+  min-width:0; min-height:0; flex:1 1 0; overflow:auto; box-sizing:border-box;
+}
+.studioSkin [data-caption-style-panel] [data-inspector-nav] { margin:8px; }
+@media (max-width:900px) {
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-inspector][data-caption-style-panel] { max-height:none!important; }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-layout] [data-inspector][data-caption-style-panel] [data-inspector-scroll] { flex:0 1 auto; max-height:62dvh; }
+}
+
+/* One responsive editor grid, replacing fixed-pixel breakpoints that
+   prematurely stacked the three panels when Chrome zoom changed.
+   At 1366 physical px, 100/125/150% zoom yields roughly 1366/1093/911
+   CSS px: keep the same four columns across all those widths.
+   Below 800 CSS px switch to a deliberate narrow-screen stack. */
+@media (min-width:800px) {
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] {
+    --editor-h:clamp(360px,calc(100dvh - 220px),860px);
+    --rail-w:clamp(42px,4.3vw,60px);
+    --left-w:clamp(190px,22vw,316px);
+    --right-w:clamp(215px,25.7vw,360px);
+    display:grid!important; grid-template-areas:"rail captions preview style"!important;
+    grid-template-columns:var(--rail-w) var(--left-w) minmax(0,1fr) var(--right-w)!important;
+    gap:clamp(6px,0.9vw,12px)!important;
+    align-items:stretch!important; min-width:0; width:100%; box-sizing:border-box;
+  }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]:not([data-cues]):not([data-closed]) {
+    grid-template-areas:"rail preview style"!important;
+    grid-template-columns:var(--rail-w) minmax(0,1fr) var(--right-w)!important;
+  }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout][data-closed] {
+    grid-template-areas:"rail preview"!important; grid-template-columns:var(--rail-w) minmax(0,1fr)!important;
+  }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] > :is(nav,[data-transcript],[data-monitor],[data-inspector]) {
+    height:var(--editor-h)!important; max-height:var(--editor-h)!important;
+    min-height:0!important; min-width:0!important;
+  }
+}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]:not([data-cues]) [data-transcript],
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout][data-closed] [data-inspector],
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] > [hidden] { display:none!important; }
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-transcript] {
+  padding:0!important; overflow-y:auto!important; overflow-x:hidden!important; scrollbar-width:thin; background:var(--paper,#fff)!important; box-shadow:none!important;
+}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-monitor] {
+  display:flex!important; flex-direction:column; align-items:center; justify-content:center; padding:10px!important; overflow:hidden!important; background:var(--sub,#f1f4f8)!important; border-color:var(--edge,#e5e7eb)!important; box-shadow:none!important;
+}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready][data-mode="dark"]:not([data-generating]) [data-responsive-layout] [data-monitor] { background:#0d1526!important; }
+@media (max-width:799px) {
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] { display:grid!important; grid-template-areas:"rail" "preview" "captions" "style"!important; grid-template-columns:minmax(0,1fr)!important; gap:8px!important; }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]:not([data-cues]):not([data-closed]) {grid-template-areas:"rail" "preview" "style"!important}
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout][data-closed] {grid-template-areas:"rail" "preview"!important}
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-monitor] { height:clamp(260px,64dvh,520px)!important; min-height:0!important; max-height:none!important; }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-inspector][data-caption-style-panel] {height:auto!important;max-height:none!important}
+}
+@media (min-width:800px) {
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]>nav {
+    display:flex!important; flex-direction:column!important; overflow-x:hidden; overflow-y:auto; min-width:0!important;
+  }
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]>nav button { flex:0 0 auto; width:100%; min-width:0!important; white-space:normal; overflow-wrap:anywhere; }
+}
+/* Give the player a real flex height; older skin rules made all monitor
+   children flex:none, causing the size-contained video wrapper to collapse. */
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-monitor] > [data-fit-player]:not(:fullscreen) {
+  display:flex!important; flex:1 1 auto!important; align-self:stretch!important;
+  width:100%!important; height:100%!important; min-height:0!important; max-height:100%;
+  overflow:visible!important; box-sizing:border-box;
+}
+.cxTiming{display:grid;min-width:0;gap:7px;margin:0 0 18px;padding:0;border:0}
+.cxTimingRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.cxTimingRow button{min-width:0;min-height:34px;padding:5px 4px;background:var(--paper,#fff);color:var(--ink,#111827);border:1px solid var(--edge,#e5e7eb);border-radius:9px;font-size:12px}
+.cxTiming > p{margin:0 0 8px}
+@media(min-width:800px){
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]{--rail-w:clamp(54px,4.3vw,62px)}
+  .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout]>nav button{font-size:10px!important;overflow-wrap:normal}
+}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-responsive-layout] [data-monitor] > [data-fit-player]:not(:fullscreen) {
+  background:#0b0d12!important;
+  border-radius:12px;
+}

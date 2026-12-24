@@ -325,3 +325,53 @@
 .gallery.gallery .decoPlay,.gallery.gallery .decoLive{margin-inline:auto}
 .gallery.gallery .decoNotesBar{left:0;right:0}
 .gallery.gallery .specimen[data-deco="left-blue"]{padding-right:5px}
+
+/* Keep every original card and specimen unchanged. The selected card gains
+   a single connected expansion underneath instead of a detached top card. */
+.presetPanel { margin:0; padding:0; border:0; }
+.presetEntry { min-width:0; width:100%; }
+.presetEntry[data-expanded] { border:1px solid #2563eb; border-radius:12px; overflow:hidden; box-shadow:0 0 0 1px #2563eb; }
+.gallery.gallery .presetEntry[data-expanded] > .card[aria-pressed="true"] { border:0; border-radius:11px 11px 0 0; box-shadow:none; }
+.presetEntry[data-expanded] > .card:focus-visible { outline:2px solid #2563eb; outline-offset:-3px; }
+.presetEntry .detailCard { margin:0; padding:6px 10px 10px; border:0; border-radius:0 0 11px 11px; border-top:1px solid var(--edge,#e5e7eb); background:var(--paper,#fff); box-shadow:none; container-type:inline-size; }
+.presetEntry .detailCard .detailRow { display:grid; grid-template-columns:minmax(61px,.72fr) minmax(0,1fr) auto; align-items:center; gap:7px; padding:6px 0; margin:0; min-width:0; border:0; }
+.presetEntry .detailCard .detailRow > span:first-child { margin:0; white-space:normal; font:500 12px/1.25 var(--font-platform,system-ui,sans-serif); color:var(--soft,#64748b); }
+.presetEntry .detailCard :is(.hexPill,.gradientBtn) { width:max-content; max-width:100%; min-width:0; height:34px; border-radius:999px; padding:0 8px; gap:6px; box-shadow:0 1px 2px #0f172a0a; background:var(--paper,#fff); border-color:var(--edge,#e5e7eb); }
+.presetEntry .detailCard .hexPill { justify-content:flex-start; }
+.presetEntry .detailCard .hexPill code { font-size:11px; color:var(--ink,#0f172a); }
+.presetEntry .detailCard .hexPill i { width:16px; height:16px; }
+.presetEntry .detailCard .gradientBtn { font-size:11.5px; color:var(--soft,#64748b); }
+.presetEntry .detailCard .gradientBtn[aria-pressed=true] { background:var(--tint,#e8efff); color:var(--active,#2563eb); }
+.presetEntry .detailCard :is(.rowX,.addBtn) { width:30px; height:30px; min-height:30px; border-radius:9px; }
+.presetEntry .detailCard .hexPill:focus-within { outline:2px solid #2563eb; outline-offset:1px; }
+/* Reference panel wraps the gradient control in its narrower states. */
+@container (max-width: 290px) {
+  .presetEntry .detailCard .detailRow:has(.gradientBtn) { grid-template-columns:minmax(60px,.7fr) minmax(0,1fr); }
+  .presetEntry .detailCard .detailRow:has(.gradientBtn) > .gradientBtn { grid-column:2; justify-self:start; }
+}
+@container (max-width: 180px) {
+  .presetEntry .detailCard .detailRow { grid-template-columns:1fr auto; }
+  .presetEntry .detailCard .detailRow > span:first-child { grid-column:1/-1; }
+  .presetEntry .detailCard .detailRow:has(.gradientBtn) > .gradientBtn { grid-column:1/-1; }
+}
+
+/* Compact font/segmented/toggle controls, separate from the preset specimens. */
+.fontPicker { margin:0; }
+.fontHead { gap:7px; margin:0 0 8px; }
+.fontHead > span,.controlLabel { color:var(--soft,#64748b); font-size:12px; font-weight:650; letter-spacing:.025em; }
+.fontToggle { color:var(--ink,#344054); font-size:12px; max-width:75%; white-space:normal; }
+.fontGrid { padding:4px; gap:4px; border-radius:11px; background:var(--sub,#eef2f7); grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fontGrid .fontBtn { min-width:0; min-height:38px; padding:6px; font-size:14px; background:transparent; border-color:var(--edge,#e5e7eb); border-radius:6px; color:var(--ink,#344054); }
+.fontGrid .fontBtnActive { background:var(--paper,#fff); border-color:var(--edge,#e5e7eb); box-shadow:0 1px 3px #0f172a1a; }
+.controlBlock { margin:0 0 14px; }
+.segmented { background:var(--sub,#eef2f7); gap:3px; padding:4px; }
+.segmentBtn { min-width:0; min-height:33px; padding:5px 3px; font-size:12px; color:var(--soft,#64748b); }
+.segmentBtnActive { background:var(--paper,#fff); color:var(--ink,#111827); border-color:var(--edge,#e5e7eb); box-shadow:0 1px 3px #0f172a13; }
+.controlNote,.toggleRow small { font-size:11.5px; color:var(--soft,#64748b); }
+.toggleRow strong { font-size:13px; font-weight:650; color:var(--ink,#111827); }
+.toggleRow { gap:10px; border:0; }
+.toggleRow input { width:36px; height:21px; background:#dce3ed; }
+.toggleRow input::after { top:3px;left:3px;width:15px;height:15px; }
+.toggleRow input:checked::after { transform:translateX(15px); }
+.toggleRow input:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+.presetEntry .detailCard .hexPill svg{flex:none;color:var(--soft,#64748b)}

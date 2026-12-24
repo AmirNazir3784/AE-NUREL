@@ -20,7 +20,6 @@ import {
   MessageCircle,
   Share2,
   Subtitles as CC,
-  Languages as Translate,
   AudioLines as AudioIcon,
   ScanFace,
   RectangleVertical,
@@ -35,6 +34,9 @@ import {
   Blend,
   Keyboard,
   Search,
+  Palette,
+  SlidersHorizontal,
+  Plus,
 } from "lucide-react";
 import { frameIndex, projectFrames } from "./frame-index";
 import { Grade, SourceTools } from "./scene-tools";
@@ -414,6 +416,16 @@ function EditorWorkspace({
   const locked = !!busy;
   const [inspector, setInspector] = useDomain(activeToolTab.section);
   const [cxTab, setCxTab] = useState<"templates" | "style">("templates");
+  // Keep the chosen template expanded when normal style edits mark it Custom.
+  // Do not change the renderer's existing preset/custom-style semantics.
+  const [cxBasePreset, setCxBasePreset] = useState(STUDIO_PRESETS[0].preset);
+  const cxSelectedPreset = STUDIO_PRESETS.some(item => item.preset === chosenStyle.preset)
+    ? chosenStyle.preset : cxBasePreset;
+  useEffect(() => {
+    if (STUDIO_PRESETS.some(item => item.preset === chosenStyle.preset))
+      setCxBasePreset(chosenStyle.preset);
+  }, [chosenStyle.preset]);
+
   const [tool, setTool] = useDomain(activeToolTab.tool);
   const inspectorSections = useRef<
     Partial<Record<InspectorGroup, HTMLElement>>
@@ -1287,6 +1299,7 @@ function EditorWorkspace({
       setInspector("style");
       setTool("");
       setCxTab("templates");
+      setCxBasePreset(STUDIO_PRESETS[0].preset);
       stylesOpen(true);
       setTracks({});
       setSocial(false);
@@ -2353,7 +2366,7 @@ function EditorWorkspace({
       if (panel) {
         panel.scrollTop = 0;
         panel.focus({ preventScroll: true });
-        panel.closest("aside")?.scrollTo(0, 0);
+        (panel.closest<HTMLElement>("aside[data-caption-style-panel] [data-inspector-scroll]") ?? panel.closest("aside"))?.scrollTo(0, 0);
       }
     });
   }
@@ -3172,6 +3185,8 @@ function EditorWorkspace({
         )}
       <div
         data-layout
+        data-responsive-layout
+        data-caption-inspector={inspector === "style" && !searchOpen && !collapsed || undefined}
         data-right={
           !!context ||
           (tool === "visuals" && !!selectedImage) ||
@@ -3327,6 +3342,7 @@ function EditorWorkspace({
                   return (
                     <div
                       ref={player}
+                      data-fit-player
                       className={`${styles.player} ${ui.playerCard}`}
                       style={
                         {
@@ -3827,11 +3843,9 @@ function EditorWorkspace({
         >
           <div data-transcript-head className={styles.transcriptHeader}>
             <div className={styles.panelTabsRow}>
-              <strong className={styles.panelTitle}>Transcript</strong>
-              <span className={styles.transcriptCount}>{document.cues.length}</span>
               <button
                 type="button"
-                className={g.transcriptPlay}
+                className={`${g.transcriptPlay} ${styles.cxTranscriptPlay}`}
                 aria-label={playing ? "Pause" : "Play from first caption"}
                 title={playing ? "Pause" : "Play from first caption"}
                 disabled={!document.cues.length}
@@ -3842,11 +3856,13 @@ function EditorWorkspace({
               >
                 <Listen size={14} aria-hidden="true" />
               </button>
+              <strong className={styles.panelTitle}>Transcript</strong>
+              <span className={styles.transcriptCount}>{document.cues.length}</span>
               <button
                 type="button"
-                className={g.transcriptTimeline}
+                className={`${g.transcriptTimeline} ${styles.cxTranscriptTimeline}`}
                 onClick={() =>
-                  document
+                  window.document
                     .getElementById("aenural-timeline")
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
@@ -4013,6 +4029,11 @@ function EditorWorkspace({
                                   </label>
                                 </fieldset>
                               ) : (
+                                <div className={styles.cxCueLine}>
+                                  <button type="button" className={styles.cxCuePlay}
+                                    disabled={!!busy || item.start === null}
+                                    aria-label={`Play caption ${index + 1}`} title="Play this caption"
+                                    onClick={() => playCue(item)}><Listen size={12} aria-hidden="true" /></button>
                                 <button
                                   type="button"
                                   className={styles.cueSelect}
@@ -4024,6 +4045,7 @@ function EditorWorkspace({
                                   <small className={styles.cueTime}>{cueTimeLabel(item.start)}</small>
                                   <span className={styles.cueText} dir="auto">{item.text || "Empty caption"}</span>
                                 </button>
+                                </div>
                               )}
                             </div>
                           )}
@@ -4075,9 +4097,11 @@ function EditorWorkspace({
         <aside
           hidden={!source}
           data-inspector
+          data-caption-style-panel={inspector === "style" && !searchOpen || undefined}
           className={`${styles.controls} ${styles.styleSide}`}
           aria-label="Editing tools"
         >
+          <div className={styles.cxInspectorBody} data-inspector-scroll>
           {searchOpen && source && (
             <div className={g.search} role="search" aria-label="Search tools">
               <Search size={18} aria-hidden="true" />
@@ -4358,21 +4382,34 @@ function EditorWorkspace({
                 </>
               )}
               {group.id === "style" && source && (
-                <div className={g.cxHead}>
-                  <div className={g.cxTabs} role="tablist" aria-label="Caption style">
-                    <button type="button" role="tab" aria-selected={cxTab === "templates"} onClick={() => setCxTab("templates")}>Templates</button>
-                    <button type="button" role="tab" aria-selected={cxTab === "style"} onClick={() => setCxTab("style")}>Style</button>
+                <>
+                  <div className={styles.cxHead} data-cx-head>
+                    <div className={styles.cxTabs} role="tablist" aria-label="Caption style"
+                      onKeyDown={event => {
+                        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                        event.preventDefault();
+                        const next = event.key === "Home" ? "templates" : event.key === "End" ? "style" : cxTab === "templates" ? "style" : "templates";
+                        setCxTab(next);
+                        event.currentTarget.querySelector<HTMLElement>('[data-cx-tab="' + next + '"]')?.focus();
+                      }}>
+                      <button type="button" role="tab" data-cx-tab="templates" id="cx-tab-templates" aria-controls="cx-panel-templates" tabIndex={cxTab === "templates" ? 0 : -1} aria-selected={cxTab === "templates"} onClick={() => setCxTab("templates")}><Palette size={16} aria-hidden="true" /> Templates</button>
+                      <button type="button" role="tab" data-cx-tab="style" id="cx-tab-style" aria-controls="cx-panel-style" tabIndex={cxTab === "style" ? 0 : -1} aria-selected={cxTab === "style"} onClick={() => setCxTab("style")}><SlidersHorizontal size={16} aria-hidden="true" /> Style</button>
+                    </div>
+                    <div className={styles.cxSaveRow}>
+                      <button type="button" className={styles.cxSavePreset} disabled={!!busy}
+                        onClick={() => { const blob = new Blob([JSON.stringify({ version: 1, style }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "aenural-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell("Preset saved as a file — load it anytime from Style."); }}>
+                        <Plus size={14} aria-hidden="true" /> Save as preset
+                      </button>
+                    </div>
                   </div>
-                  <button type="button" className={g.cxSavePreset} disabled={!!busy}
-                    onClick={() => { const blob = new Blob([JSON.stringify({ version: 1, style }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "aenural-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell("Preset saved as a file — load it anytime from Style."); }}>
-                    + Save as preset
-                  </button>
-                </div>
+                </>
               )}
               {group.id === "style" && cxTab === "templates" &&
                 (source ? (
+                  <div className={styles.cxTabContent} id="cx-panel-templates" role="tabpanel" aria-labelledby="cx-tab-templates">
                   <StyleControls
                     section="presets"
+                    selectedPresetName={cxSelectedPreset}
                     style={style}
                     access={accessEnabled ? access : undefined}
                     disabled={!!busy || (membershipGated && accessLoading)}
@@ -4394,14 +4431,19 @@ function EditorWorkspace({
                     }}
                     onError={setError}
                   />
+                  </div>
                 ) : (
                   <p className={styles.toolPlaceholder}>
                     Upload a video first.
                   </p>
                 ))}
               {group.id === "style" && cxTab === "style" && source && (
+              <div className={styles.cxTabContent} id="cx-panel-style" role="tabpanel" aria-labelledby="cx-tab-style">
               <StyleControls
                 section="customize"
+                selectedPresetName={cxSelectedPreset}
+                onTiming={() => window.document.getElementById("aenural-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onResetTiming={resetTimings}
                 style={style}
                 access={accessEnabled ? access : undefined}
                 disabled={!!busy || (membershipGated && accessLoading)}
@@ -4420,6 +4462,7 @@ function EditorWorkspace({
                 pipSize={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.size ?? 28}
                 onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
               />
+              </div>
               )}
               {group.id === "audio" &&
                 (source ? (
@@ -4934,6 +4977,7 @@ function EditorWorkspace({
               )}
             </section>
           ))}
+          </div>
         </aside>
       </div>
       {source && scriptOpen && (

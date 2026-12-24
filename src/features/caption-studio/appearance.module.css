@@ -1465,3 +1465,28 @@
    root x5 rule at the end also beats the light-mode monitor rule,
    so the side areas stay purple in both modes. */
 .root.root.root.root.root [data-layout] [data-monitor]{background:linear-gradient(150deg,#3a3200,#111827)!important;color:#fff!important}
+
+/* Target the new shell explicitly in the editor's own theme rather
+   than letting generic dark-mode transparency hide its sticky controls. */
+.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [data-inspector-scroll],
+.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [aria-label="Caption export shortcuts"],
+.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [role="tablist"] {
+  background:var(--paper)!important;
+}
+.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [role="tab"][aria-selected="true"] {
+  background:var(--tint)!important; color:var(--active)!important; border-color:transparent!important;
+}
+.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [aria-label="Caption export shortcuts"]>button:first-child {
+  background:#2563eb!important; color:#fff!important;
+}
+.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] {
+  background:var(--paper)!important;
+}
+.root.root.root.root.root[data-mode] [data-caption-style-panel] [aria-label="Caption export shortcuts"] > button:first-child {
+  color:#fff!important; background:#2563eb!important; border:0!important; min-height:38px!important;
+}
+.root.root.root.root.root.root[data-mode] [data-transcript-head] .transcriptPlay,
+.root.root.root.root.root.root[data-mode] [data-transcript-head] button[aria-label="Play from first caption"],
+.root.root.root.root.root.root[data-mode] [data-transcript-head] button[aria-label="Pause"] {
+  color:#fff!important; background:#2563eb!important; border:0!important;
+}
