@@ -39,11 +39,33 @@ export function currentStudioAlignment(document: EditorDocument, source: StudioA
   return source.filter(entry => { const cue = cues.get(entry.id); return cue && cue.text === entry.text && cue.start === entry.start && cue.end === entry.end; });
 }
 export function studioWordSpans(cues: readonly EditorCue[], source: StudioAlignment, time: number): { from: number; to: number }[] {
-  const spans: { from: number; to: number }[] = []; let offset = 0;
+  // Exactly one active word is highlighted. A model timing chunk can
+  // contain two words, and neighbouring timings can overlap; neither
+  // may light up two words at the same time.
+  const candidates: { from: number; to: number; start: number; end: number }[] = []; let offset = 0;
   for (const cue of cues) {
     const match = source.find(entry => entry.id === cue.id && entry.text === cue.text && entry.start === cue.start && entry.end === cue.end);
-    for (const word of match?.words ?? []) if (word.start <= time + 1e-6 && time + 1e-6 < word.end) spans.push({ from: offset + word.from, to: offset + word.to });
+    const singleLine = match?.text.replace(/\n/g, " ") ?? "";
+    for (const word of match?.words ?? []) {
+      if (!(word.start <= time + 1e-6 && time + 1e-6 < word.end)) continue;
+      const segment = singleLine.slice(word.from, word.to);
+      const tokens = [...segment.matchAll(/\S+/g)];
+      if (tokens.length <= 1) {
+        candidates.push({ from: offset + word.from, to: offset + word.to, start: word.start, end: word.end });
+        continue;
+      }
+      const totalWeight = tokens.reduce((sum, token) => sum + token[0].length, 0);
+      const progress = Math.min(0.999999, Math.max(0, (time - word.start) / Math.max(1, word.end - word.start)));
+      let cursor = 0, chosen = tokens[tokens.length - 1];
+      for (const token of tokens) {
+        cursor += token[0].length / totalWeight;
+        if (progress < cursor) { chosen = token; break; }
+      }
+      const from = word.from + (chosen.index ?? 0);
+      candidates.push({ from: offset + from, to: offset + from + chosen[0].length, start: word.start, end: word.end });
+    }
     offset += plainCaption(cue.text).length + 1;
   }
-  return spans;
+  candidates.sort((a, b) => b.start - a.start || a.end - b.end || a.from - b.from);
+  return candidates.length ? [{ from: candidates[0].from, to: candidates[0].to }] : [];
 }

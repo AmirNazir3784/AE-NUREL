@@ -315,3 +315,13 @@
 .gallery.gallery .details strong{font-size:13px;line-height:1.25}
 .gallery.gallery .details .presetBadge{margin-left:0;vertical-align:baseline}
 .gallery.gallery .details small{flex:1 1 100%;font-size:11px;line-height:1.4}
+
+/* Minimal preset gallery alignment (2026-12-24): every specimen and
+   decoration is horizontally centred, even when the applied preset
+   itself is left-aligned on video. */
+.gallery.gallery .stage{justify-content:center}
+.gallery.gallery .specimen{margin-inline:auto;text-align:center}
+.gallery.gallery .specLine{text-align:center}
+.gallery.gallery .decoPlay,.gallery.gallery .decoLive{margin-inline:auto}
+.gallery.gallery .decoNotesBar{left:0;right:0}
+.gallery.gallery .specimen[data-deco="left-blue"]{padding-right:5px}

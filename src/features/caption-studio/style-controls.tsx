@@ -61,7 +61,7 @@ const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: read
   "Finance B2B": { label: "FINANCE & B2B \u2022 GEIST MONO", lines: [[["[01] "], ["COMPOUNDING", "hl"]], [["BEATS TIMING"]]] },
   "Fitness Hype": { label: "FITNESS & HYPE \u2022 ANTON CAPS", lines: [[["NO "], ["EXCUSES", "hl"]], [["TODAY"]]] },
   "Real Estate": { label: "REAL ESTATE \u2022 CORMORANT + SANS", lines: [[["$4.5M Modern Villa"]], [["BEVERLY HILLS \u2022 TOUR", "small"]]] },
-  "E-commerce UGC": { label: "E-COMMERCE UGC \u2022 RUBIK BOLD", lines: [[["Stop "], ["wasting money", "hl"]], [["on cheap gear"]]] },
+  "E-commerce UGC": { label: "E-COMMERCE UGC \u2022 RUBIK BOLD", lines: [[["Stop "], ["wasting", "hl"], [" money"]], [["on cheap gear"]]] },
   "Gaming": { label: "GAMING & STREAM \u2022 RAJDHANI CYBER", deco: "frame", lines: [[["CLUTCHING THE"]], [["FINAL ROUND!"]]] },
   "Coaching": { label: "COACHING & COURSES \u2022 PLUS JAKARTA", lines: [[["Step 1: "], ["Master", "hl"]], [["your offer first"]]] },
 };
@@ -77,7 +77,7 @@ const PresetCard = memo(function PresetCard({ preset, selected, disabled, locked
     fontSize: Math.max(16, Math.min(27, preset.size * 3.8)), fontWeight: preset.weight,
     fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
     letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
-    lineHeight: preset.lineHeight, textAlign: preset.align, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
+    lineHeight: preset.lineHeight, textAlign: "center", textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
     textDecoration: [preset.underline ? "underline" : "", preset.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
     WebkitTextStroke: preset.outline ? `${preset.outline / 6}px ${preset.outlineColor}` : undefined, paintOrder: "stroke fill",
     textShadow: preset.shadow ? `${preset.shadowX / 6}px ${preset.shadowY / 5}px ${preset.shadowBlur / 5}px ${preset.shadowColor}${Math.round(preset.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
