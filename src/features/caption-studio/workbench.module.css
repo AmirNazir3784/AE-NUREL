@@ -1193,3 +1193,26 @@
   .fileBar.fileBar{transition:opacity .15s linear}
   [data-stage][data-player-hidden] .fileBar.fileBar{transform:none}
 }
+
+/* Header identity 2026-12-24: full tool name beside the original icon,
+   with the multi-track audio selector moved left next to the name.
+   The selector keeps the black-button look of the other header boxes
+   (navy fill, white text, hover flips white/black, 340ms). */
+.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity]{max-width:none;flex-wrap:nowrap}
+.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{font-size:13px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.identityAudioTrack{flex:none;min-height:32px;padding:0 5px 0 8px;background:#0a1020;border:1px solid #0a1020;color:#fff;transition:background-color .34s ease,color .34s ease,border-color .34s ease}
+.identityAudioTrack select{color:#fff!important;max-width:104px;font-size:12px;padding:6px 0;transition:color .34s ease}
+.identityAudioTrack svg{color:#fff;transition:color .34s ease}
+.identityAudioTrack select option{color:#102747;background:#fff}
+.identityAudioTrack:hover,.identityAudioTrack:focus-within{background:#fff;color:#0a1020;border-color:#0a1020}
+.identityAudioTrack:hover select,.identityAudioTrack:focus-within select{color:#0a1020!important}
+.identityAudioTrack:hover svg,.identityAudioTrack:focus-within svg{color:#0a1020}
+@media(max-width:1400px){
+  .studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity]{max-width:none}
+  .studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{font-size:12px}
+  .identityAudioTrack select{max-width:84px}
+}
+@media(max-width:900px){
+  .studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity]{flex-wrap:wrap}
+  .studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{white-space:normal}
+}

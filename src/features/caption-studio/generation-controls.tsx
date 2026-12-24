@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AudioLines, Sparkles, Globe, Upload, Search, ChevronDown, Check } from "lucide-react";
+import { AudioLines, Sparkles, Globe, Search, ChevronDown, Check } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { SPOKEN_LANGUAGES } from "../local-asr/subtitle-capabilities";
 import type { AsrProgress } from "../local-asr/asr-core";
@@ -29,7 +29,6 @@ type Props = {
   onGenerate: (settings: StudioGenerationSettings) => void;
   onCancel: () => void;
   compact?: boolean;
-  onImportSrt?: () => void;
 };
 
 function LanguageSelect({ value, disabled, autoLabel, wide, onChange }: {
@@ -153,7 +152,6 @@ export function GenerationControls({
   onGenerate,
   onCancel,
   compact,
-  onImportSrt,
 }: Props) {
   const [expanded, expand] = useState(false);
   const [language, setLanguage] = useState("auto");
@@ -197,13 +195,8 @@ export function GenerationControls({
               <LanguageSelect value={language} disabled={busy} autoLabel="Auto-detect" onChange={setLanguage} />
             </span>
             <button type="button" data-caption-generate className={ui.captionGenerate} disabled={busy || !!blockedReason} title={blockedReason || (hasCaptions ? "Regenerate captions" : "Generate captions")} onClick={generate}>
-              <Sparkles size={17} aria-hidden="true" /> Generate
+              <Sparkles size={17} aria-hidden="true" /> Generate Captions
             </button>
-            {onImportSrt && (
-              <button type="button" className={ui.captionImport} disabled={busy} onClick={onImportSrt}>
-                <Upload size={15} aria-hidden="true" /> Import SRT
-              </button>
-            )}
             {blockedReason && <span className={ui.captionBlocked} role="status">{blockedReason}</span>}
           </>
         )}

@@ -2949,8 +2949,33 @@ function EditorWorkspace({
           <div className={ui.topIdentity} data-identity>
             <span className={ui.brandMark} aria-hidden="true"><Icon name="caption-spark" size={20} /></span>
             <strong className={ui.brandName}>
-              AI Caption Generator Studio
+              AENURAL AI CAPTION GENERATOR STUDIO
             </strong>
+            {source && workflow === "captions" && source.media.audioTrackList.length > 1 && (
+              <label className={`${ui.captionPill} ${ui.identityAudioTrack}`} title="Audio track">
+                <AudioLines size={14} aria-hidden="true" />
+                <select
+                  aria-label="Audio track"
+                  value={source.media.selectedAudioTrack}
+                  disabled={locked || !!busy}
+                  onChange={(e) => {
+                    const index = Number(e.target.value);
+                    if (index === source.media.selectedAudioTrack || busy) return;
+                    audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]);
+                    setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
+                    invalidate();
+                    setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
+                    setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
+                  }}
+                >
+                  {source.media.audioTrackList.map((track) => (
+                    <option key={track.index} value={track.index} disabled={!track.decodable}>
+                      {track.label}{track.decodable ? "" : " (not supported)"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
 
           {workflow === "captions" && (
@@ -2958,7 +2983,6 @@ function EditorWorkspace({
                     {source && workflow === "captions" && (
                       <GenerationControls
                         compact
-                        onImportSrt={() => subtitleInput.current?.click()}
                         key={source.url}
                         busy={
                           locked ||
@@ -2974,16 +2998,6 @@ function EditorWorkspace({
                         progress={transcriptionProgress}
                         freeFeatures={freeFeatures}
                         hasCaptions={document.cues.length > 0}
-                        audioTrackList={source.media.audioTrackList}
-                        selectedAudioTrack={source.media.selectedAudioTrack}
-                        onSelectAudioTrack={(index) => {
-                          if (index === source.media.selectedAudioTrack || busy) return;
-                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]);
-                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
-                          invalidate();
-                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
-                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
-                        }}
                         accountNotice={membershipStatus}
                         onGenerate={(settings) =>
                           void generateCaptions(settings)
