@@ -20,7 +20,6 @@ import {
   Heart,
   MessageCircle,
   Share2,
-  Clapperboard,
   Subtitles as CC,
   Languages as Translate,
   AudioLines as AudioIcon,
@@ -607,7 +606,7 @@ function EditorWorkspace({
   } | null>(null);
   const musicLevel = useRef(0.18);
   const [title, setTitle] = useState(""),
-    [savedTitle, markTitle] = useState(false);
+    [ , markTitle] = useState(false);
   const [tracks, setTracks] = useDomain(timelineState.tracks),
     [context, inspect] = useDomain(selectionState.selectedElement),
     [styleTab, stylesOpen] = useDomain(activeToolTab.styles),
@@ -3033,33 +3032,12 @@ function EditorWorkspace({
       {source && (
         <header className={styles.workbenchBar} data-workspace-header>
           <div className={ui.topIdentity} data-identity>
-            <span className={ui.brandMark}>
-              <Clapperboard size={19} />
+            <span className={ui.brandMark} aria-hidden="true">
+              <CC size={21} />
             </span>
-            <strong className={ui.brandName}>AENural</strong>
-            <input
-              className={skin.project}
-              aria-label="Project title"
-              placeholder="Untitled"
-              maxLength={100}
-              value={title}
-              onChange={(e) => rename(e.target.value)}
-              onBlur={() => {
-                if (!title.trim()) rename("Untitled");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-            {savedTitle && (
-              <span
-                role="img"
-                title="Title saved on this device"
-                aria-label="Title saved on this device"
-              >
-                <Check size={16} />
-              </span>
-            )}
+            <strong className={ui.brandName}>
+              AI Caption Generator Studio
+            </strong>
           </div>
 
           {workflow === "captions" && (

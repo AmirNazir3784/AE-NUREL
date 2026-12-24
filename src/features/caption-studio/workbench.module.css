@@ -857,3 +857,9 @@
   .studioSkin [data-workspace-actions]{grid-column:1;justify-self:stretch;justify-content:flex-end;flex-wrap:wrap;gap:8px}
   .captionBar[data-header-captions]{grid-column:1}
 }
+
+/* Header tool identity 2026-12-24: tool icon + name top-left,
+   filename stays only on the video overlay. */
+.studioSkin .brandName{font-size:16.5px;white-space:nowrap}
+.studioSkin .topIdentity .brandMark{display:inline-flex;flex:none}
+@media(max-width:760px){.studioSkin .brandName{font-size:15px}}
