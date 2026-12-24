@@ -141,6 +141,29 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     if (pendingColor.current) onChangeRef.current(pendingColor.current);
   }, []);
   const [fontOpen, setFontOpen] = useState(true);
+  const [paddingOpen, setPaddingOpen] = useState(false);
+  const paddingRef = useRef<HTMLDivElement>(null);
+  const paddingTriggerRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!style.background) setPaddingOpen(false);
+  }, [style.background]);
+  useEffect(() => {
+    if (!paddingOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!paddingRef.current?.contains(event.target as Node)) setPaddingOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setPaddingOpen(false);
+      paddingTriggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [paddingOpen]);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
   const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
@@ -271,10 +294,29 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
             {hexRow("Font", "color")}
             {style.outline > 0 ? hexRow("Stroke", "outlineColor", <button type="button" className={gallery.rowX} aria-label="Remove stroke" disabled={disabled} onClick={() => onChange({ outline: 0 })}>×</button>) : <div className={gallery.detailRow}><span>Stroke</span><button type="button" className={gallery.addBtn} disabled={disabled} onClick={() => onChange({ outline: 6 })}>+</button></div>}
             {style.background ? hexRow("Background", "highlight", <button type="button" className={gallery.rowX} aria-label="Remove background" disabled={disabled} onClick={() => onChange({ background: false })}>×</button>) : <div className={gallery.detailRow}><span>Background</span><button type="button" className={gallery.addBtn} aria-label="Add background" disabled={disabled} onClick={() => onChange({ background: true, paddingY: Math.max(style.paddingY, 26), paddingX: Math.max(style.paddingX, 44) })}>+</button></div>}
-            {style.background && <>
-              <div className={gallery.detailRow}><span style={{ whiteSpace: "normal", lineHeight: 1.25 }}>Vertical padding</span><label style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, gridColumn: "2 / -1" }}><input type="range" min={0} max={100} step={1} value={style.paddingY} aria-label="Vertical padding" disabled={disabled} style={{ flex: 1, minWidth: 0 }} onChange={e => onChange({ paddingY: Number(e.target.value) })} /><output style={{ flex: "0 0 38px", textAlign: "right" }}>{Math.round(style.paddingY)}%</output></label></div>
-              <div className={gallery.detailRow}><span style={{ whiteSpace: "normal", lineHeight: 1.25 }}>Horizontal padding</span><label style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0, gridColumn: "2 / -1" }}><input type="range" min={0} max={100} step={1} value={style.paddingX} aria-label="Horizontal padding" disabled={disabled} style={{ flex: 1, minWidth: 0 }} onChange={e => onChange({ paddingX: Number(e.target.value) })} /><output style={{ flex: "0 0 38px", textAlign: "right" }}>{Math.round(style.paddingX)}%</output></label></div>
-            </>}
+            {style.background && <div className={gallery.detailRow}>
+              <span>Padding</span>
+              <div ref={paddingRef} className={gallery.paddingControl}>
+                <button ref={paddingTriggerRef} type="button" className={gallery.paddingBtn} aria-haspopup="dialog" aria-expanded={paddingOpen} aria-controls={galleryId + "-padding-popup"} disabled={disabled} onClick={() => setPaddingOpen(open => !open)}>
+                  <span>V {Math.round(style.paddingY)}% · H {Math.round(style.paddingX)}%</span>
+                  <span aria-hidden="true">⌄</span>
+                </button>
+                {paddingOpen && <div id={galleryId + "-padding-popup"} className={gallery.paddingPopup} role="dialog" aria-label="Background padding">
+                  <div className={gallery.paddingHead}>
+                    <strong>Background padding</strong>
+                    <button type="button" aria-label="Close padding controls" onClick={() => { setPaddingOpen(false); paddingTriggerRef.current?.focus(); }}>×</button>
+                  </div>
+                  <label className={gallery.paddingSlider}>
+                    <span>Vertical padding <output>{Math.round(style.paddingY)}%</output></span>
+                    <input type="range" min={0} max={100} step={1} value={style.paddingY} aria-label="Vertical padding" disabled={disabled} onChange={e => onChange({ paddingY: Number(e.target.value) })} />
+                  </label>
+                  <label className={gallery.paddingSlider}>
+                    <span>Horizontal padding <output>{Math.round(style.paddingX)}%</output></span>
+                    <input type="range" min={0} max={100} step={1} value={style.paddingX} aria-label="Horizontal padding" disabled={disabled} onChange={e => onChange({ paddingX: Number(e.target.value) })} />
+                  </label>
+                </div>}
+              </div>
+            </div>}
             </div>}
           </div>;
           })}
