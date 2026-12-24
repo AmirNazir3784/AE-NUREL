@@ -75,7 +75,7 @@ export function Footer() {
         <nav className="aen-footer-section" aria-label="Footer video & audio tools">
           <h2>Video & Audio Tools</h2>
           <div className="aen-footer-grid">
-              <Link href="/auto-caption-generator">Auto Caption Generator</Link>
+              <Link href="/auto-caption-generator">AI Caption Generator Studio</Link>
               <Link href="/free-audio-to-text-converter-online">Audio to Text</Link>
               <Link href="/lyrics-to-captions">Lyrics to Captions</Link>
               <Link href="/podcast-to-captions">Podcast to Captions</Link>

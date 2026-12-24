@@ -100,7 +100,7 @@ export function FreeToolsMenu({ pathname, onNavigate }: { pathname: string; onNa
     <div className={styles.featured}>
       <Link href="/auto-caption-generator" className={styles.featuredRow} style={{ "--i": 0 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/auto-caption-generator" ? "page" : undefined}>
         <span className={`${styles.featuredIcon} ${styles.featuredAutoCaption}`}><Icon name="caption-spark" size={22} /></span>
-        <span className={styles.featuredText}><b>Auto Caption Generator</b><small>Auto caption generator, styled video captions.</small></span>
+        <span className={styles.featuredText}><b>AI Caption Generator Studio</b><small>AI caption generator studio, styled video captions.</small></span>
         <span className={styles.featuredArrow}><Icon name="arrow" size={16} /></span>
       </Link>
       <Link href="/subtitle-translator-online-free" className={styles.featuredRow} style={{ "--i": 1 } as CSSProperties} onClick={onNavigate} aria-current={pathname === "/subtitle-translator-online-free" ? "page" : undefined}>

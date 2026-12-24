@@ -23,7 +23,7 @@ const videoTools: MenuTool[] = [
 const aiTools: MenuTool[] = [
   { title: "Audio to Text", href: "/free-audio-to-text-converter-online", icon: "subtitle" },
   { title: "AI Eye Contact", href: "/ai-eye-contact", icon: "video" },
-  { title: "Auto Caption Generator", href: "/auto-caption-generator", icon: "video" },
+  { title: "AI Caption Generator Studio", href: "/auto-caption-generator", icon: "video" },
   { title: "Lyrics to Captions", href: "/lyrics-to-captions", icon: "subtitle" },
 ];
 
@@ -38,7 +38,7 @@ export function ToolsMenu({ pathname, onNavigate }: { pathname: string; onNaviga
       </Link>
       <Link href="/auto-caption-generator" className={styles.featuredRow} onClick={onNavigate} aria-current={pathname === "/auto-caption-generator" ? "page" : undefined}>
         <span className={`${styles.featuredIcon} ${styles.gradPurple}`}><ToolIcon name="video" compact /></span>
-        <span className={styles.featuredText}><b>Auto Caption Generator</b><small>Auto caption generator, styled video captions.</small></span>
+        <span className={styles.featuredText}><b>AI Caption Generator Studio</b><small>AI caption generator studio, styled video captions.</small></span>
       </Link>
     </div>
     <section className={styles.gridSection} aria-labelledby="tools-video-heading">
