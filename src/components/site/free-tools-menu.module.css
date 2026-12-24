@@ -228,3 +228,8 @@
 .menu .gridItem:hover .gridLabel, .menu .gridItem:focus-visible .gridLabel { color:#fff; }
 .menu .featuredRow:hover .featuredText small, .menu .featuredRow:focus-visible .featuredText small { color:#dbe4f3; }
 .menu .featuredRow:hover .featuredArrow, .menu .featuredRow:focus-visible .featuredArrow { color:#fff; }
+
+/* Smooth black hover between rows: background and text fade together. */
+.menu .featuredRow, .menu .gridItem, .menu .footer a { transition: background-color .24s cubic-bezier(.22,1,.36,1), color .24s cubic-bezier(.22,1,.36,1); will-change: background-color; }
+.menu .featuredText b, .menu .featuredText small, .menu .gridLabel { transition: color .24s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) { .menu .featuredRow, .menu .gridItem, .menu .footer a, .menu .featuredText b, .menu .featuredText small, .menu .gridLabel { transition: none; } }

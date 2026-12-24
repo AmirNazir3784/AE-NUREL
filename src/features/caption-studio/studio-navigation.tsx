@@ -7,7 +7,6 @@ import {
   PanelBottom,
   Upload,
   Keyboard,
-  CircleHelp,
 } from "lucide-react";
 import {
   useStudioStore,
@@ -87,10 +86,6 @@ export function Rail({
           Shortcuts
         </button>
       )}
-      <a href="/help" title="Help">
-        <CircleHelp />
-        Help
-      </a>
     </nav>
   );
 }

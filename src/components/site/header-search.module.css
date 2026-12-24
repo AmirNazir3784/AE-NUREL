@@ -31,3 +31,8 @@
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
 
 .input:focus{outline:none!important;box-shadow:none!important;border:0!important}
+
+/* Smooth black hover between rows: background and text fade together. */
+.item, .itemActive { transition: background-color .24s cubic-bezier(.22,1,.36,1), color .24s cubic-bezier(.22,1,.36,1); will-change: background-color; }
+.itemText strong, .pill { transition: color .24s cubic-bezier(.22,1,.36,1), background-color .24s cubic-bezier(.22,1,.36,1); }
+@media (prefers-reduced-motion: reduce) { .item, .itemActive, .itemText strong, .pill { transition: none; } }
