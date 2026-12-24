@@ -1260,3 +1260,4 @@
 @media(max-width:420px){
 .root.root.root.root .tabs button{font-size:12px;padding-inline:2px}
 }
+.root .recRow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding:3px 0;cursor:pointer}

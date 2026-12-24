@@ -669,3 +669,7 @@
 .fileName strong{color:inherit}
 [data-mode="dark"] .fileName{color:#eef4ff}
 [data-mode="dark"] .fileName svg{color:#aebdd4}
+.publishRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:13px}
+.publishRow span{font-weight:650;color:var(--foreground)}
+.publishRow small{color:var(--muted);margin-right:auto}
+.publishRow button{border:1px solid var(--border);background:var(--page-surface);color:var(--muted);border-radius:7px;padding:6px 10px;font-size:12px;cursor:not-allowed}

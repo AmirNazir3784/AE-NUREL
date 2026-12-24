@@ -76,7 +76,8 @@ export function SmartGuide({
   const [review, setReview] = useState(false),
     [more, expand] = useState(false),
     [omit, exclude] = useState<string[]>([]),
-    [picked, pick] = useState<string[]>([]);
+    [picked, pick] = useState<string[]>([]),
+    [skipRec, setSkipRec] = useState<string[]>([]);
   const candidates = [...pauses, ...fillers].sort((a, b) => a.start - b.start);
   const selected = candidates.filter((c) => !omit.includes(c.id));
   const ready = draft && !captions;
@@ -257,6 +258,53 @@ export function SmartGuide({
             </div>
           )}
           {!hasAudio && <p>No audio track. Import captions or add music.</p>}
+          {options.length > 0 && (
+            <div className={skin.findings}>
+              <h3>Recommended edits</h3>
+              {options.map((id) => {
+                const label =
+                  id === "pause"
+                    ? `Remove ${pauses.length} pause${pauses.length === 1 ? "" : "s"}`
+                    : id === "filler"
+                      ? `Remove ${fillers.length} filler word${fillers.length === 1 ? "" : "s"}`
+                      : id === "vertical"
+                        ? "Make vertical 9:16"
+                        : "Use detected captions";
+                return (
+                  <label key={id} className={skin.recRow}>
+                    <input
+                      type="checkbox"
+                      disabled={locked}
+                      checked={!skipRec.includes(id)}
+                      onChange={(e) =>
+                        setSkipRec(
+                          e.target.checked
+                            ? skipRec.filter((k) => k !== id)
+                            : [...skipRec, id],
+                        )
+                      }
+                    />
+                    {label}
+                  </label>
+                );
+              })}
+              {!ready && !captions && hasAudio && (
+                <p>
+                  Captions are not generated yet — generate them first (you
+                  choose the engine), then Apply All can include them.
+                </p>
+              )}
+              <div className={skin.bar}>
+                <button
+                  data-cta
+                  disabled={locked || options.every((id) => skipRec.includes(id))}
+                  onClick={() => apply(options.filter((id) => !skipRec.includes(id)))}
+                >
+                  Apply all recommendations
+                </button>
+              </div>
+            </div>
+          )}
           <p className={css.groupLabel}>Start here</p>
           {row(
             "caption",

@@ -115,6 +115,10 @@ import {
   prepareStudioFile,
   exportStudioVideo,
   exportEditedStudioVideo,
+  exportSize,
+  exportBitrate,
+  type ExportResolution,
+  type ExportFps,
 } from "./studio-media";
 import { STUDIO_ACCEPT, STUDIO_FORMAT_LABEL } from "./studio-limits";
 import styles from "./studio.module.css";
@@ -404,6 +408,9 @@ function EditorWorkspace({
   } | null>(null);
   const [format, setFormat] = useState<"mp4" | "webm">("mp4"),
     [progress, setProgress] = useState(0);
+  const [exportResolution, setExportResolution] =
+      useState<ExportResolution>("original"),
+    [exportFps, setExportFps] = useState<ExportFps>(30);
   const [output, setOutput] = useState<{ url: string; name: string } | null>(
     null,
   );
@@ -1598,7 +1605,7 @@ function EditorWorkspace({
       const exportStyle = accessEnabled
         ? accessibleStyle(style, policy.premium)
         : style;
-      const blob = hasEnhancements
+      const blob = hasEnhancements || exportResolution !== "original" || exportFps !== 30
         ? await exportEditedStudioVideo(
             source.file,
             source.media,
@@ -1616,6 +1623,8 @@ function EditorWorkspace({
               framing,
               ...exportVisuals,
               social60: social && framing.ratio === "9:16",
+              resolution: exportResolution,
+              fps: exportFps,
               audio: { ...audioSettings, seconds: outputDuration / 1000 },
               audioGaps,
               videoGaps,
@@ -1631,6 +1640,7 @@ function EditorWorkspace({
             setProgress,
             usableAlignment,
             accessEnabled && policy.watermark,
+            { resolution: exportResolution, fps: exportFps },
           );
       abort.signal.throwIfAborted();
       if (version !== revision.current)
@@ -4635,6 +4645,10 @@ function EditorWorkspace({
                           checked={social}
                           onChange={(e) => {
                             setSocial(e.target.checked);
+                            if (e.target.checked) {
+                              setExportResolution("1080");
+                              setExportFps(60);
+                            }
                             invalidate();
                           }}
                         />{" "}
@@ -4658,15 +4672,50 @@ function EditorWorkspace({
                               <option value="webm">WebM</option>
                             </select>
                           </label>
-                          <div className={ui.resolution}>
-                            <span>Resolution</span>
-                            <strong data-detail>
-                              {social && framing.ratio === "9:16"
-                                ? "1080 × 1920"
-                                : frameSize.width + " × " + frameSize.height}
-                            </strong>
-                          </div>
+                          <label>
+                            Resolution
+                            <select
+                              value={exportResolution}
+                              disabled={!!busy}
+                              onChange={(event) => {
+                                setExportResolution(event.target.value as ExportResolution);
+                                invalidate();
+                              }}
+                            >
+                              <option value="original">Original</option>
+                              <option value="2160" disabled={Math.min(frameSize.width, frameSize.height) < 2160}>4K{Math.min(frameSize.width, frameSize.height) < 2160 ? " (source is smaller)" : ""}</option>
+                              <option value="1080" disabled={Math.min(frameSize.width, frameSize.height) < 1080}>1080p{Math.min(frameSize.width, frameSize.height) < 1080 ? " (source is smaller)" : ""}</option>
+                              <option value="720" disabled={Math.min(frameSize.width, frameSize.height) < 720}>720p{Math.min(frameSize.width, frameSize.height) < 720 ? " (source is smaller)" : ""}</option>
+                            </select>
+                          </label>
+                          <label>
+                            Framerate
+                            <select
+                              value={exportFps}
+                              disabled={!!busy}
+                              onChange={(event) => {
+                                setExportFps(Number(event.target.value) as ExportFps);
+                                invalidate();
+                              }}
+                            >
+                              <option value={30}>30 fps</option>
+                              <option value={60}>60 fps</option>
+                            </select>
+                          </label>
                         </div>
+                        {(() => {
+                          const base = social && framing.ratio === "9:16" ? { width: 1080, height: 1920 } : frameSize;
+                          const out = exportSize(base.width, base.height, exportResolution);
+                          const secs = Math.max(0, outputDuration / 1000);
+                          const mb = ((exportBitrate(out.width, out.height, exportFps) + 160000) * secs) / 8 / 1e6;
+                          const work = secs * ((out.width * out.height) / 2073600) * (exportFps / 30);
+                          const fmt = (s: number) => s >= 60 ? Math.floor(s / 60) + "m " + Math.round(s % 60) + "s" : Math.max(1, Math.round(s)) + "s";
+                          return (
+                            <p className={styles.note} role="status">
+                              Output {out.width} × {out.height} at {exportFps} fps · estimated size ~{mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB · render roughly {fmt(work * 0.4)}–{fmt(work * 1.2)} on this device (actual time depends on your device).
+                            </p>
+                          );
+                        })()}
                         <button
                           type="button"
                           className="button button-primary"
@@ -4724,6 +4773,23 @@ function EditorWorkspace({
                         </a>
                       </div>
                     )}
+                  </div>
+                  <div className={ui.exportCard}>
+                    <div className={ui.exportLabel}>
+                      <div>
+                        <strong>Publish directly</strong>
+                        <small>Direct publishing is not connected yet — no account is linked, so nothing can be posted from here. Download the finished video above and upload it in the app.</small>
+                      </div>
+                    </div>
+                    {([["Instagram Reels"], ["TikTok"], ["YouTube Shorts"]] as const).map(([name]) => (
+                      <div key={name} className={ui.publishRow}>
+                        <span>{name}</span>
+                        <small>Not connected</small>
+                        <button type="button" disabled title="Direct publishing is coming soon">
+                          Connect (coming soon)
+                        </button>
+                      </div>
+                    ))}
                   </div>
                   {downloads}
                   {source && !!document.cues.length && (

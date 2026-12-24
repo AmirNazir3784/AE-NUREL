@@ -36,6 +36,27 @@ import { sourceAudioMask, type AudioGap } from "./timeline-audio";
 import { paintStudioWatermark } from "./studio-watermark";
 import { isStudioAudioFile, needsLegacyConversion, studioFileExt } from "./studio-limits";
 
+export type ExportResolution = "original" | "2160" | "1080" | "720";
+export type ExportFps = 30 | 60;
+export type ExportSettings = { resolution?: ExportResolution; fps?: ExportFps };
+
+/** Scale a framed size to the chosen resolution. The number is the short
+ * side (1080 = 1920x1080 landscape, 1080x1920 vertical). Never upscales
+ * past the source frame; dimensions stay even for chroma compatibility. */
+export function exportSize(width: number, height: number, resolution: ExportResolution = "original") {
+  if (resolution === "original") return { width, height };
+  const target = Number(resolution), short = Math.min(width, height);
+  if (!(target > 0) || short <= target) return { width, height };
+  const scale = target / short;
+  const even = (v: number) => Math.max(2, Math.round(v / 2) * 2);
+  return { width: even(width * scale), height: even(height * scale) };
+}
+
+/** Video bitrate scaled by pixels and framerate (~5 Mbps at 1080p30). */
+export function exportBitrate(width: number, height: number, fps: ExportFps = 30) {
+  return Math.round(Math.min(45_000_000, Math.max(1_500_000, width * height * fps * 0.08)));
+}
+
 export async function inspectStudioVideo(
   file: File,
   signal: AbortSignal,
@@ -300,6 +321,7 @@ export async function exportStudioVideo(
   onProgress: (value: number) => void,
   alignment: StudioAlignment = [],
   watermark = false,
+  settings: ExportSettings = {},
 ): Promise<Blob> {
   const issues = studioIssues(captions, media.duration);
   if (issues.length) throw new Error(issues[0]);
@@ -322,10 +344,9 @@ export async function exportStudioVideo(
     Quality,
     canEncodeVideo,
   } = await import("mediabunny");
-  const width = media.width,
-    height = media.height,
+  const { width, height } = exportSize(media.width, media.height, settings.resolution),
     codec = format === "mp4" ? "avc" : "vp9",
-    quality = new Quality({ bitrate: 5_000_000 });
+    quality = new Quality({ bitrate: exportBitrate(width, height, settings.fps) });
   if (!(await canEncodeVideo(codec, { width, height, quality })))
     throw new Error(
       `Your browser cannot encode ${format.toUpperCase()} at this size. Try the other video format, or download SRT/VTT.`,
@@ -403,6 +424,11 @@ export async function exportStudioVideo(
       video: {
         codec,
         quality,
+        width,
+        height,
+        frameRate: settings.fps ?? 30,
+        processedWidth: width,
+        processedHeight: height,
         allowTransformationMetadata: false,
         forceTranscode: true,
         process: (sample) => {
@@ -501,7 +527,7 @@ export async function exportEditedStudioVideo(
   onProgress: (value: number) => void,
   alignment: StudioAlignment = [],
   watermark = false,
-  options: StudioVisualOptions & {
+  options: StudioVisualOptions & ExportSettings & {
     audio?: StudioAudioSettings;
     audioGaps?: readonly AudioGap[];
     videoGaps?: readonly VideoGap[];
@@ -558,12 +584,14 @@ export async function exportEditedStudioVideo(
     canEncodeAudio,
   } = await import("mediabunny");
   const framing = options.framing ?? DEFAULT_FRAMING;
-  const { width, height } = options.social60
+  const framed = options.social60
       ? { width: 1080, height: 1920 }
-      : framingSize(media.width, media.height, framing),
-    videoCodec = format === "mp4" ? "avc" : "vp9",
+      : framingSize(media.width, media.height, framing);
+  const { width, height } = exportSize(framed.width, framed.height, options.resolution);
+  const fps: ExportFps = options.fps ?? (options.social60 ? 60 : 30);
+  const videoCodec = format === "mp4" ? "avc" : "vp9",
     audioCodec = format === "mp4" ? "aac" : "opus";
-  const quality = new Quality({ bitrate: 5_000_000 });
+  const quality = new Quality({ bitrate: exportBitrate(width, height, fps) });
   if (!(await canEncodeVideo(videoCodec, { width, height, quality })))
     throw new Error(
       `Your browser cannot encode ${format.toUpperCase()} at this size. Try the other format.`,
@@ -692,11 +720,9 @@ export async function exportEditedStudioVideo(
         const firstTime = range.output + start - range.start,
           limit = firstTime + end - start;
         do {
-          const time = options.social60 ? (nextFrame * 1000) / 60 : firstTime;
+          const time = Math.max(firstTime, (nextFrame * 1000) / fps);
           if (time >= limit - 0.00001) break;
-          const span = options.social60
-            ? Math.min(total - time, 1000 / 60)
-            : end - start;
+          const span = Math.min(total - time, 1000 / fps, limit - time);
           const local = clipLook(options.finish, options.slots, time, total);
           ctx!.fillStyle = "#000";
           ctx!.fillRect(0, 0, width, height);
@@ -748,7 +774,7 @@ export async function exportEditedStudioVideo(
           emitted++;
           report(0, time + span);
           check();
-        } while (options.social60);
+        } while (true);
       }
       async function push(
         frame: Frame | null,
