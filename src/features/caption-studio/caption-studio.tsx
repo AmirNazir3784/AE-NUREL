@@ -338,6 +338,7 @@ function EditorWorkspace({
     [loadStage, setLoadStage] = useState(""),
     [pendingFile, setPendingFile] = useState<File | null>(null),
     [previewReadyUrl, setPreviewReadyUrl] = useState(""),
+    [protoPlayUrl, setProtoPlayUrl] = useState(""),
     [layoutHint, setLayoutHint] = useState("");
   const [transcriptionStage, setTranscriptionStage] = useState(""),
     [transcriptionProgress, setTranscriptionProgress] =
@@ -3217,6 +3218,94 @@ function EditorWorkspace({
                   </button>
                 </div>
               )}
+              {!document.cues.length &&
+                busy !== "transcribing" &&
+                protoPlayUrl !== source.url && (
+                  <div
+                    className={g.genStage}
+                    role="status"
+                    aria-live="polite"
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      const file = event.dataTransfer.files?.[0];
+                      if (file && !busy) {
+                        try {
+                          validateStudioFile(file);
+                          void loadVideo(file);
+                        } catch (failure) {
+                          setError(
+                            failure instanceof Error
+                              ? failure.message
+                              : "Choose a supported video.",
+                          );
+                        }
+                      }
+                    }}
+                  >
+                    <div
+                      className={g.genCard}
+                      style={{
+                        aspectRatio:
+                          source.media.width + " / " + source.media.height,
+                      }}
+                    >
+                      {source.poster ? (
+                        <img
+                          className={g.genThumb}
+                          src={source.poster}
+                          alt=""
+                        />
+                      ) : (
+                        <div className={g.genThumbFallback}>
+                          <Film size={36} aria-hidden="true" />
+                        </div>
+                      )}
+                      <div className={g.genShade} aria-hidden="true" />
+                      <button
+                        type="button"
+                        className={g.protoPlay}
+                        aria-label="Play video"
+                        onClick={() => {
+                          setProtoPlayUrl(source.url);
+                          requestAnimationFrame(() =>
+                            video.current?.play().catch(() => {}),
+                          );
+                        }}
+                      >
+                        <Listen size={26} aria-hidden="true" />
+                      </button>
+                      <div className={g.genMeta}>
+                        <strong title={source.file.name}>
+                          {source.file.name}
+                        </strong>
+                        <span>
+                          {source.file.size >= 1048576
+                            ? (source.file.size / 1048576).toFixed(1) + " MB"
+                            : Math.max(
+                                1,
+                                Math.round(source.file.size / 1024),
+                              ) + " KB"}
+                        </span>
+                      </div>
+                    </div>
+                    <p className={g.genTitle}>
+                      Drop a different video here or{" "}
+                      <button
+                        type="button"
+                        className={g.protoBrowse}
+                        disabled={!!busy}
+                        onClick={() => videoInput.current?.click()}
+                      >
+                        browse
+                      </button>
+                    </p>
+                    <p className={g.genText}>
+                      Captions are not generated yet — press Generate to
+                      create them.
+                    </p>
+                  </div>
+                )}
               {smartPop === "dismissed" && popReady && (
                 <button
                   type="button"
