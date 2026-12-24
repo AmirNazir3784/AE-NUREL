@@ -87,3 +87,10 @@
 .card:not(:disabled):hover .specimen, .card:focus-visible .specimen { animation: aen-preset-pop .45s ease both; }
 @keyframes aen-preset-pop { 0% { transform: scale(.82); opacity:.4; filter: blur(2px); } 60% { transform: scale(1.08); opacity:1; filter: blur(0); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .card:hover .specimen { animation: none; } }
+/* Premium viral preset gallery */
+.stage{min-height:72px;padding:20px 6px 10px;background:radial-gradient(ellipse at 78% 12%,rgba(56,189,248,.5),transparent 36%),radial-gradient(ellipse at 12% 88%,rgba(232,121,249,.35),transparent 38%),linear-gradient(150deg,#26365e,#111a30 58%,#090f1e)}
+.card{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,35,75,.18),inset 0 0 0 1px #2872df}
+.specimen{filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.spoken{padding:.02em .14em;margin:0 -.05em}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:not(:disabled):hover{transform:none}}

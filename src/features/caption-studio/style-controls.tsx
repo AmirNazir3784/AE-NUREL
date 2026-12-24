@@ -13,8 +13,8 @@ import { ToolHeading } from "./inspector-ui";
 import type { CaptionAccess } from "../membership/caption-policy";
 import { Icon } from "@/components/ui/icon";
 type NumericKey = { [K in keyof StudioStyle]: StudioStyle[K] extends number ? K : never }[keyof StudioStyle];
-const PRESETS_PER_PAGE = 12;
-const FEATURED_PRESETS = ["Beast Punch", "Warm Editorial", "Bold Focus", "Podcast Punch", "Marker Notes", "Typewriter", "Future Words", "Word Fill", "Word Pop", "Shorts", "Bold Pop", "Clean"];
+const PRESETS_PER_PAGE = 21;
+const FEATURED_PRESETS = ["Creator Punch","Beast Punch","Word Pop","Karaoke Fill","Pop Box","Neon Glow","Clean Minimal","Highlighter","Bounce Play","Social Box","Podcast Viral","Crimson Pop","Cinematic","Street Bold","Shorts Classic","Warm Editorial","Bold Focus","Typewriter","Future Words","Bold Pop","Clean"];
 const PRESET_ORDER = [
   ...FEATURED_PRESETS.flatMap(name => STUDIO_PRESETS.find(preset => preset.preset === name) ?? []),
   ...STUDIO_PRESETS.filter(preset => !FEATURED_PRESETS.includes(preset.preset)),
@@ -28,7 +28,12 @@ const PRESET_NOTES: Record<string, string> = {
   "Beast Punch": "Huge uppercase, yellow word", "Warm Editorial": "Warm serif on brown", "Bold Focus": "Blue spoken-word focus",
   "Podcast Punch": "Purple podcast backing", "Marker Notes": "Yellow marker highlight", Typewriter: "Mono typewriter reveal",
   "Future Words": "Cyan to purple gradient", "Word Fill": "Green filled active word", "Word Pop": "Pink pop, 3 words",
-  Shorts: "Vertical shorts, 3 words", "Bold Pop": "Gradient badge pop",
+  "Bold Pop": "Gradient badge pop",
+  "Creator Punch": "Bold caps, yellow keyword", "Karaoke Fill": "Green filled active word", "Pop Box": "White chip, blue keyword",
+  "Neon Glow": "Cyan glow for gaming edits", "Clean Minimal": "Soft dark backing", Highlighter: "Yellow marker swipe",
+  "Bounce Play": "Lime bounce, 3 words", "Social Box": "White box, dark text", "Podcast Viral": "Black pill, lime word",
+  "Crimson Pop": "Red badge, gold word", Cinematic: "Serif, wide tracking", "Street Bold": "Orange offset shadow",
+  "Shorts Classic": "Vertical shorts, 3 words",
 };
 
 type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";

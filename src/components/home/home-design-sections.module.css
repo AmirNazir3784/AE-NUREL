@@ -1202,3 +1202,19 @@
 .presetPop::before{content:"Word Pop"}
 @media(max-width:640px){.presetPop{font-size:15px}.presetPodcast{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.capLine{animation:none!important}.capLine1{opacity:1}.capLine:not(.capLine1){opacity:0}}
+/* Premium viral preset cycle: Creator/Beast/Karaoke/Neon/Social/Podcast/Pop */
+.presetBeast{font-family:Anton,"Arial Black",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.03em;color:#fff;background:transparent;padding:4px 8px;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 5px 14px rgba(0,0,0,.8)}
+.presetBeast::before{content:"Creator Punch"}
+.presetWarm{font-family:Anton,"Arial Black",sans-serif;font-style:normal;font-size:21px;text-transform:uppercase;color:#fff;background:transparent;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 6px 16px rgba(0,0,0,.85)}
+.presetWarm::before{content:"Beast Punch"}
+.presetBold{font-weight:900;color:#fff;background:rgba(5,46,22,.55);border-radius:10px;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.presetBold::before{content:"Karaoke Fill"}
+.presetPodcast{font-weight:900;text-transform:uppercase;letter-spacing:.08em;color:#ecfeff;background:rgba(8,47,73,.72);border:1px solid rgba(34,211,238,.65);box-shadow:0 0 22px rgba(6,182,212,.75),inset 0 0 14px rgba(232,121,249,.35);text-shadow:0 0 10px #22d3ee}
+.presetPodcast::before{content:"Neon Glow"}
+.presetMarker{background:#fff;color:#111827;border-radius:10px;font-weight:900;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.presetMarker::before{content:"Social Box"}
+.presetTypewriter{font-family:Inter,system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.05em;background:rgba(9,9,11,.95);border-radius:999px;padding:9px 18px}
+.presetTypewriter::before{content:"Podcast Viral"}
+.presetPop{font-family:Anton,"Arial Black",sans-serif;text-transform:uppercase;font-size:19px;color:#fff;background:transparent;text-shadow:2px 2px 0 #1f1235,-2px 2px 0 #1f1235,2px -2px 0 #1f1235,-2px -2px 0 #1f1235,0 6px 16px rgba(0,0,0,.8)}
+.presetPop::before{content:"Word Pop"}
+@media(max-width:640px){.presetBeast,.presetWarm,.presetPop{font-size:15px}}
