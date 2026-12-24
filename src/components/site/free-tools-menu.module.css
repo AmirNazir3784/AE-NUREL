@@ -246,3 +246,29 @@
   .menu .gridItem:hover .gridLabel, .menu .gridItem:focus-visible .gridLabel { color:#fff; }
   .menu .featuredRow:hover .featuredText small, .menu .featuredRow:focus-visible .featuredText small { color:#dbe4f3; }
 }
+
+/* Tools dropdown icon tilt (Faisal, Dec 24, 2026): every icon tile,
+   including the featured Auto Caption tile, visibly tilts on row
+   hover/focus. This late rule wins over the earlier featured-tile
+   transform:none exemption; the animated gradient stays clipped
+   inside the tile by its overflow:hidden. */
+.menu .gridItem .gridIcon,
+.menu .featuredRow .featuredIcon,
+.menu .featuredRow .premiereIcon {
+  transform-origin: center;
+  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1);
+  will-change: transform;
+}
+.menu .gridItem:hover .gridIcon,
+.menu .gridItem:focus-visible .gridIcon,
+.menu .featuredRow:hover .featuredIcon,
+.menu .featuredRow:focus-visible .featuredIcon,
+.menu .featuredRow:hover .premiereIcon,
+.menu .featuredRow:focus-visible .premiereIcon {
+  transform: translateY(-1px) scale(1.12) rotate(-6deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu .gridItem .gridIcon,
+  .menu .featuredRow .featuredIcon,
+  .menu .featuredRow .premiereIcon { transition: none; }
+}
