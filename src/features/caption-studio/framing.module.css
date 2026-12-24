@@ -16,3 +16,22 @@
 .clip .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
 .clip progress{width:min(100%,18rem)}
 @media(pointer:coarse){.settings select,.clip input::file-selector-button,.clip .range button,.clip input:not([type=file]),.clip select{min-height:44px}}
+
+/* Part B (2026-12-24): labelled Video-panel sections (Framing / Motion /
+   Color / Scene detection) with a short description under each heading. */
+.framing.framing{display:grid;gap:.55rem;border:0;padding:0;margin:0;min-inline-size:0}
+.framing.framing label{display:grid;gap:.32rem;color:var(--text,#142e4e);font-size:.82rem;font-weight:700}
+.framing.framing select{border:1px solid var(--control-border,#c0d2e6);border-radius:8px;background:var(--surface,#fff);color:var(--text,#142e4e);padding:.45rem .55rem;font:inherit;font-weight:600;min-height:41px;width:100%}
+.framing.framing select:disabled{opacity:.55}
+.helper.helper{margin:0;color:var(--muted,#47607c);font-size:.78rem;line-height:1.45;font-weight:500}
+.section.section{border:1px solid var(--control-border,#d7e3f3);border-radius:12px;background:var(--surface,#fff);padding:13px 14px;display:grid;gap:10px;min-inline-size:0}
+.sectionHead.sectionHead{display:grid;gap:2px}
+.sectionHead.sectionHead strong{font-size:14px;color:var(--text,#102747)}
+.sectionHead.sectionHead small,.section.section .helper.helper{font-size:.78rem}
+.tabs.tabs{display:flex;gap:4px;border:1px solid #dce6f6;border-radius:9px;background:#f0f5fe;padding:3px}
+.tabs.tabs button{flex:1;min-height:34px;border:0;border-radius:6px;background:transparent;color:#345670;font:650 13px/1 system-ui,sans-serif;cursor:pointer}
+.tabs.tabs button[aria-pressed=true]{background:#fff;color:#1656c1;box-shadow:0 1px 3px #1e36552b}
+.note.note{border:1px dashed var(--control-border,#c0d2e6);border-radius:12px;background:#f7faff;padding:12px 14px;display:grid;gap:4px}
+.note.note strong{font-size:14px;color:var(--text,#102747)}
+.note.note p{margin:0;color:var(--muted,#47607c);font-size:.8rem;line-height:1.5}
+@media(pointer:coarse){.framing.framing select,.tabs.tabs button{min-height:44px}}

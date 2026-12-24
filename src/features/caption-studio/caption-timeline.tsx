@@ -1334,31 +1334,32 @@ export function CaptionTimeline({
                 </span>
               </div>
               <div className={ui.audioTools}>
-                <button
-                  type="button"
-                  aria-pressed={!razor}
-                  title="Selection tool (V)"
-                  disabled={busy}
-                  onClick={() => setRazor(false)}
-                >
-                  Select
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => cut(timeMs)}
-                >
-                  Split at playhead
-                </button>
-                <button
-                  type="button"
-                  disabled={busy || !selectedMedia}
-                  onClick={() => clipAction("remove")}
-                >
-                  {target === "linked" ? "Remove & close gap" : "Remove clip"}
-                </button>
-                {target === "linked" && (
-                  <>
+                <div className={ui.clipGroup} role="group" aria-label="Edit clip">
+                  <span className={ui.clipGroupLabel} aria-hidden="true">Edit</span>
+                  <button
+                    type="button"
+                    aria-pressed={!razor}
+                    title="Selection tool (V)"
+                    disabled={busy}
+                    onClick={() => setRazor(false)}
+                  >
+                    Select
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => cut(timeMs)}
+                  >
+                    Split at playhead
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy || !selectedMedia}
+                    onClick={() => clipAction("remove")}
+                  >
+                    {target === "linked" ? "Remove & close gap" : "Remove clip"}
+                  </button>
+                  {target === "linked" && (
                     <button
                       type="button"
                       disabled={
@@ -1376,6 +1377,11 @@ export function CaptionTimeline({
                     >
                       Keep only this clip
                     </button>
+                  )}
+                </div>
+                {target === "linked" ? (
+                  <div className={ui.clipGroup} role="group" aria-label="Move clip">
+                    <span className={ui.clipGroupLabel} aria-hidden="true">Move</span>
                     <button
                       type="button"
                       disabled={busy || selectedIndex < 1}
@@ -1414,72 +1420,76 @@ export function CaptionTimeline({
                     >
                       Move later
                     </button>
-                  </>
-                )}
-                {target !== "linked" &&
-                  (["start", "end"] as const).map((edge) => (
-                    <button
-                      key={edge}
-                      type="button"
-                      disabled={busy || !selectedMedia}
-                      onClick={() => {
-                        if (selectedMedia) {
-                          const next = trimSequence(
-                            edit,
-                            selectedMedia.id,
-                            target,
-                            projectToSource(view, timeMs),
-                            edge,
-                          );
-                          if (next === edit)
-                            setAudioMessage(
-                              "Put the playhead inside the selected clip to trim.",
-                            );
-                          else if (applySequence(next))
-                            setAudioMessage(
-                              `Trimmed ${target}; time stays in place.`,
-                            );
-                        }
-                      }}
-                    >
-                      Trim {edge} here
-                    </button>
-                  ))}
-                {target === "audio" && (
-                  <>
-                    <button
-                      type="button"
-                      disabled={
-                        busy ||
-                        !selectedMedia ||
-                        selectedMedia.gainDb === -Infinity
-                      }
-                      onClick={() => clipAction("mute")}
-                    >
-                      {selectedMedia?.muted ? "Unmute" : "Mute"} clip
-                    </button>
-                    <label className={ui.clipLevel}>
-                      Clip level
-                      <select
-                        aria-label="Clip level"
-                        value={
-                          Number.isFinite(selectedMedia?.gainDb)
-                            ? selectedMedia?.gainDb
-                            : 0
-                        }
-                        disabled={busy || !selectedMedia || selectedMedia.muted}
-                        onChange={(e) =>
-                          clipAction("gain", undefined, Number(e.target.value))
-                        }
-                      >
-                        {[0, -3, -6, -9, -12, -18, -24].map((db) => (
-                          <option key={db} value={db}>
-                            {db} dB
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </>
+                  </div>
+                ) : (
+                  <div className={ui.clipGroup} role="group" aria-label="Adjust clip">
+                    <span className={ui.clipGroupLabel} aria-hidden="true">Adjust</span>
+                    {target !== "linked" &&
+                      (["start", "end"] as const).map((edge) => (
+                        <button
+                          key={edge}
+                          type="button"
+                          disabled={busy || !selectedMedia}
+                          onClick={() => {
+                            if (selectedMedia) {
+                              const next = trimSequence(
+                                edit,
+                                selectedMedia.id,
+                                target,
+                                projectToSource(view, timeMs),
+                                edge,
+                              );
+                              if (next === edit)
+                                setAudioMessage(
+                                  "Put the playhead inside the selected clip to trim.",
+                                );
+                              else if (applySequence(next))
+                                setAudioMessage(
+                                  `Trimmed ${target}; time stays in place.`,
+                                );
+                            }
+                          }}
+                        >
+                          Trim {edge} here
+                        </button>
+                      ))}
+                    {target === "audio" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={
+                            busy ||
+                            !selectedMedia ||
+                            selectedMedia.gainDb === -Infinity
+                          }
+                          onClick={() => clipAction("mute")}
+                        >
+                          {selectedMedia?.muted ? "Unmute" : "Mute"} clip
+                        </button>
+                        <label className={ui.clipLevel}>
+                          Clip level
+                          <select
+                            aria-label="Clip level"
+                            value={
+                              Number.isFinite(selectedMedia?.gainDb)
+                                ? selectedMedia?.gainDb
+                                : 0
+                            }
+                            disabled={busy || !selectedMedia || selectedMedia.muted}
+                            onChange={(e) =>
+                              clipAction("gain", undefined, Number(e.target.value))
+                            }
+                          >
+                            {[0, -3, -6, -9, -12, -18, -24].map((db) => (
+                              <option key={db} value={db}>
+                                {db} dB
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      </>
+                    )}
+                  </div>
                 )}
                 {onPlayEditedAudio && (
                   <button
@@ -1492,7 +1502,7 @@ export function CaptionTimeline({
                   </button>
                 )}
               </div>
-              <p>
+              <p className={ui.clipHelper}>
                 {target === "linked"
                   ? "Cut, remove or reorder linked clips. Drag a clip or use Move earlier/later."
                   : `Removing ${target} leaves a ${target === "video" ? "black picture" : "silent"} gap without shifting captions.`}
@@ -1500,6 +1510,9 @@ export function CaptionTimeline({
             </>
           )}
           <div className={ui.timeNavigation} aria-label="Navigate edits">
+            <span className={ui.clipGroupLabel} aria-hidden="true">
+              Navigate
+            </span>
             <button
               type="button"
               disabled={!canSeek || previousEdit === undefined}
@@ -1518,8 +1531,8 @@ export function CaptionTimeline({
             >
               Next edit
             </button>
-            <label>
-              Go to time
+            <label className={ui.goToTime}>
+              <span>Go to time</span>
               <input
                 type="text"
                 inputMode="decimal"

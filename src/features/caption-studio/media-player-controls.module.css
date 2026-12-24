@@ -82,3 +82,47 @@
   .volume .range { width: 32px; }
 }
 .controls .guideToggle[aria-pressed=true]{border-color:#82acf0;background:#eaf2ff;color:#1854c2}
+
+/* Part B (2026-12-24): one-row player bar — transport | time + scrub | settings.
+   Full width of the monitor (no floating narrow bar); scrub wraps to its own
+   row only on narrow screens. Fullscreen overlay positioning lives in
+   studio.module.css (.player:fullscreen > section). */
+.controls {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 7px 12px;
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: 0 0 14px 14px;
+  gap: 2px;
+}
+.tools { flex-wrap: nowrap; justify-content: flex-start; gap: clamp(8px, 1.4vw, 16px); }
+.transport, .settings { flex: none; }
+.scrub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 90px;
+}
+.scrub .range { flex: 1 1 auto; min-width: 40px; height: 36px; }
+.time {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timeSep { color: #8aa0ba; font-size: 11px; }
+.status { text-align: center; }
+@media (max-width: 680px) {
+  .tools { flex-wrap: wrap; row-gap: 2px; }
+  .scrub { order: 3; flex-basis: 100%; }
+  .settings { margin-inline-start: auto; }
+}
+@media (max-width: 450px) {
+  .volume .range { display: none; }
+  .speed > select { min-width: 54px; }
+}

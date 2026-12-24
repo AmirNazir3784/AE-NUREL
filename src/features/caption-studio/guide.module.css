@@ -93,3 +93,7 @@
 @media(min-width:801px){
 .shell[data-studio-ready] .grid.grid{grid-template-columns:72px minmax(300px,340px) minmax(0,1fr) minmax(245px,23%)}
 }
+
+/* Part B (2026-12-24): monitor is a column so the player fills it and the
+   controls sit flush at the bottom (overrides the display:block above). */
+.shell.shell[data-studio-ready] .grid.grid.grid [data-monitor]{display:flex!important;flex-direction:column}

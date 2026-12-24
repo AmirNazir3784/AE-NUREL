@@ -3510,8 +3510,16 @@ function EditorWorkspace({
               >
                 Transcript
               </button>
-              <button aria-pressed={styleTab} onClick={() => stylesOpen(true)}>
-                Quick styles
+              <button
+                aria-pressed={styleTab}
+                onClick={() => {
+                  setGuide(false);
+                  collapse(false);
+                  openInspector("style");
+                  stylesOpen(true);
+                }}
+              >
+                Styles
               </button>
             </div>
             {styleTab && quickStyles}
@@ -4026,7 +4034,7 @@ function EditorWorkspace({
               <h3 className="sr-only">{group.title}</h3>
               {source &&
                 group.id === "style" &&
-                (!styleTab || !document.cues.length) && (
+                !styleTab && (
                   <>
                     {source && workflow === "captions" && (
                       <GenerationControls
@@ -4182,12 +4190,19 @@ function EditorWorkspace({
                             <span data-detail className={ui.toolIcon}>
                               <Icon name="crop" size={16} />
                             </span>
-                            <strong>Framing</strong>
+                            <span>
+                              <strong>Framing</strong>
+                              <small>
+                                Canvas size and aspect ratio
+                              </small>
+                            </span>
                           </div>
                           <FramingControls
                             value={framing}
                             onChange={(value) => {
+                              setSocial(false);
                               setFraming(value);
+                              setGuides(value.ratio === "9:16");
                               invalidate();
                             }}
                             disabled={locked}
@@ -4221,12 +4236,9 @@ function EditorWorkspace({
                             disabled={locked}
                           />
                         )}
-                        <button onClick={() => go("audio", "cleanup")}>
-                          Remove pauses in Audio
-                        </button>
                         <ToolRow
                           title="Clip maker"
-                          description="Start from a longer video"
+                          description="Cut a short clip (up to 2 minutes) from a longer video"
                           icon="scissors"
                           onClick={() => openTool("clip")}
                         />
@@ -4238,7 +4250,7 @@ function EditorWorkspace({
                         </p>
                         <ToolRow
                           title="Clip maker"
-                          description="Start from a longer video"
+                          description="Cut a short clip (up to 2 minutes) from a longer video"
                           icon="scissors"
                           onClick={() => openTool("clip")}
                         />
@@ -4299,7 +4311,7 @@ function EditorWorkspace({
                 </>
               )}
               {group.id === "style" &&
-                (styleTab || !document.cues.length) &&
+                styleTab &&
                 (source ? (
                   <StyleControls
                     style={style}

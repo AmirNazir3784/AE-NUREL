@@ -878,3 +878,69 @@
 .loadingPreview { min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px; text-align:center; border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--border)); border-radius:14px; background:linear-gradient(180deg,#f7faff,#eef4ff); color:#17233b; }
 .loadingPreview progress { width:min(320px,80%); }
 @media(prefers-color-scheme:dark){ .emptyPreview .upload :global(.upload-zone),.loadingPreview,.previewPlaceholder,.stage{background:linear-gradient(180deg,#16233d,#101a2e);color:#eef4ff} .emptyPreview .upload :global(.upload-title){color:#eef4ff} .emptyPreview .upload :global(.upload-description),.emptyPreview .upload :global(.upload-note){color:#aebdd4} .previewPlaceholder strong,.previewPlaceholder span{background:rgba(10,16,32,.82)} }
+
+/* Part B (2026-12-24): player layout. Normal: video centred in the monitor,
+   controls flush full-width at the bottom (no black void below the bar).
+   Fullscreen: video as large as the screen allows, centred, with the
+   controls overlaid at the bottom instead of taking a separate strip.
+   The repeated .player class outranks the appearance/guide stage-width
+   rules (which size the stage for the editor panel, not the screen). */
+.previewPanel { display: flex; flex-direction: column; }
+.previewPanel > .sourceBar { flex: none; }
+.player {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.player > .stage { margin: auto; flex: none; }
+.player > div:not([data-stage]) { flex: none; align-self: center; }
+.player > section { flex: none; align-self: stretch; }
+.player.player.player.player.player.player.player.player.player:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+  padding: 0 !important;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: #000 !important;
+}
+.player.player.player.player.player.player.player.player.player:fullscreen .stage {
+  width: min(100vw, calc(100dvh * var(--video-ratio))) !important;
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 0;
+}
+.player.player.player.player.player.player.player.player.player:fullscreen > section {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(1180px, calc(100vw - 28px));
+  border: 1px solid var(--player-line, #d7e3f3);
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+}
+.player.player.player.player.player.player.player.player.player:fullscreen > div:not([data-stage]) {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+}
+.previewPanel > .emptyPreview { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+@media (min-width: 801px) {
+  /* One-row controls freed ~45px: give it back to the video instead of
+     leaving a taller black band above/below the stage. */
+  .player.player.player.player.player.player.player.player.player:not(:fullscreen) .stage {
+    width: min(100%, calc((var(--editor-h, 62dvh) - 118px) * var(--video-ratio))) !important;
+  }
+  .player.player.player.player.player.player.player.player.player:not(:fullscreen):has(> div:not([data-stage])) .stage {
+    width: min(100%, calc((var(--editor-h, 62dvh) - 158px) * var(--video-ratio))) !important;
+  }
+}

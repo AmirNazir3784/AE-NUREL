@@ -74,7 +74,7 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
           <button type="button" className={ui.quietButton} disabled={busy} onClick={() => mark(setLast)}>Mark end at playhead</button>
         </div>
         <p className={ui.microcopy}>{rangeIssue || `Selected clip: ${length.toFixed(2)} seconds`}</p>
-        <details className={ui.clipSettings}><summary>Framing and clip format</summary><div className={ui.toolFields}>
+        <details className={ui.clipSettings}><summary>Canvas size &amp; clip format</summary><div className={ui.toolFields}><p className={ui.microcopy}>Framing for the clip when it opens in the studio, and the file format to create.</p>
           <FramingControls disabled={busy} value={framing} onChange={setFraming} />
           <label>Clip file format<select value={format} disabled={busy} onChange={e => setFormat(e.target.value as "mp4"|"webm")}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label>
         </div></details>

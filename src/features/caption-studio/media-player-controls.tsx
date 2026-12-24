@@ -60,19 +60,22 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
   const playLabel = playing ? "Pause video" : "Play video";
   const fullscreenLabel = fullscreen ? "Exit fullscreen preview" : "Fullscreen preview";
   return <section className={css.controls} aria-label="Video playback controls">
-    <div className={css.scrub}>
-      <span className={css.elapsed} aria-label="Elapsed time">{stamp(at)}</span>
-      <input className={css.range} type="range" min={0} max={end} step={.001} value={at}
-        disabled={disabled || end === 0} aria-label="Video playhead" aria-valuetext={`${stamp(at)} of ${stamp(end)}`}
-        style={{ "--range-progress": `${end ? at / end * 100 : 0}%` } as CSSProperties}
-        onChange={e => onSeek(Number(e.currentTarget.value))} />
-      <span className={css.total} aria-label="Total duration">{stamp(end)}</span>
-    </div>
     <div className={css.tools}>
       <div className={css.transport} role="group" aria-label="Playback">
         <button className={css.primary} type="button" aria-label={playLabel} title={playLabel} onClick={onTogglePlay} disabled={disabled || !end}><GlyphIcon name={playing ? "pause" : "play"} /></button>
         <button className={css.nudge} type="button" aria-label="Back 0.1 seconds" title="Back 0.1 seconds" onClick={() => onSeek(clamp(at - .1, 0, end))} disabled={disabled || !end || at <= 0}><GlyphIcon name="back" /></button>
         <button className={css.nudge} type="button" aria-label="Forward 0.1 seconds" title="Forward 0.1 seconds" onClick={() => onSeek(clamp(at + .1, 0, end))} disabled={disabled || !end || at >= end}><GlyphIcon name="forward" /></button>
+      </div>
+      <div className={css.scrub}>
+        <span className={css.time} aria-label={`Elapsed time ${stamp(at)} of ${stamp(end)}`}>
+          <span className={css.elapsed}>{stamp(at)}</span>
+          <span className={css.timeSep} aria-hidden="true">/</span>
+          <span className={css.total}>{stamp(end)}</span>
+        </span>
+        <input className={css.range} type="range" min={0} max={end} step={.001} value={at}
+          disabled={disabled || end === 0} aria-label="Video playhead" aria-valuetext={`${stamp(at)} of ${stamp(end)}`}
+          style={{ "--range-progress": `${end ? at / end * 100 : 0}%` } as CSSProperties}
+          onChange={e => onSeek(Number(e.currentTarget.value))} />
       </div>
       <div className={css.settings} role="group" aria-label="Playback settings">
         <label className={css.speed} title="Playback speed">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { extractStudioSamples, pcmWave } from "./studio-audio";
 import css from "./guide.module.css";
+import look from "./framing.module.css";
 import type { Finish } from "./social-effects";
 
 export function SourceTools({
@@ -104,13 +105,27 @@ export function SourceTools({
   }
   if (duration > 120)
     return (
-      <p>
-        Use Clip Maker to select up to two minutes for{" "}
-        {audio ? "voice extraction" : "scene detection"}.
-      </p>
+      <div className={look.note}>
+        <strong>{audio ? "Original audio" : "Scene detection"}</strong>
+        <p>
+          This video is longer than two minutes. Use Clip maker below to
+          select a clip of up to two minutes first, then{" "}
+          {audio
+            ? "extract its voice from here."
+            : "scene detection can find the cuts for you."}
+        </p>
+      </div>
     );
   return (
-    <div className={css.form}>
+    <div className={`${css.form} ${look.section}`}>
+      <div className={look.sectionHead}>
+        <strong>{audio ? "Original audio" : "Scene detection"}</strong>
+        <small className={look.helper}>
+          {audio
+            ? "Download the source voice as a mono WAV file."
+            : "Find likely cuts automatically, then split the timeline at them."}
+        </small>
+      </div>
       {progress === null ? (
         <button
           data-setting={audio ? "extract" : "scenes"}
@@ -172,14 +187,21 @@ export function Grade({
     change({ ...value, look: { ...look, ...x } });
   const [color, setColor] = useState(false);
   return (
-    <fieldset className={css.form} disabled={disabled}>
-      <div style={{ display: "flex", gap: 6 }}>
+    <fieldset className={`${css.form} ${look.section}`} disabled={disabled}>
+      <div className={look.sectionHead}>
+        <strong>Motion &amp; color</strong>
+        <small className={look.helper}>
+          {color
+            ? "Color: brightness, contrast and saturation of the picture."
+            : "Motion: slow zoom and focus point, plus opacity and flip."}
+        </small>
+      </div>
+      <div className={look.tabs} role="group" aria-label="Motion or color">
         {["Motion", "Color"].map((name, i) => (
           <button
             key={name}
             data-setting={name}
             type="button"
-            style={{ flex: 1 }}
             aria-pressed={color === !!i}
             onClick={() => setColor(!!i)}
           >
