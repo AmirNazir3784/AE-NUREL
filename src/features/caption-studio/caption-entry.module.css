@@ -233,3 +233,31 @@
   .features{height:auto}
   .actions .clip{margin-top:0}
 }
+
+/* Entry demo: homepage caption-studio video with proper word-by-word
+   caption highlight animation (Faisal, 2026-12-24). Same three lines and
+   highlight colours as the homepage "What does" section, but each word
+   highlights in turn like real karaoke captions. */
+.demo{position:relative}
+.demo video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.demoCaption{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:92%;height:40px;pointer-events:none}
+.demoLine{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:rgba(0,0,0,.72);color:#fff;border-radius:9px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.25;opacity:0;animation:demoCapCycle 9s linear infinite}
+.demoLine2{animation-delay:3s}
+.demoLine3{animation-delay:6s}
+.demoLine i{font-style:normal;border-radius:5px;padding:1px 4px;animation:demoWord 9s linear infinite}
+.demoLine1 i{--demo-hl:#1e9be0}
+.demoLine2 i{--demo-hl:#7c4dff}
+.demoLine3 i{--demo-hl:#0f9d8f}
+/* Word timings inside each 3s line window (line starts at 0s/3s/6s). */
+.demoLine i:nth-child(1){animation-delay:calc(var(--demo-start,0s) + .15s)}
+.demoLine i:nth-child(2){animation-delay:calc(var(--demo-start,0s) + .65s)}
+.demoLine i:nth-child(3){animation-delay:calc(var(--demo-start,0s) + 1.15s)}
+.demoLine i:nth-child(4){animation-delay:calc(var(--demo-start,0s) + 1.65s)}
+.demoLine i:nth-child(5){animation-delay:calc(var(--demo-start,0s) + 2.15s)}
+.demoLine i:nth-child(6){animation-delay:calc(var(--demo-start,0s) + 2.55s)}
+.demoLine2{--demo-start:3s}
+.demoLine3{--demo-start:6s}
+@keyframes demoCapCycle{0%{opacity:0;transform:translate(-50%,8px)}4%,30%{opacity:1;transform:translate(-50%,0)}34%,100%{opacity:0;transform:translate(-50%,-6px)}}
+@keyframes demoWord{0%,4.9%{background:transparent}5.5%,10%{background:var(--demo-hl)}10.6%,100%{background:transparent}}
+@container caption-front (max-width:650px){.demoLine{font-size:13px;padding:7px 11px}.demoCaption{bottom:12px}}
+@media (prefers-reduced-motion:reduce){.demoLine,.demoLine i{animation:none}.demoLine1{opacity:1}.demoLine1 i:nth-child(2){background:var(--demo-hl)}}

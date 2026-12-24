@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
 import { Icon } from "@/components/ui/icon";
 import { FocusedToolContent } from "./inspector-ui";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
@@ -28,6 +28,12 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [clipOpen, setClipOpen] = useState(false);
   const [autoSpeech, setAutoSpeech] = useState(true);
   const input = useRef<HTMLInputElement>(null);
+  const demoVideo = useRef<HTMLVideoElement>(null);
+
+  // Respect reduced-motion: keep the poster frame instead of playing.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) demoVideo.current?.pause();
+  }, []);
   const opening = useRef(false);
   const depth = useRef(0);
   const uid = useId();
@@ -71,11 +77,16 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   return (
     <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
       <div className={css.card}>
-        <figure className={css.demo}>
-          {/* A local still of the example in the design reference. No video download on page load. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={demo}
-            alt="Caption preview: so today's video is all about building better habits." />
+        <figure className={css.demo} aria-hidden="true" data-nosnippet>
+          {/* Same demo video as the homepage "What does" section, with a
+              normal word-by-word caption highlight animation over it. */}
+          <video ref={demoVideo} src="/home/caption-studio-demo.mp4" poster={demo}
+            autoPlay muted loop playsInline preload="metadata" tabIndex={-1} />
+          <div className={css.demoCaption}>
+            <span className={`${css.demoLine} ${css.demoLine1}`}><i>Create</i> <i>effortless</i> <i>captions</i> <i>in</i> <i>seconds</i></span>
+            <span className={`${css.demoLine} ${css.demoLine2}`}><i>Style</i> <i>every</i> <i>word</i> <i>your</i> <i>way</i></span>
+            <span className={`${css.demoLine} ${css.demoLine3}`}><i>Export</i> <i>SRT,</i> <i>VTT</i> <i>or</i> <i>video</i> <i>instantly</i></span>
+          </div>
         </figure>
 
         <div className={css.drop}
