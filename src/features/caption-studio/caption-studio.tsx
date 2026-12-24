@@ -139,7 +139,6 @@ import { scanStudioEnvelope } from "./studio-audio";
 import {
   GenerationControls,
   AudioTrackSelect,
-  AspectRatioSelect,
   type StudioGenerationSettings,
 } from "./generation-controls";
 import { MediaPlayerControls } from "./media-player-controls";
@@ -451,6 +450,7 @@ function EditorWorkspace({
     message: string;
     action: () => void;
   } | null>(null);
+  const [generatedCaptions, setGeneratedCaptions] = useState(false);
   const [format, setFormat] = useState<"mp4" | "webm">("mp4"),
     [progress, setProgress] = useState(0);
   const [exportResolution, setExportResolution] =
@@ -1330,6 +1330,7 @@ function EditorWorkspace({
       tell("");
       back([]);
       forward([]);
+      setGeneratedCaptions(false);
       setSearch("");
       setGuides(false);
       dockOpen(false);
@@ -1429,6 +1430,7 @@ function EditorWorkspace({
       const loaded = openSubtitle(file, bytes);
       if (loaded.cues.length > STUDIO_LIMITS.cues)
         throw new Error("Import up to 5000 captions.");
+      setGeneratedCaptions(false);
       dispatch({ type: "apply", document: loaded });
       rememberTimings(loaded);
       setQuery("");
@@ -2036,6 +2038,7 @@ function EditorWorkspace({
         setStyle(accessEnabled ? accessibleStyle(auto.style, access.premium) : auto.style);
         autoStyleNote = ` Auto style: ${auto.style.preset} (${auto.reason}). Change it anytime in Styles.`;
       }
+      setGeneratedCaptions(true);
       dispatch({
         type: "apply",
         document: finalCaptions,
@@ -2445,6 +2448,7 @@ function EditorWorkspace({
   const snapshot = {
     source,
     document,
+    generatedCaptions,
     selected,
     chosenStyle,
     alignment,
@@ -2522,10 +2526,25 @@ function EditorWorkspace({
     lastEdit.current = { key: tag, at: now };
     forward([]);
   });
-  function restore(redo = false) {
+  function restore(redo = false, confirmed = false) {
     const list = redo ? after : before,
       old = list.at(-1);
     if (!old || locked) return;
+    if (
+      !redo &&
+      !confirmed &&
+      generatedCaptions &&
+      document.cues.length &&
+      !old.generatedCaptions &&
+      !old.document.cues.length
+    ) {
+      setReplacement({
+        message:
+          "This undo will remove the captions generated for this video. You can redo to bring them back, or download the SRT first.",
+        action: () => restore(false, true),
+      });
+      return;
+    }
     restoring.current = true;
     video.current?.pause();
     inspect(null);
@@ -2547,6 +2566,7 @@ function EditorWorkspace({
     setAudioSettings(old.audioSettings);
     setFx(old.fx);
     setSocial(old.social);
+    setGeneratedCaptions(old.generatedCaptions);
     if (document !== old.document)
       dispatch({ type: "apply", document: old.document });
     invalidate();
@@ -3005,38 +3025,25 @@ function EditorWorkspace({
             </div>
           )}
           <div className={styles.workbenchActions} data-workspace-actions>
-            {source && workflow === "captions" && (
-              <>
-                <AspectRatioSelect
-                  disabled={locked}
-                  value={framing.ratio}
-                  onChange={(next) => {
-                    setSocial(false);
-                    setFraming({
-                      ...framing,
-                      ratio: next as VideoFraming["ratio"],
-                    });
-                    setGuides(next === "9:16");
-                    invalidate();
-                  }}
-                />
-                <button type="button"
-                  disabled={locked || !before.length}
-                  title="Undo"
-                  aria-label="Undo"
-                  onClick={() => restore()}
-                >
-                  Undo
-                </button>
-                <button type="button"
-                  disabled={locked || !after.length}
-                  title="Redo"
-                  aria-label="Redo"
-                  onClick={() => restore(true)}
-                >
-                  Redo
-                </button>
-              </>
+            {source && workflow === "captions" && !!before.length && (
+              <button type="button"
+                disabled={locked}
+                title="Undo"
+                aria-label="Undo"
+                onClick={() => restore()}
+              >
+                Undo
+              </button>
+            )}
+            {source && workflow === "captions" && !!after.length && (
+              <button type="button"
+                disabled={locked}
+                title="Redo"
+                aria-label="Redo"
+                onClick={() => restore(true)}
+              >
+                Redo
+              </button>
             )}
             {source && !!document.cues.length && captionDownload("srt")}
             {source && <ExportButton open={() => go("export")} />}
