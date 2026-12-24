@@ -3206,11 +3206,12 @@ function EditorWorkspace({
               </p>
             </div>
           )}
-          {session.notice && (
-            <p className={styles.workbenchNote} role="status">
-              {session.notice}
-            </p>
-          )}
+          {session.notice &&
+            !session.notice.startsWith("Your captions are ready to edit.") && (
+              <p className={styles.workbenchNote} role="status">
+                {session.notice}
+              </p>
+            )}
           {document.cues.length > 0 &&
             (!edited.document.cues.length || subtitleFormatError) && (
               <p className={styles.workbenchNote}>

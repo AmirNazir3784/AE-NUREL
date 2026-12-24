@@ -737,8 +737,8 @@
 }
 .root.root.root.root [data-identity] .project {
   min-width: 48px;
-  max-width: 290px;
-  width: 20vw;
+  max-width: 150px;
+  width: min(150px, 14vw);
   font:
     600 14px StudioDM,
     system-ui;

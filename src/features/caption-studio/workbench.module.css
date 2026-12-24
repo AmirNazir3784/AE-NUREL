@@ -838,3 +838,22 @@
 .cxPosHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:800 12px/1.3 var(--font-platform,system-ui,sans-serif);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .cxPosHead small{font-weight:500;letter-spacing:0;text-transform:none;text-align:right}
 .cxPosHead output{font-size:13px;color:inherit}
+
+/* Header alignment 2026-12-24: identity left, caption controls centre,
+   actions and dark-mode toggle right on one row. The old equal side
+   columns made the right actions wrap, dropping the toggle below Export. */
+.studioSkin [data-workspace-header]{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:16px}
+.studioSkin [data-workspace-header] [data-identity]{min-width:0}
+.captionBar[data-header-captions]{width:100%;max-width:100%;overflow:hidden}
+.captionBar[data-header-captions] .captionTools{max-width:100%}
+.studioSkin [data-workspace-actions]{flex-wrap:nowrap;justify-self:end;min-width:0}
+.studioSkin [data-workspace-actions]>*{flex:none}
+@media(max-width:1400px){
+  .studioSkin [data-workspace-header]{grid-template-columns:minmax(0,1fr) auto}
+  .captionBar[data-header-captions]{grid-column:1/-1;order:3}
+}
+@media(max-width:760px){
+  .studioSkin [data-workspace-header]{grid-template-columns:minmax(0,1fr);padding:7px 10px;column-gap:8px}
+  .studioSkin [data-workspace-actions]{grid-column:1;justify-self:stretch;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  .captionBar[data-header-captions]{grid-column:1}
+}
