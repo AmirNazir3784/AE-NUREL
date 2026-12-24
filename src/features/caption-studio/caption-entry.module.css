@@ -513,3 +513,21 @@
 @container caption-front (max-width:650px){
  .stylesDemo .styleStage{padding:40px 10px}
 }
+
+/* Entry order + bigger specimen fix (Faisal, 2026-12-24): Podcast Pill
+   first, Kinetic Hook fourth, all 40 fast, caption text big in every
+   preset layout with no clipping/truncation. The box is the size
+   container so the specimen font (cqi in caption-entry.tsx) scales
+   with the box itself. These rules come last and use two local
+   classes, so they win over the gallery stylesheet: the gallery
+   .specLine nowrap rule (which only relaxes inside .gallery) was
+   clipping long entry specimen lines at the stage edges. */
+.stylesDemo{container-type:inline-size}
+.stylesDemo .styleCard{animation-duration:.18s}
+.stylesDemo .styleStage{align-items:center;justify-content:center;padding:20px 18px}
+.stylesDemo .styleSpecimen{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+.stylesDemo .styleLine{display:block;max-width:100%;white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+.stylesDemo .styleSpecimen span{box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@container caption-front (max-width:650px){
+ .stylesDemo .styleStage{padding:14px 12px}
+}

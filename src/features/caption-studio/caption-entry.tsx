@@ -24,8 +24,12 @@ type StyleCard = {
 };
 // Entry showcase (Faisal, 2026-12-24): same video-sized box/frame as the
 // old demo video, with one caption style showing inside it at a time,
-// rotating fast through the 40 original presets, Podcast Pill first and Kinetic Hook fourth. No card name/description/counter
-// outside the box; only the small preset label inside. Values mirror
+// rotating fast through the 40 original presets. The rendered order is
+// Podcast Pill (1st), Luxury Editorial (2nd), Modern SaaS Glass (3rd),
+// Kinetic Hook (4th), then the remaining 36. Podcast Pill and Kinetic
+// Hook hold a little longer so Faisal can actually see those two named
+// positions; every other preset moves fast. No card
+// name/description/counter outside the box. Values mirror
 // STUDIO_PRESETS / PRESET_SAMPLES in the editor.
 const STYLE_CARDS: readonly StyleCard[] = [
   { name: "Podcast Pill", note: "Yellow pill spoken word", badge: "", label: "03. PODCAST PILL", deco: "", font: "Inter", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#111111", wordBackground: true, wordBackgroundColor: "#ffe600", gradient: false, templateColor: "#ffe600", gradientColor: "#ec4899", size: 6.1, lineHeight: 1.2, lines: [[["Never miss a"]], [["single", "hl"], [" detail"]]] },
@@ -70,6 +74,37 @@ const STYLE_CARDS: readonly StyleCard[] = [
   { name: "Coaching", note: "Glass card, blue keyword", badge: "", label: "COACHING & COURSES \\u2022 PLUS JAKARTA", deco: "", font: "Plus Jakarta Sans", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0f2a52", backgroundOpacity: 0.58, radius: 42.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#60a5fa", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#3b82f6", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.24, lines: [[["Step 1: "], ["Master", "hl"]], [["your offer first"]]] },
 ];
 
+// Bigger entry specimen text that still fits every preset layout.
+// The size is in cqi (percent of the entry box width, see .stylesDemo
+// container-type in caption-entry.module.css), so it grows with the box
+// on desktop and shrinks safely on mobile. Long specimen lines are
+// allowed to wrap (entry CSS overrides the gallery nowrap rule), and
+// the height cap accounts for those wrapped lines, so no preset is
+// clipped or truncated at the sides, top or bottom.
+function entrySpecimenFontCqi(card: StyleCard): number {
+  const lineLengths = card.lines.map(line => line.reduce(
+    (sum, [text, kind]) => sum + text.length * (kind === "small" ? 0.62 : 1), 0));
+  const longest = Math.max(...lineLengths, 1);
+  const caseFactor = card.textCase === "upper" ? 1.08 : 1;
+  const spacingFactor = 1 + Math.max(0, card.letterSpacing) / 100;
+  // Desired big size from the preset's own editor size.
+  const desired = card.size * 1.55;
+  // Width cap: fit the longest line, letting very long lines wrap at
+  // roughly 18 characters instead of shrinking the whole specimen.
+  const widthPercent = card.deco === "frame" ? 74 : card.background ? 78 : 86;
+  const widthCap = widthPercent / (Math.min(longest, 18) * 0.6 * caseFactor * spacingFactor);
+  const byWidth = Math.min(desired, widthCap);
+  // Height cap: 16/9 box is 56.25cqi tall; stage padding plus the
+  // specimen's own background/frame padding come out of that.
+  const charsPerLine = Math.max(8, widthPercent / (byWidth * 0.6 * caseFactor * spacingFactor));
+  const wrappedLines = lineLengths.reduce(
+    (sum, length) => sum + Math.max(1, Math.ceil(length / charsPerLine)), 0)
+    + (card.deco === "play" || card.deco === "live" ? 0.45 : 0);
+  const heightBudget = 42 - (card.background ? 4 : 0) - (card.deco === "frame" ? 3 : 0);
+  const heightCap = heightBudget / (wrappedLines * card.lineHeight * 1.06);
+  return Math.max(5.4, Math.min(byWidth, heightCap, 12.4));
+}
+
 const features = [
   ["AI Captions", "Fast, editable, word timing"],
   ["Silence + Filler Removal", "Cut pauses, um, uh, you know"],
@@ -87,16 +122,25 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [clipOpen, setClipOpen] = useState(false);
   const [autoSpeech, setAutoSpeech] = useState(true);
   const [styleIndex, setStyleIndex] = useState(0);
-  const [stylePaused, setStylePaused] = useState(false);
 
-  // Rotate the caption styles inside the video box one at a time.
-  // Paused on hover/focus and for reduced-motion users.
+  // Rotate the caption styles inside the video box one at a time, fast
+  // through all 40. Podcast Pill (1st) and Kinetic Hook (4th) hold
+  // longer so those named positions are actually seen; the rest move
+  // every 750ms. Hover/focus must NOT pause the rotation: that froze
+  // whatever later preset was showing (Faisal saw Minimal Cyber stuck)
+  // and made the order look wrong. Returning to the tab restarts at
+  // Podcast Pill so the sequence always starts from the first preset.
   useEffect(() => {
-    if (stylePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(
-      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), 900);
-    return () => window.clearInterval(timer);
-  }, [stylePaused]);
+    const holdMs = styleIndex === 0 || styleIndex === 3 ? 1800 : 750;
+    const timer = window.setTimeout(
+      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), holdMs);
+    return () => window.clearTimeout(timer);
+  }, [styleIndex]);
+  useEffect(() => {
+    const restart = () => { if (!document.hidden) setStyleIndex(0); };
+    document.addEventListener("visibilitychange", restart);
+    return () => document.removeEventListener("visibilitychange", restart);
+  }, []);
   const opening = useRef(false);
   const depth = useRef(0);
   const uid = useId();
@@ -140,14 +184,12 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   return (
     <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
       <div className={css.card}>
-        <figure className={`${css.demo} ${css.stylesDemo}`} data-nosnippet aria-label="Caption Styles"
-          onMouseEnter={() => setStylePaused(true)} onMouseLeave={() => setStylePaused(false)}
-          onFocus={() => setStylePaused(true)} onBlur={() => setStylePaused(false)}>
+        <figure className={`${css.demo} ${css.stylesDemo}`} data-nosnippet aria-label="Caption Styles">
           {(() => {
             const card = STYLE_CARDS[styleIndex];
             const specimenStyle: CSSProperties = {
               fontFamily: `"${card.font}", Inter, system-ui, sans-serif`,
-              fontSize: `clamp(20px, ${(card.size * 4.6).toFixed(1)}px, 34px)`,
+              fontSize: `clamp(20px, ${entrySpecimenFontCqi(card).toFixed(2)}cqi, 54px)`,
               fontWeight: card.weight, fontStyle: card.italic ? "italic" : undefined,
               color: card.color, lineHeight: card.lineHeight,
               letterSpacing: card.letterSpacing ? `${card.letterSpacing / 100}em` : undefined,
@@ -160,17 +202,17 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
               backgroundImage: card.gradient && card.background
                 ? `linear-gradient(90deg, ${card.templateColor}, ${card.gradientColor})` : undefined,
               borderRadius: card.radius / 5,
-              padding: card.background ? "8px 16px" : undefined,
+              padding: card.background ? "10px 20px" : undefined,
             };
             return <>
               <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
-                <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} aria-hidden="true">
-                  <span className={gallery.specimen} data-deco={card.deco || undefined} style={specimenStyle}>
+                <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} data-entry-position={styleIndex + 1} aria-hidden="true">
+                  <span className={`${gallery.specimen} ${css.styleSpecimen}`} data-deco={card.deco || undefined} style={specimenStyle}>
                     {card.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
                     {card.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
                     {card.deco === "notes" && <span className={gallery.decoNotesBar} />}
                     {card.lines.map((line, i) => (
-                      <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => (
+                      <span key={i} className={`${gallery.specLine} ${css.styleLine}`}>{line.map(([text, kind], j) => (
                         <span key={j} className={kind === "hl" ? gallery.spoken : kind ? gallery["seg-" + kind] : undefined}
                           style={kind === "hl" ? { color: card.wordColor, backgroundColor: card.wordBackground ? card.wordBackgroundColor : undefined } : undefined}>{text}</span>
                       ))}</span>
