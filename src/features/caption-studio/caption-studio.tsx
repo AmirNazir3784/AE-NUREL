@@ -3341,7 +3341,10 @@ function EditorWorkspace({
                         className={styles.stage}
                         style={{
                           aspectRatio: `${frameSize.width}/${frameSize.height}`,
-                          width: `min(100%, ${(frameSize.width / frameSize.height) * 54}vh)`,
+                          width:
+                            frameSize.width >= frameSize.height
+                              ? "100%"
+                              : `min(100%, ${(frameSize.width / frameSize.height) * 72}vh)`,
                         }}
                       >
                         <video

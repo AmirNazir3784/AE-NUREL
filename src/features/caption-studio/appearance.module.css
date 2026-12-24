@@ -1362,3 +1362,11 @@
 .root .laneHeadBtns{display:flex;gap:3px;align-items:center}
 .root.root.root .laneHead button{min-width:24px;height:24px;padding:3px}
 .root .laneVolume{grid-column:1/-1;width:100%;height:12px;margin:0}
+
+/* Marked fix 2026-12-24: video full width of the monitor (red box),
+   rounded rectangle, no black side margins. Filename top-left and
+   Change video top-right overlay, bottom gradient controls. */
+.root.root.root [data-layout] [data-monitor]{padding:14px!important}
+.root.root.root [data-monitor] [data-stage]{width:100%;margin-inline:0;border-radius:14px;overflow:hidden}
+.root.root.root [data-monitor] [data-stage] video{border-radius:14px}
+@media(max-width:760px){.root.root.root [data-layout] [data-monitor]{padding:10px!important}}
