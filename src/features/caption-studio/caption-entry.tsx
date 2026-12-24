@@ -205,6 +205,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
               padding: card.background ? "10px 20px" : undefined,
             };
             return <>
+              <span className={css.fontPill} aria-hidden="true">{card.font}</span>
               <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
                 <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} data-entry-position={styleIndex + 1} aria-hidden="true">
                   <span className={`${gallery.specimen} ${css.styleSpecimen}`} data-deco={card.deco || undefined} style={specimenStyle}>

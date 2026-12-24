@@ -531,3 +531,9 @@
 @container caption-front (max-width:650px){
  .stylesDemo .styleStage{padding:14px 12px}
 }
+
+/* Entry style box font pill (Faisal, 2026-12-24): current preset's font
+   name at the top-left corner inside the box, small, shaped like the
+   MP4 format tag (rectangle with rounded corners, white, thin border).
+   Updates with every preset in the rotation. */
+.stylesDemo .fontPill{position:absolute;top:14px;left:14px;z-index:3;display:inline-flex;align-items:center;border:1px solid #d7e2f2;border-radius:8px;background:#fff;color:#35455c;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.45;white-space:nowrap;pointer-events:none}
