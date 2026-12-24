@@ -4352,35 +4352,6 @@ function EditorWorkspace({
               }
             >
               <h3 className="sr-only">{group.title}</h3>
-              {source &&
-                group.id === "style" && (
-                  <>
-                    {!document.cues.length && (
-                      <p className={styles.note}>
-                        Or start another way — detected captions, a subtitle
-                        file, or one caption by hand:
-                      </p>
-                    )}
-                    {draft && !document.cues.length && (
-                      <button type="button" disabled={locked} onClick={addDraft}>
-                        Use detected captions
-                      </button>
-                    )}
-                    {!document.cues.length && (
-                      <div className={g.banner}>
-                        <button type="button"
-                          disabled={locked}
-                          onClick={() => subtitleInput.current?.click()}
-                        >
-                          Import SRT / VTT
-                        </button>{" "}
-                        <button type="button" disabled={locked} onClick={addCaption}>
-                          Add one caption by hand
-                        </button>
-                      </div>
-                    )}
-                  </>
-                )}
               {source && (group.id === "layers" || group.id === "cuts") && (
                 <>
                   <Clock>
