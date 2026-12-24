@@ -878,7 +878,8 @@
 .languageSearch input::placeholder{color:#8aa0bd}
 .languageOptions{display:grid;max-height:min(320px,55dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .languageOption,.languageOptionActive{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:8px;background:transparent;color:#243b5c;font:500 13.5px var(--font-platform,system-ui,sans-serif);text-align:left;padding:8px 9px;cursor:pointer}
-.languageOption:hover{background:#eef4fb;color:#102747}
+.languageOption,.languageOptionActive{transition:background .15s ease,color .15s ease}
+.languageOption:hover,.languageOption:focus-visible,.languageOptionActive:hover,.languageOptionActive:focus-visible{background:#0a1020;color:#fff}
 .languageOptionActive{background:#e7f0ff;color:#1656c1;font-weight:650}
 .languageEmpty{padding:12px 9px;color:#7d93b5;font:500 13px var(--font-platform,system-ui,sans-serif);text-align:center}
 

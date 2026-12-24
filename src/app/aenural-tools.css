@@ -1556,3 +1556,8 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .aen-heading-tool-tile svg { width: 22px; height: 22px; }
 .aen-heading-tool-tile svg * { stroke-width: 1.4; }
 .v1-related-links > a > span:first-child { flex: none; }
+
+/* Consistent black hover for tool dropdown/list/search options */
+.aen-tool-page :is([role="listbox"] [role="option"], [role="menu"] [role="menuitem"], [role="menu"] a, [role="menu"] button):is(:hover, :focus-visible) { background: #0a1020 !important; color: #fff !important; }
+.aen-tool-page :is([role="listbox"] [role="option"], [role="menu"] [role="menuitem"]):is(:hover, :focus-visible) :is(strong,span,small) { color: #fff !important; }
+.aen-tool-page select option:hover, .aen-tool-page select option:focus { background: #0a1020; color: #fff; }

@@ -57,7 +57,8 @@ body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer
 .aen-mega h2 i, .aen-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
 .aen-mega h2 .aen-orange-dot { background: var(--action); }
 .aen-mega a { display: flex; align-items: center; gap: 9px; padding: 5px 8px; min-height: 42px; border-radius: 8px; color: var(--foreground); font-size: 14px; transition: background .14s; }
-.aen-mega a:hover, .aen-mega a:focus-visible { background: var(--surface-soft); }
+.aen-mega a:hover, .aen-mega a:focus-visible { background: #0a1020; color: #fff; }
+.aen-mega a:hover :is(strong,span,small), .aen-mega a:focus-visible :is(strong,span,small) { color: #fff; }
 .aen-mega a b { font-family: var(--font-heading); font-size: 13.5px; font-weight: 600; line-height: 1.4; }
 .aen-mega small { display: block; color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 3px; }
 .aen-menu-icon { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--orange-soft); color: var(--orange-ink); flex: none; }
@@ -103,7 +104,7 @@ body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer
 .aen-mobile-group-head svg:last-child { margin-left: auto; transition: transform .2s; }
 .aen-mobile-group-head svg:last-child.aen-chevron-open { transform: rotate(180deg); }
 .aen-mobile-group-body a, .aen-mobile-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 12px; font-size: 14px; border-radius: 9px; color: var(--foreground); }
-.aen-mobile-group-body a:hover, .aen-mobile-row:hover { background: var(--surface-soft); }
+.aen-mobile-group-body a:hover, .aen-mobile-row:hover, .aen-mobile-group-body a:focus-visible, .aen-mobile-row:focus-visible { background: #0a1020; color: #fff; }
 .aen-mobile-group-body a svg:last-child, .aen-mobile-row svg:last-child { margin-left: auto; color: var(--muted); }
 .aen-mobile-row { border: 1px solid var(--border); margin-bottom: 12px; }
 .aen-mobile-panel :focus-visible { outline-color: var(--focus); }
@@ -112,7 +113,8 @@ body:has(.aen-tools-menu[open]) > main, body:has(.aen-tools-menu[open]) > footer
 .aen-mobile-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 14px; }
 .aen-mobile-search ul { width: 100%; list-style: none; margin: 0; padding: 0; }
 .aen-mobile-search li a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 4px; font-size: 14px; border-radius: 8px; }
-.aen-mobile-search li a:hover { background: var(--surface-soft); }
+.aen-mobile-search li a:hover, .aen-mobile-search li a:focus-visible { background: #0a1020; color: #fff; }
+.aen-mobile-search li a:hover :is(strong,small), .aen-mobile-search li a:focus-visible :is(strong,small) { color: #fff; }
 .aen-mobile-search li small { display: block; color: var(--muted); font-size: 12px; }
 .aen-mobile-search p { width: 100%; margin: 0; font-size: 13px; color: var(--muted); }
 .aen-eyebrow { display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-heading); font-weight: 600; font-size: 12.5px; letter-spacing: .04em; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb,var(--accent) 28%,transparent); border-radius: 999px; padding: 6px 13px; }
@@ -783,3 +785,6 @@ img, video { max-width: 100%; }
   .aen-hero-account-pill { max-width: 100%; box-sizing: border-box; text-align: center; justify-content: center; }
   .aen-home .aen-hero-exact .aen-hero-pill { max-width: 100%; box-sizing: border-box; flex-wrap: wrap; }
 }
+
+/* Consistent black hover for footer list/search links */
+.aen-footer nav a:hover, .aen-footer nav a:focus-visible { background: #000; color: #fff; border-radius: 6px; }

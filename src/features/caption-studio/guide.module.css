@@ -417,3 +417,7 @@
 .shell.shell.shell[data-mode="dark"] .genPanel{background:#101c33!important;border-color:#22355a!important;box-shadow:0 18px 44px rgba(0,0,0,.45)!important}
 .shell.shell.shell[data-mode="dark"] .genPanel :is(.genPanelStage,.genNote,.genTimer,.genPanelCancel){color:#aebed0!important}
 .shell.shell.shell[data-mode="dark"] .genPanel .genProgress{background:#1d2c4d!important}
+
+/* Consistent black hover for search/list options */
+.shell .search button:is(:hover,:focus-visible):not(:disabled){background:#0a1020;color:#fff}
+.shell .search button:is(:hover,:focus-visible) :is(strong,span,small){color:#fff}
