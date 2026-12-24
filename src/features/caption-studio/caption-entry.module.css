@@ -437,3 +437,43 @@
 .presetTypewriter::before{content:"Instagram Reels"}
 .presetPop{font-family:Montserrat,"Arial Black",sans-serif;font-weight:900;text-transform:uppercase;background:#fff;color:#111827;border-radius:14px;rotate:-2deg;box-shadow:0 14px 30px rgba(0,0,0,.45);text-shadow:none;--demo-hl:#2563eb;--demo-hl-text:#fff}
 .presetPop::before{content:"Sticker Cutout"}
+
+/* Tunnel entry polish (Faisal references, 2026-12-24): preview captions
+   stay inside the video, cards/pills share one rhythm, helper text has
+   breathing room, and Clip Maker visibly opens. */
+.card{row-gap:14px;column-gap:clamp(14px,2.2cqw,24px)}
+.demoCaption{bottom:10px;height:86px;overflow:visible}
+.demoLine{bottom:8px;max-width:calc(100% - 20px);white-space:normal;text-align:center;text-wrap:balance;font-size:clamp(14px,1.8cqw,20px);line-height:1.2;padding:8px 12px}
+.demoLine::before{left:8px;top:-10px;z-index:2}
+@keyframes demoCapCycle21{0%{opacity:0;transform:translate(-50%,8px)}1.2%,12.8%{opacity:1;transform:translate(-50%,0)}13.8%,100%{opacity:0;transform:translate(-50%,-6px)}}
+.dropText p{max-width:34ch;line-height:1.55;margin-top:9px}
+.formats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,360px);gap:6px;margin:16px 0 20px}
+.formats li{justify-content:center;padding-inline:4px}
+.scan{padding:10px 12px;border:1px solid #dbe4f3;border-radius:10px;background:#f8fbff;line-height:1.55;align-items:center}
+.features{grid-auto-rows:1fr;gap:9px;height:100%}
+.features li{height:100%;min-height:64px;align-content:center;padding:12px 14px}
+.features strong{line-height:1.3}
+.features span{line-height:1.45;margin-top:2px}
+.actions{gap:9px}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px;margin:0}
+.trust li{justify-content:center;min-height:34px;padding-inline:6px}
+.ready,.clipToggle{min-height:64px}
+.clip{position:relative;z-index:1;overflow:hidden;background:#fff}
+.clipToggle{cursor:pointer;pointer-events:auto}
+.clipToggle[aria-expanded=true]{background:#eef4ff}
+.clipToggle[aria-expanded=true] .chevron{transform:rotate(90deg)}
+.clipBody{padding:12px;background:#f8fbff}
+.clipBody p{line-height:1.55}
+.clipBody button{min-height:42px;cursor:pointer}
+@media(prefers-color-scheme:dark){
+ .scan{background:#0d1526;border-color:#1e293b}
+ .clip{background:#0f172a}
+ .clipToggle[aria-expanded=true]{background:#16223d}
+ .clipBody{background:#0d1526}
+}
+@container caption-front (max-width:650px){
+ .demoCaption{height:78px;bottom:8px}
+ .demoLine{font-size:15px;padding:7px 10px}
+ .formats{width:min(100%,340px)}
+ .trust li{font-size:11px;padding-inline:4px}
+}
