@@ -2085,3 +2085,51 @@
   .root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] [data-transcript-head] :global(.button-secondary),
   .root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-transcript-timeline]{transition:none!important}
 }
+
+/* Dark player overlay 2026-12-24: the generic dark sheet painted the
+   playback controls and file bar as solid paper panels, so in dark mode
+   they read as an old strip under the video instead of the modern
+   in-video overlay light mode and fullscreen already have. Restore the
+   bottom gradient bar and top filename bar inside the stage. */
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"]{
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:7!important;
+  width:auto!important;margin:0!important;padding:26px 16px 10px!important;
+  border:0!important;border-radius:0 0 14px 14px!important;box-shadow:none!important;
+  background:linear-gradient(180deg,transparent,rgba(4,8,18,.62) 55%)!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"][data-fullscreen]{
+  padding:38px 22px max(16px,env(safe-area-inset-bottom))!important;border-radius:0!important;
+  background:linear-gradient(180deg,transparent,rgba(4,8,18,.72) 58%)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"] :is(div,span,small){
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#fff!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.6)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"] button{
+  background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"] button:hover:not(:disabled),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"] button[aria-pressed="true"]{
+  background:rgba(255,255,255,.16)!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"] button svg{color:#fff!important}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [data-monitor-head]{
+  position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:8!important;
+  margin:0!important;padding:14px 16px 26px!important;border:0!important;border-radius:14px 14px 0 0!important;
+  box-shadow:none!important;color:#fff!important;
+  background:linear-gradient(180deg,rgba(4,8,18,.5),transparent)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [data-monitor-head] :is(span,strong,small){
+  background:transparent!important;color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.65)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [data-monitor-head] button{
+  background:rgba(10,16,32,.72)!important;border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:none!important;color:#fff!important;backdrop-filter:blur(4px);
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [data-monitor-head] button:hover:not(:disabled){
+  border-color:#7db8ff!important;color:#fff!important;
+}
+@media(max-width:680px){
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"]{padding:20px 10px 6px!important}
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [data-stage] [aria-label="Video playback controls"][data-fullscreen]{padding-inline:12px!important}
+}
