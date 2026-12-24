@@ -1,16 +1,77 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ComponentType } from "react";
 import { Icon } from "@/components/ui/icon";
 import { FocusedToolContent } from "./inspector-ui";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { STUDIO_ACCEPT, validateStudioFile } from "./studio-limits";
 import type { VideoFraming } from "./studio-framing";
-import { IMG_caec6ca6 as demo } from "@/components/home/home-v4-images";
 import css from "./caption-entry.module.css";
+import gallery from "./style-presets.module.css";
+import "./style-fonts.module.css";
 
 type Workflow = "captions" | "burn";
 type EditorProps = { autoSpeech?: boolean; transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
+type StyleCard = {
+  name: string; note: string; badge: string; label: string; deco: string;
+  font: string; weight: number; italic: boolean; color: string;
+  background: boolean; highlight: string; backgroundOpacity: number; radius: number;
+  outline: number; outlineColor: string; textCase: string; letterSpacing: number;
+  wordColor: string; wordBackground: boolean; wordBackgroundColor: string;
+  gradient: boolean; templateColor: string; gradientColor: string;
+  size: number; lineHeight: number;
+  lines: readonly (readonly (readonly [string, string?])[])[];
+};
+// Entry showcase (Faisal, 2026-12-24): the demo video is replaced by the
+// Caption Styles cards themselves, one full card at a time, rotating
+// through every preset. Values mirror STUDIO_PRESETS / PRESET_SAMPLES in
+// the editor so the entry card matches the Styles panel card.
+const STYLE_CARDS: readonly StyleCard[] = [
+  { name: "Spotlight", note: "Cyan spoken word, bold stroke", badge: "POPULAR", label: "SPOTLIGHT", deco: "", font: "Poppins", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 6.0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#00e5ff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#00e5ff", gradientColor: "#ec4899", size: 6.4, lineHeight: 1.15, lines: [[["this ", "hl"], ["word shines"]], [["on your video"]]] },
+  { name: "Word Fill", note: "Vibrant filled spoken word", badge: "VIBRANT", label: "WORD FILL", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 5.0, outlineColor: "#111111", textCase: "upper", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#ff2e88", gradient: true, templateColor: "#ff2e88", gradientColor: "#ff8a00", size: 6.6, lineHeight: 1.12, lines: [[["MAKE IT ", ], ["POP", "hl"]], [["EVERY TIME"]]] },
+  { name: "Read Along", note: "Calm read-along highlight", badge: "NEW", label: "READ ALONG", deco: "", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#111827", backgroundOpacity: 0.72, radius: 30.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#4ade80", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#22c55e", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.25, lines: [[["Read along with "], ["every", "hl"]], [["spoken word"]]] },
+  { name: "Luxury Editorial", note: "Quiet luxury, italic accent", badge: "", label: "01. LUXURY EDITORIAL", deco: "", font: "Inter", weight: 400, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#f3e5c3", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#e8dcc3", gradientColor: "#ec4899", size: 5.6, lineHeight: 1.22, lines: [[["we build "], ["systems", "serif-i"]], [["that scale"]]] },
+  { name: "Modern SaaS Glass", note: "Dark glass, blue keyword", badge: "", label: "02. MODERN SAAS GLASS", deco: "", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#111827", backgroundOpacity: 0.58, radius: 42.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#3b82f6", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#2f7bff", gradientColor: "#ec4899", size: 5.7, lineHeight: 1.22, lines: [[["Design your"]], [["workflow", "hl"], [" faster"]]] },
+  { name: "Podcast Pill", note: "Yellow pill spoken word", badge: "", label: "03. PODCAST PILL", deco: "", font: "Inter", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#111111", wordBackground: true, wordBackgroundColor: "#ffe600", gradient: false, templateColor: "#ffe600", gradientColor: "#ec4899", size: 6.1, lineHeight: 1.2, lines: [[["Never miss a"]], [["single", "hl"], [" detail"]]] },
+  { name: "Kinetic Hook", note: "Huge caps, orange keyword", badge: "", label: "04. KINETIC HOOK", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0.0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#ff4d00", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ff4d00", gradientColor: "#ec4899", size: 7.8, lineHeight: 1.04, lines: [[["STOP"]], [["SCROLLING", "hl"]], [["NOW"]]] },
+  { name: "Hormozi Neon", note: "Bold caps, neon green word", badge: "", label: "05. HORMOZI NEON", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0.0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#00ff66", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#00ff66", gradientColor: "#ec4899", size: 7.1, lineHeight: 1.08, lines: [[["MAKE EVERY"]], [["SECOND", "hl"], [" COUNT"]]] },
+  { name: "Documentary Cinema", note: "Serif cinema title", badge: "", label: "06. DOCUMENTARY CINEMA", deco: "", font: "Playfair Display", weight: 600, italic: false, color: "#fff8ec", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 3.0, wordColor: "#e7c873", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#d6b25e", gradientColor: "#ec4899", size: 5.7, lineHeight: 1.28, lines: [[["THE UNTOLD"]], [["STORY BEGINS"]]] },
+  { name: "Creator Handwritten", note: "Purple marker keyword", badge: "", label: "07. CREATOR HANDWRITTEN", deco: "", font: "Caveat", weight: 700, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#7c3aed", gradient: false, templateColor: "#8b5cf6", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.18, lines: [[["Here is the ", "", ], ["\u21aa", "arrow"]], [["secret", "hl"], [" trick"]]] },
+  { name: "Minimal Cyber", note: "Mono, cyan tech highlight", badge: "", label: "08. MINIMAL CYBER", deco: "", font: "Geist Mono", weight: 700, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 2.0, wordColor: "#67e8f9", wordBackground: true, wordBackgroundColor: "#164e63", gradient: false, templateColor: "#22d3ee", gradientColor: "#ec4899", size: 5.6, lineHeight: 1.25, lines: [[["[01] "], ["AUTOMATE", "hl"]], [["YOUR GROWTH"]]] },
+  { name: "Retro VHS", note: "Yellow VHS caps", badge: "", label: "09. RETRO VHS", deco: "play", font: "Montserrat", weight: 900, italic: false, color: "#ffe600", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0.0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#00e676", gradientColor: "#ec4899", size: 6.8, lineHeight: 1.1, lines: [[["THIS CHANGED"]], [["EVERYTHING"]]] },
+  { name: "Breaking News", note: "White news strip, red word", badge: "", label: "10. BREAKING NEWS", deco: "live", font: "Oswald", weight: 700, italic: false, color: "#111827", background: true, highlight: "#ffffff", backgroundOpacity: 1.0, radius: 5.0, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#dc2626", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#dc2626", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.15, lines: [[["MARKET SHIFT EXPLAINED"]]] },
+  { name: "3D Comic Pop", note: "Comic pink 3D shadow", badge: "", label: "11. 3D COMIC POP", deco: "", font: "Anton", weight: 400, italic: true, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 5.0, outlineColor: "#111111", textCase: "upper", letterSpacing: 0, wordColor: "#f9a8d4", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ec4899", gradientColor: "#ec4899", size: 7.4, lineHeight: 1.05, lines: [[["WAIT FOR"]], [["THE ENDING!"]]] },
+  { name: "Karaoke Gradient", note: "Orange to pink gradient", badge: "", label: "12. KARAOKE GRADIENT", deco: "", font: "Poppins", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: true, templateColor: "#ff7a00", gradientColor: "#ec4899", size: 6.2, lineHeight: 1.18, lines: [[["Watch how", "grad"]], [["this works"]]] },
+  { name: "Apple Notes", note: "Clean white notes card", badge: "", label: "13. APPLE NOTES", deco: "notes", font: "Inter", weight: 500, italic: false, color: "#111827", background: true, highlight: "#ffffff", backgroundOpacity: 1.0, radius: 36.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#d97706", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#fbbf24", gradientColor: "#ec4899", size: 5.6, lineHeight: 1.25, lines: [[["3 rules I wish I"]], [["knew sooner"]]] },
+  { name: "Luxury Gold Serif", note: "Gold serif caps", badge: "", label: "14. LUXURY GOLD SERIF", deco: "", font: "Playfair Display", weight: 700, italic: false, color: "#e8c877", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 2.0, wordColor: "#fff0b3", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#d4af37", gradientColor: "#ec4899", size: 6.2, lineHeight: 1.2, lines: [[["ELEVATE"]], [["YOUR BRAND"]]] },
+  { name: "Sticker Cutout", note: "White sticker outline", badge: "", label: "15. STICKER CUTOUT", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#111827", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 13.0, outlineColor: "#ffffff", textCase: "upper", letterSpacing: 0, wordColor: "#2563eb", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#2563eb", gradientColor: "#ec4899", size: 7.0, lineHeight: 1.08, lines: [[["THIS IS"]], [["CRAZY!", "hl"]]] },
+  { name: "Subtle Lyric", note: "Soft lyric captions", badge: "", label: "16. SUBTLE LYRIC", deco: "", font: "Inter", weight: 600, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#cbd5e1", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#cbd5e1", gradientColor: "#ec4899", size: 5.4, lineHeight: 1.3, lines: [[["Keep moving forward"]], [["every single day", "muted"]]] },
+  { name: "TikTok", note: "White box, pink keyword", badge: "", label: "TIKTOK \\u2022 TIKTOK SANS", deco: "", font: "Rubik", weight: 800, italic: false, color: "#111827", background: true, highlight: "#ffffff", backgroundOpacity: 1.0, radius: 28.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#111827", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#111827", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.2, lines: [[["How to grow fast"]], [["in 2026"]]] },
+  { name: "Instagram Reels", note: "Purple pill keyword", badge: "", label: "INSTAGRAM REELS \\u2022 INTER", deco: "", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#7c3aed", gradient: false, templateColor: "#8b5cf6", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.22, lines: [[["build a "], ["brand", "hl"]], [["people trust"]]] },
+  { name: "YouTube Shorts", note: "Bold caps, yellow keyword", badge: "", label: "YOUTUBE SHORTS \\u2022 ROBOTO", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0.0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#ffe600", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ffe600", gradientColor: "#ec4899", size: 6.8, lineHeight: 1.1, lines: [[["THIS ONE "], ["MISTAKE", "hl"]], [["COSTS YOU"]]] },
+  { name: "Facebook Reels", note: "Navy bar, yellow word", badge: "", label: "FACEBOOK REELS \\u2022 HELVETICA", deco: "top-yellow", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0b1f3a", backgroundOpacity: 0.96, radius: 6.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ffd60a", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.22, lines: [[["Watch this before"]], [["you post"]]] },
+  { name: "LinkedIn", note: "Professional navy card", badge: "", label: "LINKEDIN \\u2022 SEGOE UI / INTER", deco: "bottom-blue", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0a2540", backgroundOpacity: 0.98, radius: 8.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#0a66c2", gradientColor: "#ec4899", size: 5.7, lineHeight: 1.25, lines: [[["3 lessons from"]], [["scaling a team"]]] },
+  { name: "X", note: "Clean bold, blue keyword", badge: "", label: "X (TWITTER) \\u2022 CHIRP / SF PRO", deco: "", font: "Inter", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#1d9bf0", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#1d9bf0", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.22, lines: [[["Nobody is talking"]], [["about this "], ["shift", "hl"]]] },
+  { name: "Snapchat", note: "Black translucent bar", badge: "", label: "SNAPCHAT SPOTLIGHT \\u2022 AVENIR NEXT", deco: "", font: "Inter", weight: 600, italic: false, color: "#ffffff", background: true, highlight: "#000000", backgroundOpacity: 0.72, radius: 5.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ffffff", gradientColor: "#ec4899", size: 5.5, lineHeight: 1.25, lines: [[["Wait until you see"]], [["what happens next"]]] },
+  { name: "Pinterest", note: "Aesthetic serif italic", badge: "", label: "PINTEREST IDEA PIN \\u2022 PLAYFAIR + DM SANS", deco: "", font: "Playfair Display", weight: 600, italic: true, color: "#fff8ec", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#f3d27a", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#e60023", gradientColor: "#ec4899", size: 6.2, lineHeight: 1.2, lines: [[["aesthetic", "serif-i"]], [["WORKSPACE SETUP", "small"]]] },
+  { name: "YouTube Long-form", note: "Classic subtitle box", badge: "", label: "YOUTUBE LONG-FORM \\u2022 16:9", deco: "", font: "Inter", weight: 600, italic: false, color: "#ffffff", background: true, highlight: "#000000", backgroundOpacity: 0.78, radius: 8.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffe600", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ff0033", gradientColor: "#ec4899", size: 4.9, lineHeight: 1.3, lines: [[["The exact framework behind viral growth", "small"]]] },
+  { name: "Spotify Podcast", note: "Podcast green accent", badge: "", label: "SPOTIFY VIDEO PODCAST \\u2022 16:9", deco: "dot", font: "Inter", weight: 700, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#1db954", gradientColor: "#ec4899", size: 5.5, lineHeight: 1.28, lines: [[["Building something people love"]], [["takes years of patience", "muted"]]] },
+  { name: "Threads", note: "Dark glass pill", badge: "", label: "THREADS \\u2022 4:5 FEED", deco: "", font: "Inter", weight: 600, italic: false, color: "#ffffff", background: true, highlight: "#111111", backgroundOpacity: 0.68, radius: 42.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#d6d6d6", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#ffffff", gradientColor: "#ec4899", size: 5.5, lineHeight: 1.28, lines: [[["honestly, most creators"]], [["overthink this part"]]] },
+  { name: "WhatsApp Status", note: "Dark teal status bar", badge: "", label: "WHATSAPP STATUS \\u2022 9:16 FULL", deco: "top-green", font: "Inter", weight: 600, italic: false, color: "#ffffff", background: true, highlight: "#0b2e2a", backgroundOpacity: 0.96, radius: 5.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#25d366", gradientColor: "#ec4899", size: 5.5, lineHeight: 1.28, lines: [[["Quick update before"]], [["tomorrow's launch \u{1F680}"]]] },
+  { name: "TikTok Proxima", note: "Bold white, cyan keyword", badge: "", label: "TIKTOK \\u2022 PROXIMA NOVA", deco: "", font: "Rubik", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#22d3ee", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#22d3ee", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.2, lines: [[["Stop scrolling"]], [["if you "], ["edit", "hl"]]] },
+  { name: "Instagram Serif", note: "Cream serif italic", badge: "", label: "INSTAGRAM \\u2022 SF PRO + SERIF", deco: "", font: "Playfair Display", weight: 600, italic: true, color: "#fff6e5", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#f3d27a", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#f3d27a", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.22, lines: [[["the secret to"]], [["effortless growth", "serif-i"]]] },
+  { name: "YouTube Poppins", note: "Poppins, red pill keyword", badge: "", label: "YOUTUBE SHORTS \\u2022 POPPINS", deco: "", font: "Poppins", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#ff0033", gradient: false, templateColor: "#ff0033", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.2, lines: [[["3 Tricks To"]], [["Double", "hl"], [" Views"]]] },
+  { name: "Facebook Jakarta", note: "Navy glass, blue accent", badge: "", label: "FACEBOOK \\u2022 PLUS JAKARTA SANS", deco: "left-blue", font: "Plus Jakarta Sans", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0f2748", backgroundOpacity: 0.92, radius: 22.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#1877f2", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.24, lines: [[["Here is what"]], [["nobody tells you"]]] },
+  { name: "Podcast Clip", note: "Poppins, purple pill word", badge: "", label: "PODCAST CLIP \\u2022 POPPINS PILL", deco: "", font: "Poppins", weight: 700, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#7c3aed", gradient: false, templateColor: "#8b5cf6", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.22, lines: [[["Here is what"]], [["nobody", "hl"], [" tells you"]]] },
+  { name: "Documentary Cinzel", note: "Cinzel-style serif caps", badge: "", label: "DOCUMENTARY \\u2022 CINZEL SERIF", deco: "", font: "Cinzel", weight: 700, italic: false, color: "#fff8ec", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 4.0, wordColor: "#e7c873", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#c9a86a", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.3, lines: [[["THE HIDDEN"]], [["TRUTH REVEALED"]]] },
+  { name: "Finance B2B", note: "Mono, teal finance highlight", badge: "", label: "FINANCE & B2B \\u2022 GEIST MONO", deco: "", font: "Geist Mono", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0b1f3a", backgroundOpacity: 0.92, radius: 22.0, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 2.0, wordColor: "#2dd4bf", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#2dd4bf", gradientColor: "#ec4899", size: 5.5, lineHeight: 1.28, lines: [[["[01] "], ["COMPOUNDING", "hl"]], [["BEATS TIMING"]]] },
+  { name: "Fitness Hype", note: "Anton caps, lime keyword", badge: "", label: "FITNESS & HYPE \\u2022 ANTON CAPS", deco: "", font: "Anton", weight: 400, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0.0, outlineColor: "#000000", textCase: "upper", letterSpacing: 0, wordColor: "#a3e635", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#a3e635", gradientColor: "#ec4899", size: 7.8, lineHeight: 1.05, lines: [[["NO "], ["EXCUSES", "hl"]], [["TODAY"]]] },
+  { name: "Real Estate", note: "Cormorant-style gold serif", badge: "", label: "REAL ESTATE \\u2022 CORMORANT + SANS", deco: "", font: "Cormorant Garamond", weight: 600, italic: false, color: "#f5e9d3", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 1.0, wordColor: "#e7c873", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#c9a86a", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.22, lines: [[["$4.5M Modern Villa"]], [["BEVERLY HILLS \u2022 TOUR", "small"]]] },
+  { name: "E-commerce UGC", note: "Rubik, yellow pill word", badge: "", label: "E-COMMERCE UGC \\u2022 RUBIK BOLD", deco: "", font: "Rubik", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#111111", wordBackground: true, wordBackgroundColor: "#ffe600", gradient: false, templateColor: "#ffe600", gradientColor: "#ec4899", size: 6.0, lineHeight: 1.2, lines: [[["Stop "], ["wasting money", "hl"]], [["on cheap gear"]]] },
+  { name: "Gaming", note: "Cyber cyan frame glow", badge: "", label: "GAMING & STREAM \\u2022 RAJDHANI CYBER", deco: "frame", font: "Rajdhani", weight: 700, italic: false, color: "#ecfeff", background: true, highlight: "#082f49", backgroundOpacity: 0.72, radius: 5.0, outline: 0, outlineColor: "#000000", textCase: "upper", letterSpacing: 2.0, wordColor: "#67e8f9", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#22d3ee", gradientColor: "#ec4899", size: 6.4, lineHeight: 1.15, lines: [[["CLUTCHING THE"]], [["FINAL ROUND!"]]] },
+  { name: "Coaching", note: "Glass card, blue keyword", badge: "", label: "COACHING & COURSES \\u2022 PLUS JAKARTA", deco: "", font: "Plus Jakarta Sans", weight: 700, italic: false, color: "#ffffff", background: true, highlight: "#0f2a52", backgroundOpacity: 0.58, radius: 42.0, outline: 0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#60a5fa", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#3b82f6", gradientColor: "#ec4899", size: 5.8, lineHeight: 1.24, lines: [[["Step 1: "], ["Master", "hl"]], [["your offer first"]]] },
+];
+
 const features = [
   ["AI Captions", "Fast, editable, word timing"],
   ["Silence + Filler Removal", "Cut pauses, um, uh, you know"],
@@ -28,12 +89,17 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [clipOpen, setClipOpen] = useState(false);
   const [autoSpeech, setAutoSpeech] = useState(true);
   const input = useRef<HTMLInputElement>(null);
-  const demoVideo = useRef<HTMLVideoElement>(null);
+  const [styleIndex, setStyleIndex] = useState(0);
+  const [stylePaused, setStylePaused] = useState(false);
 
-  // Respect reduced-motion: keep the poster frame instead of playing.
+  // Rotate the Caption Styles cards one at a time. Paused on hover/focus
+  // and for reduced-motion users (they can still step with the buttons).
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) demoVideo.current?.pause();
-  }, []);
+    if (stylePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(
+      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), 2800);
+    return () => window.clearInterval(timer);
+  }, [stylePaused]);
   const opening = useRef(false);
   const depth = useRef(0);
   const uid = useId();
@@ -77,20 +143,62 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   return (
     <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
       <div className={css.card}>
-        <figure className={css.demo} aria-hidden="true" data-nosnippet>
-          {/* Same demo video as the homepage "What does" section, with a
-              normal word-by-word caption highlight animation over it. */}
-          <video ref={demoVideo} src="/home/caption-studio-demo.mp4" poster={demo}
-            autoPlay muted loop playsInline preload="metadata" tabIndex={-1} />
-          <div className={css.demoCaption}>
-            <span className={`${css.demoLine} ${css.demoLine1} ${css.presetBeast}`}><i>Captions</i> <i>in</i> <i>seconds</i></span>
-            <span className={`${css.demoLine} ${css.demoLine2} ${css.presetWarm}`}><i>Style</i> <i>every</i> <i>word</i></span>
-            <span className={`${css.demoLine} ${css.demoLine3} ${css.presetBold}`}><i>Word</i> <i>by</i> <i>word</i></span>
-            <span className={`${css.demoLine} ${css.demoLine4} ${css.presetPodcast}`}><i>Ready</i> <i>to</i> <i>post</i></span>
-            <span className={`${css.demoLine} ${css.demoLine5} ${css.presetMarker}`}><i>Style</i> <i>your</i> <i>captions</i></span>
-            <span className={`${css.demoLine} ${css.demoLine6} ${css.presetTypewriter}`}><i>Podcast</i> <i>ready</i> <i>now</i></span>
-            <span className={`${css.demoLine} ${css.demoLine7} ${css.presetPop}`}><i>Make</i> <i>it</i> <i>pop</i></span>
-          </div>
+        <figure className={css.stylesDemo} data-nosnippet
+          onMouseEnter={() => setStylePaused(true)} onMouseLeave={() => setStylePaused(false)}
+          onFocus={() => setStylePaused(true)} onBlur={() => setStylePaused(false)}>
+          {(() => {
+            const card = STYLE_CARDS[styleIndex];
+            const specimenStyle: CSSProperties = {
+              fontFamily: `"${card.font}", Inter, system-ui, sans-serif`,
+              fontSize: `clamp(20px, ${(card.size * 4.6).toFixed(1)}px, 34px)`,
+              fontWeight: card.weight, fontStyle: card.italic ? "italic" : undefined,
+              color: card.color, lineHeight: card.lineHeight,
+              letterSpacing: card.letterSpacing ? `${card.letterSpacing / 100}em` : undefined,
+              textTransform: card.textCase === "upper" ? "uppercase" : card.textCase === "lower" ? "lowercase" : undefined,
+              WebkitTextStroke: card.outline ? `${card.outline / 6}px ${card.outlineColor}` : undefined,
+              paintOrder: "stroke fill",
+              textShadow: "0 3px 10px rgba(0,0,0,.55)",
+              backgroundColor: card.background && !card.gradient
+                ? `${card.highlight}${Math.round(card.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
+              backgroundImage: card.gradient && card.background
+                ? `linear-gradient(90deg, ${card.templateColor}, ${card.gradientColor})` : undefined,
+              borderRadius: card.radius / 5,
+              padding: card.background ? "8px 16px" : undefined,
+            };
+            return <>
+              <figcaption className={css.stylesHead}>
+                <strong>Caption Styles</strong>
+                <span>{STYLE_CARDS.length} presets</span>
+              </figcaption>
+              <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
+                <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} aria-hidden="true">
+                  <span className={gallery.boardLabel}>{card.label}</span>
+                  <span className={gallery.specimen} data-deco={card.deco || undefined} style={specimenStyle}>
+                    {card.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
+                    {card.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
+                    {card.deco === "notes" && <span className={gallery.decoNotesBar} />}
+                    {card.lines.map((line, i) => (
+                      <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => (
+                        <span key={j} className={kind === "hl" ? gallery.spoken : kind ? gallery["seg-" + kind] : undefined}
+                          style={kind === "hl" ? { color: card.wordColor, backgroundColor: card.wordBackground ? card.wordBackgroundColor : undefined } : undefined}>{text}</span>
+                      ))}</span>
+                    ))}
+                  </span>
+                </span>
+                <span className={`${gallery.details} ${css.styleDetails}`}>
+                  <strong>{card.name}{card.badge && <em className={gallery.presetBadge}>{card.badge}</em>}</strong>
+                  <small>{card.note}</small>
+                </span>
+              </div>
+              <div className={css.stylesNav}>
+                <button type="button" aria-label="Previous caption style"
+                  onClick={() => setStyleIndex(index => (index - 1 + STYLE_CARDS.length) % STYLE_CARDS.length)}>‹</button>
+                <span aria-hidden="true">{styleIndex + 1} / {STYLE_CARDS.length}</span>
+                <button type="button" aria-label="Next caption style"
+                  onClick={() => setStyleIndex(index => (index + 1) % STYLE_CARDS.length)}>›</button>
+              </div>
+            </>;
+          })()}
         </figure>
 
         <div className={css.drop}
