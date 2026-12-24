@@ -59,7 +59,7 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
   }
   const playLabel = playing ? "Pause video" : "Play video";
   const fullscreenLabel = fullscreen ? "Exit fullscreen preview" : "Fullscreen preview";
-  return <section className={css.controls} aria-label="Video playback controls">
+  return <section className={css.controls} data-fullscreen={fullscreen || undefined} aria-label="Video playback controls">
     <div className={css.tools}>
       <div className={css.transport} role="group" aria-label="Playback">
         <button className={css.primary} type="button" aria-label={playLabel} title={playLabel} onClick={onTogglePlay} disabled={disabled || !end}><GlyphIcon name={playing ? "pause" : "play"} /></button>

@@ -1067,3 +1067,54 @@
   background:#0b0d12!important;
   border-radius:12px;
 }
+
+/* Fullscreen player fix 2026-12-24: editor-panel stage sizing must not
+   shrink the fullscreen stage. The stage is the largest exact-ratio box
+   that fits the screen, so a 16:9 video fills a 16:9 display with no
+   top/bottom bars; controls and the file bar overlay inside it. */
+.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard:fullscreen {
+  width: 100dvw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: radial-gradient(120% 120% at 50% 0%, #1b2a4a 0%, #070d1d 72%) !important;
+}
+.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard:fullscreen > [data-stage] {
+  position: relative !important;
+  width: min(100dvw, calc(100dvh * var(--video-ratio))) !important;
+  height: min(100dvh, calc(100dvw / var(--video-ratio))) !important;
+  max-width: 100dvw !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  flex: none !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: #000 !important;
+}
+.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard:fullscreen > [data-stage] > :is(video, canvas) {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard:fullscreen > div:not([data-stage]) {
+  display: none !important;
+}
+.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard.playerCard:fullscreen .fileBar.fileBar {
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  padding: 18px 22px 38px;
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(4, 8, 18, .62), transparent);
+}

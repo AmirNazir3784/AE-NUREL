@@ -187,3 +187,34 @@
   margin-inline-start: auto;
   align-items: center;
 }
+
+/* Fullscreen/volume fix 2026-12-24: the volume range is a real adjustable
+   slider in the normal overlay bar and in fullscreen, not mute-only. */
+.controls.controls .volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.controls.controls .volume .range {
+  display: block;
+  flex: none;
+  width: clamp(64px, 8vw, 96px);
+  height: 34px;
+}
+.controls.controls[data-fullscreen] {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  padding: 38px 22px max(16px, env(safe-area-inset-bottom));
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent, rgba(4, 8, 18, .72) 58%);
+}
+@media (max-width: 680px) {
+  .controls.controls .volume .range { width: 56px; }
+  .controls.controls[data-fullscreen] { padding-inline: 12px; }
+}
+@media (max-width: 450px) {
+  .controls.controls .volume .range { display: block; width: 48px; }
+}
