@@ -22,7 +22,7 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
   const [engine, setEngine] = useState<CaptionTranslationEngine>("gemini");
   const [quotaHit, setQuotaHit] = useState(false);
   const [job, setJob] = useState<AbortController | null>(null);
-  const [percent, setPercent] = useState(0);
+  const [percent, setPercent] = useState(0); const [stage, setStage] = useState("");
   const [result, setResult] = useState<JobResult | null>(initialTranslated ? { key: "generated", value: initialTranslated } : null), [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   // Original cues snapshot taken on Apply, so the user can go back exactly
@@ -46,7 +46,7 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
     active.current = controller; setJob(controller); setPercent(0); setNotice(""); setError("");
     try {
       onStart?.();
-      const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent, chosenEngine);
+      const output = await translateCaptionDocument(document, source, target, controller.signal, (p, label) => { setPercent(p); if (label) setStage(label); }, chosenEngine);
       setResult({ key: signature, value: output });
       setNotice("Translation ready. Review the wording, then download or apply it to the editor.");
     } catch (failure) {
@@ -56,8 +56,7 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
       if (chosenEngine === "gemini") {
         try {
           setNotice("Gemini translation unavailable — translating on-device instead…");
-          setPercent(0);
-          const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent, "device");
+          const output = await translateCaptionDocument(document, source, target, controller.signal, (p, label) => { setPercent(p); if (label) setStage(label); }, "device");
           setResult({ key: signature, value: output });
           setEngine("device");
           setNotice("Gemini was unavailable, so captions were translated on-device. Review the wording, then download or apply it to the editor.");
@@ -102,7 +101,7 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
       </div>
       {!document.cues.length ? <p>Generate or import captions first.</p> : source === target ? <p>Choose a different target language.</p> : !canStart ? <p>Fix empty or invalid captions before translating.</p> : null}
       {!!job && <div className={css.status} role="status">
-        <span>Translating captions… {percent}%</span>
+        <span>{stage || `Translating captions… ${percent}%`}</span>
         <progress aria-label="Translation progress" max={100} value={percent} />
       </div>}
       {error && <p className={css.error} role="alert">{error}</p>}

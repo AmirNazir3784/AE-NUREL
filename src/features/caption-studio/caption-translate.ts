@@ -38,33 +38,111 @@ export function detectCaptionSource(text: string): string {
   return best;
 }
 
-async function translateOnDevice(
-  document: EditorDocument, source: string, target: string,
-  signal: AbortSignal, onPercent?: (percent: number) => void,
-): Promise<EditorDocument> {
-  const [{ TranslationClient }, { translateStudioDocument }] = await Promise.all([
+export type TranslationProgress = (percent: number, label?: string) => void;
+
+// On-device translation for a subset of cues (all cues, or only the ones
+// Gemini could not finish). Progress is reported inside the caller's
+// overall slice [basePercent, 100] so switching engines never resets the
+// bar to 0: model download takes the first 30% of the remaining slice,
+// cue translation the rest, with a creep ticker so it never sits frozen.
+async function translateCuesOnDevice(
+  document: EditorDocument, indexes: number[], source: string, target: string,
+  signal: AbortSignal, onPercent?: TranslationProgress, basePercent = 0,
+): Promise<Map<number, string>> {
+  const [{ TranslationClient }, { translateStudioDocument }, { selectTranslationModel }] = await Promise.all([
     import("../local-asr/translation-client"),
     import("./translation-tools-core"),
+    import("../local-asr/translation-core"),
   ]);
   const from = source === "auto"
     ? detectCaptionSource(document.cues.map((cue) => cue.text).join(" "))
     : source;
   if (from === target) throw new Error("These captions already look like the target language. Choose the exact source language in From, or a different target.");
+  // hi->ur has no compact OPUS model, so it fell back to the 632 MB
+  // M2M100 download (the long silent 0%). Pivot through English with the
+  // compact hi-en + en-ur models (~250 MB total) whenever both legs exist.
+  const legs: Array<[string, string]> =
+    !selectTranslationModel(from, target).compact && from !== "en" && target !== "en"
+      && selectTranslationModel(from, "en").compact && selectTranslationModel("en", target).compact
+      ? [[from, "en"], ["en", target]]
+      : [[from, target]];
+  const subset: EditorDocument = { ...document, cues: indexes.map((i) => document.cues[i]) };
+  const totalWork = Math.max(1, indexes.length * legs.length);
+  let workDone = 0;
+  let downloadFraction = 0;
+  let shown = Math.floor(basePercent);
+  const startedAt = Date.now();
+  let lastActivity = Date.now();
+  const report = (label?: string) => {
+    const slice = 100 - basePercent;
+    const real = basePercent + slice * (0.3 * downloadFraction + 0.7 * (workDone / totalWork));
+    // Creep while a model downloads/compiles or a cue infers, capped so
+    // it never claims completion early.
+    const creep = basePercent + slice * 0.95 * (1 - Math.exp(-(Date.now() - startedAt) / 180000));
+    shown = Math.max(shown, Math.min(workDone >= totalWork ? 100 : 97, Math.floor(Math.max(real, Math.min(creep, real + slice * 0.25)))));
+    onPercent?.(shown, label ?? (downloadFraction < 1 && workDone === 0
+      ? `Downloading translation model… ${shown}%`
+      : `Translating on-device… ${shown}%`));
+  };
+  report();
+  const ticker = setInterval(() => report(), 500);
   const client = new TranslationClient();
-  const cache = new Map<string, string>();
+  // Watchdog: no download bytes and no finished cue for 5 minutes means
+  // the worker is stuck (memory/compile), fail clearly instead of 0%.
+  let watchdog: ReturnType<typeof setInterval> | undefined;
+  const stuck = new Promise<never>((_, reject) => {
+    watchdog = setInterval(() => {
+      if (Date.now() - lastActivity > 5 * 60 * 1000) {
+        client.cancel();
+        reject(new Error("On-device translation stopped responding (the model download or your device memory may be the cause). Completed Gemini captions are kept; retry, or choose Gemini when its quota resets."));
+      }
+    }, 10000);
+  });
   try {
-    const translated = await translateStudioDocument(
-      document, from, signal,
-      (text) => client.translate(text, from, target, signal, (progress) => {
-        if (progress.stage === "download") onPercent?.(0);
-      }),
-      cache,
-      (completed, total) => onPercent?.(Math.round(completed / Math.max(1, total) * 100)),
-    );
-    return applyCueTranslations(document, translated, target);
+    let current = subset;
+    for (let legIndex = 0; legIndex < legs.length; legIndex++) { const [legFrom, legTarget] = legs[legIndex];
+      const cache = new Map<string, string>();
+      const fileLoaded = new Map<string, number>();
+      const fileTotal = new Map<string, number>();
+      const translated = await Promise.race([translateStudioDocument(
+        current, legFrom, signal,
+        (text) => client.translate(text, legFrom, legTarget, signal, (progress) => {
+          lastActivity = Date.now();
+          if (progress.stage === "download" && progress.file) {
+            if (progress.loaded) fileLoaded.set(progress.file, Math.max(fileLoaded.get(progress.file) ?? 0, progress.loaded));
+            if (progress.total) fileTotal.set(progress.file, progress.total);
+            const loaded = [...fileLoaded.values()].reduce((a, b) => a + b, 0);
+            const total = [...fileTotal.values()].reduce((a, b) => a + b, 0);
+            if (total > 0) downloadFraction = Math.max(downloadFraction, Math.min(1, loaded / total / legs.length + legIndex / legs.length));
+            report();
+          } else if (progress.stage === "translating" || progress.stage === "loading") {
+            if (progress.stage === "translating") downloadFraction = Math.max(downloadFraction, (legIndex + 1) / legs.length);
+            report();
+          }
+        }),
+        cache,
+        (completed) => { lastActivity = Date.now(); workDone = Math.max(workDone, legIndex * indexes.length + completed); report(); },
+      ), stuck]);
+      current = { ...current, cues: current.cues.map((cue, i) => ({ ...cue, text: translated[i].text })) };
+    }
+    const result = new Map<number, string>();
+    indexes.forEach((cueIndex, i) => result.set(cueIndex, current.cues[i].text));
+    onPercent?.(100, "Translating on-device… 100%");
+    return result;
   } finally {
+    clearInterval(ticker);
+    if (watchdog) clearInterval(watchdog);
     client.cancel();
   }
+}
+
+async function translateOnDevice(
+  document: EditorDocument, source: string, target: string,
+  signal: AbortSignal, onPercent?: TranslationProgress,
+): Promise<EditorDocument> {
+  const indexes = document.cues.map((_, i) => i);
+  const done = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, 0);
+  return applyCueTranslations(document, indexes.map((i) => ({ id: document.cues[i].id, text: done.get(i)! })), target);
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
@@ -76,7 +154,7 @@ export async function translateCaptionDocument(
   source: string,
   target: string,
   signal: AbortSignal,
-  onPercent?: (percent: number) => void,
+  onPercent?: TranslationProgress,
   engine: CaptionTranslationEngine = "gemini",
 ): Promise<EditorDocument> {
   if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent);
@@ -158,10 +236,25 @@ export async function translateCaptionDocument(
   };
   let next = 0;
   const worker = async () => { while (next < batches.length) await translateBatch(batches[next++]); };
+  let geminiFailure: unknown = null;
   try {
-    await Promise.all([worker(), worker()]);
+    const settled = await Promise.allSettled([worker(), worker()]);
+    geminiFailure = settled.find((r) => r.status === "rejected")?.reason ?? null;
   } finally {
     clearInterval(ticker);
+  }
+  if (geminiFailure) {
+    signal.throwIfAborted();
+    // Preserve every batch Gemini finished; only the missing cues go
+    // on-device, and overall progress continues from the completed %.
+    const missing = cues.map((_, i) => i).filter((i) => !translated[i]);
+    if (missing.length) {
+      const base = Math.floor(done / Math.max(1, cues.length) * 100);
+      onPercent?.(base, `Gemini stopped at ${base}% — finishing the remaining captions on-device… ${base}%`);
+      const filled = await translateCuesOnDevice(document, missing, source, target, signal, onPercent, base);
+      for (const i of missing) translated[i] = { id: cues[i].id, text: filled.get(i)! };
+      done = cues.length;
+    }
   }
   if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();

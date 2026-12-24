@@ -1823,7 +1823,7 @@ function EditorWorkspace({
             detectedLanguage,
             settings.captionLanguage,
             abort.signal,
-            (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
+            (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
             settings.translationEngine,
           );
           setGeneratedTranslation({
@@ -1848,7 +1848,7 @@ function EditorWorkspace({
                 detectedLanguage,
                 settings.captionLanguage,
                 abort.signal,
-                (percent) => setTranscriptionStage(`Translating on-device… ${percent}%`),
+                (percent, label) => setTranscriptionStage(label ?? `Translating on-device… ${percent}%`),
                 "device",
               );
               setGeneratedTranslation({
@@ -1942,7 +1942,7 @@ function EditorWorkspace({
         pending.source,
         pending.target,
         abort.signal,
-        (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
+        (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
         engine,
       );
       setGeneratedTranslation({
@@ -1971,7 +1971,7 @@ function EditorWorkspace({
             pending.source,
             pending.target,
             abort.signal,
-            (percent) => setTranscriptionStage(`Translating on-device… ${percent}%`),
+            (percent, label) => setTranscriptionStage(label ?? `Translating on-device… ${percent}%`),
             "device",
           );
           setGeneratedTranslation({
