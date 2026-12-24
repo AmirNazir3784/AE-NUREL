@@ -2154,3 +2154,26 @@
 .root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] section div:has(> h3) > span:first-child svg{
   color:var(--active)!important;
 }
+
+/* Generate Captions outline 2026-12-24: animating the conic angle
+   repainted the masked ring every frame and read as jumpy, and the
+   generic dark button rule flattened the gradient fill. Keep the
+   same gradient fill in light and dark, and cycle the ring colours
+   with a composited hue rotation so the outline moves smoothly. */
+.root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]{
+  background:linear-gradient(120deg,#0d9488,#2563eb 55%,#7c3aed)!important;
+  border-color:transparent!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]::before{
+  padding:2px!important;
+  background:conic-gradient(from 0deg,#db2777 0%,#14b8a6 25%,#2563eb 50%,#7c3aed 75%,#db2777 100%)!important;
+  animation:captionGenerateRingHue 6s linear infinite!important;
+  will-change:filter;
+}
+@keyframes captionGenerateRingHue{
+  from{filter:hue-rotate(0deg)}
+  to{filter:hue-rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]::before{animation:none!important}
+}
