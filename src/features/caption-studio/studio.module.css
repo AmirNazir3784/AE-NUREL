@@ -1129,3 +1129,24 @@
 [data-mode="dark"] .captionSide[data-transcript] .cueTime { color: #7e93b8; }
 [data-mode="dark"] .captionSide[data-transcript] .cueRow[data-selected=true] { background: #16233f; }
 [data-mode="dark"] .captionSide[data-transcript] .cueList .cueRow .cueEditor .cueTimeField input { background: transparent !important; color: #8db8ff; }
+
+/* CaptionX card layout (2026-12-24): transcript caption text clean and
+   minimal like the reference — smaller type, tighter rows, quiet times —
+   and it steps down again at high browser scale / narrow panels. */
+.captionSide[data-transcript] .transcriptHeader{padding:12px 10px 9px}
+.captionSide[data-transcript] .panelTitle{font-size:15px;font-weight:750}
+.captionSide[data-transcript] .transcriptBody{padding:10px}
+.captionSide[data-transcript] .captionWorkspace{gap:10px}
+.captionSide[data-transcript] .captionSearchRow .captionSearch{min-height:38px;border-radius:10px}
+.captionSide[data-transcript] .captionSearchRow .captionSearch input{min-height:36px;font-size:13px}
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .captionAdd{width:38px;min-height:38px;border-radius:10px}
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .cueList .cueRow .cueSelect{gap:3px;padding:8px 6px 9px}
+.captionSide[data-transcript] .cueTime{font-size:11px;font-weight:550}
+.captionSide[data-transcript] .cueText{font-size:14px;line-height:1.5;font-weight:450}
+.captionSide[data-transcript] .cueEditor{padding:10px 10px 11px 13px;gap:8px}
+.captionSide[data-transcript] .cueEditor textarea{min-height:46px;padding:8px 10px;font-size:14px;line-height:1.5}
+@media(max-width:1024px){
+.captionSide[data-transcript] .cueText{font-size:13.5px}
+.captionSide[data-transcript] .cueEditor textarea{font-size:13.5px}
+.captionSide[data-transcript] .panelTitle{font-size:14px}
+}
