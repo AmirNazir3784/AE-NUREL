@@ -221,7 +221,8 @@ export function SmartGuide({
               Scanning audio {progress}% <button onClick={cancel}>Stop</button>
             </div>
           )}
-          {speech && !speech.startsWith("Preparing speech") && (
+          {speech && !speech.startsWith("Preparing speech") &&
+            !speech.startsWith("Checking speech") && (
             <div className={css.scan} role="status">
               {speech}
               {scanning && <button onClick={cancelSpeech}>Stop</button>}

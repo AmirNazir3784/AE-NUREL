@@ -3181,7 +3181,8 @@ function EditorWorkspace({
           <button type="button" onClick={() => go("layers")}>Review mask</button>
         </div>
       )}
-      {!guide && speech && !speech.startsWith("Preparing speech") && (
+      {!guide && speech && !speech.startsWith("Preparing speech") &&
+        !speech.startsWith("Checking speech") && (
         <div className={g.banner} role="status">
           {speech}{" "}
           {speechJob.current ? (
