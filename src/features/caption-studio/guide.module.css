@@ -407,3 +407,22 @@
 .shell.shell [data-inspector]{padding:12px 8px}
 .shell[data-studio-ready] .grid.grid [data-transcript]{padding:12px 8px}
 @media(max-width:800px){.shell.shell[data-studio-ready] .grid.grid.grid [data-inspector]{padding:10px 8px}}
+
+/* Transcript panel clear design (2026-12-24): header controls level in
+   one row, cue play aligned with its time, no grey button bubbles.
+   Repeated class outranks the appearance sheet button background. */
+.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay{flex:none;width:30px;height:30px;border:1px solid #dbe4f0 !important;border-radius:50%;background:#fff !important;color:#2456d6 !important}
+.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay:hover:not(:disabled){background:#eef4ff !important;border-color:#8fbafa !important}
+.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline{flex:none;margin-left:auto;border:0 !important;background:transparent !important;padding:6px 2px;font:700 13px StudioDM,system-ui,sans-serif;color:#2456d6 !important;white-space:nowrap}
+.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline:hover{text-decoration:underline}
+.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn{flex:none;width:30px;height:30px;border:0 !important;border-radius:50%;background:transparent !important;color:#475467 !important}
+.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn:hover:not(:disabled){background:#eef4ff !important;color:#1853b3 !important}
+.cuePlayRow{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px 2px 2px}
+.cuePlayRow .cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay{flex:none;width:28px;height:28px;margin-top:0;border:1px solid #dbe4f0 !important;border-radius:50%;background:#fff !important;color:#2456d6 !important}
+.cuePlayRow .cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay:hover:not(:disabled){background:#eef4ff !important;border-color:#8fbafa !important}
+.cuePlayRow>:last-child{flex:1;min-width:0}
+.transcriptFooter{margin:12px 2px 2px;padding-top:10px;border-top:1px solid #eef2f8;font-size:12.5px;line-height:1.6;color:#667085}
+.shell[data-mode="dark"] .transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay,.shell[data-mode="dark"] .cuePlayRow .cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay.cuePlay{background:#16233f !important;border-color:#2c4066 !important;color:#8db8ff !important}
+.shell[data-mode="dark"] .transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline{color:#8db8ff !important}
+.shell[data-mode="dark"] .transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn{color:#b7c6e2 !important}
+.shell[data-mode="dark"] .transcriptFooter{border-top-color:#1d2c4d}

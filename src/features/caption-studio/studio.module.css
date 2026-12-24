@@ -1045,3 +1045,54 @@
 .captionSide[data-transcript] .cueList .cueRow .cueSelect { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 5px; padding: 12px 14px; }
 .captionSide[data-transcript] .cueList .cueRow .cueTime { white-space: nowrap !important; overflow-wrap: normal !important; }
 .captionSide[data-transcript] .cueList .cueRow .cueText { min-width: 0; }
+
+/* Transcript panel clear design (2026-12-24, like the Styles panel):
+   white card, one clean header row, search + add level, cue rows full
+   width with hairlines (no grey bubbles), selected editor as a light
+   card with flexible time pills. The repeated class outranks the
+   appearance sheet's light-mode transcript button background. */
+.captionSide[data-transcript] .transcriptHeader { padding: 14px 8px 10px; border-bottom: 1px solid #e6eef8; }
+.captionSide[data-transcript] .panelTabsRow { display: flex; align-items: center; gap: 7px; margin: 0; min-width: 0; }
+.captionSide[data-transcript] .panelTitle { flex: none; font: 750 16px/1.2 var(--font-platform, system-ui, sans-serif); color: #101828; }
+.captionSide[data-transcript] .transcriptCount { flex: none; margin: 0; padding: 4px 8px; border-radius: 99px; background: #edf4fd; color: #365e98; font: 650 11px/1.25 var(--font-platform, system-ui, sans-serif); white-space: nowrap; }
+.captionSide[data-transcript] .transcriptBody { padding: 12px 8px 14px; }
+.captionSide[data-transcript] .captionWorkspace { gap: 10px; }
+.captionSide[data-transcript] .captionSearchRow { display: flex; align-items: stretch; gap: 8px; margin: 0; min-width: 0; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch { flex: 1 1 auto; min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid #dbe6f3; border-radius: 10px; background: #f7faff; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch:focus-within { border-color: #8fbafa; background: #fff; }
+.captionSide[data-transcript] .captionSearchRow .captionSearch input { min-height: 40px; font-size: 13.5px; }
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .captionAdd { flex: none; width: 42px; min-height: 42px; border: 1px solid #dbe6f3 !important; border-radius: 10px; background: #fff !important; color: #2456d6 !important; }
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .captionAdd:hover { border-color: #8fbafa !important; background: #eef4ff !important; }
+.captionSide[data-transcript] .cueList { display: grid; gap: 0; padding: 0; }
+.captionSide[data-transcript] .cueRow { min-width: 0; border: 0; border-bottom: 1px solid #eef2f8; border-radius: 0; }
+.captionSide[data-transcript] .cueRow[data-active=true]:not([data-selected]) { background: #f7faff; }
+.captionSide[data-transcript] .cueRow[data-selected=true] { background: #edf5ff; border-bottom-color: transparent; border-radius: 12px; box-shadow: inset 3px 0 #3279e8; }
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .cueList .cueRow .cueSelect { display: grid; grid-template-columns: minmax(0, 1fr) !important; gap: 3px; width: 100%; min-width: 0; padding: 4px 6px 8px; border: 0 !important; border-radius: 10px; background: transparent !important; text-align: start; }
+.captionSide[data-transcript] .cueRow:not([data-selected]) .cueSelect:hover { background: transparent; }
+.captionSide[data-transcript] .cueTime { color: #667085; font: 600 11.5px/1.4 var(--font-code, ui-monospace, monospace); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.captionSide[data-transcript] .cueRow[data-active=true] .cueTime { color: #2456d6; }
+.captionSide[data-transcript] .cueText { min-width: 0; color: #101828; font-size: 14.5px; line-height: 1.55; overflow-wrap: break-word; unicode-bidi: plaintext; text-align: start; }
+.captionSide[data-transcript] .cueEditor { padding: 10px 10px 11px 13px; gap: 8px; min-width: 0; }
+.captionSide[data-transcript] .cueEditorTop { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.captionSide[data-transcript] .cueTimeInputs { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; color: #667085; }
+.captionSide[data-transcript] .cueTimeField { flex: 1 1 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.captionSide[data-transcript] .cueList .cueRow .cueEditor .cueTimeField input { box-sizing: border-box; width: 100% !important; min-width: 0; min-height: 34px !important; padding: 5px 6px !important; border: 1px solid #c6dbf5 !important; border-radius: 8px; background: #fff !important; color: #1853b3; font: 600 12px/1.3 var(--font-code, ui-monospace, monospace) !important; font-variant-numeric: tabular-nums; text-align: center; outline: none; }
+.captionSide[data-transcript] .cueList .cueRow .cueEditor .cueTimeField input:focus { border-color: #8fbafa !important; }
+.captionSide[data-transcript] .cueList .cueRow .cueEditor .cueTimeField input[aria-invalid=true] { border-color: #e5a3a3 !important; color: #b42318; }
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .cueDelete { flex: none; width: 34px; height: 34px; border: 1px solid #dbe6f3 !important; border-radius: 8px; background: #fff !important; color: #667085 !important; }
+.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide.captionSide[data-transcript] .cueDelete:hover { border-color: #e5a3a3 !important; background: #fff5f5 !important; color: #b42318 !important; }
+.captionSide[data-transcript] .cueEditor label { display: block; min-width: 0; }
+.captionSide[data-transcript] .cueEditor textarea { box-sizing: border-box; display: block; width: 100%; min-height: 58px; padding: 9px 10px; border: 1px solid #c6dbf5; border-radius: 10px; background: #fff; color: #101828; font: 400 14.5px/1.55 var(--font-platform, system-ui, sans-serif); resize: none; outline: none; unicode-bidi: plaintext; text-align: start; }
+.captionSide[data-transcript] .cueEditor textarea:focus { border-color: #8fbafa; }
+.captionSide[data-transcript] .emptySearch { margin: 0; padding: 12px; border: 1px solid #deebf8; border-radius: 10px; background: #f2f6fc; color: #475467; font-size: 13px; }
+[data-mode="dark"] .captionSide[data-transcript] .transcriptHeader { border-bottom-color: #22355a; }
+[data-mode="dark"] .captionSide[data-transcript] .panelTitle { color: #eef4ff; }
+[data-mode="dark"] .captionSide[data-transcript] .transcriptCount { background: #16233f; color: #8db8ff; }
+[data-mode="dark"] .captionSide[data-transcript] .captionSearchRow .captionSearch { border-color: #2c4066; background: #101c33; }
+[data-mode="dark"] .captionSide[data-transcript] .cueRow { border-bottom-color: #1d2c4d; }
+[data-mode="dark"] .captionSide[data-transcript] .cueRow[data-active=true]:not([data-selected]) { background: #101c33; }
+[data-mode="dark"] .captionSide[data-transcript] .cueRow[data-selected=true] { background: #16233f; }
+[data-mode="dark"] .captionSide[data-transcript] .cueText { color: #eef4ff; }
+[data-mode="dark"] .captionSide[data-transcript] .cueTime { color: #9db1d1; }
+[data-mode="dark"] .captionSide[data-transcript] .cueList .cueRow .cueEditor .cueTimeField input { border-color: #2c4066 !important; background: #101c33 !important; color: #8db8ff; }
+[data-mode="dark"] .captionSide[data-transcript] .cueEditor textarea { border-color: #2c4066; background: #101c33; color: #eef4ff; }
