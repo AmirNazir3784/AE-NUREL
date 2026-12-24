@@ -58,6 +58,67 @@ export function detectCaptionSource(text: string): string {
   return best;
 }
 
+
+// Script families for spoken-language enforcement. When the user explicitly
+// selects a spoken language (e.g. Urdu) the captions must come out in that
+// language's script — Gemini can return Hindi/Devanagari for Hindi audio
+// even with languageCodes set, so the output script is checked and, on a
+// mismatch, cues are converted to the selected spoken language.
+const SCRIPT_FAMILIES: Array<{ key: string; languages: string[]; pattern: RegExp }> = [
+  { key: "arabic", languages: ["ur", "ar", "fa", "ps", "sd"], pattern: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/gu },
+  { key: "devanagari", languages: ["hi", "mr", "ne", "sa"], pattern: /[\u0900-\u097F]/gu },
+  { key: "bengali", languages: ["bn", "as"], pattern: /[\u0980-\u09FF]/gu },
+  { key: "gurmukhi", languages: ["pa"], pattern: /[\u0A00-\u0A7F]/gu },
+  { key: "gujarati", languages: ["gu"], pattern: /[\u0A80-\u0AFF]/gu },
+  { key: "tamil", languages: ["ta"], pattern: /[\u0B80-\u0BFF]/gu },
+  { key: "telugu", languages: ["te"], pattern: /[\u0C00-\u0C7F]/gu },
+  { key: "kannada", languages: ["kn"], pattern: /[\u0C80-\u0CFF]/gu },
+  { key: "malayalam", languages: ["ml"], pattern: /[\u0D00-\u0D7F]/gu },
+  { key: "cyrillic", languages: ["ru", "uk", "bg", "be", "mk", "sr", "kk", "mn", "tg", "tt", "ba"], pattern: /[\u0400-\u04FF]/gu },
+  { key: "greek", languages: ["el"], pattern: /[\u0370-\u03FF]/gu },
+  { key: "hebrew", languages: ["he", "yi"], pattern: /[\u0590-\u05FF]/gu },
+  { key: "japanese", languages: ["ja"], pattern: /[\u3040-\u30FF]/gu },
+  { key: "hangul", languages: ["ko"], pattern: /[\uAC00-\uD7AF\u1100-\u11FF]/gu },
+  { key: "han", languages: ["zh"], pattern: /[\u4E00-\u9FFF]/gu },
+  { key: "thai", languages: ["th"], pattern: /[\u0E00-\u0E7F]/gu },
+  { key: "oriya", languages: ["or"], pattern: /[\u0B00-\u0B7F]/gu },
+  { key: "sinhala", languages: ["si"], pattern: /[\u0D80-\u0DFF]/gu },
+  { key: "myanmar", languages: ["my"], pattern: /[\u1000-\u109F]/gu },
+  { key: "khmer", languages: ["km"], pattern: /[\u1780-\u17FF]/gu },
+  { key: "lao", languages: ["lo"], pattern: /[\u0E80-\u0EFF]/gu },
+  { key: "ethiopic", languages: ["am"], pattern: /[\u1200-\u137F]/gu },
+  { key: "georgian", languages: ["ka"], pattern: /[\u10A0-\u10FF]/gu },
+  { key: "armenian", languages: ["hy"], pattern: /[\u0530-\u058F]/gu },
+  { key: "tibetan", languages: ["bo"], pattern: /[\u0F00-\u0FFF]/gu },
+];
+export function spokenScriptMismatch(text: string, spokenLanguage: string): { mismatch: boolean; detectedSource: string } {
+  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(spokenLanguage));
+  const detectedSource = detectCaptionSource(text);
+  if (!family) {
+    // Latin-script spoken language: captions dominated by a non-Latin
+    // script are in the wrong language/script and must be converted.
+    const sample = text.slice(0, 20000);
+    let foreign = 0;
+    for (const f of SCRIPT_FAMILIES) foreign += (sample.match(f.pattern) ?? []).length;
+    const latin = (sample.match(/[A-Za-z\u00C0-\u024F]/gu) ?? []).length;
+    return { mismatch: foreign > 20 && foreign > latin, detectedSource };
+  }
+  const sample = text.slice(0, 20000);
+  let expected = 0, foreign = 0;
+  for (const f of SCRIPT_FAMILIES) {
+    const count = (sample.match(f.pattern) ?? []).length;
+    if (f.key === family.key) expected += count; else foreign += count;
+  }
+  // Japanese legitimately mixes kanji (han) with kana.
+  if (family.key === "japanese") {
+    // Kanji alone is Chinese, not Japanese: han only counts as expected
+    // when kana is present too.
+    const han = (sample.match(/[\u4E00-\u9FFF]/gu) ?? []).length;
+    if (expected > 0) { expected += han; foreign -= han; }
+  }
+  return { mismatch: foreign > 20 && foreign > expected, detectedSource };
+}
+
 export type TranslationProgress = (percent: number, label?: string) => void;
 
 // On-device translation for a subset of cues (all cues, or only the ones

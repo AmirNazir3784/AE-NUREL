@@ -170,6 +170,9 @@ const SCRIPT_RANGES: Record<string, { name: string; ranges: Array<[number, numbe
   kannada: { name: "Kannada script", ranges: [[0x0c80,0x0cff]] },
   sinhala: { name: "Sinhala script", ranges: [[0x0d80,0x0dff]] },
   thai: { name: "Thai script", ranges: [[0x0e00,0x0e7f]] },
+  telugu: { name: "Telugu script", ranges: [[0x0c00,0x0c7f]] },
+  lao: { name: "Lao script", ranges: [[0x0e80,0x0eff]] },
+  tibetan: { name: "Tibetan script", ranges: [[0x0f00,0x0fff]] },
   khmer: { name: "Khmer script", ranges: [[0x1780,0x17ff]] },
   myanmar: { name: "Myanmar script", ranges: [[0x1000,0x109f]] },
   ethiopic: { name: "Ethiopic script", ranges: [[0x1200,0x137f]] },
@@ -186,7 +189,7 @@ const TARGET_SCRIPT: Record<string, string> = {
   ar:"arabic", fa:"arabic", ps:"arabic", sd:"arabic", ur:"arabic",
   hi:"devanagari", mr:"devanagari", ne:"devanagari", bn:"bengali", pa:"gurmukhi",
   gu:"gujarati", or:"oriya", ta:"tamil", ml:"malayalam", kn:"kannada", si:"sinhala",
-  th:"thai", km:"khmer", my:"myanmar", am:"ethiopic", he:"hebrew", yi:"hebrew",
+  th:"thai", km:"khmer", my:"myanmar", am:"ethiopic", te:"telugu", lo:"lao", bo:"tibetan", as:"bengali", sa:"devanagari", mn:"cyrillic", tg:"cyrillic", tt:"cyrillic", ba:"cyrillic", he:"hebrew", yi:"hebrew",
   el:"greek", bg:"cyrillic", be:"cyrillic", mk:"cyrillic", ru:"cyrillic", sr:"cyrillic", uk:"cyrillic", kk:"cyrillic",
   hy:"armenian", ka:"georgian", ko:"hangul", zh:"han", ja:"japanese",
 };

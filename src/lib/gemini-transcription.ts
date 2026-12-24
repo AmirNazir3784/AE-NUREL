@@ -30,9 +30,20 @@ export function parseGeminiTranscription(json: unknown): { words: GeminiWord[]; 
 export function wordsToTimedText(words: GeminiWord[], offset = 0) {
   return words.map(w => ({ text: w.text, timestamp: [w.start + offset, w.end + offset] as [number, number] }));
 }
+// BCP-47 tags help Gemini honour the explicit spoken language/script
+// (ur-PK Urdu script vs hi-IN Devanagari, zh-Hans, pt-BR, ...). Output is
+// still script-checked client-side and converted if it comes back wrong.
+const BCP47: Record<string, string> = {
+  ur: "ur-PK", hi: "hi-IN", ar: "ar-SA", fa: "fa-IR", ps: "ps-AF", sd: "sd-PK",
+  zh: "zh-Hans", ja: "ja-JP", ko: "ko-KR", ru: "ru-RU", uk: "uk-UA", bg: "bg-BG",
+  sr: "sr-RS", el: "el-GR", he: "he-IL", th: "th-TH", bn: "bn-BD", ta: "ta-IN",
+  te: "te-IN", kn: "kn-IN", ml: "ml-IN", mr: "mr-IN", gu: "gu-IN", pa: "pa-IN",
+  or: "or-IN", si: "si-LK", my: "my-MM", km: "km-KH", lo: "lo-LA", am: "am-ET",
+  ka: "ka-GE", hy: "hy-AM", pt: "pt-BR", es: "es-ES", en: "en-US",
+};
 export function buildTranscribeBody(base64: string, mimeType: string, diarization: boolean, language?: string) {
   return {
     contents: [{ parts: [{ inlineData: { mimeType, data: base64 } }] }],
-    generationConfig: { audioTranscriptionConfig: { wordTimestamp: true, ...(diarization ? { diarization: true } : {}), ...(language && language !== "auto" ? { languageCodes: [language] } : {}) } },
+    generationConfig: { audioTranscriptionConfig: { wordTimestamp: true, ...(diarization ? { diarization: true } : {}), ...(language && language !== "auto" ? { languageCodes: [BCP47[language] ?? language] } : {}) } },
   };
 }

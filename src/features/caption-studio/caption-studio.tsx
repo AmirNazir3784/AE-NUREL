@@ -177,7 +177,7 @@ import {
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
-import { translateCaptionDocument, CaptionTranslationPausedError, type PartialCaptionTranslation } from "./caption-translate";
+import { translateCaptionDocument, CaptionTranslationPausedError, spokenScriptMismatch, type PartialCaptionTranslation } from "./caption-translate";
 import { needsTranslation } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
@@ -1827,13 +1827,32 @@ function EditorWorkspace({
         settings.captionLanguage && settings.captionLanguage !== "same" && settings.captionLanguage !== "auto"
           ? settings.captionLanguage
           : null;
-      if (explicitCaptionLanguage && needsTranslation(detectedLanguage, explicitCaptionLanguage) && captions.cues.length) {
+      // Spoken-language script enforcement (all languages): an explicit
+      // spoken language means captions in that language/native script.
+      // Gemini may return another script (Hindi/Devanagari for spoken
+      // Urdu) or another language entirely; convert the cues to the
+      // selected spoken language. This is not the Same-as-original bug:
+      // with Detect language nothing here runs, and Same as original
+      // with matching script/language never translates.
+      const explicitSpokenLanguage =
+        settings.language && settings.language !== "auto" ? settings.language : null;
+      const scriptCheck = explicitSpokenLanguage
+        ? spokenScriptMismatch(captions.cues.map((cue) => cue.text).join(" "), explicitSpokenLanguage)
+        : { mismatch: false, detectedSource: detectedLanguage };
+      const spokenMismatch = Boolean(
+        explicitSpokenLanguage && !explicitCaptionLanguage &&
+        (scriptCheck.mismatch ||
+          (detectedLanguage && detectedLanguage !== "auto" && needsTranslation(detectedLanguage, explicitSpokenLanguage))),
+      );
+      const effectiveTarget = explicitCaptionLanguage ?? (spokenMismatch ? explicitSpokenLanguage : null);
+      const effectiveSource = scriptCheck.mismatch ? scriptCheck.detectedSource : detectedLanguage;
+      if (effectiveTarget && needsTranslation(effectiveSource, effectiveTarget) && captions.cues.length) {
         setTranscriptionStage("Translating captions… 0%");
         try {
           finalCaptions = await translateCaptionDocument(
             captions,
-            detectedLanguage,
-            explicitCaptionLanguage,
+            effectiveSource,
+            effectiveTarget,
             abort.signal,
             (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
             settings.translationEngine,
@@ -1841,7 +1860,7 @@ function EditorWorkspace({
           setGeneratedTranslation({
             original: captions,
             translated: finalCaptions,
-            target: explicitCaptionLanguage,
+            target: effectiveTarget,
             seed: Date.now(),
           });
           setPendingCaptionTranslation(null);
@@ -1855,8 +1874,8 @@ function EditorWorkspace({
           setGeneratedTranslation(null);
           setPendingCaptionTranslation({
             original: captions,
-            source: detectedLanguage,
-            target: explicitCaptionLanguage,
+            source: effectiveSource,
+            target: effectiveTarget,
             partial: paused?.partial,
             percent: paused?.partial.percent ?? 0,
             message: translationFailure instanceof Error ? translationFailure.message : "Gemini translation stopped.",
