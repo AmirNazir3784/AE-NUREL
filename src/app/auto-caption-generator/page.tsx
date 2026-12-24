@@ -5,7 +5,6 @@ import { Icon } from "@/components/ui/icon";
 import "./editing.css";
 import { CaptionEntry } from "@/features/caption-studio/caption-entry";
 import { CaptionMotion } from "@/features/caption-page/caption-motion";
-import { configuration } from "../../../server/hybrid/config.mjs";
 import "@/features/caption-page/caption-website.css";
 import "@/features/caption-page/caption-editorial-visuals.css";
 import { autoCaptionAvailable, autoCaptionReleased } from "@/lib/caption-release";
@@ -41,7 +40,7 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
             (caption styles + upload) below it, and the feature tick pills
             in one row at the bottom. Exact words unchanged. */}
         <header className="cap-website-intro"><span className="aen-hero-pill"><span className="aen-hero-stars" aria-hidden="true">★★★★★</span> AENURAL AI CAPTION GENERATOR STUDIO</span><h1>AI Caption Generator{" "}<span className="cap-h1-blue">Studio</span></h1><p>AI Caption Generator Studio creates editable, word-timed captions for your videos, ready for posting on Instagram, TikTok, Youtube and Facebook.</p></header>
-        <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
+        <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
         <div className="cap-website-trust">{["Editable transcription", "Real word timing", "Video + subtitle exports", "Free Video Editor Online", "TikTok Reels Edit", "Instagram Reels Edit", "YouTube Clips Edit"].map(label => <span key={label}><Icon name="check" size={14} />{label}</span>)}</div>
       </div>
     </div>

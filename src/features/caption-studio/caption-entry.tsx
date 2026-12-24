@@ -9,7 +9,7 @@ import gallery from "./style-presets.module.css";
 import "./style-fonts.module.css";
 
 type Workflow = "captions" | "burn";
-type EditorProps = { autoSpeech?: boolean; transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
+type EditorProps = { embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
 type StyleCard = {
   name: string; note: string; badge: string; label: string; deco: string;
   font: string; weight: number; italic: boolean; color: string;
@@ -103,14 +103,13 @@ function entrySpecimenFontCqi(card: StyleCard): number {
 }
 
 
-export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled = true, freeFeatures = false, workflow = "captions" }: {
-  transcriptionAvailable: boolean; projectId?: string; accessEnabled?: boolean; freeFeatures?: boolean; workflow?: Workflow;
+export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = false, workflow = "captions" }: {
+  projectId?: string; accessEnabled?: boolean; freeFeatures?: boolean; workflow?: Workflow;
 }) {
   const [editor, setEditor] = useState<{ View: ComponentType<EditorProps>; file: File; framing?: VideoFraming }>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const autoSpeech = true;
   const [styleIndex, setStyleIndex] = useState(0);
   const [previousStyleIndex, setPreviousStyleIndex] = useState<number | null>(null);
 
@@ -178,7 +177,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
 
   if (editor) {
     const { View, file, framing } = editor;
-    return <View autoSpeech={autoSpeech} embedded transcriptionAvailable={transcriptionAvailable} initialFile={file} initialFraming={framing}
+    return <View embedded initialFile={file} initialFraming={framing}
       accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled ? projectId : undefined} workflow={workflow} />;
   }
 

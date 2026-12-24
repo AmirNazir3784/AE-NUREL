@@ -134,13 +134,11 @@ import {
   type AsrProgress,
   type TimedText,
 } from "../local-asr/asr-core";
-import { requestHybridTranscript } from "../hybrid-processing/client";
-import { extractStudioAudio, scanStudioEnvelope } from "./studio-audio";
+import { scanStudioEnvelope } from "./studio-audio";
 import {
   GenerationControls,
   type StudioGenerationSettings,
 } from "./generation-controls";
-import type { AsrClient } from "../local-asr/asr-client";
 import { MediaPlayerControls } from "./media-player-controls";
 import {
   buildStudioAlignment,
@@ -257,8 +255,6 @@ export function CaptionStudio(props: Parameters<typeof EditorWorkspace>[0]) {
   );
 }
 function EditorWorkspace({
-  autoSpeech = false,
-  transcriptionAvailable = false,
   embedded = false,
   initialFile,
   accessEnabled = false,
@@ -267,8 +263,6 @@ function EditorWorkspace({
   initialFraming,
   workflow = "captions",
 }: {
-  autoSpeech?: boolean;
-  transcriptionAvailable?: boolean;
   embedded?: boolean;
   initialFile?: File;
   accessEnabled?: boolean;
@@ -355,7 +349,6 @@ function EditorWorkspace({
     originalTimings.current = new Map(doc.cues.map(cue => [cue.id, { start: cue.start, end: cue.end }]));
   };
   const tourSeen = useRef("");
-  const asr = useRef<AsrClient | null>(null);
   const namesRef = useRef<string[]>([]);
   const [alignment, setAlignment] = useState<StudioAlignment>([]);
   const [pauses, setPauses] = useDomain(smartInsightsState.pauses),
@@ -579,8 +572,6 @@ function EditorWorkspace({
     "silence",
   );
   const [reviewNonce, setReviewNonce] = useState(0);
-  const [draft, setDraft] = useDomain(smartInsightsState.draft),
-    [speech, status] = useDomain(smartInsightsState.speech);
   const {
     sourceWords,
     setSourceWords,
@@ -594,15 +585,8 @@ function EditorWorkspace({
     audioEnvelope,
     showWaveform,
     cancelWaveform,
-    speechJob,
-    stopSpeech,
     results,
-  } = useUploadAnalysis(
-    source,
-    autoSpeech && !membershipGated && !initialProjectId,
-    workflow,
-    busy !== null,
-  );
+  } = useUploadAnalysis(source, workflow, busy !== null);
   const searchBox = useRef<HTMLInputElement>(null);
   const [notice, tell] = useState("");
   const [generatedTranslation, setGeneratedTranslation] = useState<{
@@ -815,7 +799,6 @@ function EditorWorkspace({
       ++generation.current;
       job.current?.abort();
       waveformJob.current?.abort();
-      asr.current?.cancel();
     },
     [],
   );
@@ -1336,9 +1319,7 @@ function EditorWorkspace({
       timelineState.zoom.set(1);
       rewind(false);
       setIndex([]);
-      stopSpeech();
       setScanNote("");
-      setDraft(null);
       setFx(clean);
       setSearchOpen(false);
       collapse(false);
@@ -1766,7 +1747,6 @@ function EditorWorkspace({
       );
       return;
     }
-    if (speechJob.current) stopSpeech();
     const abort = new AbortController();
     job.current = abort;
     setBusy("exporting");
@@ -1861,13 +1841,6 @@ function EditorWorkspace({
     confirmed = false,
   ) {
     if (!source || busy || !source.media.audioTracks) return;
-    if (
-      settings.mode === "server" &&
-      (!transcriptionAvailable ||
-        !settings.consent ||
-        settings.token.length < 32)
-    )
-      return;
     if (document.cues.length && !confirmed) {
       setReplacement({
         message:
@@ -1878,7 +1851,6 @@ function EditorWorkspace({
       });
       return;
     }
-    stopSpeech();
     const names = (settings.names ?? "").split(/[,\n]/).map((n) => n.trim()).filter(Boolean).slice(0, 1000);
     namesRef.current = names;
     const abort = new AbortController();
@@ -1899,7 +1871,7 @@ function EditorWorkspace({
           body: JSON.stringify({
             videoId: videoIdentity.current,
             duration: source.media.duration,
-            quality: settings.quality,
+            quality: "fast",
           }),
           signal: abort.signal,
         });
@@ -1910,117 +1882,37 @@ function EditorWorkspace({
       let captions: EditorDocument, words: TimedText[];
       let detectedLanguage = settings.language;
       const transcriptionLanguage = settings.language === "hi-Latn" ? "hi" : settings.language;
-      if (settings.mode === "gemini") {
-        try {
-          const { transcribeWithGemini } = await import("./gemini-captions");
-          const result = await transcribeWithGemini(
-            source.file,
-            source.media.duration,
-            transcriptionLanguage,
-            abort.signal,
-            setTranscriptionStage,
-            source.media.selectedAudioTrack,
-            names,
-          );
-          captions = captionDocument(
-            result.words,
-            source.media.duration,
-            source.file.name,
-            true,
-            names,
-            { completeDialogue },
-          );
-          words = result.words;
-          if (result.language) detectedLanguage = result.language;
-        } catch (geminiFailure) {
-          if (abort.signal.aborted) throw geminiFailure;
-          setTranscriptionStage("Gemini unavailable — using Whisper on-device…");
-          const [{ AsrClient }, { transcribeStudioOnDevice }] =
-            await Promise.all([
-              import("../local-asr/asr-client"),
-              import("./studio-transcription"),
-            ]);
-          asr.current ??= new AsrClient();
-          const result = await transcribeStudioOnDevice(
-            source.file,
-            source.media.duration,
-            { ...settings, mode: "device", language: transcriptionLanguage, completeDialogue },
-            asr.current,
-            abort.signal,
-            (value) =>
-              setTranscriptionProgress((previous) => ({
-                ...value,
-                warning: value.warning ?? previous?.warning,
-              })),
-            (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-            source.media.selectedAudioTrack,
-          );
-          smartInsightsState.language.set(result.detectedLanguage);
-          if (result.detectedLanguage) detectedLanguage = result.detectedLanguage;
-          smartInsightsState.speechSeconds.set(result.speechSeconds);
-          captions = result.document;
-          words = result.words;
-        }
-      } else if (settings.mode === "server") {
-        const audio = await extractStudioAudio(
+      {
+        const { transcribeWithGemini } = await import("./gemini-captions");
+        const result = await transcribeWithGemini(
           source.file,
           source.media.duration,
-          abort.signal,
-          source.media.selectedAudioTrack,
-        );
-        const result = await requestHybridTranscript(
-          audio,
-          source.media.duration,
-          settings.token,
+          transcriptionLanguage,
           abort.signal,
           setTranscriptionStage,
+          source.media.selectedAudioTrack,
+          names,
         );
         captions = captionDocument(
           result.words,
-          result.duration,
+          source.media.duration,
           source.file.name,
           true,
           names,
           { completeDialogue },
         );
         words = result.words;
-        detectedLanguage = "en";
-      } else {
-        const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all(
-          [import("../local-asr/asr-client"), import("./studio-transcription")],
+        if (result.language) detectedLanguage = result.language;
+        smartInsightsState.language.set(
+          detectedLanguage && detectedLanguage !== "auto" ? detectedLanguage : null,
         );
-        abort.signal.throwIfAborted();
-        asr.current ??= new AsrClient();
-        const labels: Record<AsrProgress["stage"], string> = {
-          preparing: "Preparing audio",
-          loading: "Loading speech model",
-          download: "Downloading speech model",
-          detecting: "Checking for speech",
-          transcribing: "Transcribing, please wait…",
-          translating: "Translating",
-          building: "Preparing captions",
-        };
-        const result = await transcribeStudioOnDevice(
-          source.file,
-          source.media.duration,
-          { ...settings, language: transcriptionLanguage, completeDialogue },
-          asr.current,
-          abort.signal,
-          (value) => {
-            setTranscriptionStage(labels[value.stage]);
-            setTranscriptionProgress((previous) => ({
-              ...value,
-              warning: value.warning ?? previous?.warning,
-            }));
-          },
-          (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
-          source.media.selectedAudioTrack,
+        smartInsightsState.speechSeconds.set(
+          words.reduce(
+            (total, word) =>
+              total + Math.max(0, (word.timestamp[1] ?? 0) - (word.timestamp[0] ?? 0)),
+            0,
+          ),
         );
-        smartInsightsState.language.set(result.detectedLanguage);
-          if (result.detectedLanguage) detectedLanguage = result.detectedLanguage;
-        smartInsightsState.speechSeconds.set(result.speechSeconds);
-        captions = result.document;
-        words = result.words;
       }
       abort.signal.throwIfAborted();
       let finalCaptions = captions;
@@ -2150,7 +2042,6 @@ function EditorWorkspace({
       setSpeakerState(emptySpeakerState());
       setOverlays((previous) => previous.filter(isTimelineImage));
       results(words, durationMs);
-      setDraft(null);
       if (captions.cues[0]?.start != null) seek(captions.cues[0].start / 1000);
       setSelectedCuts(
         (previous) =>
@@ -2279,7 +2170,6 @@ function EditorWorkspace({
     ++generation.current;
     if (job.current) job.current.abort();
     else setBusy(null);
-    asr.current?.cancel();
     setError("");
     dispatch({
       type: "apply",
@@ -2366,7 +2256,7 @@ function EditorWorkspace({
                 ? access.premium
                   ? workflow === "burn"
                     ? "All caption styles and watermark-free video export are unlocked."
-                    : "All caption styles, Accurate processing and watermark-free video export are unlocked."
+                    : "All caption styles, caption generation and watermark-free video export are unlocked."
                   : `${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`
                 : "Sign in with a verified email to use your daily allowance and save projects."}
           </p>
@@ -2657,16 +2547,6 @@ function EditorWorkspace({
       dispatch({ type: "apply", document: old.document });
     invalidate();
     tell("");
-  }
-  function addDraft() {
-    if (!draft || document.cues.length || busy) return;
-    dispatch({ type: "apply", document: draft });
-    rememberTimings(draft);
-    setAlignment(buildStudioAlignment(draft, sourceWords));
-    setSelected(draft.cues[0]?.id || "");
-    if (draft.cues[0]?.start != null) seek(draft.cues[0].start / 1000);
-    invalidate();
-    go("style");
   }
   const [remainingPauses, remainingFillers] = useMemo(
     () =>
@@ -3080,7 +2960,6 @@ function EditorWorkspace({
                         compact
                         onImportSrt={() => subtitleInput.current?.click()}
                         key={source.url}
-                        available={transcriptionAvailable}
                         busy={
                           locked ||
                           (membershipGated &&
@@ -3093,14 +2972,13 @@ function EditorWorkspace({
                         hasAudio={!!source.media.audioTracks}
                         stage={transcriptionStage}
                         progress={transcriptionProgress}
-                        access={accessEnabled ? access : undefined}
                         freeFeatures={freeFeatures}
                         hasCaptions={document.cues.length > 0}
                         audioTrackList={source.media.audioTrackList}
                         selectedAudioTrack={source.media.selectedAudioTrack}
                         onSelectAudioTrack={(index) => {
                           if (index === source.media.selectedAudioTrack || busy) return;
-                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
+                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]);
                           setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
                           invalidate();
                           setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
@@ -3250,27 +3128,10 @@ function EditorWorkspace({
           <button type="button" onClick={() => go("layers")}>Review mask</button>
         </div>
       )}
-      {speech && !speech.startsWith("Preparing speech") &&
-        !speech.startsWith("Checking speech") && (
-        <div className={g.banner} role="status">
-          {speech}{" "}
-          {speechJob.current ? (
-            <button type="button" onClick={stopSpeech}>Stop speech scan</button>
-          ) : (
-            <button type="button" onClick={() => status("")}>Dismiss</button>
-          )}
-        </div>
-      )}
       {source && scanNote && (
         <div className={g.banner} role="status">
           {scanNote}{" "}
           <button type="button" onClick={() => setScanNote("")}>Dismiss</button>
-        </div>
-      )}
-      {source && draft && !document.cues.length && !busy && (
-        <div className={g.banner} role="status">
-          Detected captions are ready ({draft.cues.length} lines).{" "}
-          <button type="button" onClick={addDraft}>Use detected captions</button>
         </div>
       )}
       {notice && (
@@ -4839,7 +4700,6 @@ function EditorWorkspace({
                           durationMs={durationMs}
                           busy={!!busy}
                           onBusyChange={setTranslationBusy}
-                          onStart={() => asr.current?.cancel()}
                           onApply={(next) => applyEdit(() => next)}
                           initialOriginal={generatedTranslation?.original}
                           initialTranslated={generatedTranslation?.translated}

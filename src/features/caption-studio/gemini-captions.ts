@@ -58,14 +58,14 @@ export async function transcribeWithGemini(file: File, duration: number, languag
           return;
         }
       }
-      throw new Error(data.error || "Gemini caption generation failed.");
+      throw new Error((data.error || "Caption generation failed.").replace(/Gemini/g, "Caption service"));
     }
     detected = detected ?? data.language;
     all.push(...wordsToTimedText(data.words ?? [], offset));
     doneSeconds += seconds;
-    onStage(`Generating captions with Gemini… ${Math.min(95, 10 + Math.round(doneSeconds / Math.max(1, duration) * 85))}%`);
+    onStage(`Generating captions… ${Math.min(95, 10 + Math.round(doneSeconds / Math.max(1, duration) * 85))}%`);
   }
-  onStage("Generating captions with Gemini… 10%");
+  onStage("Generating captions… 10%");
   await streamStudioAudioChunks(file, duration, signal, CHUNK_SECONDS, async (blob, offset) => {
     const job = run(blob, offset, Math.min(CHUNK_SECONDS, Math.max(0, duration - offset)));
     inFlight.add(job);
@@ -74,7 +74,7 @@ export async function transcribeWithGemini(file: File, duration: number, languag
   }, trackIndex);
   await Promise.all(inFlight);
   all.sort((a, b) => (a.timestamp[0] ?? 0) - (b.timestamp[0] ?? 0));
-  if (!all.length) throw new Error("Gemini found no speech in this video.");
+  if (!all.length) throw new Error("No speech was found in this video.");
   onStage("Preparing captions… 100%");
   return { words: all, language: detected };
 }

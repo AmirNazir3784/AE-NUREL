@@ -7,26 +7,21 @@ import { scanStudioEnvelope } from "./studio-audio";
 import { useStudioStore } from "./studio-store";
 export function useUploadAnalysis(
   source: { file: File; media: StudioMedia } | null,
-  autoSpeech: boolean,
   workflow: "captions" | "burn",
   busy: boolean,
 ) {
   const smart = useStudioStore().smartInsightsState;
   const setPauses = smart.pauses.set,
-    setFillers = smart.fillers.set,
-    setDraft = smart.draft.set,
-    status = smart.speech.set;
+    setFillers = smart.fillers.set;
   const durationMs = Math.round((source?.media.duration ?? 0) * 1000);
   const [sourceWords, setSourceWords] = useState<readonly TimedText[]>([]);
   const audioEnvelope = useRef<Float32Array | null>(null);
   const [waveform, setWaveform] = useState<Float32Array | null>(null);
   const [waveformProgress, setWaveformProgress] = useState<number | null>(null);
-  const waveformJob = useRef<AbortController | null>(null),
-    speechJob = useRef<AbortController | null>(null);
-  const waveformDone = useRef<Promise<void> | null>(null);
+  const waveformJob = useRef<AbortController | null>(null);
   const [scanNote, setScanNote] = useState("");
   const start = useEffectEvent(() => {
-    waveformDone.current = showWaveform(true);
+    void showWaveform(true);
   });
   useEffect(() => {
     smart.horizontal.set(!!source && source.media.width > source.media.height);
@@ -39,11 +34,6 @@ export function useUploadAnalysis(
       waveformJob.current = null;
     };
   }, [source]);
-  function stopSpeech() {
-    speechJob.current?.abort();
-    speechJob.current = null;
-    status("");
-  }
   function results(words: TimedText[], duration: number) {
     setSourceWords(words);
     try {
@@ -52,83 +42,6 @@ export function useUploadAnalysis(
       setFillers(null);
     }
   }
-  useEffect(() => {
-    if (
-      !source ||
-      !autoSpeech ||
-      workflow !== "captions" ||
-      !source.media.audioTracks
-    )
-      return;
-    const controller = new AbortController(),
-      signal = controller.signal;
-    speechJob.current = controller;
-    const timer = setTimeout(async () => {
-      status("Preparing speech…");
-      // Never decode the same file twice at once: the pause/waveform scan
-      // finishes first, then the speech scan starts. Running both together
-      // made long videos fail both scans.
-      try { await waveformDone.current; } catch { /* pause scan reports itself */ }
-      if (signal.aborted) return;
-      const { file, media } = source;
-      try {
-        const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all(
-          [import("../local-asr/asr-client"), import("./studio-transcription")],
-        );
-        signal.throwIfAborted();
-        const client = new AsrClient();
-        try {
-          const result = await transcribeStudioOnDevice(
-            file,
-            media.duration,
-            { language: "auto", quality: "fast" },
-            client,
-            signal,
-            (p) => {
-              if (signal.aborted) return;
-              const progress =
-                p.total && p.loaded != null
-                  ? " " +
-                    Math.min(100, Math.round((100 * p.loaded) / p.total)) +
-                    "%"
-                  : "";
-              status(
-                p.stage === "download"
-                  ? "Downloading speech model" + progress
-                  : p.stage === "transcribing"
-                    ? "Checking speech…" + (p.completed != null ? " " + Math.min(100, p.completed) + "%" : "")
-                    : p.stage === "detecting"
-                      ? "Listening for speech…"
-                      : "Preparing speech…",
-              );
-            },
-            undefined,
-            media.selectedAudioTrack,
-          );
-          signal.throwIfAborted();
-          smart.language.set(result.detectedLanguage);
-          smart.speechSeconds.set(result.speechSeconds);
-          setDraft(result.document);
-          results(result.words, Math.round(media.duration * 1000));
-          status("");
-        } finally {
-          client.cancel();
-        }
-      } catch (failure) {
-        if (!signal.aborted) {
-          const reason = failure instanceof Error ? failure.message.replace(/\s+/g, " ").trim() : "";
-          status("Speech scan unavailable" + (reason ? ": " + reason.slice(0, 140) : "") + " Retry in Captions.");
-        }
-      } finally {
-        if (speechJob.current === controller) speechJob.current = null;
-      }
-    }, 0);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-      if (speechJob.current === controller) speechJob.current = null;
-    };
-  }, [source, autoSpeech, workflow]);
   function cancelWaveform() {
     waveformJob.current?.abort();
     waveformJob.current = null;
@@ -195,8 +108,6 @@ export function useUploadAnalysis(
     audioEnvelope,
     showWaveform,
     cancelWaveform,
-    speechJob,
-    stopSpeech,
     results,
   };
 }
