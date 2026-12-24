@@ -1181,3 +1181,15 @@
   .captionBar[data-header-captions] .captionGenerate::before{animation:none}
   .captionBar[data-header-captions] .captionGenerate:hover:not(:disabled){transform:none}
 }
+
+/* Player top bar auto-hide 2026-12-24: filename, resolution and the
+   Change video button fade/slide out with the bottom controls while
+   playing (stage data-player-hidden mirrors the controls state), and
+   return on mouse move, touch, focus or pause. */
+.fileBar.fileBar{transition:opacity .35s ease,transform .35s ease}
+[data-stage][data-player-hidden] .fileBar.fileBar{opacity:0;transform:translateY(-10px);pointer-events:none}
+[data-stage][data-player-hidden] .fileBar.fileBar .changeBtn{pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .fileBar.fileBar{transition:opacity .15s linear}
+  [data-stage][data-player-hidden] .fileBar.fileBar{transform:none}
+}

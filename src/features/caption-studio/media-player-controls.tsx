@@ -96,6 +96,10 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
     stage.addEventListener("pointerenter", onMove);
     stage.addEventListener("pointerleave", onLeave);
     stage.addEventListener("touchstart", onMove, { passive: true });
+    const onFocusIn = () => { interactingRef.current = true; setVisible(true); window.clearTimeout(hideTimer.current); };
+    const onFocusOut = (e: FocusEvent) => { if (!stage.contains(e.relatedTarget as Node | null)) { interactingRef.current = false; scheduleHide(); } };
+    stage.addEventListener("focusin", onFocusIn);
+    stage.addEventListener("focusout", onFocusOut);
     document.addEventListener("keydown", onKey);
     document.addEventListener("fullscreenchange", onMove);
     window.addEventListener("pointerup", onUp);
@@ -106,6 +110,9 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
       stage.removeEventListener("pointerenter", onMove);
       stage.removeEventListener("pointerleave", onLeave);
       stage.removeEventListener("touchstart", onMove);
+      stage.removeEventListener("focusin", onFocusIn);
+      stage.removeEventListener("focusout", onFocusOut);
+      stage.removeAttribute("data-player-hidden");
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("fullscreenchange", onMove);
       window.removeEventListener("pointerup", onUp);
@@ -115,7 +122,12 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
   }, []);
   useEffect(() => {
     const stage = sectionRef.current?.parentElement;
-    if (stage) stage.style.cursor = !visible && playing ? "none" : "";
+    if (!stage) return;
+    const hidden = !visible && playing;
+    stage.style.cursor = hidden ? "none" : "";
+    /* The top filename / Change video bar lives outside this component,
+       so mirror the same hidden state on the stage for its CSS. */
+    stage.toggleAttribute("data-player-hidden", hidden);
   }, [visible, playing]);
 
   function changeVolume(value: number) {
