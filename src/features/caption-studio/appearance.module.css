@@ -2231,3 +2231,81 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] button[data-cx-font-tile]{transition:none!important}
 }
+
+/* Segmented controls 2026-12-24: position presets, words per
+   caption/line and text case share [data-cx-segmented]. The dull
+   off-white track becomes white in light mode and the white
+   selected pill becomes black with white text, matching the font
+   picker and Templates/Style tabs. Dark mode uses a dark surface
+   so the same black selected/hover state stays readable, and the
+   position/size sliders get a visible track and thumb in both. */
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-position]{
+  background:#fff!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-segmented]{
+  background:#fff!important;border:1px solid var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-segmented] > button{
+  background:#fff!important;color:var(--soft)!important;border-color:transparent!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-segmented] > button:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#0a1020!important;color:#fff!important;border-color:#0a1020!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] [data-cx-position]{
+  background:var(--paper)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] [data-cx-segmented]{
+  background:var(--paper)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] [data-cx-segmented] > button{
+  background:var(--sub)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] [data-cx-segmented] > button:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#000!important;color:#fff!important;border:1px solid var(--edge)!important;
+}
+/* Sliders: visible track and contrasting thumb in both modes. */
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]{
+  -webkit-appearance:none!important;appearance:none!important;
+  width:100%!important;height:8px!important;border-radius:999px!important;
+  background:#dbe3ee!important;border:0!important;cursor:pointer;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]::-webkit-slider-runnable-track{
+  height:8px;border-radius:999px;background:#dbe3ee;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-4px;
+  border-radius:50%;background:#0a1020;border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(15,23,42,.35);cursor:pointer;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]::-moz-range-track{
+  height:8px;border-radius:999px;background:#dbe3ee;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]::-moz-range-thumb{
+  width:12px;height:12px;border-radius:50%;background:#0a1020;
+  border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.35);cursor:pointer;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] input[type="range"]:focus-visible{
+  outline:2px solid #0a1020!important;outline-offset:4px!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]{
+  background:#39434f!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]::-webkit-slider-runnable-track{
+  background:#39434f;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]::-webkit-slider-thumb{
+  background:#fff;border-color:#0a1020;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]::-moz-range-track{
+  background:#39434f;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]::-moz-range-thumb{
+  background:#fff;border-color:#0a1020;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] input[type="range"]:focus-visible{
+  outline-color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-segmented] > button{transition:none!important}
+}
