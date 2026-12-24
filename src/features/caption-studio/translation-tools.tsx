@@ -3,28 +3,30 @@ import { ToolDisclosure } from "./inspector-ui";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
 import { editorExportErrors, exportEditor, formatEditorTime, type EditorDocument } from "@/lib/subtitle-editor";
-import { applyCueTranslations, SUBTITLE_LANGUAGES } from "../local-asr/translation-core";
+import { SUBTITLE_LANGUAGES } from "../local-asr/translation-core";
+import { translateCaptionDocument } from "./caption-translate";
 import css from "./publishing-tools.module.css";
 
 type JobResult = { key: string; value: EditorDocument };
-const BATCH = 50;
-const BATCH_CHARS = 10000;
 
-export function TranslationTools({ document, durationMs: _durationMs, busy, onStart, onBusyChange, onApply }: {
+export function TranslationTools({ document, durationMs: _durationMs, busy, onStart, onBusyChange, onApply, initialOriginal, initialTranslated, initialTarget }: {
   document: EditorDocument; durationMs: number; busy: boolean;
   onStart?: () => void; onBusyChange?: (value: boolean) => void;
   onApply?: (next: EditorDocument) => void;
+  // Set when Generate captions already auto-translated: translated captions
+  // are on the video, original kept for Back to original captions.
+  initialOriginal?: EditorDocument; initialTranslated?: EditorDocument; initialTarget?: string;
 }) {
   const id = useId();
-  const [source, setSource] = useState("auto"), [target, setTarget] = useState("ur");
+  const [source, setSource] = useState("auto"), [target, setTarget] = useState(initialTarget ?? "ur");
   const [job, setJob] = useState<AbortController | null>(null);
   const [percent, setPercent] = useState(0);
-  const [result, setResult] = useState<JobResult | null>(null), [error, setError] = useState("");
+  const [result, setResult] = useState<JobResult | null>(initialTranslated ? { key: "generated", value: initialTranslated } : null), [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   // Original cues snapshot taken on Apply, so the user can go back exactly
   // and re-apply the kept translated copy afterwards.
-  const [original, setOriginal] = useState<EditorDocument | null>(null);
-  const [applied, setApplied] = useState(false);
+  const [original, setOriginal] = useState<EditorDocument | null>(initialOriginal ?? null);
+  const [applied, setApplied] = useState(!!initialTranslated);
   const active = useRef<AbortController | null>(null);
   const signature = useMemo(() => JSON.stringify([document.filename, document.cues.map(c => [c.id, c.start, c.end, c.text, c.startDraft, c.endDraft]), source, target]), [document, source, target]);
   const current = result && (result.key === signature || applied) ? result.value : null;
@@ -37,76 +39,9 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
     const controller = new AbortController();
     onBusyChange?.(true);
     active.current = controller; setJob(controller); setPercent(0); setNotice(""); setError("");
-    const cues = document.cues;
-    const translated: { id: string; text: string }[] = new Array(cues.length);
-    let done = 0;
     try {
       onStart?.();
-      // Smaller char-capped batches (like Subtitle Translator): long caption
-      // sets from long videos stay fast and never truncate one huge call.
-      const batches: number[][] = [];
-      let batch: number[] = []; let chars = 0;
-      cues.forEach((cue, index) => {
-        if (batch.length && (batch.length >= BATCH || chars + cue.text.length > BATCH_CHARS)) { batches.push(batch); batch = []; chars = 0; }
-        batch.push(index); chars += cue.text.length;
-      });
-      if (batch.length) batches.push(batch);
-      const wait = (ms: number) => new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(resolve, ms);
-        controller.signal.addEventListener("abort", () => { clearTimeout(timer); reject(controller.signal.reason); }, { once: true });
-      });
-      const translateBatch = async (indexes: number[], attempt = 0): Promise<void> => {
-        controller.signal.throwIfAborted();
-        let response: Response;
-        try {
-          response = await fetch("/api/subtitle-translate", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              source, target, totalCues: cues.length,
-              cues: indexes.map(index => ({ index, text: cues[index].text })),
-              contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map(c => c.text),
-              contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map(c => c.text),
-            }),
-          });
-        } catch (failure) {
-          if (controller.signal.aborted) throw failure;
-          if (attempt < 2) { await wait(2000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
-          throw new Error("Could not reach the translation service. Press RETRY.");
-        }
-        const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
-        if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-          // Real setup/quota errors surface immediately; transient failures
-          // retry with backoff, then split the batch so one bad batch never
-          // kills a long caption set or loses completed batches.
-          if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota") throw new Error(data.error);
-          if (response.status === 413 && indexes.length > 5) {
-            const mid = Math.ceil(indexes.length / 2);
-            await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return;
-          }
-          if (attempt < 2) { await wait(3000 * (attempt + 1) + Math.random() * 1000); return translateBatch(indexes, attempt + 1); }
-          if (indexes.length > 10) {
-            const mid = Math.ceil(indexes.length / 2);
-            await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return;
-          }
-          throw new Error(data?.error || "Translation failed. Please try again.");
-        }
-        for (const item of data.translations) {
-          if (!indexes.includes(item.index) || typeof item.text !== "string" || !item.text.trim())
-            throw new Error("Translation returned an invalid cue. Please try again.");
-          translated[item.index] = { id: cues[item.index].id, text: item.text };
-        }
-        done += indexes.length;
-        setPercent(Math.round(done / cues.length * 100));
-      };
-      let next = 0;
-      const worker = async () => {
-        while (next < batches.length) await translateBatch(batches[next++]);
-      };
-      await Promise.all([worker(), worker(), worker()]);
-      controller.signal.throwIfAborted();
-      const output = applyCueTranslations(document, translated, target);
+      const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent);
       setResult({ key: signature, value: output });
       setNotice("Translation ready. Review the wording, then download or apply it to the editor.");
     } catch (failure) {

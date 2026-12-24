@@ -177,6 +177,8 @@ import {
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
+import { translateCaptionDocument } from "./caption-translate";
+import { needsTranslation } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
 import { emptySpeakerState, prefixSpeakerNames } from "./studio-speakers";
@@ -543,6 +545,12 @@ function EditorWorkspace({
   );
   const searchBox = useRef<HTMLInputElement>(null);
   const [notice, tell] = useState("");
+  const [generatedTranslation, setGeneratedTranslation] = useState<{
+    original: EditorDocument;
+    translated: EditorDocument;
+    target: string;
+    seed: number;
+  } | null>(null);
   const musicLevel = useRef(0.18);
   const [title, setTitle] = useState(""),
     [savedTitle, markTitle] = useState(false);
@@ -1789,10 +1797,41 @@ function EditorWorkspace({
         words = result.words;
       }
       abort.signal.throwIfAborted();
+      // Caption language chosen in Generate panel: translate the fresh
+      // captions with Gemini (same timings/script validation), apply the
+      // translated copy, keep the original for Back to original captions.
+      let finalCaptions = captions;
+      let translationNote = "";
+      if (needsTranslation(settings.language, settings.captionLanguage) && captions.cues.length) {
+        setTranscriptionStage("Translating captions… 0%");
+        try {
+          finalCaptions = await translateCaptionDocument(
+            captions,
+            settings.language,
+            settings.captionLanguage,
+            abort.signal,
+            (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
+          );
+          setGeneratedTranslation({
+            original: captions,
+            translated: finalCaptions,
+            target: settings.captionLanguage,
+            seed: Date.now(),
+          });
+          translationNote = " Translated captions are on the video — original kept in Captions → Translate.";
+        } catch (translationFailure) {
+          if (abort.signal.aborted) throw translationFailure;
+          setGeneratedTranslation(null);
+          translationNote = ` Caption translation failed (${translationFailure instanceof Error ? translationFailure.message : "try again"}). Original captions kept — use Captions → Translate to retry.`;
+        }
+      } else {
+        setGeneratedTranslation(null);
+      }
+      abort.signal.throwIfAborted();
       dispatch({
         type: "apply",
-        document: captions,
-        notice: "Your captions are ready to edit.",
+        document: finalCaptions,
+        notice: "Your captions are ready to edit." + translationNote,
       });
       setAlignment(buildStudioAlignment(captions, words));
       setSpeakerState(emptySpeakerState());
@@ -1809,7 +1848,7 @@ function EditorWorkspace({
           method: "POST",
           body: "{}",
         }).catch(() => {});
-      setSelected(captions.cues[0]?.id ?? "");
+      setSelected(finalCaptions.cues[0]?.id ?? "");
       setTranscriptionStage((previous) =>
         previous.startsWith("Server cleanup") ? previous : "Captions ready",
       );
@@ -4369,12 +4408,15 @@ function EditorWorkspace({
                         onBack={() => openTool("")}
                       >
                         <TranslationTools
-                          key={`translation-${source.url}`}
+                          key={`translation-${source.url}-${generatedTranslation?.seed ?? 0}`}
                           document={edited.document}
                           durationMs={outputDuration}
                           busy={locked}
                           onStart={() => asr.current?.cancel()}
                           onApply={(next) => applyEdit(() => next)}
+                          initialOriginal={generatedTranslation?.original}
+                          initialTranslated={generatedTranslation?.translated}
+                          initialTarget={generatedTranslation?.target}
                         />
                       </InspectorDetail>
                     </div>
