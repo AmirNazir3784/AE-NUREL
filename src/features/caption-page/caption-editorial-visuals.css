@@ -452,11 +452,14 @@
  .cap-page .cap-tool-hero .cap-website-trust{gap:8px}
 }
 
-/* Bottom tick pills hover (Faisal, 2026-12-24): like the black Choose
-   file button — black background, white text (tick included) on hover,
-   keeping the existing lift. Last in file, so it wins over the earlier
-   blue-border hover at equal specificity. */
-.cap-page .cap-tool-hero .cap-website-trust span{transition:transform .25s,box-shadow .25s,border-color .25s,background-color .25s,color .25s}
-.cap-page .cap-tool-hero .cap-website-trust span:hover{background:#0a1020;border-color:#0a1020;color:#fff;box-shadow:0 12px 22px -12px rgba(10,16,32,.55)}
-.cap-page .cap-tool-hero .cap-website-trust span:hover svg{color:#fff}
+/* Bottom tick pills colours reversed (Faisal, 2026-12-24): default
+   black like the Choose file button with white text/tick; hovering
+   ONE pill (each pill individually, never the whole row) flips only
+   that pill to the attached white look — white background, light
+   border, dark text, green tick — keeping the existing lift. Last
+   in file, so it wins over the earlier rules at equal specificity. */
+.cap-page .cap-tool-hero .cap-website-trust span{background:#0a1020;border-color:#0a1020;color:#fff;box-shadow:0 10px 20px -12px rgba(10,16,32,.55);transition:transform .25s,box-shadow .25s,border-color .25s,background-color .25s,color .25s}
+.cap-page .cap-tool-hero .cap-website-trust span svg{color:#fff;transition:color .25s}
+.cap-page .cap-tool-hero .cap-website-trust span:hover{background:rgba(255,255,255,.92);border-color:#dbe4f3;color:#0f172a;box-shadow:0 12px 22px -12px rgba(15,35,80,.4)}
+.cap-page .cap-tool-hero .cap-website-trust span:hover svg{color:#16a34a}
 @media(prefers-reduced-motion:reduce){.cap-page .cap-tool-hero .cap-website-trust span{transition:none}}
