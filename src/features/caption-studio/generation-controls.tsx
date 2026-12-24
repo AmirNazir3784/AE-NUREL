@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AudioLines, Sparkles, Globe, Gauge, Plus, Upload, Search, ChevronDown, Check } from "lucide-react";
+import { AudioLines, Sparkles, Globe, Gauge, Upload, Search, ChevronDown, Check } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import {
   SPOKEN_LANGUAGES,
@@ -234,10 +234,6 @@ export function GenerationControls({
                     <option value="fast">Fast</option>
                     <option value="accurate" disabled={!!access && !access.accurate}>Accurate{access && !access.accurate ? " · Premium" : ""}</option>
                   </select>
-                </label>
-                <label className={ui.captionKeywords} title="Names / keywords (optional), comma separated">
-                  <Plus size={14} aria-hidden="true" />
-                  <input aria-label="Names / keywords (optional)" type="text" value={names} disabled={busy} placeholder="Keywords" onChange={(e) => setNames(e.target.value)} />
                 </label>
               </>
             )}
