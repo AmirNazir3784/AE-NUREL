@@ -62,6 +62,7 @@ export function Rail({
         burn && key !== "style" ? null : (
           <button
             key={key}
+            data-rail-panel={key}
             aria-pressed={active === key}
             title={key === "layers" ? "Overlays and transitions" : name}
             onClick={() => go(key)}
@@ -73,6 +74,7 @@ export function Rail({
       )}
       <button
         type="button"
+        data-rail-toggle="timeline"
         aria-pressed={dock}
         title={dock ? "Hide timeline" : "Show timeline"}
         onClick={() => setDock(!dock)}
@@ -81,7 +83,7 @@ export function Rail({
         Timeline
       </button>
       {!burn && onShortcuts && (
-        <button onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
+        <button data-rail-action="shortcuts" onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
           <Keyboard />
           Shortcuts
         </button>

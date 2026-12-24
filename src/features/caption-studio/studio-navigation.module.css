@@ -25,3 +25,24 @@
 .rail.rail a:hover{background:#e6effe;color:#104caa}
 .rail.rail a svg{width:20px;height:20px;stroke-width:1.7}
 .rail.rail button:last-child{margin-top:0}
+
+/* Rail states 2026-12-24: one panel active (black), hover only subtle,
+   Timeline is a separate toggle (ring + dot), never a second panel. */
+.rail.rail.rail button{position:relative;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
+.rail.rail.rail button[data-rail-panel]:hover:not([aria-pressed="true"]),
+.rail.rail.rail button[data-rail-action]:hover,
+.rail.rail.rail button[data-rail-toggle]:hover:not([aria-pressed="true"]){background:#f1f5f9;color:#0a1020}
+.rail.rail.rail button[data-rail-panel][aria-pressed="true"],
+.rail.rail.rail button[data-rail-panel][aria-pressed="true"]:hover{background:#0a1020;color:#fff}
+.rail.rail.rail button[data-rail-toggle][aria-pressed="true"],
+.rail.rail.rail button[data-rail-toggle][aria-pressed="true"]:hover{background:transparent;color:#0a1020;box-shadow:inset 0 0 0 1.5px #0a1020}
+.rail.rail.rail button[data-rail-toggle][aria-pressed="true"]::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#0a1020}
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-panel]:hover:not([aria-pressed="true"]),
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-action]:hover,
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle]:hover:not([aria-pressed="true"]){background:rgba(255,255,255,.08);color:#fff}
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-panel][aria-pressed="true"],
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-panel][aria-pressed="true"]:hover{background:#fff;color:#0a1020}
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"],
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"]:hover{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"]::after{background:#fff}
+@media (prefers-reduced-motion:reduce){.rail.rail.rail button{transition:none}}
