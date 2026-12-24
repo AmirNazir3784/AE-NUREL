@@ -2309,3 +2309,47 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-segmented] > button{transition:none!important}
 }
+
+/* Motion / Color segmented + Flip horizontally 2026-12-24: same
+   white track, black selected/hover pill as the style panel
+   segmented controls. Frame fit shares the pattern. The flip
+   button is the direct aria-pressed child of the Motion & color
+   fieldset; it becomes a black button with white hover. */
+.root.root.root.root.root.root.root.root.root[data-mode] :is([aria-label="Motion or color"],[aria-label="Frame fit"]){
+  background:#fff!important;border:1px solid var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] :is([aria-label="Motion or color"],[aria-label="Frame fit"]) > button{
+  background:#fff!important;color:var(--soft)!important;border-color:transparent!important;box-shadow:none!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] :is([aria-label="Motion or color"],[aria-label="Frame fit"]) > button:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#0a1020!important;color:#fff!important;border-color:#0a1020!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] :is([aria-label="Motion or color"],[aria-label="Frame fit"]){
+  background:var(--paper)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] :is([aria-label="Motion or color"],[aria-label="Frame fit"]) > button{
+  background:var(--sub)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] :is([aria-label="Motion or color"],[aria-label="Frame fit"]) > button:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#000!important;color:#fff!important;border:1px solid var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] fieldset:has(> [aria-label="Motion or color"]) > button[aria-pressed]{
+  background:#0a1020!important;color:#fff!important;border:1px solid #0a1020!important;
+  box-shadow:none!important;min-height:38px!important;border-radius:9px!important;
+  font:600 13.5px StudioDM,system-ui,sans-serif!important;cursor:pointer;
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] fieldset:has(> [aria-label="Motion or color"]) > button[aria-pressed]:is(:hover,:focus-visible):not(:disabled){
+  background:#fff!important;color:#0a1020!important;border-color:#0a1020!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] fieldset:has(> [aria-label="Motion or color"]) > button[aria-pressed]{
+  background:#000!important;color:#fff!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] fieldset:has(> [aria-label="Motion or color"]) > button[aria-pressed]:is(:hover,:focus-visible):not(:disabled){
+  background:#fff!important;color:#0a1020!important;border-color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root.root[data-mode] :is([aria-label="Motion or color"],[aria-label="Frame fit"]) > button,
+  .root.root.root.root.root.root.root.root.root[data-mode] fieldset:has(> [aria-label="Motion or color"]) > button[aria-pressed]{transition:none!important}
+}
