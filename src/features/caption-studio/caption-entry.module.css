@@ -478,31 +478,19 @@
  .trust li{font-size:11px;padding-inline:4px}
 }
 
-/* Entry Caption Styles rotation (Faisal, 2026-12-24): demo video replaced
-   by the Styles panel cards, one full single-column card at a time. */
-.stylesDemo{margin:0;min-width:0;width:100%;display:flex;flex-direction:column;gap:10px}
-.stylesHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.stylesHead strong{color:#102747;font:750 15px/1.25 var(--font-platform,system-ui,sans-serif)}
-.stylesHead span{color:#526680;font-size:11px;white-space:nowrap}
-.styleCard{width:100%;cursor:default;animation:styleCardIn .45s ease both}
-.styleCard:hover{transform:none}
-.styleStage{min-height:190px;padding:42px 14px 20px;align-items:center}
+/* Entry Caption Styles in the video box (Faisal, 2026-12-24): the figure
+   keeps the exact old demo-video box (.demo: 16/9, purple frame, radius,
+   shadow); one caption style shows inside it at a time with only the
+   small preset label inside. No heading/name/description/counter outside. */
+.stylesDemo{display:block}
+.styleCard{width:100%;height:100%;cursor:default;border:0;border-radius:11px;animation:styleCardIn .45s ease both}
+.styleCard:hover{transform:none;box-shadow:none}
+.styleStage{height:100%;min-height:0;padding:44px 16px 22px;align-items:center;border-radius:11px}
 .styleStage :is(span){max-width:100%}
-.styleDetails{padding:12px 14px 14px;gap:4px}
-.styleDetails strong{font-size:15px}
-.styleDetails small{font-size:12px}
-.stylesNav{display:flex;align-items:center;justify-content:center;gap:14px;color:#526680;font:600 12px/1 var(--font-platform,system-ui,sans-serif)}
-.stylesNav button{width:32px;height:32px;border:1px solid #d4dfec;border-radius:50%;background:#fff;color:#132947;font-size:18px;line-height:1;cursor:pointer}
-.stylesNav button:hover{border-color:#2872df;color:#1853b3}
 @keyframes styleCardIn{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:none}}
-@media(prefers-color-scheme:dark){
- .stylesHead strong{color:#f2f7ff}
- .stylesHead span,.stylesNav{color:#9db4d4}
- .stylesNav button{background:#0f1d33;border-color:#33507c;color:#e8eefb}
-}
 @container caption-front (max-width:650px){
  .stylesDemo{grid-row:4}
- .styleStage{min-height:160px;padding:40px 10px 16px}
+ .styleStage{padding:40px 10px 16px}
 }
 @media(prefers-reduced-motion:reduce){.styleCard{animation:none}}
 

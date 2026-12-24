@@ -22,10 +22,11 @@ type StyleCard = {
   size: number; lineHeight: number;
   lines: readonly (readonly (readonly [string, string?])[])[];
 };
-// Entry showcase (Faisal, 2026-12-24): the demo video is replaced by the
-// Caption Styles cards themselves, one full card at a time, rotating
-// through every preset. Values mirror STUDIO_PRESETS / PRESET_SAMPLES in
-// the editor so the entry card matches the Styles panel card.
+// Entry showcase (Faisal, 2026-12-24): same video-sized box/frame as the
+// old demo video, with one caption style showing inside it at a time,
+// rotating through every preset. No card name/description/counter
+// outside the box; only the small preset label inside. Values mirror
+// STUDIO_PRESETS / PRESET_SAMPLES in the editor.
 const STYLE_CARDS: readonly StyleCard[] = [
   { name: "Spotlight", note: "Cyan spoken word, bold stroke", badge: "POPULAR", label: "SPOTLIGHT", deco: "", font: "Poppins", weight: 800, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 6.0, outlineColor: "#000000", textCase: "original", letterSpacing: 0, wordColor: "#00e5ff", wordBackground: false, wordBackgroundColor: "#000000", gradient: false, templateColor: "#00e5ff", gradientColor: "#ec4899", size: 6.4, lineHeight: 1.15, lines: [[["this ", "hl"], ["word shines"]], [["on your video"]]] },
   { name: "Word Fill", note: "Vibrant filled spoken word", badge: "VIBRANT", label: "WORD FILL", deco: "", font: "Montserrat", weight: 900, italic: false, color: "#ffffff", background: false, highlight: "#111827", backgroundOpacity: 1, radius: 20, outline: 5.0, outlineColor: "#111111", textCase: "upper", letterSpacing: 0, wordColor: "#ffffff", wordBackground: true, wordBackgroundColor: "#ff2e88", gradient: true, templateColor: "#ff2e88", gradientColor: "#ff8a00", size: 6.6, lineHeight: 1.12, lines: [[["MAKE IT ", ], ["POP", "hl"]], [["EVERY TIME"]]] },
@@ -91,8 +92,8 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [styleIndex, setStyleIndex] = useState(0);
   const [stylePaused, setStylePaused] = useState(false);
 
-  // Rotate the Caption Styles cards one at a time. Paused on hover/focus
-  // and for reduced-motion users (they can still step with the buttons).
+  // Rotate the caption styles inside the video box one at a time.
+  // Paused on hover/focus and for reduced-motion users.
   useEffect(() => {
     if (stylePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
@@ -142,7 +143,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   return (
     <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
       <div className={css.card}>
-        <figure className={css.stylesDemo} data-nosnippet
+        <figure className={`${css.demo} ${css.stylesDemo}`} data-nosnippet aria-label="Caption Styles"
           onMouseEnter={() => setStylePaused(true)} onMouseLeave={() => setStylePaused(false)}
           onFocus={() => setStylePaused(true)} onBlur={() => setStylePaused(false)}>
           {(() => {
@@ -165,10 +166,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
               padding: card.background ? "8px 16px" : undefined,
             };
             return <>
-              <figcaption className={css.stylesHead}>
-                <strong>Caption Styles</strong>
-                <span>{STYLE_CARDS.length} presets</span>
-              </figcaption>
               <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
                 <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} aria-hidden="true">
                   <span className={gallery.boardLabel}>{card.label}</span>
@@ -184,17 +181,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
                     ))}
                   </span>
                 </span>
-                <span className={`${gallery.details} ${css.styleDetails}`}>
-                  <strong>{card.name}{card.badge && <em className={gallery.presetBadge}>{card.badge}</em>}</strong>
-                  <small>{card.note}</small>
-                </span>
-              </div>
-              <div className={css.stylesNav}>
-                <button type="button" aria-label="Previous caption style"
-                  onClick={() => setStyleIndex(index => (index - 1 + STYLE_CARDS.length) % STYLE_CARDS.length)}>‹</button>
-                <span aria-hidden="true">{styleIndex + 1} / {STYLE_CARDS.length}</span>
-                <button type="button" aria-label="Next caption style"
-                  onClick={() => setStyleIndex(index => (index + 1) % STYLE_CARDS.length)}>›</button>
               </div>
             </>;
           })()}
