@@ -1234,3 +1234,15 @@
 .presetTypewriter{background:#09090b;color:#fff;border-radius:999px;font-family:Inter,system-ui,sans-serif;--cap-hl:#1e9be0}
 .presetPop{background:#e11d48;color:#fff;rotate:-2deg;box-shadow:0 12px 28px rgba(225,29,72,.45);text-shadow:none;--cap-hl:#1e9be0}
 @media(max-width:640px){.capLine{font-size:16px;padding:8px 12px;bottom:12px}.presetWarm{font-size:21px}}
+
+/* Research specs: geometric sans, safe-zone, platform-native boxes */
+.capLine{bottom:13%;font-family:Montserrat,Poppins,Rubik,Inter,system-ui,sans-serif;font-weight:900;letter-spacing:0}
+.presetBeast{font-family:Montserrat,"Arial Black",sans-serif;background:transparent;color:#fff;text-shadow:3px 3px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 8px 20px rgba(0,0,0,.85);--cap-hl:#ffd60a}
+.presetBeast i{color:#fff}
+.presetWarm{font-family:"Bebas Neue",Anton,"Arial Black",sans-serif;letter-spacing:.04em;--cap-hl:#ff8a00}
+.presetBold{font-family:Poppins,Rubik,Inter,sans-serif;background:rgba(46,16,101,.94);border-color:rgba(139,92,246,.7);border-radius:999px;--cap-hl:#facc15}
+.presetPodcast{font-family:Rubik,Inter,sans-serif;background:linear-gradient(90deg,#7c3aed,#db2777);border:0;border-radius:999px;box-shadow:0 12px 28px rgba(219,39,119,.45);text-shadow:none;--cap-hl:#1e9be0}
+.presetMarker{font-family:Rubik,Inter,sans-serif;background:#000;color:#fff;border-radius:14px;--cap-hl:#1e9be0}
+.presetMarker i{color:#fff}
+.presetTypewriter{font-family:Inter,system-ui,sans-serif;font-weight:800;background:rgba(0,0,0,.72);border-radius:8px;text-transform:none;letter-spacing:0;--cap-hl:#ff0033}
+.presetPop{font-family:Anton,"Bebas Neue","Arial Black",sans-serif}

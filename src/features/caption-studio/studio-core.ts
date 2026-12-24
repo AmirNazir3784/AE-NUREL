@@ -43,6 +43,9 @@ export const STUDIO_FONTS = [
   "Oswald",
   "Playfair Display",
   "DM Sans",
+  "Montserrat",
+  "Poppins",
+  "Rubik",
 ] as const;
 export type StudioStyle = {
   preset: string;
@@ -153,17 +156,17 @@ function preset(name: string, changes: Partial<StudioStyle> = {}): StudioStyle {
 }
 export const STUDIO_PRESETS: readonly StudioStyle[] = [
   // Viral social presets (YouTube / Instagram / TikTok), generic names.
-  preset("Creator Punch", { font:"Anton", weight:400, size:7.6, color:"#ffffff", textCase:"upper", outline:11, outlineColor:"#000000", shadow:true, shadowColor:"#000000", shadowOpacity:.85, shadowBlur:10, shadowY:5, letterSpacing:1, lineHeight:1.08, templateColor:"#ffd60a", wordHighlight:true, wordColor:"#ffd60a", animation:"punch", motionDuration:240, y:80, maxWidth:88 }),
-  preset("Beast Punch", { font:"Anton", weight:400, size:8.6, color:"#ffffff", textCase:"upper", outline:12, outlineColor:"#000000", shadow:true, shadowOpacity:.9, shadowBlur:8, shadowY:6, letterSpacing:1, lineHeight:1.05, templateColor:"#ff8a00", wordHighlight:true, wordColor:"#ffb703", wordsPerCaption:3, animation:"bounce", motionDuration:380, y:74, maxWidth:84 }),
+  preset("Creator Punch", { font:"Montserrat", weight:900, size:7.2, color:"#ffffff", textCase:"upper", outline:12, outlineColor:"#000000", shadow:true, shadowColor:"#000000", shadowOpacity:.9, shadowBlur:6, shadowY:5, letterSpacing:0, lineHeight:1.08, templateColor:"#ffd60a", wordHighlight:true, wordColor:"#ffd60a", wordsPerCaption:5, animation:"punch", motionDuration:240, y:78, maxWidth:86 }),
+  preset("Beast Punch", { font:"Bebas Neue", weight:400, size:9.4, color:"#ffffff", textCase:"upper", outline:12, outlineColor:"#000000", shadow:true, shadowOpacity:.9, shadowBlur:8, shadowY:6, letterSpacing:1, lineHeight:1.02, templateColor:"#ff8a00", wordHighlight:true, wordColor:"#ffb703", wordsPerCaption:3, animation:"bounce", motionDuration:380, y:72, maxWidth:82 }),
   preset("Word Pop", { font:"Sora", weight:900, size:6.8, color:"#ffffff", textCase:"upper", outline:8, outlineColor:"#1f1235", shadow:true, shadowOpacity:.8, shadowBlur:12, shadowY:5, templateColor:"#fb7185", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#e11d48", wordBackgroundOpacity:1, wordsPerCaption:3, animation:"elastic", motionDuration:340, y:80 }),
-  preset("Karaoke Fill", { font:"Inter", weight:850, size:6.2, color:"#ffffff", outline:7, outlineColor:"#052e16", shadow:true, shadowOpacity:.75, shadowBlur:10, shadowY:4, templateColor:"#22c55e", wordHighlight:true, wordColor:"#052e16", wordBackground:true, wordBackgroundColor:"#4ade80", wordBackgroundOpacity:1, animation:"glide", motionDuration:300, y:81 }),
-  preset("Pop Box", { font:"Sora", weight:900, size:6, color:"#0f172a", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:14, paddingX:48, paddingY:26, shadow:true, shadowColor:"#000000", shadowOpacity:.45, shadowBlur:18, shadowY:6, templateColor:"#2563eb", wordHighlight:true, wordColor:"#2563eb", animation:"pop", motionDuration:280, y:81 }),
+  preset("Karaoke Fill", { font:"Poppins", weight:800, size:6, color:"#ffffff", background:true, highlight:"#2e1065", backgroundOpacity:.92, radius:999, paddingX:52, paddingY:28, outline:4, outlineColor:"#1e1b4b", shadow:true, shadowOpacity:.7, shadowBlur:16, shadowY:5, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#111827", wordBackground:true, wordBackgroundColor:"#facc15", wordBackgroundOpacity:1, wordsPerCaption:7, animation:"pop", motionDuration:280, y:80, maxWidth:88 }),
+  preset("Pop Box", { font:"Rubik", weight:850, size:6, color:"#ffffff", background:true, highlight:"#7c3aed", gradient:true, gradientColor:"#db2777", backgroundOpacity:1, radius:999, paddingX:52, paddingY:28, shadow:true, shadowColor:"#000000", shadowOpacity:.45, shadowBlur:18, shadowY:6, templateColor:"#db2777", wordHighlight:true, wordColor:"#fde68a", wordsPerCaption:5, animation:"pop", motionDuration:280, y:80, maxWidth:86 }),
   preset("Neon Glow", { font:"Sora", weight:900, size:6.4, color:"#ecfeff", textCase:"upper", outline:3, outlineColor:"#082f49", shadow:true, shadowColor:"#06b6d4", shadowOpacity:1, shadowBlur:42, shadowY:0, letterSpacing:2, templateColor:"#22d3ee", gradient:true, gradientColor:"#e879f9", wordHighlight:true, wordColor:"#f0abfc", animation:"blur", entranceBlur:50, motionDuration:420, y:81 }),
-  preset("Clean Minimal", { font:"Inter", weight:700, size:5.2, color:"#ffffff", background:true, highlight:"#0f172a", backgroundOpacity:.72, radius:12, paddingX:44, paddingY:22, shadow:true, shadowOpacity:.35, shadowBlur:16, shadowY:4, templateColor:"#38bdf8", wordHighlight:true, wordColor:"#7dd3fc", animation:"fade", motionDuration:350, y:83 }),
+  preset("Clean Minimal", { font:"Inter", weight:600, size:5.4, color:"#ffffff", outline:2, outlineColor:"#111827", shadow:true, shadowOpacity:.65, shadowBlur:18, shadowY:4, templateColor:"#38bdf8", wordHighlight:true, wordColor:"#7dd3fc", wordsPerCaption:7, animation:"fade", motionDuration:350, y:82, maxWidth:86 }),
   preset("Highlighter", { font:"DM Sans", weight:900, size:6, color:"#111827", background:true, highlight:"#fde047", backgroundOpacity:1, radius:4, paddingX:48, paddingY:24, shadow:true, shadowOpacity:.4, shadowBlur:8, shadowY:4, rotation:-1, templateColor:"#facc15", wordHighlight:true, wordColor:"#b91c1c", animation:"settle", motionDuration:320, y:81 }),
   preset("Bounce Play", { font:"Sora", weight:900, size:6.6, color:"#ffffff", textCase:"upper", outline:8, outlineColor:"#14532d", shadow:true, shadowOpacity:.8, shadowBlur:10, shadowY:5, templateColor:"#a3e635", wordHighlight:true, wordColor:"#a3e635", wordsPerCaption:3, animation:"bounce", motionDuration:420, y:79 }),
-  preset("Social Box", { font:"Inter", weight:850, size:5.8, color:"#111827", background:true, highlight:"#ffffff", backgroundOpacity:.97, radius:10, paddingX:46, paddingY:24, shadow:true, shadowOpacity:.4, shadowBlur:16, shadowY:5, templateColor:"#111827", wordHighlight:true, wordColor:"#e11d48", animation:"rise", motionDuration:300, y:82 }),
-  preset("Podcast Viral", { font:"Inter", weight:900, size:5.8, color:"#ffffff", textCase:"upper", letterSpacing:1, background:true, highlight:"#09090b", backgroundOpacity:.94, radius:999, paddingX:52, paddingY:26, shadow:true, shadowOpacity:.5, shadowBlur:18, shadowY:6, templateColor:"#a3e635", wordHighlight:true, wordColor:"#a3e635", animation:"rise", motionDuration:320, y:82 }),
+  preset("Social Box", { font:"Rubik", weight:800, size:6, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.94, radius:14, paddingX:48, paddingY:26, shadow:true, shadowOpacity:.45, shadowBlur:14, shadowY:5, templateColor:"#25f4ee", wordHighlight:true, wordColor:"#25f4ee", wordsPerCaption:5, animation:"rise", motionDuration:300, y:80, maxWidth:86 }),
+  preset("Podcast Viral", { font:"Inter", weight:800, size:5.8, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.72, radius:8, paddingX:46, paddingY:24, shadow:true, shadowOpacity:.5, shadowBlur:14, shadowY:5, templateColor:"#ff0033", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#ff0033", wordBackgroundOpacity:1, wordsPerCaption:7, animation:"rise", motionDuration:320, y:82, maxWidth:88 }),
   preset("Crimson Pop", { font:"Anton", weight:400, size:7, color:"#ffffff", textCase:"upper", background:true, highlight:"#b91c1c", backgroundOpacity:1, radius:12, paddingX:48, paddingY:26, shadow:true, shadowColor:"#450a0a", shadowOpacity:.7, shadowBlur:14, shadowY:6, letterSpacing:1, templateColor:"#ef4444", wordHighlight:true, wordColor:"#fde68a", animation:"snap", motionDuration:260, y:80 }),
   preset("Cinematic", { font:"Playfair Display", weight:600, size:5.6, color:"#fff7ed", letterSpacing:3, outline:2, outlineColor:"#000000", shadow:true, shadowOpacity:.9, shadowBlur:18, shadowY:4, templateColor:"#d6b25e", wordHighlight:true, wordColor:"#e7c873", animation:"fade", motionDuration:550, y:84, lineHeight:1.25 }),
   preset("Street Bold", { font:"Oswald", weight:700, size:7, color:"#ffffff", textCase:"upper", outline:9, outlineColor:"#111111", shadow:true, shadowColor:"#ea580c", shadowOpacity:.85, shadowBlur:0, shadowX:4, shadowY:4, letterSpacing:1, templateColor:"#f97316", wordHighlight:true, wordColor:"#fb923c", animation:"whip-left", motionDuration:300, y:80 }),
@@ -846,6 +849,9 @@ export const PORTABLE_STUDIO_FONTS = [
   "Oswald",
   "Anton",
   "Bebas Neue",
+  "Montserrat",
+  "Poppins",
+  "Rubik",
 ] as const;
 const SERIF_FONTS: readonly string[] = [
   "Georgia",
