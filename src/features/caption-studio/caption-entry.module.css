@@ -537,3 +537,19 @@
    MP4 format tag (rectangle with rounded corners, white, thin border).
    Updates with every preset in the rotation. */
 .stylesDemo .fontPill{position:absolute;top:14px;left:14px;z-index:3;display:inline-flex;align-items:center;border:1px solid #d7e2f2;border-radius:8px;background:#fff;color:#35455c;padding:2px 7px;font-size:10.5px;font-weight:600;line-height:1.45;white-space:nowrap;pointer-events:none}
+
+/* Entry upload box animated outline (Faisal, 2026-12-24): the dotted
+   dashed border is replaced by the same animated perimeter ring as the
+   Launch AI Caption Generator Studio button — a conic gradient
+   (reddish, teal, blue, purple) rotating around the edge in a 4s
+   linear loop, masked to the perimeter only, contained inside the box
+   with no outside glow. The 1px border stays transparent so the box
+   size and layout do not change; the ring ignores pointer events so
+   drag-drop and Choose file work exactly as before. */
+@property --entry-ring-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.drop{border:1px solid transparent}
+.drop::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--entry-ring-angle),#db2777,#14b8a6,#2563eb,#7c3aed,#db2777);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:entryRingSpin 4s linear infinite}
+.drop>*:not(.fileInput){position:relative;z-index:1}
+.drop:hover{border-color:transparent}
+@keyframes entryRingSpin{to{--entry-ring-angle:360deg}}
+@media(prefers-reduced-motion:reduce){.drop::before{animation:none}}
