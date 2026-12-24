@@ -87,7 +87,12 @@ export function projectSequence(edit: SequenceEdit, cuts: readonly TimeRange[] =
   const bySource = [...edit.pieces].sort((a, b) => a.start - b.start);
   const add = <T extends TimeRange>(list: T[], entry: T, same: (old: T) => boolean) => {
     const last = list.at(-1);
-    if (last && last.end === entry.start && same(last)) last.end = entry.end;
+    const lastOutput = (last as KeptRange | undefined)?.output;
+    const entryOutput = (entry as KeptRange).output;
+    const outputContiguous =
+      lastOutput === undefined || entryOutput === undefined ||
+      lastOutput + last!.end - last!.start === entryOutput;
+    if (last && last.end === entry.start && outputContiguous && same(last)) last.end = entry.end;
     else list.push(entry);
   };
   for (const p of bySource) {
@@ -120,7 +125,7 @@ export function sequenceRows(view: SequenceView, target: TrackTarget): SequenceR
     const { piece, start, end, output } = slot, id = group(piece, target);
     const gap = target === "video" ? !piece.picture : target === "audio" && piece.gainDb === -Infinity;
     const prev = rows.at(-1);
-    if (prev && prev.id === id && prev.end === start && prev.gap === gap && (target === "video" || (prev.muted === piece.muted && prev.gainDb === piece.gainDb))) {
+    if (prev && prev.id === id && prev.end === start && prev.output + prev.end - prev.start === output && prev.gap === gap && (target === "video" || (prev.muted === piece.muted && prev.gainDb === piece.gainDb))) {
       prev.end = end; prev.last = piece.id;
     } else rows.push({ start, end, output, id, first: piece.id, last: piece.id, gap, muted: piece.muted, gainDb: piece.gainDb });
     return rows;

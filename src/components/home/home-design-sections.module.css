@@ -1156,3 +1156,15 @@
 @media(max-width:767px){.section.flagsSection{padding-top:28px;padding-bottom:28px}.flagsGrid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:14px 10px}.flagImg,.flagFallback{width:44px;height:31px}}
 @media(prefers-color-scheme:dark){.section.flagsSection{background:linear-gradient(180deg,#0e1830,#101c38)}.flagFallback{background:#1b2c52;color:#7db8ff}}
 @media(prefers-reduced-motion:reduce){.flagLink{transition:none}.flagLink:hover{transform:none}}
+
+/* Batch audit (24 Dec 2026), reapplied on current remote: What-does
+   dotted corners, small-phone animated-caption wrap, FAQ focus. */
+.whatSection::before,.whatSection::after{content:"";position:absolute;width:340px;height:220px;background-image:radial-gradient(#c7d6f2 1.6px,transparent 1.7px);background-size:18px 18px;opacity:.18;pointer-events:none}
+.whatSection::before{top:0;right:0}
+.whatSection::after{bottom:0;left:0}
+@media(max-width:480px){
+.animCaption{width:94%;max-width:94%;height:auto;bottom:12px}
+.capLine{white-space:normal;text-align:center;max-width:100%;box-sizing:border-box;font-size:.78rem;line-height:1.35;padding:6px 10px}
+}
+.faqTabs button:focus-visible,.faqQ:focus-visible{outline:2px solid #2456d6;outline-offset:2px}
+@media(prefers-color-scheme:dark){.faqTabs button:focus-visible,.faqQ:focus-visible{outline-color:#7db8ff}}

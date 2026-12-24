@@ -108,7 +108,7 @@ export function paintStudioScene(
     const base = Math.min(area.width, area.height);
     const size = Math.max(11, Math.round(base * 0.042));
     let x = area.width * 0.035,
-      y = area.height * 0.055;
+      y = Math.max(size * 0.75, area.height * 0.055);
     ctx.font = `700 ${size}px system-ui, sans-serif`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -129,7 +129,14 @@ export function paintStudioScene(
       ctx.roundRect(x, y, w, h, size * 0.35);
       ctx.fill();
       ctx.fillStyle = speaker.color;
-      ctx.fillText(label, x + size * 0.6, y + h / 2, w - size);
+      let shown = label;
+      const maxText = w - size * 1.2;
+      if (ctx.measureText(shown).width > maxText) {
+        while (shown.length > 1 && ctx.measureText(shown + "…").width > maxText)
+          shown = shown.slice(0, -1);
+        shown = shown.trimEnd() + "…";
+      }
+      ctx.fillText(shown, x + size * 0.6, y + h / 2);
       x += w + size * 0.35;
     }
   } finally {

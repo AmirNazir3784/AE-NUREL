@@ -772,3 +772,14 @@ img, video { max-width: 100%; }
   .aen-tool-card:is(:hover,:focus-visible) .aen-card-open { background: #fff; border-color: #2563eb; color: #000; }
 }
 @media (prefers-reduced-motion: reduce) { .aen-tool-card .aen-card-open { transition: none; } }
+
+/* Homepage hero on small phones (batch audit, 24 Dec 2026): the later
+   desktop H1 size clamp(48px,...) overrode the mobile clamp, so
+   "Studio & Free Online" / "Subtitle Translator" overflowed a 320-390px
+   screen and was clipped. Restore a phone size; account pill may wrap. */
+@media (max-width: 640px) {
+  .aen-home .aen-hero-exact h1 { font-size: clamp(32px, 9.5vw, 44px); }
+  .aen-home .aen-hero-exact h1 > em { font-size: clamp(34px, 10vw, 46px); }
+  .aen-hero-account-pill { max-width: 100%; box-sizing: border-box; text-align: center; justify-content: center; }
+  .aen-home .aen-hero-exact .aen-hero-pill { max-width: 100%; box-sizing: border-box; flex-wrap: wrap; }
+}

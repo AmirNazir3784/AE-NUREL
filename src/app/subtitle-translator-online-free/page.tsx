@@ -21,7 +21,7 @@ export default function ToolPage() {
         <ToolWorkspace label="SRT Translator"><SrtTranslator /></ToolWorkspace></div>
       <ToolShowcase ticks={["Translate SRT subtitles online", "Timings stay unchanged", "Free — no signup"]} />
       <DesignedContent data={content} route="/subtitle-translator-online-free" />
-      <SourceWindowPromo /><MoreTools title="More subtitle tools and supporting pages"
+      <SourceWindowPromo currentTool="subtitle-translator" /><MoreTools title="More subtitle tools and supporting pages"
         intro="Continue your subtitle workflow with the tools closest to this one."
         tools={(relevantRoutes["/subtitle-translator-online-free"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>

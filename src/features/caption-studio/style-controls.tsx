@@ -40,9 +40,9 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   const advancedLocked = !!access && !access.advanced;
   const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
   function slider(label: string, key: NumericKey, min: number, max: number, step = 1, unit = "", ratio = false) {
-    return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : style[key]}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
+    return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : Number(style[key].toFixed(2))}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
   }
-  function color(label: string, key: ColorKey) { return <label>{label}<span className={ui.colorWell}><input type="color" value={style[key]} onChange={event => onChange({ [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} /><code>{style[key].toUpperCase()}</code></span></label>; }
+  function color(label: string, key: ColorKey) { return <label>{label}<span className={ui.colorWell}><input type="color" value={style[key]} onChange={event => onChange({ [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} /><code title={style[key].toUpperCase()}>{style[key].toUpperCase()}</code></span></label>; }
   function choice(label: string, key: "align" | "textCase", options: readonly (readonly [string,string])[]) { return <label>{label}<select value={style[key]} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>; }
   function fontChoice() {
     const groups = [
@@ -83,7 +83,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     const hint = preset.wordHighlight && !wordTimingAvailable ? "Word highlight needs timing" : PRESET_NOTES[preset.preset];
     return <button aria-label={preset.preset + (locked ? " · Premium, locked" : "")} type="button" key={preset.preset}
       aria-pressed={style.preset === preset.preset} disabled={disabled || locked}
-      title={locked ? "Included with the Source Window package" : undefined} className={gallery.card} onClick={() => onPreset(preset)}>
+      title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " — " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
       <span className={gallery.stage} data-position={preset.position} aria-hidden="true">
         <span className={gallery.specimen} style={specimenStyle}>Make it <span className={gallery.spoken} style={hasWordSample ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>yours</span></span>
       </span>
@@ -122,7 +122,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       <div className={ui.styleGroups}>
       {group("Basics", "Position, font, animation and text size", "subtitle", true,
         <fieldset className={ui.toolFields} aria-label="Basics" disabled={disabled}>
-          <div className={ui.labeledControl}><span>Position</span><div className={ui.segment} role="group" aria-label="Caption position">{(["bottom", "middle", "top"] as const).map(position => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position })}>{position}</button>)}</div></div>
+          <div className={ui.labeledControl}><span>Position</span><div className={ui.segment} role="group" aria-label="Caption position">{(["bottom", "middle", "top"] as const).map(position => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position })}>{position[0].toUpperCase() + position.slice(1)}</button>)}</div></div>
           <div className={ui.fieldPair}>{fontChoice()}{animationChoice()}</div>
           {slider("Text size", "size", 2.5, 12, .1, "%")}
           {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
@@ -179,7 +179,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           <button type="button" className="button button-secondary" onClick={() => onChange({ x: 50, align: "center" })}>Center horizontally</button>
         </fieldset>)}
       {group("Save or load style", "Reuse your settings, or reset them", "file", false, <>
-        <div className={styles.actions}><DownloadButton label="Save style" filename="aenural-caption-style.json" content={() => JSON.stringify({ version: 1, style }, null, 2)} disabled={disabled} variant="secondary" onDownloaded={() => {}} onError={onError} /><button type="button" className="button button-secondary" disabled={disabled} onClick={() => fileInput.current?.click()}>Load style</button><input ref={fileInput} type="file" accept=".json" className="sr-only" aria-label="Load caption style" disabled={disabled} onChange={async event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { if (file.size > 32_768) throw new Error("Choose a style file smaller than 32 KiB."); onPreset(parseStudioStyle(await file.text())); } catch (error) { onError(error instanceof Error ? error.message : "This style could not be loaded."); } }} /></div>
+        <div className={styles.actions}><DownloadButton label="Save style" filename="aenural-caption-style.json" content={() => JSON.stringify({ version: 1, style }, null, 2)} disabled={disabled} variant="secondary" onDownloaded={() => {}} onError={onError} /><button type="button" className="button button-secondary" disabled={disabled} onClick={() => fileInput.current?.click()}>Load style</button><input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" aria-label="Load caption style" disabled={disabled} onChange={async event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { if (file.size > 32_768) throw new Error("Choose a style file smaller than 32 KiB."); onPreset(parseStudioStyle(await file.text())); } catch (error) { onError(error instanceof Error ? error.message : "This style could not be loaded."); } }} /></div>
         <fieldset className={ui.toolFields} aria-label="Reset style" disabled={disabled}>
           <button type="button" className="button button-secondary" onClick={() => { const base = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; onPreset(base); }}>Reset style</button>
         </fieldset>

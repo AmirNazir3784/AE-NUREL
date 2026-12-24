@@ -19,10 +19,16 @@ export type SilenceOptions = {
   pad: number;
 };
 function seconds(ms: number) {
-  return (ms / 1000).toFixed(2) + " s";
+  const total = ms / 1000;
+  if (total < 60) return total.toFixed(2) + " s";
+  const whole = Math.round(total);
+  return `${Math.floor(whole / 60)}m ${String(whole % 60).padStart(2, "0")}s`;
 }
 function cueTime(ms: number) {
-  return `${Math.floor(ms / 60000)}:${((ms % 60000) / 1000).toFixed(2).padStart(5, "0")}`;
+  const hundredths = Math.round(ms / 10);
+  const h = Math.floor(hundredths / 360000);
+  const rest = `${String(Math.floor(hundredths / 6000) % 60).padStart(2, "0")}:${String(Math.floor(hundredths / 100) % 60).padStart(2, "0")}.${String(hundredths % 100).padStart(2, "0")}`;
+  return h ? `${h}:${rest}` : rest;
 }
 export function CleanupControls(props: {
   initialMode?: CutKind;
@@ -80,7 +86,6 @@ export function CleanupControls(props: {
             <strong>Clean up video</strong>
             <small>Silence, filler words and manual cuts</small>
           </div>
-          {saved > 0 && <span>{seconds(saved)} removed</span>}
         </>
       }
     >
@@ -89,6 +94,7 @@ export function CleanupControls(props: {
           <button
             type="button"
             aria-pressed={mode === "silence"}
+            disabled={props.scanProgress !== null}
             onClick={() => setMode("silence")}
           >
             Pauses
@@ -96,6 +102,7 @@ export function CleanupControls(props: {
           <button
             type="button"
             aria-pressed={mode === "filler"}
+            disabled={props.scanProgress !== null}
             onClick={() => setMode("filler")}
           >
             Fillers
@@ -103,6 +110,7 @@ export function CleanupControls(props: {
           <button
             type="button"
             aria-pressed={mode === "manual"}
+            disabled={props.scanProgress !== null}
             onClick={() => setMode("manual")}
           >
             Manual
@@ -154,18 +162,33 @@ export function CleanupControls(props: {
                 Mark out at playhead
               </button>
             </div>
-            <button
-              type="button"
-              data-cta
-              className={css.primary}
-              disabled={props.busy || !first.trim() || !last.trim()}
-              onClick={() =>
-                props.onManual(Number(first) * 1000, Number(last) * 1000)
-              }
-            >
-              <Icon name="scissors" size={15} />
-              Add cut
-            </button>
+            {(() => {
+              const inMs = Number(first) * 1000, outMs = Number(last) * 1000;
+              const valid =
+                first.trim() !== "" && last.trim() !== "" &&
+                Number.isFinite(inMs) && Number.isFinite(outMs) &&
+                inMs >= 0 && outMs <= props.duration && outMs - inMs >= 30;
+              return (
+                <>
+                  <button
+                    type="button"
+                    data-cta
+                    className={css.primary}
+                    disabled={props.busy || !valid}
+                    onClick={() => props.onManual(inMs, outMs)}
+                  >
+                    <Icon name="scissors" size={15} />
+                    Add cut
+                  </button>
+                  {!valid && last.trim() !== "" && (
+                    <p role="status">
+                      Enter an in and out time inside the video, at least
+                      0.03 seconds apart.
+                    </p>
+                  )}
+                </>
+              );
+            })()}
           </>
         ) : !props.hasAudio ? (
           <p>This video has no audio track to analyze.</p>
@@ -268,7 +291,7 @@ export function CleanupControls(props: {
         )}
         {props.scanProgress !== null && (
           <div className={css.selection} role="status">
-            <progress max={100} value={props.scanProgress} />
+            <progress aria-label="Audio scan progress" max={100} value={props.scanProgress} />
             <span>Scanning audio · {props.scanProgress}%</span>
             <button type="button" onClick={props.onCancel}>
               Cancel scan
@@ -313,7 +336,7 @@ export function CleanupControls(props: {
                       props.onToggle(group, checked !== group.length)
                     }
                   >
-                    {checked === group.length ? "Clear" : "Select all"}
+                    {checked === group.length ? "Clear selection" : "Select all"}
                   </button>
                 </>
               )}

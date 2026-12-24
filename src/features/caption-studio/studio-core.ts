@@ -748,7 +748,8 @@ export function activeStudioCues(document: EditorDocument, time: number) {
   );
 }
 export function studioFilename(name: string, extension: string) {
-  return `${name.replace(/\.[^.]+$/, "") || "video"}-captioned.${extension}`;
+  const base = name.replace(/\.[^.]+$/, "").replace(/^[. ]+|[. ]+$/g, "") || "video";
+  return `${base}-captioned.${extension.replace(/[^a-z0-9]/gi, "") || "srt"}`;
 }
 // Explicit editor operations only. No words are assigned guessed timestamps:
 // the user chooses both the cursor boundary and video playhead for a split.
@@ -821,7 +822,7 @@ export function mergeStudioCue(
     ...cue,
     start: Math.min(cue.start, next.start),
     end: Math.max(cue.end, next.end),
-    text: `${cue.text}\n${next.text}`,
+    text: [cue.text, next.text].filter((part) => part.trim()).join("\n") || cue.text,
     startDraft: undefined,
     endDraft: undefined,
   });

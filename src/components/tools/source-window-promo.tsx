@@ -6,7 +6,7 @@ import styles from "./source-window-promo.module.css";
 // after the free tool has delivered its value (after the FAQ, before
 // related pages), a narrower centred card pitches the two main tools.
 // Exact heading, subline and button wording supplied by Faisal.
-export function SourceWindowPromo({ hideEyebrow = false }: { hideEyebrow?: boolean } = {}) {
+export function SourceWindowPromo({ hideEyebrow = false, currentTool }: { hideEyebrow?: boolean; currentTool?: "auto-caption" | "subtitle-translator" } = {}) {
   return (
     <section className={styles.wrap} aria-labelledby="source-window-promo-heading">
       {!hideEyebrow && (
@@ -38,9 +38,9 @@ export function SourceWindowPromo({ hideEyebrow = false }: { hideEyebrow?: boole
             </div>
           </article>
         </div>
-        <div className={styles.buttons}>
-          <Link href="/auto-caption-generator" className={styles.primary}><svg className={styles.btnIcon} width="20" height="20" style={{ display: "block", flex: "none", color: "inherit" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg><span>Free Auto Caption Generator</span></Link>
-          <Link href="/subtitle-translator-online-free" className={styles.secondary}><svg className={styles.btnIcon} width="20" height="20" style={{ display: "block", flex: "none", color: "inherit" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 3.5-2 6.8-4.5 8.5M6 8.5c1.2 2.6 3.4 4.9 6 6.2"/><path d="M13 21l4-9 4 9M14.6 17.5h4.8"/></svg><span>Translate Subtitles Free</span></Link>
+        <div className={`${styles.buttons}${currentTool ? ` ${styles.buttonsSingle}` : ""}`}>
+          {currentTool !== "auto-caption" && <Link href="/auto-caption-generator" className={styles.primary}><svg className={styles.btnIcon} width="20" height="20" style={{ display: "block", flex: "none", color: "inherit" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg><span>Free Auto Caption Generator</span></Link>}
+          {currentTool !== "subtitle-translator" && <Link href="/subtitle-translator-online-free" className={styles.secondary}><svg className={styles.btnIcon} width="20" height="20" style={{ display: "block", flex: "none", color: "inherit" }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2c0 3.5-2 6.8-4.5 8.5M6 8.5c1.2 2.6 3.4 4.9 6 6.2"/><path d="M13 21l4-9 4 9M14.6 17.5h4.8"/></svg><span>Translate Subtitles Free</span></Link>}
         </div>
         <p className={styles.note}>Free · No sign-up · No watermark</p>
       </div>

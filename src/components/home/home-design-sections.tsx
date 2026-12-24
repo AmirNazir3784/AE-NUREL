@@ -187,6 +187,8 @@ function ToolDirectorySectionBackup(){
 
 export function HomeDesignSections(){
  const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
+ const whatVideoRef=useRef<HTMLVideoElement>(null);
+ useEffect(()=>{const v=whatVideoRef.current;if(v&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();}},[]);
  return <div className={styles.root}>
   {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
@@ -213,7 +215,7 @@ export function HomeDesignSections(){
   <section className={`${styles.section} ${styles.whatSection}`}><div className={styles.wrap}>
    <div className={`${styles.split} ${styles.whatSplit}`}><div><span className={styles.whatPill}><i aria-hidden="true"/>AENURAL CAPTION STUDIO</span><h2>What does AENural's <span className={styles.whatBlue}>Auto Caption</span> Generator Studio Do?</h2><p>AENural brings free auto caption generator studio that helps video editors around the world with video to text, captions and free online video editing right to your browser, no sign-up required. Drop in your video and use the studio as a video transcript generator to turn spoken audio into editable captions. Fix wording and timing, style captions, preview, translate subtitles and export SRT, VTT, or captioned video.</p><Link className={styles.whatBtn} href="/auto-caption-generator">Try Auto Caption Generator →</Link></div>
    <div className={styles.animEditor} aria-hidden="true" data-nosnippet>
-    <div className={styles.animScene}><video className={styles.animVideo} src="/home/caption-studio-demo.mp4" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}/>
+    <div className={styles.animScene}><video ref={whatVideoRef} className={styles.animVideo} src="/home/caption-studio-demo.mp4" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}/>
      <div className={styles.animCaption}><span className={`${styles.capLine} ${styles.capLine1}`}><i className={styles.capA}/><mark className={styles.capB}/><i className={styles.capC}/></span><span className={`${styles.capLine} ${styles.capLine2}`}><i className={styles.capD}/><mark className={styles.capE}/><i className={styles.capF}/></span><span className={`${styles.capLine} ${styles.capLine3}`}><i className={styles.capG}/><mark className={styles.capH}/><i className={styles.capI}/></span></div>
     </div>
    </div></div>
@@ -241,8 +243,8 @@ export function HomeDesignSections(){
 
   <section className={`${styles.section} ${styles.faqSection}`}><div className={`${styles.wrap} ${styles.center}`}>
    <Eyebrow>HELP DESK</Eyebrow><h2>Frequently asked questions</h2>
-   <div className={styles.faqTabs} role="tablist" aria-label="FAQ categories">
-    {[["all","All"],["files","Files"],["captions","Captions"],["export","Export"]].map(([id,label])=><button key={id} role="tab" aria-selected={faq===id} className={faq===id?styles.faqTabOn:""} onClick={()=>setFaq(id)}>{label}</button>)}
+   <div className={styles.faqTabs} role="group" aria-label="FAQ categories">
+    {[["all","All"],["files","Files"],["captions","Captions"],["export","Export"]].map(([id,label])=><button key={id} type="button" aria-pressed={faq===id} className={faq===id?styles.faqTabOn:""} onClick={()=>setFaq(id)}>{label}</button>)}
    </div>
    <div className={styles.faqCard}>
     {faqGroups.filter(g=>faq==="all"||faq===g.id).flatMap(g=>g.items.map(([qq,a])=>(

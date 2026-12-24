@@ -131,3 +131,14 @@
 .icon { border-radius: 10px; background: linear-gradient(135deg,#38BDF8,#2563EB); }
 .icon svg *, .benefitIcon svg * { stroke-width: 1.4; }
 @media (prefers-color-scheme: dark) { .icon { background: #17181d; border: 1px solid rgba(255,255,255,.09); box-shadow: 0 0 20px -6px rgba(96,165,250,.55); } }
+
+/* Batch audit (24 Dec 2026): promo card padding was 40px even on small
+   phones, squeezing heading/benefits/buttons; single-button layout when
+   the promo sits on one of the two tools it links to. */
+.buttonsSingle { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  .card { padding: 26px 20px; border-radius: 18px; }
+  .wrap { margin-top: 32px; }
+  .divider { margin-bottom: 20px; }
+  .primary, .secondary { padding: 12px 16px; text-align: center; }
+}

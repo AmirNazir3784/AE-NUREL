@@ -36,7 +36,15 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
   const current = result && (result.key === signature || applied) ? result.value : null;
   const canStart = !!document.cues.length && !editorExportErrors(document, "srt").length && source !== target;
   useEffect(() => () => { active.current?.abort(); }, []);
-  useEffect(() => () => { active.current?.abort(); }, [signature]);
+  const lastSignature = useRef(signature);
+  useEffect(() => {
+    if (lastSignature.current === signature) return;
+    lastSignature.current = signature;
+    if (active.current) {
+      active.current.abort();
+      setNotice("Translation stopped because the captions or languages changed. Translate again when ready.");
+    }
+  }, [signature]);
   useEffect(() => { setPendingSwitch(null); }, [signature]);
 
   async function start(engineOverride?: CaptionTranslationEngine, resume?: PartialCaptionTranslation) {
@@ -92,14 +100,14 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
       </div>
       <div className={css.actions}>
         <button type="button" className="button button-primary" disabled={!canStart || busy || !!job} onClick={() => void start()}>
-          {job ? `Translating… ${percent}%` : "Translate captions"}
+          {job ? `Translating… ${Math.min(100, Math.max(0, percent))}%` : "Translate captions"}
         </button>
         {job && <button type="button" className="button button-secondary" onClick={() => { job.abort(); setNotice("Translation stopped."); }}>Cancel translation</button>}
       </div>
       {!document.cues.length ? <p>Generate or import captions first.</p> : source === target ? <p>Choose a different target language.</p> : !canStart ? <p>Fix empty or invalid captions before translating.</p> : null}
       {!!job && <div className={css.status} role="status">
-        <span>{stage || `Translating captions… ${percent}%`}</span>
-        <progress aria-label="Translation progress" max={100} value={percent} />
+        <span>{stage || `Translating captions… ${Math.min(100, Math.max(0, percent))}%`}</span>
+        <progress aria-label="Translation progress" max={100} value={Math.min(100, Math.max(0, percent))} />
       </div>}
       {error && <p className={css.error} role="alert">{error}</p>}
       {pendingSwitch && !job && <div role="status">
@@ -127,21 +135,25 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
               onClick={() => { setOriginal(document); onApply(current); setApplied(true); setNotice("Translated captions applied to the video. Timings are unchanged."); }}>
               Apply translated captions to video
             </button>}
-            {(["srt", "vtt"] as const).map(format => <DownloadButton key={format} filename={current.filename.replace(/\.srt$/i, "") + `.${format}`} label={`Download ${format.toUpperCase()}`} disabled={busy || !!job || !!editorExportErrors(current, format).length} content={() => exportEditor(current, format)} mimeType={format === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} onDownloaded={() => setNotice(`Translated ${format.toUpperCase()} downloaded.`)} onError={setError} variant="secondary" />)}
+            {(["srt", "vtt"] as const).map(format => <DownloadButton key={format} filename={current.filename.replace(/\.(srt|vtt|txt)$/i, "") + `.${format}`} label={`Download ${format.toUpperCase()}`} disabled={busy || !!job || !!editorExportErrors(current, format).length} content={() => exportEditor(current, format)} mimeType={format === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} onDownloaded={() => setNotice(`Translated ${format.toUpperCase()} downloaded.`)} onError={setError} variant="secondary" />)}
             {onApply && applied && original && <button type="button" className="button button-secondary" disabled={busy || !!job}
               onClick={() => { onApply(original); setApplied(false); setNotice("Original captions restored. The translated copy is kept here to re-apply or download."); }}>
               Back to original captions
             </button>}
           </div>
         </div>
-        <fieldset className={css.results} disabled={busy || !!job} aria-labelledby={id}>
+        <fieldset className={css.results} disabled={busy || !!job}>
           <legend id={id}>Review translated captions</legend>
           <p>Check the translation before downloading or applying.</p>
           <ol>{current.cues.map((cue, index) => <li key={cue.id}>
             <label><small>Caption {index + 1} · {cue.start === null ? "Invalid time" : formatEditorTime(cue.start, "vtt")}</small>
               <textarea dir="auto" rows={2} value={cue.text} maxLength={4000} onChange={e => {
                 const text = e.target.value;
-                setResult({ key: result?.key ?? signature, value: { ...current, cues: current.cues.map((c, i) => i === index ? { ...c, text } : c) } });
+                const next = { ...current, cues: current.cues.map((c, i) => i === index ? { ...c, text } : c) };
+                setResult({ key: result?.key ?? signature, value: next });
+                // Already on the video: keep the preview/export in sync
+                // with the reviewed text instead of silently diverging.
+                if (applied && onApply) onApply(next);
               }} />
             </label>
           </li>)}</ol>

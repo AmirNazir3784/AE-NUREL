@@ -222,6 +222,15 @@ const INSPECTOR_GROUPS = [
   { id: "export", label: "Export", title: "Export video and files" },
 ] as const;
 type Source = { file: File; url: string; media: StudioMedia; poster?: string };
+function fileExtensionLabel(name: string) {
+  const dot = name.lastIndexOf(".");
+  return dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toUpperCase() : "Video";
+}
+function durationLabel(seconds: number) {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
 function initialSession() {
   const document = emptyEditor();
   return { ...initialEditorSession, document, saved: document };
@@ -591,10 +600,10 @@ function EditorWorkspace({
       "-" +
       source.file.lastModified
     : "";
-  const outputTitle = (title.trim() || "Untitled").replace(
-    /[^\p{L}\p{N} _.-]/gu,
-    "_",
-  );
+  const outputTitle =
+    (title.trim() || "Untitled")
+      .replace(/[^\p{L}\p{N} _.-]/gu, "_")
+      .replace(/^[. ]+|[. ]+$/g, "") || "Untitled";
   function rename(value: string) {
     setTitle(value);
     markTitle(false);
@@ -1268,6 +1277,8 @@ function EditorWorkspace({
       setFillers(null);
       setManual([]);
       setSelectedCuts(new Set());
+      setGeneratedTranslation(null);
+      setPendingCaptionTranslation(null);
       setSourceWords([]);
       setSkipPreview(true);
       setSource({ file: prepared.file, media, url: prepared.previewUrl, poster: prepared.posterUrl });
@@ -1339,6 +1350,8 @@ function EditorWorkspace({
       if (loaded.cues.length > STUDIO_LIMITS.cues)
         throw new Error("Import up to 5000 captions.");
       dispatch({ type: "apply", document: loaded });
+      setGeneratedTranslation(null);
+      setPendingCaptionTranslation(null);
       setAlignment([]);
       setSpeakerState(emptySpeakerState());
       setOverlays((previous) => previous.filter(isTimelineImage));
@@ -1372,15 +1385,16 @@ function EditorWorkspace({
   function addCaption() {
     if (!source || busy) return;
     if (document.cues.length >= STUDIO_LIMITS.cues) {
-      setError("Use 500 captions or fewer.");
+      setError(`Use ${STUDIO_LIMITS.cues} captions or fewer.`);
       return;
     }
     try {
       const id = `studio-${++cueId.current}`,
         added = addEditorCue(document, id).cues.find((item) => item.id === id)!;
+      const durationMsTotal = Math.floor(source.media.duration * 1000);
       const start = Math.min(
         Math.round(timelineState.seconds.get() * 1000),
-        Math.max(0, Math.floor(source.media.duration * 1000) - 1),
+        Math.max(0, durationMsTotal - Math.min(2000, durationMsTotal)),
       );
       const next = {
         ...added,
@@ -1614,7 +1628,7 @@ function EditorWorkspace({
             format,
             kept,
             abort.signal,
-            setProgress,
+            (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
             edited.alignment,
             accessEnabled && policy.watermark,
             {
@@ -1637,7 +1651,7 @@ function EditorWorkspace({
             exportStyle,
             format,
             abort.signal,
-            setProgress,
+            (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
             usableAlignment,
             accessEnabled && policy.watermark,
             { resolution: exportResolution, fps: exportFps },
@@ -1873,7 +1887,7 @@ function EditorWorkspace({
             seed: Date.now(),
           });
           setPendingCaptionTranslation(null);
-          translationNote = " Translated captions are on the video — original kept in Captions → Translate.";
+          translationNote = " Translated captions are on the video — original kept in the Translate panel.";
         } catch (translationFailure) {
           if (abort.signal.aborted) throw translationFailure;
           // Ask the user first: never switch engines automatically.
@@ -1944,9 +1958,22 @@ function EditorWorkspace({
       }
     }
   }
-  async function retryPendingCaptionTranslation(engine: "gemini" | "device") {
+  async function retryPendingCaptionTranslation(
+    engine: "gemini" | "device",
+    confirmed = false,
+  ) {
     const pending = pendingCaptionTranslation;
     if (!pending || busy) return;
+    const signature = (doc: EditorDocument) =>
+      JSON.stringify(doc.cues.map((c) => [c.start, c.end, c.text]));
+    if (!confirmed && signature(document) !== signature(pending.original)) {
+      setReplacement({
+        message:
+          "Your captions changed after translation paused. Finishing the translation replaces them with the translated original captions. Download your edits first.",
+        action: () => void retryPendingCaptionTranslation(engine, true),
+      });
+      return;
+    }
     const abort = new AbortController();
     job.current = abort;
     setBusy("transcribing");
@@ -1973,7 +2000,7 @@ function EditorWorkspace({
       dispatch({
         type: "apply",
         document: translated,
-        notice: "Translated captions are on the video — original kept in Captions → Translate.",
+        notice: "Translated captions are on the video — original kept in the Translate panel.",
       });
       setTranscriptionStage("Captions ready");
       invalidate();
@@ -2153,7 +2180,7 @@ function EditorWorkspace({
     setSelected(id);
     if (
       edit ||
-      !item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+      !item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
     )
       setQuery("");
     if (edit) setEditTarget(id);
@@ -2641,7 +2668,7 @@ function EditorWorkspace({
   const quickStyles = (
     <div className={skin.presets}>
       {[1, 3, 0].map((i, n) => (
-        <button
+        <button type="button"
           disabled={locked}
           key={i}
           aria-pressed={style.preset === STUDIO_PRESETS[i].preset}
@@ -2653,11 +2680,11 @@ function EditorWorkspace({
             });
           }}
         >
-          {["Bold", "Boxed", "Shadow"][n]}
+          {STUDIO_PRESETS[i].preset}
         </button>
       ))}
       <label>
-        Text size
+        Text size <output>{style.size.toFixed(1)}%</output>
         <input
           type="range"
           min="2.5"
@@ -2685,7 +2712,7 @@ function EditorWorkspace({
   const dockTools = (
     <div className={skin.tools}>
       {" "}
-      <button aria-expanded={dock} onClick={() => dockOpen(!dock)}>
+      <button type="button" aria-expanded={dock} onClick={() => dockOpen(!dock)}>
         <ChevronsUpDown />
         {dock ? "Timeline" : "Show timeline"}
       </button>{" "}
@@ -2694,7 +2721,7 @@ function EditorWorkspace({
           {" "}
           {!!index.length && (
             <>
-              <button
+              <button type="button"
                 aria-label="Previous frame"
                 title="Previous frame"
                 disabled={locked}
@@ -2702,7 +2729,7 @@ function EditorWorkspace({
               >
                 <SkipBack />
               </button>
-              <button
+              <button type="button"
                 aria-label="Next frame"
                 title="Next frame"
                 disabled={locked}
@@ -2786,6 +2813,7 @@ function EditorWorkspace({
             />
             {savedTitle && (
               <span
+                role="img"
                 title="Title saved on this device"
                 aria-label="Title saved on this device"
               >
@@ -2817,7 +2845,7 @@ function EditorWorkspace({
                     </option>
                   ))}
                 </select>
-                <button
+                <button type="button"
                   disabled={locked || !before.length}
                   title="Undo"
                   aria-label="Undo"
@@ -2825,7 +2853,7 @@ function EditorWorkspace({
                 >
                   Undo
                 </button>
-                <button
+                <button type="button"
                   disabled={locked || !after.length}
                   title="Redo"
                   aria-label="Redo"
@@ -2887,41 +2915,41 @@ function EditorWorkspace({
       {staleMask && (
         <div role="alert" className={g.banner}>
           Your edits changed the tracking path. Track again before export.{" "}
-          <button onClick={() => go("layers")}>Review mask</button>
+          <button type="button" onClick={() => go("layers")}>Review mask</button>
         </div>
       )}
       {!guide && speech && (
         <div className={g.banner} role="status">
           {speech}{" "}
           {speechJob.current ? (
-            <button onClick={stopSpeech}>Stop speech scan</button>
+            <button type="button" onClick={stopSpeech}>Stop speech scan</button>
           ) : (
-            <button onClick={() => status("")}>Dismiss</button>
+            <button type="button" onClick={() => status("")}>Dismiss</button>
           )}
         </div>
       )}
       {notice && (
         <div className={g.banner} role="status">
-          {notice} / {(outputDuration / 1000).toFixed(1)} s{" "}
+          {notice}{" "}
           {notice === "Applied to preview" && (
-            <button disabled={locked} onClick={() => restore()}>
+            <button type="button" disabled={locked} onClick={() => restore()}>
               Undo changes
             </button>
           )}{" "}
-          <button onClick={() => tell("")}>Dismiss</button>
+          <button type="button" onClick={() => tell("")}>Dismiss</button>
         </div>
       )}
       {busy === "transcribing" &&
         (guide || collapsed || inspector !== "style") && (
           <div className={g.banner} role="status">
             {transcriptionStage}
-            <button onClick={cancel}>Cancel</button>
+            <button type="button" onClick={cancel}>Cancel</button>
           </div>
         )}
       {busy === "exporting" &&
         (guide || collapsed || inspector !== "export") && (
           <div className={g.banner} role="status">
-            Exporting {progress}% <button onClick={cancel}>Cancel</button>
+            Exporting {progress}% <button type="button" onClick={cancel}>Cancel</button>
           </div>
         )}
       <div
@@ -2969,7 +2997,7 @@ function EditorWorkspace({
             <>
               {videoId !== undefined && !playing && (
                 <div className={skin.floatTools}>
-                  <button
+                  <button type="button"
                     disabled={locked || tracks.V1Lock || tracks.V2Lock}
                     onClick={() => {
                       go("cuts");
@@ -2985,11 +3013,11 @@ function EditorWorkspace({
                     <Replace size={15} />
                     Replace
                   </button>
-                  <button onClick={maskPanel}>
+                  <button type="button" onClick={maskPanel}>
                     <ScanFace size={15} />
                     Blur
                   </button>
-                  <button onClick={() => go("cuts")}>
+                  <button type="button" onClick={() => go("cuts")}>
                     <Blend size={15} />
                     Transitions
                   </button>
@@ -3111,7 +3139,7 @@ function EditorWorkspace({
                           <div className={styles.previewPlaceholder} role="status">
                             {source.poster ? <img src={source.poster} alt="" /> : <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>}
                             <strong>{source.file.name}</strong>
-                            <span>{source.file.name.split(".").pop()?.toUpperCase()} · {Math.floor(source.media.duration / 60)}:{String(Math.floor(source.media.duration % 60)).padStart(2, "0")} · Preparing preview…</span>
+                            <span>{fileExtensionLabel(source.file.name)} · {durationLabel(source.media.duration)} · Preparing preview…</span>
                           </div>
                         )}
                         {guides && frameSize.height > frameSize.width && (
@@ -3155,7 +3183,7 @@ function EditorWorkspace({
                           !locked &&
                           overlayTime >= fx.mask.start &&
                           overlayTime < fx.mask.end && (
-                            <button
+                            <button type="button"
                               className={g.handle}
                               aria-label="Drag privacy mask"
                               onClick={() => inspect({ type: "mask", id: 0 })}
@@ -3237,7 +3265,7 @@ function EditorWorkspace({
                           !locked &&
                           overlayTime >= fx.mask.start &&
                           overlayTime < fx.mask.end && (
-                            <button
+                            <button type="button"
                               aria-label="Resize privacy mask"
                               className={skin.resize}
                               style={{
@@ -3379,14 +3407,14 @@ function EditorWorkspace({
                                   });
                               }}
                             >
-                              <button
+                              <button type="button"
                                 aria-label="Edit visible caption"
                                 onClick={() => {
                                   go("style");
                                   setSelected(captionSourceId(liveCue.id));
                                 }}
                               />
-                              <button
+                              <button type="button"
                                 data-scale
                                 aria-label="Resize caption"
                                 onClick={() => {
@@ -3412,10 +3440,11 @@ function EditorWorkspace({
                       {guides && frameSize.height > frameSize.width && (
                         <div
                           className={skin.zones}
+                          role="group"
                           aria-label="Approximate safe areas"
                         >
                           {["Shorts", "Reels", "TikTok"].map((n) => (
-                            <button
+                            <button type="button"
                               key={n}
                               aria-pressed={zone === n}
                               onClick={() => setZone(n)}
@@ -3472,7 +3501,7 @@ function EditorWorkspace({
                   <div className={styles.loadingPreview} role="status">
                     <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>
                     <strong>{pendingFile.name}</strong>
-                    <span>{pendingFile.name.split(".").pop()?.toUpperCase()} · {(pendingFile.size / 1048576).toFixed(1)} MB</span>
+                    <span>{fileExtensionLabel(pendingFile.name)} · {(pendingFile.size / 1048576).toFixed(1)} MB</span>
                     <span>{loadStage || "Preparing preview…"}</span>
                     <progress aria-label="Preparing preview" max={100} value={Number(loadStage.match(/(\d+)%/)?.[1] ?? 5)} />
                   </div>
@@ -3506,13 +3535,13 @@ function EditorWorkspace({
         >
           <div data-transcript-head className={styles.transcriptHeader}>
             <div className={skin.tabs}>
-              <button
+              <button type="button"
                 aria-pressed={!styleTab}
                 onClick={() => stylesOpen(false)}
               >
                 Transcript
               </button>
-              <button
+              <button type="button"
                 aria-pressed={styleTab}
                 onClick={() => {
                   setGuide(false);
@@ -3631,6 +3660,8 @@ function EditorWorkspace({
                         <textarea
                           key={line.id}
                           rows={2}
+                          dir="auto"
+                          spellCheck={false}
                           readOnly
                           aria-label={"Cut from " + line.text.slice(0, 30)}
                           style={{ display: "block", width: "100%" }}
@@ -3656,7 +3687,7 @@ function EditorWorkspace({
                       if (
                         !item.text
                           .toLocaleLowerCase()
-                          .includes(query.toLocaleLowerCase())
+                          .includes(query.trim().toLocaleLowerCase())
                       )
                         return null;
                       const isSelected = cue?.id === item.id;
@@ -3686,23 +3717,22 @@ function EditorWorkspace({
                                 <span className={styles.cueNumber}>
                                   {index + 1}
                                 </span>
-                                <div>
+                                <span>
                                   <small>
                                     {item.start === null || item.end === null
                                       ? "Check timing"
                                       : `${formatEditorTime(item.start, "vtt")} – ${formatEditorTime(item.end, "vtt")}`}
                                   </small>
                                   {!isSelected && (
-                                    <p dir="auto">
+                                    <span dir="auto">
                                       {item.text || "Empty caption"}
-                                    </p>
+                                    </span>
                                   )}
-                                </div>
+                                </span>
                                 {isActive && (
                                   <span
                                     className={styles.playheadMarker}
                                     aria-hidden="true"
-                                    title="At playhead"
                                   />
                                 )}
                               </button>
@@ -3821,6 +3851,8 @@ function EditorWorkspace({
                                       <button
                                         type="button"
                                         className="button button-secondary"
+                                        disabled={index >= document.cues.length - 1}
+                                        title={index >= document.cues.length - 1 ? "This is the last caption" : undefined}
                                         onClick={() =>
                                           applyEdit(() =>
                                             mergeStudioCue(document, cue.id),
@@ -3859,11 +3891,11 @@ function EditorWorkspace({
                       );
                     })}
                   </div>
-                  {query &&
+                  {query.trim() &&
                     !document.cues.some((item) =>
                       item.text
                         .toLocaleLowerCase()
-                        .includes(query.toLocaleLowerCase()),
+                        .includes(query.trim().toLocaleLowerCase()),
                     ) && (
                       <p className={styles.emptySearch}>
                         No captions match. Try a shorter search.
@@ -3902,6 +3934,7 @@ function EditorWorkspace({
                           <input
                             type="text"
                             inputMode="decimal"
+                            placeholder="0.5"
                             value={shift}
                             onChange={(event) => setShift(event.target.value)}
                           />
@@ -3909,11 +3942,15 @@ function EditorWorkspace({
                         <button
                           type="button"
                           className="button button-secondary"
-                          onClick={() =>
+                          onClick={() => {
+                            if (!shift.trim() || !Number.isFinite(Number(shift))) {
+                              setError("Enter a shift in seconds, for example 0.5 or -0.5.");
+                              return;
+                            }
                             applyEdit(
                               () => shiftEditorCues(document, shift).document,
-                            )
-                          }
+                            );
+                          }}
                         >
                           Apply shift
                         </button>
@@ -3988,12 +4025,12 @@ function EditorWorkspace({
               {search &&
                 (matches.length ? (
                   matches.map(([name, fn]) => (
-                    <button key={name} onClick={fn}>
+                    <button type="button" key={name} onClick={fn}>
                       {name}
                     </button>
                   ))
                 ) : (
-                  <p>No match. Try blur, music or crop.</p>
+                  <p role="status">No match. Try blur, music or crop.</p>
                 ))}
             </div>
           )}
@@ -4062,8 +4099,10 @@ function EditorWorkspace({
                         onSelectAudioTrack={(index) => {
                           if (index === source.media.selectedAudioTrack || busy) return;
                           audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
+                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
+                          invalidate();
                           setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
-                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. Captions, Guide and export will use this track.`);
+                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
                         }}
                         accountNotice={membershipStatus}
                         onGenerate={(settings) =>
@@ -4079,19 +4118,19 @@ function EditorWorkspace({
                       </p>
                     )}
                     {draft && !document.cues.length && (
-                      <button disabled={locked} onClick={addDraft}>
+                      <button type="button" disabled={locked} onClick={addDraft}>
                         Use detected captions
                       </button>
                     )}
                     {!document.cues.length && (
                       <div className={g.banner}>
-                        <button
+                        <button type="button"
                           disabled={locked}
                           onClick={() => subtitleInput.current?.click()}
                         >
                           Import SRT / VTT
                         </button>{" "}
-                        <button disabled={locked} onClick={addCaption}>
+                        <button type="button" disabled={locked} onClick={addCaption}>
                           Add one caption by hand
                         </button>
                       </div>
@@ -4275,7 +4314,7 @@ function EditorWorkspace({
                           onBack={() => go("layers")}
                         >
                           <h4 className={g.groupHead}>Timeline image</h4>
-                          <button
+                          <button type="button"
                             data-cta
                             disabled={locked || tracks.V2Lock}
                             onClick={(e) =>
@@ -4603,10 +4642,10 @@ function EditorWorkspace({
                 <>
                   <ToolHeading title="Export" description="Finished video (MP4 or WebM) and caption files (SRT, VTT, TXT) are all here." />
                   <div className={ui.aspectGrid} role="group" aria-label="Aspect ratio presets">
-                    {([["source", "Original"], ["9:16", "Vertical"], ["1:1", "Square"], ["16:9", "Wide"]] as const).map(([ratio, label]) => (
+                    {([["source", "Original"], ["9:16", "Vertical"], ["4:5", "Portrait"], ["1:1", "Square"], ["16:9", "Wide"]] as const).map(([ratio, label]) => (
                       <button key={ratio} type="button" aria-pressed={framing.ratio === ratio} disabled={locked}
                         title={ratio === "9:16" ? "Reels & Shorts · 9:16 · MP4" : undefined}
-                        onClick={() => { setFraming({ ...framing, ratio, fit: "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); if (ratio === "9:16") setFormat("mp4"); invalidate(); }}>
+                        onClick={() => { setFraming({ ...framing, ratio, fit: ratio === "source" ? framing.fit : "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); if (ratio === "9:16") setFormat("mp4"); invalidate(); }}>
                         <i data-ratio={ratio} aria-hidden="true" />
                         {ratio === "source" ? "Original" : ratio}
                         <small>{ratio === "9:16" ? "Reels & Shorts" : label}</small>
@@ -4683,9 +4722,9 @@ function EditorWorkspace({
                               }}
                             >
                               <option value="original">Original</option>
-                              <option value="2160" disabled={Math.min(frameSize.width, frameSize.height) < 2160}>4K{Math.min(frameSize.width, frameSize.height) < 2160 ? " (source is smaller)" : ""}</option>
-                              <option value="1080" disabled={Math.min(frameSize.width, frameSize.height) < 1080}>1080p{Math.min(frameSize.width, frameSize.height) < 1080 ? " (source is smaller)" : ""}</option>
-                              <option value="720" disabled={Math.min(frameSize.width, frameSize.height) < 720}>720p{Math.min(frameSize.width, frameSize.height) < 720 ? " (source is smaller)" : ""}</option>
+                              <option value="2160" disabled={exportResolution !== "2160" && Math.min(frameSize.width, frameSize.height) < 2160}>4K{Math.min(frameSize.width, frameSize.height) < 2160 ? " (source is smaller)" : ""}</option>
+                              <option value="1080" disabled={exportResolution !== "1080" && Math.min(frameSize.width, frameSize.height) < 1080}>1080p{Math.min(frameSize.width, frameSize.height) < 1080 ? " (source is smaller)" : ""}</option>
+                              <option value="720" disabled={exportResolution !== "720" && Math.min(frameSize.width, frameSize.height) < 720}>720p{Math.min(frameSize.width, frameSize.height) < 720 ? " (source is smaller)" : ""}</option>
                             </select>
                           </label>
                           <label>
@@ -4709,7 +4748,7 @@ function EditorWorkspace({
                           const secs = Math.max(0, outputDuration / 1000);
                           const mb = ((exportBitrate(out.width, out.height, exportFps) + 160000) * secs) / 8 / 1e6;
                           const work = secs * ((out.width * out.height) / 2073600) * (exportFps / 30);
-                          const fmt = (s: number) => s >= 60 ? Math.floor(s / 60) + "m " + Math.round(s % 60) + "s" : Math.max(1, Math.round(s)) + "s";
+                          const fmt = (s: number) => { const total = Math.max(1, Math.round(s)); return total >= 60 ? Math.floor(total / 60) + "m " + (total % 60) + "s" : total + "s"; };
                           return (
                             <p className={styles.note} role="status">
                               Output {out.width} × {out.height} at {exportFps} fps · estimated size ~{mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB · render roughly {fmt(work * 0.4)}–{fmt(work * 1.2)} on this device (actual time depends on your device).
@@ -4740,7 +4779,7 @@ function EditorWorkspace({
                     )}
                     {busy === "exporting" && (
                       <div className={styles.progress} role="status">
-                        <progress max={100} value={progress} />
+                        <progress aria-label="Export progress" max={100} value={progress} />
                         <span>Exporting · {progress}%</span>
                         <button
                           type="button"
@@ -4765,7 +4804,7 @@ function EditorWorkspace({
                         <a
                           className="button button-primary"
                           href={output.url}
-                          download={outputTitle + "." + format}
+                          download={outputTitle + "." + (output.name.split(".").pop() || format)}
                         >
                           {edited.document.cues.length
                             ? "Download captioned video"
@@ -4905,7 +4944,7 @@ function EditorWorkspace({
                             : musicLevel.current,
                         });
                         invalidate();
-                      } else setTracks({ ...tracks, [key]: !tracks[key] });
+                      } else { setTracks({ ...tracks, [key]: !tracks[key] }); invalidate(); }
                     }}
                     file={source.file}
                     music={audioSettings.music}
@@ -4954,9 +4993,10 @@ function EditorWorkspace({
                         id="V2"
                         tracks={tracks}
                         busy={!!busy}
-                        toggleTrack={(key) =>
-                          setTracks({ ...tracks, [key]: !tracks[key] })
-                        }
+                        toggleTrack={(key) => {
+                          setTracks({ ...tracks, [key]: !tracks[key] });
+                          invalidate();
+                        }}
                       />
                     }
                     extras={[

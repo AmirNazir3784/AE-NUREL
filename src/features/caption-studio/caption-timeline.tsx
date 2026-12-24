@@ -83,11 +83,17 @@ type Props = {
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
-const timeMark = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+const timeMark = (seconds: number) => {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+};
 const clock = (seconds: number) => {
   const hundredths = Math.round(seconds * 100);
-  return `${String(Math.floor(hundredths / 6000)).padStart(2, "0")}:${String(Math.floor(hundredths / 100) % 60).padStart(2, "0")}.${String(hundredths % 100).padStart(2, "0")}`;
+  const h = Math.floor(hundredths / 360000);
+  const mm = String(Math.floor(hundredths / 6000) % 60).padStart(2, "0");
+  const rest = `${mm}:${String(Math.floor(hundredths / 100) % 60).padStart(2, "0")}.${String(hundredths % 100).padStart(2, "0")}`;
+  return h ? `${h}:${rest}` : rest;
 };
 const modes = ["start", "move", "end"] as const;
 const steps = [
@@ -237,15 +243,20 @@ export function CaptionTimeline({
           cue.end == null ||
           !Number.isFinite(cue.start) ||
           !Number.isFinite(cue.end) ||
-          cue.start < 0 ||
           cue.end <= cue.start ||
-          cue.end > ms
+          cue.end <= 0 ||
+          cue.start >= ms
         )
           return [];
-        let lane = lanes.findIndex((end) => end <= cue.start!);
+        // A cue that runs past either end of the (trimmed) timeline is
+        // shown clamped to the track instead of disappearing; dragging
+        // it then commits timing inside the timeline.
+        const start = Math.max(0, cue.start), end = Math.min(ms, cue.end);
+        if (end <= start) return [];
+        let lane = lanes.findIndex((laneEnd) => laneEnd <= start);
         if (lane < 0) lane = lanes.length;
-        lanes[lane] = cue.end;
-        return [{ cue, lane, index }];
+        lanes[lane] = end;
+        return [{ cue, lane, index, start, end }];
       });
     return { items, laneCount: Math.max(1, lanes.length) };
   }, [document.cues, ms]);
@@ -277,7 +288,7 @@ export function CaptionTimeline({
   }, [envelope, trackWidth, view, rawMs, ms]);
 
   const ruler = useMemo(() => {
-    if (!ms) return { labels: [], ticks: [] };
+    if (!ms) return { labels: [], ticks: [], step: 1000 };
     const approx = ms / Math.min(240, trackWidth / 92);
     const step =
       steps.find((s) => s >= approx) ?? Math.ceil(approx / 3600000) * 3600000;
@@ -292,6 +303,7 @@ export function CaptionTimeline({
     return {
       labels: trackWidth < 175 ? [ms] : [...labels, ms],
       ticks: [...ticks, ms],
+      step,
     };
   }, [ms, trackWidth]);
 
@@ -827,7 +839,7 @@ export function CaptionTimeline({
         <div className={ui.timelineMeta}>
           {tools}
           <span className={ui.segmentsPill}>
-            {layout.items.length} caption{layout.items.length === 1 ? "" : "s"}
+            {document.cues.length} caption{document.cues.length === 1 ? "" : "s"}
           </span>
           <span data-clock className={ui.timelineClock}>
             {clock(timeMs / 1000)} / {clock(ms / 1000)}
@@ -908,6 +920,15 @@ export function CaptionTimeline({
             </svg>
             Razor
           </button>
+          <button
+            type="button"
+            className={ui.razorButton}
+            aria-expanded={audioOpen}
+            title="Show or hide clip editing tools"
+            onClick={() => setAudioOpen((value) => !value)}
+          >
+            Clip tools
+          </button>
           <span className={ui.timelineDivider} aria-hidden="true" />
           <ZoomControls zoom={zoom} zoomTo={zoomTo} />
         </div>
@@ -961,7 +982,7 @@ export function CaptionTimeline({
                       left: percent(m) + "%",
                       bottom: 0,
                       zIndex: 4,
-                      color: "#164f95",
+                      color: "currentColor",
                       padding: 0,
                       border: 0,
                       background: "transparent",
@@ -989,7 +1010,7 @@ export function CaptionTimeline({
                   data-edge={at === 0 ? "start" : at === ms ? "end" : undefined}
                   aria-hidden="true"
                 >
-                  {clock(at / 1000)}
+                  {ruler.step < 1000 ? (at / 1000).toFixed(2) + "s" : timeMark(at / 1000)}
                 </span>
               ))}
               {seekSurface("Scrub sequence time")}
@@ -997,11 +1018,13 @@ export function CaptionTimeline({
             <div className={ui.cueArea} style={{ height: cueHeight }}>
               {!layout.items.length && (
                 <small className={ui.emptyTrack}>
-                  Captions appear here when you add, import or generate them.
+                  {document.cues.length
+                    ? "No captions fall inside the timeline. Check caption timing in the transcript."
+                    : "Captions appear here when you add, import or generate them."}
                 </small>
               )}
-              {layout.items.map(({ cue, lane, index }) => {
-                const timing = { start: cue.start!, end: cue.end! };
+              {layout.items.map(({ cue, lane, index, start, end }) => {
+                const timing = { start, end };
                 const active = draft?.id === cue.id;
                 const value = active ? draft : timing;
                 const number = index + 1;
@@ -1156,7 +1179,7 @@ export function CaptionTimeline({
                     : !showWaveform
                       ? "Waveform hidden"
                       : waveformProgress != null
-                        ? `Reading audio · ${waveformProgress}%`
+                        ? "Reading audio…"
                         : "Waveform not available"}
                 </small>
               )}
@@ -1194,7 +1217,7 @@ export function CaptionTimeline({
             </div>
             {music && (
               <div className={skin.musicLane}>
-                <button disabled={busy} type="button" onClick={openMusic}>
+                <button disabled={busy} type="button" title={music.name} onClick={openMusic}>
                   {music.name}
                 </button>
               </div>
@@ -1456,7 +1479,7 @@ export function CaptionTimeline({
                               clipAction("gain", undefined, Number(e.target.value))
                             }
                           >
-                            {[0, -3, -6, -9, -12, -18, -24].map((db) => (
+                            {[...new Set([0, -3, -6, -9, -12, -18, -24, ...(Number.isFinite(selectedMedia?.gainDb) ? [selectedMedia!.gainDb] : [])])].sort((a, b) => b - a).map((db) => (
                               <option key={db} value={db}>
                                 {db} dB
                               </option>
@@ -1515,6 +1538,7 @@ export function CaptionTimeline({
                 value={jumpTime}
                 placeholder="0:08.120"
                 aria-invalid={!!jumpError}
+                aria-describedby={jumpError ? "timeline-jump-error" : undefined}
                 onChange={(e) => {
                   setJumpTime(e.target.value);
                   setJumpError("");
@@ -1536,7 +1560,7 @@ export function CaptionTimeline({
               Go
             </button>
           </div>
-          {jumpError && <p role="alert">{jumpError}</p>}
+          {jumpError && <p id="timeline-jump-error" role="alert">{jumpError}</p>}
           {audioMessage && <p role="status">{audioMessage}</p>}
         </div>
       )}

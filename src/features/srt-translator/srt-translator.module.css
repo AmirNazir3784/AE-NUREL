@@ -127,3 +127,28 @@
   .root :global(.upload-zone.has-file) { padding: 16px; }
   .root :global(.upload-zone.has-file .upload-icon) { width: 44px; height: 44px; min-width: 44px; }
 }
+
+/* Batch audit (24 Dec 2026), reapplied on current remote (highlight/
+   languages/upload fixes already in remote): panel aligns to 920px
+   tool box, preview columns cannot overflow, small-phone rows,
+   16px inputs (no iOS zoom), visible keyboard focus. */
+.panel { max-width: 920px; margin-inline: auto; box-sizing: border-box; }
+.previewRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.previewRow span { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 639px) { .previewRow { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) {
+  .row { gap: 10px; }
+  .flag, .flagFallback { width: 36px; height: 24px; }
+  .name, .nameButton { font-size: 15px; }
+  .action { min-width: 104px; padding: 11px 10px; }
+  .select, .search { font-size: 16px; }
+  .changeFile { flex: 1 1 100%; justify-content: center; }
+  .card { padding: 12px 14px; }
+}
+.action:focus-visible, .cancel:focus-visible, .select:focus-visible, .search:focus-visible {
+  outline: 2px solid #2456d6; outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .flagFallback { background: rgba(148, 163, 184, .25); color: #e2e8f0; }
+  .action:focus-visible, .cancel:focus-visible, .select:focus-visible, .search:focus-visible { outline-color: #7db8ff; }
+}

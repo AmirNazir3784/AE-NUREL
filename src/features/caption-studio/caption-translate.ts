@@ -368,8 +368,9 @@ export async function translateCaptionDocument(
   report();
   const ticker = setInterval(report, 500);
   const wait = (ms: number) => new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+    const onAbort = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener("abort", onAbort); resolve(); }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
   });
   const splitBatch = async (indexes: number[]): Promise<void> => {
     const mid = Math.ceil(indexes.length / 2);
@@ -415,9 +416,11 @@ export async function translateCaptionDocument(
     // Client-side zero-tolerance validation of EVERY cue, not only the
     // server check: a mixed-script cue is never accepted into the result.
     const bad: number[] = [];
+    const seen = new Set<number>();
     for (const item of data.translations) {
-      if (!indexes.includes(item.index) || typeof item.text !== "string" || !item.text.trim())
+      if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string" || !item.text.trim())
         throw new CaptionTranslationError("Translation returned an invalid cue. Please try again.", "response");
+      seen.add(item.index);
       if (cueScriptIssue(item.text, target)) { bad.push(item.index); continue; }
       translated[item.index] = { id: cues[item.index].id, text: item.text };
     }
@@ -436,7 +439,13 @@ export async function translateCaptionDocument(
     }
   };
   let next = 0;
-  const worker = async () => { while (next < batches.length) await translateBatch(batches[next++]); };
+  let stopped = false;
+  const worker = async () => {
+    while (!stopped && next < batches.length) {
+      try { await translateBatch(batches[next++]); }
+      catch (failure) { stopped = true; throw failure; }
+    }
+  };
   let geminiFailure: unknown = null;
   try {
     const settled = await Promise.allSettled([worker(), worker()]);
