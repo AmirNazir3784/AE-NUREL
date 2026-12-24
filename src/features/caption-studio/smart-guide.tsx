@@ -60,7 +60,6 @@ export function SmartGuide({
   go,
   pauses,
   fillers,
-  savings,
   vertical,
   locked,
   captions,
@@ -83,8 +82,7 @@ export function SmartGuide({
   const [review, setReview] = useState(false),
     [more, expand] = useState(false),
     [omit, exclude] = useState<string[]>([]),
-    [picked, pick] = useState<string[]>([]),
-    [skipRec, setSkipRec] = useState<string[]>([]);
+    [picked, pick] = useState<string[]>([]);
   const candidates = [...pauses, ...fillers].sort((a, b) => a.start - b.start);
   const selected = candidates.filter((c) => !omit.includes(c.id));
   const ready = draft && !captions;
@@ -223,98 +221,6 @@ export function SmartGuide({
         </>
       ) : (
         <>
-          {options.length > 0 && (
-            <div className={skin.smartCard}>
-              <div className={skin.smartHead}>
-                <h3>Smart Suggestions</h3>
-                <span className={skin.readyBadge}>
-                  {options.filter((id) => !skipRec.includes(id)).length} ready
-                </span>
-              </div>
-              {!!candidates.length && (
-                <p className={skin.smartNote}>
-                  {[
-                    pauses.length
-                      ? pauses.length + (pauses.length === 1 ? " pause" : " pauses")
-                      : "",
-                    fillers.length
-                      ? fillers.length +
-                        " possible filler" +
-                        (fillers.length === 1 ? "" : "s")
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" and ")}
-                  {savings > 0 &&
-                    " · Save " + (savings / 1000).toFixed(1) + " s by cutting pauses."}
-                </p>
-              )}
-              <button
-                type="button"
-                data-cta
-                className={skin.smartApply}
-                disabled={locked || options.every((id) => skipRec.includes(id))}
-                onClick={() => apply(options.filter((id) => !skipRec.includes(id)))}
-              >
-                Apply all recommendations
-              </button>
-              <details className={skin.smartDetails}>
-                <summary>Choose edits</summary>
-                {options.map((id) => {
-                  const label =
-                    id === "pause"
-                      ? `Remove ${pauses.length} pause${pauses.length === 1 ? "" : "s"}`
-                      : id === "filler"
-                        ? `Remove ${fillers.length} filler word${fillers.length === 1 ? "" : "s"}`
-                        : id === "vertical"
-                          ? "Make vertical 9:16"
-                          : "Use detected captions";
-                  return (
-                    <label key={id} className={skin.recRow}>
-                      <input
-                        type="checkbox"
-                        disabled={locked}
-                        checked={!skipRec.includes(id)}
-                        onChange={(e) =>
-                          setSkipRec(
-                            e.target.checked
-                              ? skipRec.filter((k) => k !== id)
-                              : [...skipRec, id],
-                          )
-                        }
-                      />
-                      <span>{label}</span>
-                    </label>
-                  );
-                })}
-                {!!candidates.length && (
-                  <div className={skin.smartLinks}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        exclude([]);
-                        setReview(true);
-                      }}
-                    >
-                      Review cuts
-                    </button>
-                    <button
-                      type="button"
-                      disabled={locked}
-                      onClick={() =>
-                        apply(options.filter((k) => k === "pause" || k === "filler"))
-                      }
-                    >
-                      Remove all pauses &amp; fillers
-                    </button>
-                  </div>
-                )}
-                {!ready && !captions && hasAudio && (
-                  <p>Generate captions first to include them in Apply All.</p>
-                )}
-              </details>
-            </div>
-          )}
           {progress !== null && (
             <div className={skin.bar} role="status">
               Scanning audio {progress}% <button onClick={cancel}>Stop</button>
