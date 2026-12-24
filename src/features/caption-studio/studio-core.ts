@@ -1150,6 +1150,18 @@ export function paintStudioCaptions(
       ...lineMetrics.map((metric) => metric.actualBoundingBoxDescent || 0),
     );
     const outlineHalf = (size * style.outline) / 200;
+    // textBaseline "middle" centres the em box, but glyph ink is not
+    // symmetric inside it (Devanagari/Arabic/Thai marks rise far above
+    // the baseline, descenders are short), so ink sat high in its
+    // background box with a big empty pad underneath. Shift the text
+    // down by half the ink asymmetry so the visible glyphs are exactly
+    // centred in the box, whatever the script. Actual metrics only --
+    // the floors above are for containment, not centring.
+    const inkAscent = Math.max(...lineMetrics.map((metric) => metric.actualBoundingBoxAscent || 0));
+    const inkDescent = Math.max(...lineMetrics.map((metric) => metric.actualBoundingBoxDescent || 0));
+    const inkCenterShift = style.background && inkAscent > 0
+      ? Math.max(-size * 0.3, Math.min(size * 0.3, (inkAscent - inkDescent) / 2))
+      : 0;
     const boxWidth = widest + (size * style.paddingX) / 50;
     let boxHeight = lineHeight * lines.length + (size * style.paddingY) / 50;
     if (style.background) {
@@ -1345,7 +1357,7 @@ export function paintStudioCaptions(
           : 0;
     let scan = 0;
     lines.forEach((line, index) => {
-      const y = (index - (lines.length - 1) / 2) * lineHeight;
+      const y = (index - (lines.length - 1) / 2) * lineHeight + inkCenterShift;
       const begin = text.indexOf(line, scan),
         end = begin + line.length;
       scan = begin < 0 ? text.length : end;
