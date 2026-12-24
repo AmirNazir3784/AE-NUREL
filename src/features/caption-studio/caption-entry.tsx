@@ -4,14 +4,13 @@ import { useId, useRef, useState, type ComponentType } from "react";
 import { Icon } from "@/components/ui/icon";
 import { FocusedToolContent } from "./inspector-ui";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
-import { validateStudioFile } from "./studio-limits";
+import { STUDIO_ACCEPT, validateStudioFile } from "./studio-limits";
 import type { VideoFraming } from "./studio-framing";
 import { IMG_caec6ca6 as demo } from "@/components/home/home-v4-images";
 import css from "./caption-entry.module.css";
 
 type Workflow = "captions" | "burn";
 type EditorProps = { autoSpeech?: boolean; transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
-const accept = ".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm";
 const features = [
   ["AI Captions", "Fast, editable, word timing"],
   ["Silence + Filler Removal", "Cut pauses, um, uh, you know"],
@@ -103,18 +102,18 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
             setDragging(false);
             select(event.dataTransfer.files);
           }}>
-          <input ref={input} hidden type="file" accept={accept} disabled={loading}
+          <input ref={input} hidden type="file" accept={STUDIO_ACCEPT} disabled={loading}
             onChange={event => { select(event.currentTarget.files); event.currentTarget.value = ""; }} />
           <span className={css.uploadIcon}><Icon name="upload" size={21} /></span>
           <div className={css.dropText}>
-            <h2>{captions ? "Upload a video" : "Upload a video to add subtitles"}</h2>
+            <h2>{captions ? "Upload a video or audio" : "Upload a video to add subtitles"}</h2>
             <p id={`${uid}-hint`}>Drop a clip here or choose a file.</p>
           </div>
           <ul className={css.formats} aria-label="Accepted formats">
-            {["MP4", "MOV", "WEBM"].map(format => <li key={format}>{format}</li>)}
+            {["MP4", "MKV", "MOV", "WEBM", "AVI", "WMV", "FLV", "MPEG", "TS", "MP3"].map(format => <li key={format}>{format}</li>)}
           </ul>
           <button className={css.choose} type="button" disabled={loading} aria-describedby={`${uid}-hint`}
-            onClick={() => input.current?.click()}>Choose video <Icon name="upload" size={16} /></button>
+            onClick={() => input.current?.click()}>Choose file <Icon name="upload" size={16} /></button>
           {loading && <p className={css.feedback} role="status">Opening your video editor…</p>}
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>

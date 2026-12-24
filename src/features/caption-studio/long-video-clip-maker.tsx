@@ -56,7 +56,7 @@ export function LongVideoClipMaker({ disabled=false,onClip }: { disabled?: boole
     <><span className={ui.toolIcon}><Icon name="scissors" size={16} /></span><span><strong>Clip Maker</strong><small>Extract a Clip From Video</small></span><Icon name="chevron" size={15} /></>
   }>
     <div className={ui.clipBody}>
-      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Long video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={busy}
+      <input ref={input} type="file" className="sr-only" tabIndex={-1} aria-label="Long video file" accept=".mp4,.m4v,.mov,.mkv,.webm,.ts,.mts,.m2ts,.ogv,.3gp,video/*" disabled={busy}
         onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void open(file); }} />
       {!source ? <div className={ui.clipPick}>
         <p>Choose the part you want to caption without opening the whole video in the editor.</p>

@@ -32,6 +32,7 @@ import type { EditorDocument } from "@/lib/subtitle-editor";
 import type { StudioAlignment } from "./studio-alignment";
 import { sourceAudioMask, type AudioGap } from "./timeline-audio";
 import { paintStudioWatermark } from "./studio-watermark";
+import { isStudioAudioFile, needsLegacyConversion, studioFileExt } from "./studio-limits";
 
 export async function inspectStudioVideo(
   file: File,
@@ -49,30 +50,199 @@ export async function inspectStudioVideo(
   try {
     const videos = await input.getVideoTracks(),
       audio = await input.getAudioTracks();
-    if (videos.length !== 1)
+    if (videos.length > 1)
       throw new Error("Choose a file containing one video track.");
+    if (!videos.length && !audio.length)
+      throw new Error("No video or audio track was found in this file.");
     const video = videos[0];
     const media = {
-      width: video.displayWidth,
-      height: video.displayHeight,
+      // Audio-only files get a 16:9 stage; captions and audio still work.
+      width: video?.displayWidth ?? 1280,
+      height: video?.displayHeight ?? 720,
       duration: await input.computeDuration(),
       audioTracks: audio.length,
-      videoCodec: video.codec ?? "unknown",
+      videoCodec: video ? (video.codec ?? "unknown") : "audio",
       audioCodec: audio[0]?.codec ?? null,
     };
     validateStudioMedia(media);
-    if (!(await video.canDecode()) || audio.some((track) => !track.codec))
-      throw new Error("This video's codec is not supported by your browser.");
+    // Captions only need decodable audio. An undecodable video codec no
+    // longer blocks the file: preview/export may be limited, and
+    // prepareStudioFile reports that instead of refusing the upload.
     for (const track of audio)
-      if (!(await track.canDecode()))
+      if (!track.codec || !(await track.canDecode()))
         throw new Error(
-          "Your browser cannot decode this video's audio. Choose a different encoding.",
+          "Your browser cannot decode this file's audio. Choose a different encoding.",
         );
     signal.throwIfAborted();
     return media;
   } finally {
     signal.removeEventListener("abort", cancel);
     input.dispose();
+  }
+}
+
+
+export type PreparedStudioFile = {
+  /** Working file for captions/export (converted MP4 for legacy formats). */
+  file: File;
+  media: StudioMedia;
+  /** Playable preview URL; may differ from the working file. */
+  previewUrl: string;
+  note: string;
+};
+
+const PREVIEW_TEST_EXTS = new Set(["mkv", "ts", "mts", "m2ts", "ogv", "3gp", "3gpp"]);
+// Remuxing holds the preview copy in memory; above this, captions/export
+// still work from the original and only the preview may stay black.
+const PREVIEW_REMUX_MAX_BYTES = 900 * 1024 * 1024;
+
+async function previewPlayable(url: string, signal: AbortSignal) {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.preload = "metadata";
+  video.src = url;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout")), 5000);
+      video.onloadedmetadata = () => { clearTimeout(timer); resolve(); };
+      video.onerror = () => { clearTimeout(timer); reject(new Error("unplayable")); };
+      signal.addEventListener("abort", () => { clearTimeout(timer); reject(new Error("aborted")); }, { once: true });
+    });
+    return video.videoWidth > 0;
+  } catch {
+    signal.throwIfAborted();
+    return false;
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+  }
+}
+
+async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (value: number) => void) {
+  const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, Conversion } =
+    await import("mediabunny");
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  const target = new BufferTarget();
+  const output = new Output({ target, format: new Mp4OutputFormat({ fastStart: "in-memory" }) });
+  const cancel = () => { input.dispose(); void output.cancel().catch(() => {}); };
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    const conversion = await Conversion.init({ input, output });
+    if (!conversion.isValid)
+      throw new Error(conversion.discardedTracks[0]?.reason ?? "remux not possible");
+    conversion.onProgress = (progress: number) =>
+      onProgress(Math.min(99, Math.floor(progress * 100)));
+    await conversion.execute();
+    signal.throwIfAborted();
+    if (!target.buffer) throw new Error("remux produced no data");
+    return new Blob([target.buffer], { type: "video/mp4" });
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    input.dispose();
+  }
+}
+
+// Legacy containers (AVI/WMV/FLV/MPEG/VOB...) are converted with
+// ffmpeg.wasm, downloaded only when such a file is chosen. Stream copy is
+// tried first (fast, lossless); re-encode is the fallback.
+async function convertLegacyToMp4(
+  file: File,
+  signal: AbortSignal,
+  onProgress: (value: number) => void,
+): Promise<File> {
+  const base = "https://cdn.jsdelivr.net/npm";
+  const load = (url: string) =>
+    (Function("u", "return import(u)") as (u: string) => Promise<Record<string, unknown>>)(url);
+  const [{ FFmpeg }, { fetchFile, toBlobURL }] = await Promise.all([
+    load(`${base}/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js`),
+    load(`${base}/@ffmpeg/util@0.12.2/dist/esm/index.js`),
+  ]) as [
+    { FFmpeg: new () => {
+        load: (opts: Record<string, string>) => Promise<void>;
+        on: (event: string, cb: (e: { progress: number }) => void) => void;
+        writeFile: (name: string, data: Uint8Array) => Promise<void>;
+        readFile: (name: string) => Promise<Uint8Array>;
+        exec: (args: string[]) => Promise<number>;
+        terminate: () => void;
+      } },
+    { fetchFile: (f: File) => Promise<Uint8Array>; toBlobURL: (url: string, type: string) => Promise<string> },
+  ];
+  const ffmpeg = new FFmpeg();
+  const abort = () => ffmpeg.terminate();
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    onProgress(1);
+    await ffmpeg.load({
+      coreURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js`, "text/javascript"),
+      wasmURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm`, "application/wasm"),
+    });
+    signal.throwIfAborted();
+    ffmpeg.on("progress", ({ progress }) =>
+      onProgress(Math.max(1, Math.min(99, Math.floor(progress * 100)))));
+    const inputName = `input.${studioFileExt(file.name) || "video"}`;
+    await ffmpeg.writeFile(inputName, await fetchFile(file));
+    let code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart", "output.mp4"]);
+    if (code !== 0) {
+      signal.throwIfAborted();
+      code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a:0?",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+        "-c:a", "aac", "-movflags", "+faststart", "output.mp4"]);
+    }
+    signal.throwIfAborted();
+    if (code !== 0)
+      throw new Error("This file could not be converted in your browser. Try a smaller file, or convert it to MP4 first.");
+    const data = await ffmpeg.readFile("output.mp4");
+    const name = file.name.replace(/\.[^.]+$/, "") + ".mp4";
+    return new File([data as BlobPart], name, { type: "video/mp4" });
+  } finally {
+    signal.removeEventListener("abort", abort);
+    ffmpeg.terminate();
+  }
+}
+
+export async function prepareStudioFile(
+  file: File,
+  signal: AbortSignal,
+  onProgress: (stage: string, value: number) => void,
+): Promise<PreparedStudioFile> {
+  validateStudioFile(file);
+  if (needsLegacyConversion(file)) {
+    onProgress("Converting to MP4", 0);
+    const converted = await convertLegacyToMp4(file, signal, (value) =>
+      onProgress("Converting to MP4", value));
+    const media = await inspectStudioVideo(converted, signal);
+    return {
+      file: converted,
+      media,
+      previewUrl: URL.createObjectURL(converted),
+      note: `${studioFileExt(file.name).toUpperCase()} converted to MP4 in your browser.`,
+    };
+  }
+  const media = await inspectStudioVideo(file, signal);
+  const previewUrl = URL.createObjectURL(file);
+  if (isStudioAudioFile(file) || media.videoCodec === "audio")
+    return { file, media, previewUrl, note: "Audio file: captions work on the 16:9 stage." };
+  if (!PREVIEW_TEST_EXTS.has(studioFileExt(file.name)))
+    return { file, media, previewUrl, note: "" };
+  if (await previewPlayable(previewUrl, signal))
+    return { file, media, previewUrl, note: "" };
+  if (file.size > PREVIEW_REMUX_MAX_BYTES)
+    return {
+      file, media, previewUrl,
+      note: "Preview is not available for this large file in your browser, but captions and export still work.",
+    };
+  try {
+    onProgress("Preparing preview", 0);
+    const blob = await remuxPreviewMp4(file, signal, (value) =>
+      onProgress("Preparing preview", value));
+    URL.revokeObjectURL(previewUrl);
+    return { file, media, previewUrl: URL.createObjectURL(blob), note: "" };
+  } catch {
+    signal.throwIfAborted();
+    return {
+      file, media, previewUrl,
+      note: "Preview could not be prepared for this file, but captions and export still work.",
+    };
   }
 }
 
@@ -91,6 +261,8 @@ export async function exportStudioVideo(
   if (issues.length) throw new Error(issues[0]);
   validateStudioFile(file);
   validateStudioMedia(media);
+  if (media.videoCodec === "audio")
+    throw new Error("This is an audio file, so there is no video to export. Download the captions as SRT/VTT instead.");
   validateStudioStyle(style);
   signal.throwIfAborted();
   const {
@@ -320,6 +492,8 @@ export async function exportEditedStudioVideo(
   if (issues.length) throw new Error(issues[0]);
   validateStudioFile(file);
   validateStudioMedia(media);
+  if (media.videoCodec === "audio")
+    throw new Error("This is an audio file, so there is no video to export. Download the captions as SRT/VTT instead.");
   validateStudioStyle(style);
   signal.throwIfAborted();
   const {

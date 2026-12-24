@@ -111,10 +111,11 @@ import {
   type StudioStyle,
 } from "./studio-core";
 import {
-  inspectStudioVideo,
+  prepareStudioFile,
   exportStudioVideo,
   exportEditedStudioVideo,
 } from "./studio-media";
+import { STUDIO_ACCEPT, STUDIO_FORMAT_LABEL } from "./studio-limits";
 import styles from "./studio.module.css";
 import ui from "./workbench.module.css";
 import {
@@ -312,6 +313,7 @@ function EditorWorkspace({
       "loading" | "exporting" | "transcribing" | "scanning" | null
     >(null),
     [error, setError] = useState(""),
+    [loadStage, setLoadStage] = useState(""),
     [layoutHint, setLayoutHint] = useState("");
   const [transcriptionStage, setTranscriptionStage] = useState(""),
     [transcriptionProgress, setTranscriptionProgress] =
@@ -1128,8 +1130,12 @@ function EditorWorkspace({
     job.current = abort;
     setBusy("loading");
     setError("");
+    setLoadStage("");
     try {
-      const media = await inspectStudioVideo(file, abort.signal);
+      const prepared = await prepareStudioFile(file, abort.signal, (stage, value) =>
+        setLoadStage(`${stage}… ${value}%`),
+      );
+      const media = prepared.media;
       abort.signal.throwIfAborted();
       if (run !== generation.current) return;
       let restored:
@@ -1231,14 +1237,14 @@ function EditorWorkspace({
       setSelectedCuts(new Set());
       setSourceWords([]);
       setSkipPreview(true);
-      setSource({ file, media, url: URL.createObjectURL(file) });
+      setSource({ file: prepared.file, media, url: prepared.previewUrl });
       dispatch({ type: "scratch", id: ++importId.current });
       setSelected("");
       setEditTarget("");
       setTime(0);
       setPlaying(false);
       setAlignment([]);
-      setLayoutHint("");
+      setLayoutHint(prepared.note);
       setTranscriptionStage("");
       setTranscriptionProgress(null);
       setQuery("");
@@ -2819,7 +2825,7 @@ function EditorWorkspace({
                 className="sr-only"
                 tabIndex={-1}
                 aria-label="Change video file"
-                accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+                accept={STUDIO_ACCEPT}
                 disabled={!!busy}
                 onChange={(event) => {
                   const file = event.target.files?.[0];
@@ -3254,11 +3260,11 @@ function EditorWorkspace({
               </div>
               <div className={styles.upload}>
                 <FileUpload
-                  accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+                  accept={STUDIO_ACCEPT}
                   title="Start with your video"
-                  description="MP4, MOV or WebM with a codec your browser can decode."
+                  description={STUDIO_FORMAT_LABEL + ". Older formats convert in your browser."}
                   buttonLabel="Choose video"
-                  hint="MP4, MOV or WebM"
+                  hint="Video or audio, any size"
                   busy={!!busy}
                   validateFile={validateStudioFile}
                   onFile={(file) => void loadVideo(file)}
@@ -4681,7 +4687,7 @@ function EditorWorkspace({
       )}
       {busy === "loading" && (
         <div role="status" className={styles.note}>
-          Checking your file…{" "}
+          {loadStage || "Checking your file…"}{" "}
           <button type="button" className="text-button" onClick={cancel}>
             Cancel
           </button>
