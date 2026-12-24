@@ -1305,3 +1305,9 @@
 .studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary){position:relative;isolation:isolate}
 .studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;background:conic-gradient(from var(--caption-ring-angle),#db2777,#14b8a6,#2563eb,#7c3aed,#db2777);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none;animation:captionRingSpin 4s linear infinite}
 @media(prefers-reduced-motion:reduce){.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary)::before{animation:none}}
+
+/* Transcript intake: header black buttons, hover white/black */
+.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton{background:#0a1020;border:1px solid #0a1020;color:#fff;border-radius:10px;min-height:42px;padding:9px 16px;font-weight:650;transition:background-color .34s ease,color .34s ease,border-color .34s ease}
+.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton:hover:not(:disabled),.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton:focus-visible{background:#fff;border-color:#0a1020;color:#0a1020}
+.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton svg{color:inherit;transition:color .34s ease}
+@media(prefers-reduced-motion:reduce){.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton{transition:none}}

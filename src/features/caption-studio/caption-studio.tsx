@@ -3889,7 +3889,7 @@ function EditorWorkspace({
               <div className={styles.captionIntake}>
                 <button
                   type="button"
-                  className="button button-secondary"
+                  className={`button button-secondary ${ui.intakeButton}`}
                   disabled={!!busy}
                   onClick={() => subtitleInput.current?.click()}
                 >
@@ -3898,7 +3898,7 @@ function EditorWorkspace({
                 </button>
                 <button
                   type="button"
-                  className="button button-secondary"
+                  className={`button button-secondary ${ui.intakeButton}`}
                   disabled={!!busy}
                   onClick={addCaption}
                 >
