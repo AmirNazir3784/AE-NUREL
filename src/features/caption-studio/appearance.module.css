@@ -2140,16 +2140,16 @@
    buttons out as equal columns filling the row, and give the empty
    icon a dark tint circle with a visible glyph instead of the pale
    light-mode circle whose icon the generic dark rule turned white. */
-.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)){
+.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-intake]{
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-  gap:8px!important;width:100%!important;margin-top:8px!important;
+  gap:8px!important;width:100%!important;margin-top:14px!important;
 }
-.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)) > :global(.button-secondary){
+.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-intake] > :global(.button-secondary){
   width:100%!important;min-width:0!important;justify-content:center!important;
   min-height:34px!important;padding:6px 8px!important;gap:5px!important;
   font-size:13px!important;line-height:1.2!important;white-space:nowrap!important;
 }
-.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)) > :global(.button-secondary) svg{
+.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-intake] > :global(.button-secondary) svg{
   width:14px!important;height:14px!important;flex:0 0 auto!important;
 }
 .root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] section div:has(> h3) > span:first-child{

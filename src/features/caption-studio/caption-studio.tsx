@@ -3885,28 +3885,6 @@ function EditorWorkspace({
 {membershipStatus}
               </>
             )}
-            {source && !document.cues.length && (
-              <div className={styles.captionIntake}>
-                <button
-                  type="button"
-                  className={`button button-secondary ${ui.intakeButton}`}
-                  disabled={!!busy}
-                  onClick={() => subtitleInput.current?.click()}
-                >
-                  <Icon name="upload" size={16} />
-                  Import SRT / VTT
-                </button>
-                <button
-                  type="button"
-                  className={`button button-secondary ${ui.intakeButton}`}
-                  disabled={!!busy}
-                  onClick={addCaption}
-                >
-                  <Icon name="plus" size={15} />
-                  Add Manually
-                </button>
-              </div>
-            )}
           </div>
           {source && (
             <input
@@ -4045,6 +4023,28 @@ function EditorWorkspace({
                   <span>·</span>
                   <span>Undo</span>
                 </div>
+              {source && !document.cues.length && (
+                <div className={styles.captionIntake} data-transcript-intake>
+                  <button
+                    type="button"
+                    className={`button button-secondary ${ui.intakeButton}`}
+                    disabled={!!busy}
+                    onClick={() => subtitleInput.current?.click()}
+                  >
+                    <Icon name="upload" size={16} />
+                    Import SRT / VTT
+                  </button>
+                  <button
+                    type="button"
+                    className={`button button-secondary ${ui.intakeButton}`}
+                    disabled={!!busy}
+                    onClick={addCaption}
+                  >
+                    <Icon name="plus" size={15} />
+                    Add Manually
+                  </button>
+                </div>
+              )}
               </div>
             )}
           </section>
