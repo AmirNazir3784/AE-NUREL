@@ -1398,3 +1398,18 @@
     border-radius: 14px;
   }
 }
+
+/* Center player 2026-12-24: size is right, but the stage sat at the
+   left of the monitor with black space on the right (the earlier
+   full-width rule set margin-inline:0, which outranked the player's
+   margin:auto centering). Center the stage horizontally and
+   vertically in the monitor without changing its size. */
+.root.root.root.root [data-monitor] {
+  align-items: center;
+  justify-content: center;
+}
+.root.root.root.root [data-monitor] [data-stage] {
+  margin-inline: auto !important;
+  margin-block: auto;
+  align-self: center;
+}
