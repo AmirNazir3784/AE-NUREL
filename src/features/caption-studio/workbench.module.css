@@ -881,3 +881,8 @@
 .languageOption:hover{background:#eef4fb;color:#102747}
 .languageOptionActive{background:#e7f0ff;color:#1656c1;font-weight:650}
 .languageEmpty{padding:12px 9px;color:#7d93b5;font:500 13px var(--font-platform,system-ui,sans-serif);text-align:center}
+
+/* Player background gradient (Faisal, 2026-12-24): the area behind the
+   video uses the same dark olive-to-navy gradient as the Podcast Pill
+   caption specimen background, instead of full black / blue. */
+.studioSkin [data-monitor]{background:linear-gradient(150deg,#3a3200,#111827)!important}
