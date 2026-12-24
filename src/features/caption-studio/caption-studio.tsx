@@ -342,7 +342,6 @@ function EditorWorkspace({
     [loadStage, setLoadStage] = useState(""),
     [pendingFile, setPendingFile] = useState<File | null>(null),
     [previewReadyUrl, setPreviewReadyUrl] = useState(""),
-    [protoPlayUrl, setProtoPlayUrl] = useState(""),
     [layoutHint, setLayoutHint] = useState("");
   const [transcriptionStage, setTranscriptionStage] = useState(""),
     [transcriptionProgress, setTranscriptionProgress] =
@@ -1359,6 +1358,7 @@ function EditorWorkspace({
         setSelected(restored.captions.cues[0]?.id || "");
       }
     } catch (failure) {
+      setPendingFile(null);
       if (!abort.signal.aborted)
         setError(
           failure instanceof Error
@@ -2996,12 +2996,12 @@ function EditorWorkspace({
           gesture.current = performance.now();
       }}
       data-mode={theme}
-      data-studio-ready={!!source || undefined}
+      data-studio-ready={!!source || !!pendingFile || undefined}
       className={`${skin.root} ${g.shell} ${styles.studio} ${ui.studioSkin}`}
       aria-label={
         workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"
       }
-      data-empty={!source || undefined}
+      data-empty={(!source && !pendingFile) || undefined}
       data-generating={
         (busy === "transcribing" && !!source) || undefined
       }
@@ -3029,7 +3029,7 @@ function EditorWorkspace({
           </div>
         </header>
       )}
-      {source && (
+      {(source || pendingFile) && (
         <header className={styles.workbenchBar} data-workspace-header>
           <div className={ui.topIdentity} data-identity>
             <span className={ui.brandMark} aria-hidden="true">
@@ -3083,7 +3083,7 @@ function EditorWorkspace({
             </div>
           )}
           <div className={styles.workbenchActions} data-workspace-actions>
-            {workflow === "captions" && (
+            {source && workflow === "captions" && (
               <>
                 <select
                   aria-label="Canvas ratio"
@@ -3124,7 +3124,7 @@ function EditorWorkspace({
               </>
             )}
             {source && !!document.cues.length && captionDownload("srt")}
-            <ExportButton open={() => go("export")} />
+            {source && <ExportButton open={() => go("export")} />}
             {toggle}
           </div>
           {(!!error || !!session.error) && (
@@ -3235,7 +3235,7 @@ function EditorWorkspace({
         }
         className={`${g.grid} ${styles.workspace} ${ui.workspaceGrid}`}
       >
-        {source && (
+        {(source || pendingFile) && (
           <Rail
             go={go}
             manual={manualMode}
@@ -3260,7 +3260,7 @@ function EditorWorkspace({
         <section
           data-monitor
           className={styles.previewPanel}
-          aria-label={source ? "Video preview" : "Upload video"}
+          aria-label={source || pendingFile ? "Video preview" : "Upload video"}
         >
           {source ? (
             <>
@@ -3375,101 +3375,6 @@ function EditorWorkspace({
                   </aside>
                 </div>
               )}
-              {!document.cues.length &&
-                busy !== "transcribing" &&
-                protoPlayUrl !== source.url && (
-                  <div
-                    className={g.genStage}
-                    role="status"
-                    aria-live="polite"
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const file = event.dataTransfer.files?.[0];
-                      if (file && !busy) {
-                        try {
-                          validateStudioFile(file);
-                          void loadVideo(file);
-                        } catch (failure) {
-                          setError(
-                            failure instanceof Error
-                              ? failure.message
-                              : "Choose a supported video.",
-                          );
-                        }
-                      }
-                    }}
-                  >
-                    <div
-                      className={g.genCard}
-                      style={
-                        {
-                          aspectRatio:
-                            source.media.width + " / " + source.media.height,
-                          "--gen-ratio":
-                            source.media.width / source.media.height,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <video
-                        className={g.genThumb}
-                        src={source.url}
-                        poster={source.poster}
-                        muted
-                        playsInline
-                        preload="auto"
-                        onLoadedMetadata={(event) => {
-                          const el = event.currentTarget;
-                          if (el.paused && el.currentTime < 0.05) {
-                            try { el.currentTime = Math.min(0.5, el.duration / 4 || 0); } catch {}
-                          }
-                        }}
-                      />
-                      <div className={g.genShade} aria-hidden="true" />
-                      <button
-                        type="button"
-                        className={g.protoPlay}
-                        aria-label="Play video"
-                        onClick={() => {
-                          setProtoPlayUrl(source.url);
-                          requestAnimationFrame(() =>
-                            video.current?.play().catch(() => {}),
-                          );
-                        }}
-                      >
-                        <Listen size={26} aria-hidden="true" />
-                      </button>
-                      <div className={g.genMeta}>
-                        <strong title={source.file.name}>
-                          {source.file.name}
-                        </strong>
-                        <span>
-                          {source.file.size >= 1048576
-                            ? (source.file.size / 1048576).toFixed(1) + " MB"
-                            : Math.max(
-                                1,
-                                Math.round(source.file.size / 1024),
-                              ) + " KB"}
-                        </span>
-                      </div>
-                    </div>
-                    <p className={g.genTitle}>
-                      Drop a different video here or{" "}
-                      <button
-                        type="button"
-                        className={g.protoBrowse}
-                        disabled={!!busy}
-                        onClick={() => videoInput.current?.click()}
-                      >
-                        browse
-                      </button>
-                    </p>
-                    <p className={g.genText}>
-                      Captions are not generated yet — press Generate to
-                      create them.
-                    </p>
-                  </div>
-                )}
               <Clock>
                 {(time) => {
                   const overlayTime = sourceToProject(
@@ -3541,7 +3446,7 @@ function EditorWorkspace({
                           <div className={styles.previewPlaceholder} role="status">
                             {source.poster ? <img src={source.poster} alt="" /> : <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>}
                             <strong>{source.file.name}</strong>
-                            <span>{fileExtensionLabel(source.file.name)} · {durationLabel(source.media.duration)} · Preparing preview…</span>
+                            <span>{fileExtensionLabel(source.file.name)} · {durationLabel(source.media.duration)}</span>
                           </div>
                         )}
                 <div
@@ -3927,6 +3832,30 @@ function EditorWorkspace({
                 </p>
               )}
             </>
+          ) : pendingFile ? (
+            <div className={`${styles.player} ${ui.playerCard}`}>
+              <div
+                data-stage
+                className={styles.stage}
+                style={{ aspectRatio: "16/9", width: "100%" }}
+              >
+                <div className={styles.previewPlaceholder} role="status">
+                  <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>
+                  <strong>{pendingFile.name}</strong>
+                  <span>{fileExtensionLabel(pendingFile.name)} · {(pendingFile.size / 1048576).toFixed(1)} MB</span>
+                </div>
+                <div data-monitor-head className={`${styles.sourceBar} ${ui.fileBar}`}>
+                  <span className={ui.fileName} title={pendingFile.name}>
+                    <strong>{pendingFile.name}</strong>
+                    <small>{fileExtensionLabel(pendingFile.name)} · {(pendingFile.size / 1048576).toFixed(1)} MB</small>
+                  </span>
+                  <button type="button" className={ui.changeBtn} disabled>
+                    <Icon name="upload" size={14} />
+                    Change video
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <div className={styles.emptyPreview}>
               <div className={styles.emptyPreviewHeader}>
@@ -3934,15 +3863,6 @@ function EditorWorkspace({
                 <span>Ready for your footage</span>
               </div>
               <div className={styles.upload}>
-                {busy === "loading" && pendingFile ? (
-                  <div className={styles.loadingPreview} role="status">
-                    <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>
-                    <strong>{pendingFile.name}</strong>
-                    <span>{fileExtensionLabel(pendingFile.name)} · {(pendingFile.size / 1048576).toFixed(1)} MB</span>
-                    <span>{loadStage || "Preparing preview…"}</span>
-                    <progress aria-label="Preparing preview" max={100} value={Number(loadStage.match(/(\d+)%/)?.[1] ?? 5)} />
-                  </div>
-                ) : (
                 <FileUpload
                   accept={STUDIO_ACCEPT}
                   title="Start with your video"
@@ -3954,7 +3874,6 @@ function EditorWorkspace({
                   onFile={(file) => void loadVideo(file)}
                   onError={setError}
                 />
-                )}
               </div>
               <div className={styles.localSetupNote}>
                 <Icon name="volume" size={16} />
