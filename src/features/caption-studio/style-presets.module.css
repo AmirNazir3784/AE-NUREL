@@ -106,3 +106,37 @@
 .stage[data-preset="Social Box"]{background:linear-gradient(150deg,#334155,#0f172a)}
 .stage[data-preset="Podcast Viral"]{background:linear-gradient(150deg,#1a2e05,#09090b)}
 .stage[data-preset="Word Pop"]{background:linear-gradient(150deg,#4c0519,#111827)}
+
+/* Keep-list preset stage tints */
+.stage[data-preset="Luxury Editorial"]{background:linear-gradient(150deg,#292018,#111827)}
+.stage[data-preset="Modern SaaS Glass"]{background:linear-gradient(150deg,#0f2a52,#111827)}
+.stage[data-preset="Podcast Pill"]{background:linear-gradient(150deg,#3a3200,#111827)}
+.stage[data-preset="Kinetic Hook"]{background:linear-gradient(150deg,#431407,#111827)}
+.stage[data-preset="Creator Neon"]{background:linear-gradient(150deg,#052e16,#111827)}
+.stage[data-preset="Documentary Cinema"]{background:linear-gradient(150deg,#292018,#111827)}
+.stage[data-preset="Creator Handwritten"]{background:linear-gradient(150deg,#2e1065,#111827)}
+.stage[data-preset="Minimal Cyber"]{background:linear-gradient(150deg,#083344,#111827)}
+.stage[data-preset="Retro VHS"]{background:linear-gradient(150deg,#052e16,#111827)}
+.stage[data-preset="Breaking News"]{background:linear-gradient(150deg,#450a0a,#111827)}
+.stage[data-preset="3D Comic Pop"]{background:linear-gradient(150deg,#500724,#111827)}
+.stage[data-preset="Karaoke Gradient"]{background:linear-gradient(150deg,#431407,#111827)}
+.stage[data-preset="Apple Notes"]{background:linear-gradient(150deg,#713f12,#111827)}
+.stage[data-preset="Luxury Gold Serif"]{background:linear-gradient(150deg,#292018,#111827)}
+.stage[data-preset="Sticker Cutout"]{background:linear-gradient(150deg,#172554,#111827)}
+.stage[data-preset="Subtle Lyric"]{background:linear-gradient(150deg,#1e293b,#111827)}
+.stage[data-preset="TikTok"]{background:linear-gradient(150deg,#111827,#111827)}
+.stage[data-preset="Instagram Reels"]{background:linear-gradient(150deg,#3b0764,#111827)}
+.stage[data-preset="YouTube Shorts"]{background:linear-gradient(150deg,#450a0a,#111827)}
+.stage[data-preset="Facebook Reels"]{background:linear-gradient(150deg,#172554,#111827)}
+.stage[data-preset="LinkedIn"]{background:linear-gradient(150deg,#082f49,#111827)}
+.stage[data-preset="X"]{background:linear-gradient(150deg,#111827,#111827)}
+.stage[data-preset="Snapchat"]{background:linear-gradient(150deg,#3f3f00,#111827)}
+.stage[data-preset="Pinterest"]{background:linear-gradient(150deg,#450a0a,#111827)}
+.stage[data-preset="YouTube Long-form"]{background:linear-gradient(150deg,#111827,#111827)}
+.stage[data-preset="Spotify Podcast"]{background:linear-gradient(150deg,#052e16,#111827)}
+.stage[data-preset="Threads"]{background:linear-gradient(150deg,#18181b,#111827)}
+.stage[data-preset="WhatsApp Status"]{background:linear-gradient(150deg,#052e2b,#111827)}
+.stage[data-preset="Podcast Clip"]{background:linear-gradient(150deg,#2e1065,#111827)}
+.stage[data-preset="Documentary Cinzel"]{background:linear-gradient(150deg,#292018,#111827)}
+.stage[data-preset="Finance B2B"]{background:linear-gradient(150deg,#042f2e,#111827)}
+.stage[data-preset="Fitness Hype"]{background:linear-gradient(150deg,#1a2e05,#111827)}
