@@ -19,3 +19,9 @@
 /* Pass B: Guide group labels + narrow drawer tabs */
 .groupLabel{margin:10px 2px 2px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--soft,#5b7290)}
 @media(max-width:480px){.scan{gap:8px;flex-wrap:wrap}}
+
+/* Reference rail 2026-12-24: Studio/Captions/Video/Audio/Overlays/Shortcuts, Help pinned bottom */
+.rail.rail a{display:grid;justify-items:center;gap:4px;min-width:62px;padding:10px 1px;border-radius:6px;color:#43536a;font:600 11px StudioDM,sans-serif;text-decoration:none;margin-top:auto}
+.rail.rail a:hover{background:#e6effe;color:#104caa}
+.rail.rail a svg{width:20px;height:20px;stroke-width:1.7}
+.rail.rail button:last-child{margin-top:0}

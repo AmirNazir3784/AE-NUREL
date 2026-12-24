@@ -3059,6 +3059,12 @@ function EditorWorkspace({
             go={go}
             manual={manualMode}
             burn={workflow === "burn"}
+            onShortcuts={() => {
+              inspect(null);
+              setGuide(true);
+              collapse(false);
+              requestAnimationFrame(() => searchBox.current?.focus());
+            }}
             showGuide={() => {
               inspect(null);
               setGuide(true);
@@ -3077,6 +3083,53 @@ function EditorWorkspace({
         >
           {source ? (
             <>
+              {workflow === "captions" && (
+                <div className={ui.captionBar} aria-label="Caption controls">
+                  <div className={ui.captionTabs} role="group" aria-label="Caption panels">
+                    <button type="button" aria-pressed={inspector === "style" && !styleTab && !guide} onClick={() => { setGuide(false); collapse(false); openInspector("style"); stylesOpen(false); }}>Transcript</button>
+                    <button type="button" aria-pressed={inspector === "style" && styleTab && !guide} onClick={() => { setGuide(false); collapse(false); openInspector("style"); stylesOpen(true); }}>Styles</button>
+                    <button type="button" aria-pressed={inspector === "publish" && !guide} onClick={() => go("publish", "translate")}>Translate</button>
+                  </div>
+                    {source && workflow === "captions" && (
+                      <GenerationControls
+                        compact
+                        onImportSrt={() => subtitleInput.current?.click()}
+                        key={source.url}
+                        available={transcriptionAvailable}
+                        busy={
+                          !!busy ||
+                          (membershipGated &&
+                            (accessLoading ||
+                              !!accessError ||
+                              (!access.signedIn && !access.guest)))
+                        }
+                        transcribing={busy === "transcribing"}
+                        duration={source.media.duration}
+                        hasAudio={!!source.media.audioTracks}
+                        stage={transcriptionStage}
+                        progress={transcriptionProgress}
+                        access={accessEnabled ? access : undefined}
+                        freeFeatures={freeFeatures}
+                        hasCaptions={document.cues.length > 0}
+                        audioTrackList={source.media.audioTrackList}
+                        selectedAudioTrack={source.media.selectedAudioTrack}
+                        onSelectAudioTrack={(index) => {
+                          if (index === source.media.selectedAudioTrack || busy) return;
+                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
+                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
+                          invalidate();
+                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
+                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
+                        }}
+                        accountNotice={membershipStatus}
+                        onGenerate={(settings) =>
+                          void generateCaptions(settings)
+                        }
+                        onCancel={cancel}
+                      />
+                    )}
+                </div>
+              )}
               {videoId !== undefined && !playing && (
                 <div className={skin.floatTools}>
                   <button type="button"
@@ -3175,54 +3228,6 @@ function EditorWorkspace({
                   <CutIcon size={15} aria-hidden="true" /> AI Smart Cut
                 </button>
               )}
-              <div
-                data-monitor-head
-                className={`${styles.sourceBar} ${ui.fileBar}`}
-              >
-                <span className={ui.fileName} title={source.file.name}>
-                  <Icon name="file" size={16} />
-                  <span>
-                    <strong>{source.file.name}</strong>
-                    {" · "}
-                    {frameSize.width} × {frameSize.height} &nbsp; / &nbsp;{" "}
-                    {(outputDuration / 1000).toFixed(1)} s
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  className={ui.changeBtn}
-                  disabled={!!busy}
-                  onClick={() => videoInput.current?.click()}
-                >
-                  <Icon name="upload" size={14} />
-                  Change video
-                </button>
-              </div>
-              <input
-                ref={videoInput}
-                type="file"
-                className="sr-only"
-                tabIndex={-1}
-                aria-label="Change video file"
-                accept={STUDIO_ACCEPT}
-                disabled={!!busy}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) {
-                    try {
-                      validateStudioFile(file);
-                      void loadVideo(file);
-                    } catch (failure) {
-                      setError(
-                        failure instanceof Error
-                          ? failure.message
-                          : "Choose a supported video.",
-                      );
-                    }
-                  }
-                }}
-              />
               <Clock>
                 {(time) => {
                   const overlayTime = sourceToProject(
@@ -3294,6 +3299,51 @@ function EditorWorkspace({
                             <span>{fileExtensionLabel(source.file.name)} · {durationLabel(source.media.duration)} · Preparing preview…</span>
                           </div>
                         )}
+                <div
+                  data-monitor-head
+                  className={`${styles.sourceBar} ${ui.fileBar}`}
+                >
+                  <span className={ui.fileName} title={source.file.name}>
+                    <strong>{source.file.name}</strong>
+                    <small>
+                      {frameSize.width}×{frameSize.height} / {(outputDuration / 1000).toFixed(1)} s
+                    </small>
+                  </span>
+                  <button
+                    type="button"
+                    className={ui.changeBtn}
+                    disabled={!!busy}
+                    onClick={() => videoInput.current?.click()}
+                  >
+                    <Icon name="upload" size={14} />
+                    Change video
+                  </button>
+                </div>
+                <input
+                  ref={videoInput}
+                  type="file"
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-label="Change video file"
+                  accept={STUDIO_ACCEPT}
+                  disabled={!!busy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) {
+                      try {
+                        validateStudioFile(file);
+                        void loadVideo(file);
+                      } catch (failure) {
+                        setError(
+                          failure instanceof Error
+                            ? failure.message
+                            : "Choose a supported video.",
+                        );
+                      }
+                    }
+                  }}
+                />
                         {guides && frameSize.height > frameSize.width && (
                           <div aria-hidden="true" className={skin.platform}>
                             <Heart />
@@ -3578,24 +3628,6 @@ function EditorWorkspace({
                           }
                           onChange={changeOverlays}
                         />
-                      </div>
-                      {guides && frameSize.height > frameSize.width && (
-                        <div
-                          className={skin.zones}
-                          role="group"
-                          aria-label="Approximate safe areas"
-                        >
-                          {["Shorts", "Reels", "TikTok"].map((n) => (
-                            <button type="button"
-                              key={n}
-                              aria-pressed={zone === n}
-                              onClick={() => setZone(n)}
-                            >
-                              {n}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                       <MediaPlayerControls
                         key={source.url}
                         time={projectTime / 1000}
@@ -3622,6 +3654,24 @@ function EditorWorkspace({
                             : undefined
                         }
                       />
+                      </div>
+                      {guides && frameSize.height > frameSize.width && (
+                        <div
+                          className={skin.zones}
+                          role="group"
+                          aria-label="Approximate safe areas"
+                        >
+                          {["Shorts", "Reels", "TikTok"].map((n) => (
+                            <button type="button"
+                              key={n}
+                              aria-pressed={zone === n}
+                              onClick={() => setZone(n)}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   );
                 }}
@@ -3676,25 +3726,6 @@ function EditorWorkspace({
           aria-label="Caption controls"
         >
           <div data-transcript-head className={styles.transcriptHeader}>
-            <div className={skin.tabs}>
-              <button type="button"
-                aria-pressed={!styleTab}
-                onClick={() => stylesOpen(false)}
-              >
-                Transcript
-              </button>
-              <button type="button"
-                aria-pressed={styleTab}
-                onClick={() => {
-                  setGuide(false);
-                  collapse(false);
-                  openInspector("style");
-                  stylesOpen(true);
-                }}
-              >
-                Styles
-              </button>
-            </div>
             {styleTab && source && (
               <StyleControls
                 section="customize"
@@ -4240,42 +4271,6 @@ function EditorWorkspace({
                 group.id === "style" &&
                 !styleTab && (
                   <>
-                    {source && workflow === "captions" && (
-                      <GenerationControls
-                        key={source.url}
-                        available={transcriptionAvailable}
-                        busy={
-                          !!busy ||
-                          (membershipGated &&
-                            (accessLoading ||
-                              !!accessError ||
-                              (!access.signedIn && !access.guest)))
-                        }
-                        transcribing={busy === "transcribing"}
-                        duration={source.media.duration}
-                        hasAudio={!!source.media.audioTracks}
-                        stage={transcriptionStage}
-                        progress={transcriptionProgress}
-                        access={accessEnabled ? access : undefined}
-                        freeFeatures={freeFeatures}
-                        hasCaptions={document.cues.length > 0}
-                        audioTrackList={source.media.audioTrackList}
-                        selectedAudioTrack={source.media.selectedAudioTrack}
-                        onSelectAudioTrack={(index) => {
-                          if (index === source.media.selectedAudioTrack || busy) return;
-                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
-                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
-                          invalidate();
-                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
-                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
-                        }}
-                        accountNotice={membershipStatus}
-                        onGenerate={(settings) =>
-                          void generateCaptions(settings)
-                        }
-                        onCancel={cancel}
-                      />
-                    )}
                     {!document.cues.length && (
                       <p className={styles.note}>
                         Or start another way — detected captions, a subtitle

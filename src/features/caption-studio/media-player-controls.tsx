@@ -20,10 +20,10 @@ function GlyphIcon({ name }: { name: Glyph }) {
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
 function stamp(seconds: number) {
-  const ms = Math.round(Math.max(0, seconds) * 1000), whole = Math.floor(ms / 1000);
-  const hh = Math.floor(whole / 3600), mm = String(Math.floor(whole / 60) % 60).padStart(2, "0");
+  const whole = Math.floor(Math.max(0, seconds));
+  const hh = Math.floor(whole / 3600), mm = Math.floor(whole / 60) % 60;
   const ss = String(whole % 60).padStart(2, "0");
-  return `${hh ? `${hh}:` : ""}${mm}:${ss}.${String(ms % 1000).padStart(3, "0")}`;
+  return hh ? `${hh}:${String(mm).padStart(2, "0")}:${ss}` : `${mm}:${ss}`;
 }
 const speeds = [.5, .75, 1, 1.25, 1.5, 2] as const;
 

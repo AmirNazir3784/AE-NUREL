@@ -140,3 +140,21 @@
 .controls.controls .volume .range{width:76px}
 .controls.controls button{width:38px;height:38px;border-radius:8px}
 .controls.controls .time{font-size:12.5px}
+
+/* Reference player overlay 2026-12-24: controls inside the video, bottom
+   gradient, play | time | scrub | volume | guides | fullscreen. */
+.controls.controls{position:absolute;left:0;right:0;bottom:0;z-index:7;width:auto;padding:26px 16px 10px;border:0;border-radius:0 0 14px 14px;background:linear-gradient(180deg,transparent,rgba(4,8,18,.62) 55%);color:#fff}
+.controls.controls .tools{gap:12px}
+.controls.controls button{width:34px;height:34px;min-width:34px;border:0;background:transparent;color:#fff}
+.controls.controls button:hover:not(:disabled){background:rgba(255,255,255,.16);color:#fff}
+.controls.controls .primary{width:34px;background:transparent;border:0}
+.controls.controls .primary:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.controls.controls .nudge,.controls.controls .speed,.controls.controls .volume .range,.controls.controls .status{display:none}
+.controls.controls .elapsed,.controls.controls .total,.controls.controls .timeSep{color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.controls.controls .scrub{gap:12px}
+.controls.controls .range::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#fff var(--range-progress,0%),rgba(255,255,255,.45) var(--range-progress,0%))}
+.controls.controls .range::-moz-range-track{height:4px;background:linear-gradient(90deg,#fff var(--range-progress,0%),rgba(255,255,255,.45) var(--range-progress,0%))}
+.controls.controls .range::-webkit-slider-thumb{width:13px;height:13px;margin-top:-4.5px;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.controls.controls .range::-moz-range-thumb{width:13px;height:13px;background:#fff;border:0;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.controls.controls .guideToggle[aria-pressed=true]{background:rgba(255,255,255,.22);color:#fff}
+@media(max-width:680px){.controls.controls{padding:20px 10px 6px}.controls.controls .tools{flex-wrap:nowrap}.controls.controls .scrub{order:initial;flex-basis:auto}}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { AudioLines, Sparkles, Globe, Gauge, Plus, Upload } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import {
   SPOKEN_LANGUAGES,
@@ -38,6 +39,8 @@ type Props = {
   onSelectAudioTrack?: (index: number) => void;
   onGenerate: (settings: StudioGenerationSettings) => void;
   onCancel: () => void;
+  compact?: boolean;
+  onImportSrt?: () => void;
 };
 export function GenerationControls({
   available,
@@ -56,6 +59,8 @@ export function GenerationControls({
   onSelectAudioTrack,
   onGenerate,
   onCancel,
+  compact,
+  onImportSrt,
 }: Props) {
   const [expanded, expand] = useState(false);
   const [mode, setMode] = useState<"gemini" | "device" | "server">("gemini");
@@ -81,6 +86,78 @@ export function GenerationControls({
         : mode === "server" && (!consent || token.length < 32)
             ? "Add your private-server token and allow audio upload above."
             : "";
+
+  if (compact) {
+    const tracks = audioTrackList?.length ? audioTrackList : [{ index: 0, label: "Track 1", decodable: true } as StudioAudioTrackInfo];
+    const generate = () => onGenerate({ mode, language: mode === "server" ? "en" : language, quality: chosenQuality, token, consent, names });
+    return (
+      <div className={ui.captionTools}>
+        {transcribing ? (
+          <div className={ui.captionProgress} role="status">
+            <Sparkles size={15} aria-hidden="true" />
+            <span>{mode === "device" ? indicator.title : stage || "Preparing your captions…"}</span>
+            <progress aria-label="Caption generation progress" max={100} value={percent ?? undefined} />
+            {percent !== null && <output>{percent}%</output>}
+            <button type="button" onClick={onCancel}>Cancel</button>
+          </div>
+        ) : (
+          <>
+            <label className={ui.captionPill} title="Audio track">
+              <AudioLines size={14} aria-hidden="true" />
+              <select aria-label="Audio track" value={selectedAudioTrack} disabled={busy || tracks.length < 2} onChange={(e) => onSelectAudioTrack?.(Number(e.target.value))}>
+                {tracks.map((track) => <option key={track.index} value={track.index} disabled={!track.decodable}>{track.label}{track.decodable ? "" : " (not supported)"}</option>)}
+              </select>
+            </label>
+            <label className={ui.captionPill} title="Processing">
+              <Sparkles size={14} aria-hidden="true" />
+              <select aria-label="Processing" value={mode} disabled={busy} onChange={(e) => { setMode(e.target.value as "gemini" | "device" | "server"); setConsent(false); }}>
+                <option value="gemini">Gemini AI</option>
+                <option value="device">Whisper on-device</option>
+                <option value="server" disabled={!available}>Private server{!available ? " (unavailable)" : ""}</option>
+              </select>
+            </label>
+            {mode !== "server" && (
+              <>
+                <label className={ui.captionPill} title="Spoken language">
+                  <Globe size={14} aria-hidden="true" />
+                  <select aria-label="Spoken language" value={language} disabled={busy} onChange={(e) => setLanguage(e.target.value)}>
+                    <option value="auto">Auto-detect</option>
+                    {SPOKEN_LANGUAGES.map((item) => <option value={item.code} key={item.code}>{item.name}</option>)}
+                  </select>
+                </label>
+                <label className={ui.captionPill} title="Quality">
+                  <Gauge size={14} aria-hidden="true" />
+                  <select aria-label="Quality" value={chosenQuality} disabled={busy} onChange={(e) => setQuality(e.target.value as TranscriptionQuality)}>
+                    <option value="fast">Fast</option>
+                    <option value="accurate" disabled={!!access && !access.accurate}>Accurate{access && !access.accurate ? " · Premium" : ""}</option>
+                  </select>
+                </label>
+                <label className={ui.captionKeywords} title="Names / keywords (optional), comma separated">
+                  <Plus size={14} aria-hidden="true" />
+                  <input aria-label="Names / keywords (optional)" type="text" value={names} disabled={busy} placeholder="Keywords" onChange={(e) => setNames(e.target.value)} />
+                </label>
+              </>
+            )}
+            <button type="button" className={ui.captionGenerate} disabled={busy || !!blockedReason} title={blockedReason || (hasCaptions ? "Regenerate captions" : "Generate captions")} onClick={generate}>
+              <Sparkles size={15} aria-hidden="true" /> Generate
+            </button>
+            {onImportSrt && (
+              <button type="button" className={ui.captionImport} disabled={busy} onClick={onImportSrt}>
+                <Upload size={15} aria-hidden="true" /> Import SRT
+              </button>
+            )}
+            {mode === "server" && (
+              <span className={ui.captionServer}>
+                <input aria-label="Private processing access token" type="password" autoComplete="off" maxLength={256} value={token} disabled={busy} placeholder="Private-server token" onChange={(e) => setToken(e.target.value)} />
+                <label><input type="checkbox" checked={consent} disabled={busy} onChange={(e) => setConsent(e.target.checked)} /> Allow audio upload</label>
+              </span>
+            )}
+            {blockedReason && <span className={ui.captionBlocked} role="status">{blockedReason}</span>}
+          </>
+        )}
+      </div>
+    );
+  }
   return (
     <div className={ui.genCard}>
       {hasCaptions && !transcribing ? (

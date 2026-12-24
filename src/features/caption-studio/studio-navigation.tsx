@@ -1,12 +1,14 @@
 "use client";
 import {
-  ScanLine,
+  Sparkles,
   AudioLines,
   Subtitles,
   Film,
   Layers,
   PanelLeft,
-  Download,
+  Upload,
+  Keyboard,
+  CircleHelp,
 } from "lucide-react";
 import {
   useStudioStore,
@@ -27,11 +29,13 @@ export function Rail({
   manual,
   showGuide,
   burn,
+  onShortcuts,
 }: {
   go: Go;
   manual: () => void;
   showGuide: () => void;
   burn: boolean;
+  onShortcuts?: () => void;
 }) {
   const tabs = useStudioStore().activeToolTab;
   const [section] = useDomain(tabs.section),
@@ -53,8 +57,8 @@ export function Rail({
     <nav aria-label="Editing categories" className={g.rail + " " + css.rail}>
       {!burn && (
         <button aria-pressed={active === "guide"} onClick={showGuide}>
-          <ScanLine />
-          Guide
+          <Sparkles />
+          Studio
         </button>
       )}
       {(
@@ -77,10 +81,20 @@ export function Rail({
           </button>
         ),
       )}
+      {!burn && onShortcuts && (
+        <button onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
+          <Keyboard />
+          Shortcuts
+        </button>
+      )}
       <button onClick={() => (closed ? go(section, tool) : manual())}>
         <PanelLeft />
         {closed ? "Open" : "Hide"}
       </button>
+      <a href="/help" title="Help">
+        <CircleHelp />
+        Help
+      </a>
     </nav>
   );
 }
@@ -88,10 +102,10 @@ export function DrawerTabs({ go, burn }: { go: Go; burn: boolean }) {
   const tabs = useStudioStore().activeToolTab;
   const [section] = useDomain(tabs.section),
     [tool] = useDomain(tabs.tool),
-    [style, setStyle] = useDomain(tabs.styles);
+    [style] = useDomain(tabs.styles); void style;
   const overlay =
     tool === "visuals" || section === "layers" || section === "cuts";
-  if (!overlay && section !== "style" && section !== "publish") return null;
+  if (!overlay) return null;
   return (
     <div className={skin.tabs}>
       {overlay ? (
@@ -118,33 +132,7 @@ export function DrawerTabs({ go, burn }: { go: Go; burn: boolean }) {
             Transitions
           </button>
         </>
-      ) : (
-        <>
-          <button
-            aria-pressed={section === "style" && !style}
-            onClick={() => go("style")}
-          >
-            Transcript
-          </button>
-          <button
-            aria-pressed={section === "style" && style}
-            onClick={() => {
-              go("style");
-              setStyle(true);
-            }}
-          >
-            Styles
-          </button>
-          {!burn && (
-            <button
-              aria-pressed={section === "publish"}
-              onClick={() => go("publish", "translate")}
-            >
-              Translate
-            </button>
-          )}
-        </>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -157,7 +145,7 @@ export function ExportButton({ open }: { open: () => void }) {
         aria-label="Export"
         onClick={open}
       >
-        <Download size={15} /> Export
+        <Upload size={15} /> Export
       </button>
     </div>
   );
