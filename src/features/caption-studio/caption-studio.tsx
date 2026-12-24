@@ -1815,36 +1815,26 @@ function EditorWorkspace({
         words = result.words;
       }
       abort.signal.throwIfAborted();
-      // Caption language chosen in Generate panel: translate the fresh
-      // captions with Gemini (same timings/script validation), apply the
-      // translated copy, keep the original for Back to original captions.
       let finalCaptions = captions;
       let translationNote = "";
-      // Same as original = never translate, regardless of the spoken or
-      // detected language. Only an explicit different caption language
-      // starts translation.
-      const explicitCaptionLanguage =
-        settings.captionLanguage && settings.captionLanguage !== "same" && settings.captionLanguage !== "auto"
-          ? settings.captionLanguage
-          : null;
       // Spoken-language script enforcement (all languages): an explicit
       // spoken language means captions in that language/native script.
       // Gemini may return another script (Hindi/Devanagari for spoken
       // Urdu) or another language entirely; convert the cues to the
       // selected spoken language. This is not the Same-as-original bug:
-      // with Detect language nothing here runs, and Same as original
-      // with matching script/language never translates.
+      // with Detect language nothing here runs. To translate finished
+      // captions into another language, use Captions \u2192 Translate.
       const explicitSpokenLanguage =
         settings.language && settings.language !== "auto" ? settings.language : null;
       const scriptCheck = explicitSpokenLanguage
         ? spokenScriptMismatch(captions.cues.map((cue) => cue.text).join(" "), explicitSpokenLanguage)
         : { mismatch: false, detectedSource: detectedLanguage };
       const spokenMismatch = Boolean(
-        explicitSpokenLanguage && !explicitCaptionLanguage &&
+        explicitSpokenLanguage &&
         (scriptCheck.mismatch ||
           (detectedLanguage && detectedLanguage !== "auto" && needsTranslation(detectedLanguage, explicitSpokenLanguage))),
       );
-      const effectiveTarget = explicitCaptionLanguage ?? (spokenMismatch ? explicitSpokenLanguage : null);
+      const effectiveTarget = spokenMismatch ? explicitSpokenLanguage : null;
       const effectiveSource = scriptCheck.mismatch ? scriptCheck.detectedSource : detectedLanguage;
       if (effectiveTarget && needsTranslation(effectiveSource, effectiveTarget) && captions.cues.length) {
         setTranscriptionStage("Translating captions… 0%");
@@ -1855,7 +1845,7 @@ function EditorWorkspace({
             effectiveTarget,
             abort.signal,
             (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
-            settings.translationEngine,
+            "gemini",
           );
           setGeneratedTranslation({
             original: captions,

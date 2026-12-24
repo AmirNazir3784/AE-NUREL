@@ -7,7 +7,6 @@ import {
   type TranscriptionQuality,
 } from "../local-asr/subtitle-capabilities";
 import type { AsrProgress } from "../local-asr/asr-core";
-import { SUBTITLE_LANGUAGES } from "../local-asr/translation-core";
 import { captionGenerationDisplay } from "./generation-progress";
 import type { CaptionAccess } from "../membership/caption-policy";
 import type { StudioAudioTrackInfo } from "./studio-core";
@@ -17,8 +16,6 @@ import styles from "./studio.module.css";
 export type StudioGenerationSettings = {
   mode: "gemini" | "device" | "server";
   language: string;
-  captionLanguage: string;
-  translationEngine: "gemini" | "device";
   quality: TranscriptionQuality;
   token: string;
   consent: boolean;
@@ -62,8 +59,6 @@ export function GenerationControls({
   const [expanded, expand] = useState(false);
   const [mode, setMode] = useState<"gemini" | "device" | "server">("gemini");
   const [language, setLanguage] = useState("auto");
-  const [captionLanguage, setCaptionLanguage] = useState("same");
-  const [translationEngine, setTranslationEngine] = useState<"gemini" | "device">("gemini");
   const [quality, setQuality] = useState<TranscriptionQuality>("fast");
   const [token, setToken] = useState("");
   const [consent, setConsent] = useState(false);
@@ -181,30 +176,6 @@ export function GenerationControls({
                       </select>
                     </label>
                     <label>
-                      Caption language
-                      <select
-                        value={captionLanguage}
-                        disabled={busy}
-                        onChange={(event) => setCaptionLanguage(event.target.value)}
-                      >
-                        <option value="same">Same as original</option>
-                        {SUBTITLE_LANGUAGES.map((item) => (
-                          <option value={item.code} key={item.code}>
-                            {item.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {captionLanguage !== "same" && (
-                      <label>
-                        Translation engine
-                        <select value={translationEngine} disabled={busy} onChange={(event) => setTranslationEngine(event.target.value as "gemini" | "device")}>
-                          <option value="gemini">Gemini AI (accurate)</option>
-                          <option value="device">On-device (private, no quota)</option>
-                        </select>
-                      </label>
-                    )}
-                    <label>
                       Quality
                       <select
                         value={chosenQuality}
@@ -231,8 +202,6 @@ export function GenerationControls({
                         onGenerate({
                           mode,
                           language,
-                          captionLanguage,
-                          translationEngine,
                           quality: chosenQuality,
                           token,
                           consent,
@@ -250,15 +219,6 @@ export function GenerationControls({
                     <p className={ui.microcopy}>
                       English only · up to 60 seconds.
                     </p>
-                    <label>
-                      Caption language
-                      <select value={captionLanguage} disabled={busy} onChange={(event) => setCaptionLanguage(event.target.value)}>
-                        <option value="same">Same as original</option>
-                        {SUBTITLE_LANGUAGES.map((item) => (
-                          <option value={item.code} key={item.code}>{item.name}</option>
-                        ))}
-                      </select>
-                    </label>
                     <label>
                       Private processing access token
                       <input
@@ -287,8 +247,6 @@ export function GenerationControls({
                         onGenerate({
                           mode,
                           language: "en",
-                          captionLanguage,
-                          translationEngine,
                           quality: chosenQuality,
                           token,
                           consent,
