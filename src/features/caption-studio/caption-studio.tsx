@@ -342,6 +342,9 @@ function EditorWorkspace({
   const [transcriptionStage, setTranscriptionStage] = useState(""),
     [transcriptionProgress, setTranscriptionProgress] =
       useState<AsrProgress | null>(null);
+  const [genElapsed, setGenElapsed] = useState(0),
+    [tourStep, setTourStep] = useState(0);
+  const tourSeen = useRef("");
   const asr = useRef<AsrClient | null>(null);
   const namesRef = useRef<string[]>([]);
   const [alignment, setAlignment] = useState<StudioAlignment>([]);
@@ -2554,6 +2557,123 @@ function EditorWorkspace({
       return Math.min(100, Math.round((100 * p.loaded) / p.total));
     return 0;
   })();
+  useEffect(() => {
+    if (busy !== "transcribing") return;
+    setGenElapsed(0);
+    const started = Date.now();
+    const timer = window.setInterval(
+      () => setGenElapsed(Math.floor((Date.now() - started) / 1000)),
+      500,
+    );
+    return () => window.clearInterval(timer);
+  }, [busy]);
+  useEffect(() => {
+    if (!source || !document.cues.length || busy === "transcribing") return;
+    if (tourSeen.current === source.url) return;
+    tourSeen.current = source.url;
+    try {
+      if (window.localStorage.getItem("aenural-caption-tour-done")) return;
+    } catch {}
+    setTourStep(1);
+  }, [source, document.cues.length, busy]);
+  const genStageText =
+    transcriptionStage.replace(/\s*\d+%\s*$/, "").trim() ||
+    "Preparing your captions…";
+  const genStepIndex = (() => {
+    const stage = transcriptionStage.toLocaleLowerCase();
+    if (
+      genPercent >= 100 ||
+      stage.includes("preparing captions") ||
+      stage.includes("building") ||
+      stage.includes("captions ready") ||
+      stage.includes("translating")
+    )
+      return 2;
+    if (
+      stage.includes("generating") ||
+      stage.includes("transcribing") ||
+      stage.includes("listening") ||
+      genPercent > 10
+    )
+      return 1;
+    return 0;
+  })();
+  const genElapsedLabel =
+    String(Math.floor(genElapsed / 60)).padStart(2, "0") +
+    ":" +
+    String(genElapsed % 60).padStart(2, "0");
+  function closeTour() {
+    setTourStep(0);
+    try {
+      window.localStorage.setItem("aenural-caption-tour-done", "1");
+    } catch {}
+  }
+  function nextTour() {
+    if (tourStep >= 5) {
+      closeTour();
+      return;
+    }
+    const next = tourStep + 1;
+    setTourStep(next);
+    if (next === 3 || next === 4) go("style");
+    if (next === 5) go("export");
+  }
+  function playCue(item: { start: number | null }) {
+    if (item.start !== null) seek(item.start / 1000);
+    requestAnimationFrame(() => video.current?.play().catch(() => {}));
+  }
+  function splitCueAtCursor(
+    event: React.KeyboardEvent<HTMLTextAreaElement>,
+  ) {
+    if (!cue || cue.start === null || cue.end === null) return;
+    const el = event.currentTarget,
+      at = el.selectionStart ?? cue.text.length;
+    if (event.key === "Enter" && !event.shiftKey) {
+      const before = cue.text.slice(0, at).trim(),
+        after = cue.text.slice(at).trim();
+      if (!before || !after) return;
+      event.preventDefault();
+      const ratio = Math.min(
+          0.9,
+          Math.max(0.1, before.length / Math.max(1, cue.text.trim().length)),
+        ),
+        splitAt = Math.round(cue.start + (cue.end - cue.start) * ratio),
+        id = `studio-${++cueId.current}`,
+        cues = document.cues.flatMap((item) =>
+          item.id === cue.id
+            ? [
+                { ...item, text: before, end: splitAt },
+                { ...item, id, text: after, start: splitAt },
+              ]
+            : [item],
+        );
+      dispatch({ type: "apply", document: { ...document, cues } });
+      setSelected(id);
+      setEditTarget(id);
+      invalidate();
+      return;
+    }
+    if (event.key === "Backspace" && at === 0 && el.selectionEnd === 0) {
+      const index = document.cues.findIndex((item) => item.id === cue.id);
+      if (index <= 0) return;
+      event.preventDefault();
+      const previous = document.cues[index - 1],
+        joined = [previous.text.trim(), cue.text.trim()]
+          .filter(Boolean)
+          .join(" "),
+        cues = document.cues.flatMap((item, itemIndex) =>
+          itemIndex === index - 1
+            ? [{ ...item, text: joined, end: cue.end ?? item.end }]
+            : itemIndex === index
+              ? []
+              : [item],
+        );
+      dispatch({ type: "apply", document: { ...document, cues } });
+      setSelected(previous.id);
+      setEditTarget(previous.id);
+      invalidate();
+    }
+  }
   const popApplyIds = [
     ...(remainingPauses.length ? ["pause"] : []),
     ...(remainingFillers.length ? ["filler"] : []),
@@ -3165,71 +3285,86 @@ function EditorWorkspace({
                 </div>
               )}
               {busy === "transcribing" && (
-                <div className={g.genStage} role="status" aria-live="polite">
-                  <div
-                    className={g.genCard}
-                    style={
-                      {
-                        aspectRatio:
-                          source.media.width + " / " + source.media.height,
-                        "--gen-ratio":
-                          source.media.width / source.media.height,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <video
-                      className={g.genThumb}
-                      src={source.url}
-                      poster={source.poster}
-                      muted
-                      playsInline
-                      preload="auto"
-                      onLoadedMetadata={(event) => {
-                        const el = event.currentTarget;
-                        if (el.paused && el.currentTime < 0.05) {
-                          try { el.currentTime = Math.min(0.5, el.duration / 4 || 0); } catch {}
-                        }
-                      }}
-                    />
-                    <div className={g.genShade} aria-hidden="true" />
-                    <div
-                      className={g.genRing}
-                      style={
-                        { "--gen-p": genPercent } as React.CSSProperties
-                      }
-                      aria-label={"Generating captions " + genPercent + "%"}
-                    >
-                      <span>Generating…</span>
-                      <strong>{genPercent}%</strong>
+                <div className={g.genShell} role="status" aria-live="polite">
+                  <aside className={g.genSkeleton} aria-hidden="true">
+                    <div className={g.genSkelHead}>
+                      <span className={g.genSkelDot} />
+                      <span className={g.genSkelBar} style={{ width: "38%" }} />
+                      <span className={g.genSkelBar} style={{ width: "24%", marginLeft: "auto" }} />
                     </div>
-                    <div className={g.genMeta}>
-                      <strong title={source.file.name}>
-                        {source.file.name}
-                      </strong>
-                      <span>
-                        {source.file.size >= 1048576
-                          ? (source.file.size / 1048576).toFixed(1) + " MB"
-                          : Math.max(1, Math.round(source.file.size / 1024)) +
-                            " KB"}
-                      </span>
+                    {[72, 54, 66, 46, 78, 58, 70, 50, 64, 56].map((w, i) => (
+                      <div className={g.genSkelRow} key={i}>
+                        <span className={g.genSkelDot} />
+                        <span className={g.genSkelBar} style={{ width: w + "%" }} />
+                      </div>
+                    ))}
+                  </aside>
+                  <div className={g.genCenter}>
+                    <div className={g.genPanel}>
+                      <h2>Generating your captions</h2>
+                      <p className={g.genPanelStage}>{genStageText}</p>
+                      <div className={g.genProgressRow}>
+                        <span>In progress</span>
+                        <strong>{genPercent}%</strong>
+                      </div>
+                      <div
+                        className={g.genProgress}
+                        role="progressbar"
+                        aria-label="Generating captions"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={genPercent}
+                      >
+                        <span style={{ width: genPercent + "%" }} />
+                      </div>
+                      <ol className={g.genSteps}>
+                        {["Extracting audio", "Transcribing", "Building captions"].map(
+                          (label, i) => (
+                            <li
+                              key={label}
+                              data-state={
+                                i < genStepIndex
+                                  ? "done"
+                                  : i === genStepIndex
+                                    ? "active"
+                                    : "pending"
+                              }
+                            >
+                              <span className={g.genStepIcon} aria-hidden="true">
+                                {i < genStepIndex ? (
+                                  <Check size={13} />
+                                ) : i === genStepIndex ? (
+                                  <span className={g.genSpinner} />
+                                ) : null}
+                              </span>
+                              {label}
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                      <p className={g.genTimer}>{genElapsedLabel}</p>
+                      <p className={g.genNote}>
+                        Your video stays on your device — only its audio is
+                        sent for transcription.
+                      </p>
+                      <button type="button" className={g.genPanelCancel} onClick={cancel}>
+                        Cancel
+                      </button>
                     </div>
                   </div>
-                  <p className={g.genTitle}>
-                    Generating captions for your video
-                  </p>
-                  <p className={g.genText}>
-                    Processing audio transcript in real-time…
-                  </p>
-                  {transcriptionStage && (
-                    <p className={g.genStageText}>{transcriptionStage}</p>
-                  )}
-                  <button
-                    type="button"
-                    className={g.genCancel}
-                    onClick={cancel}
-                  >
-                    Cancel
-                  </button>
+                  <aside className={g.genSkeleton} aria-hidden="true">
+                    <span className={g.genSkelBar} style={{ width: "52%" }} />
+                    <span className={g.genSkelBlock} style={{ height: 54 }} />
+                    <span className={g.genSkelBar} style={{ width: "68%" }} />
+                    <div className={g.genSkelPair}>
+                      <span className={g.genSkelBlock} style={{ height: 42 }} />
+                      <span className={g.genSkelBlock} style={{ height: 42 }} />
+                    </div>
+                    <span className={g.genSkelBar} style={{ width: "44%" }} />
+                    <span className={g.genSkelBlock} style={{ height: 150 }} />
+                    <span className={g.genSkelBlock} style={{ height: 120 }} />
+                    <span className={g.genSkelBar} style={{ width: "60%" }} />
+                  </aside>
                 </div>
               )}
               {!document.cues.length &&
@@ -3839,9 +3974,33 @@ function EditorWorkspace({
           <div data-transcript-head className={styles.transcriptHeader}>
             <div className={styles.panelTabsRow}>
               <strong className={styles.panelTitle}>Transcript</strong>
+              <button
+                type="button"
+                className={g.transcriptPlay}
+                aria-label={playing ? "Pause" : "Play from first caption"}
+                title={playing ? "Pause" : "Play from first caption"}
+                disabled={!document.cues.length}
+                onClick={() => {
+                  if (playing) video.current?.pause();
+                  else if (document.cues[0]) playCue(document.cues[0]);
+                }}
+              >
+                <Listen size={14} aria-hidden="true" />
+              </button>
               <span className={styles.transcriptCount}>
                 {document.cues.length} {document.cues.length === 1 ? "line" : "lines"}
               </span>
+              <button
+                type="button"
+                className={g.transcriptTimeline}
+                onClick={() =>
+                  document
+                    .getElementById("aenural-timeline")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+              >
+                Timeline
+              </button>
             </div>
             {source && workflow === "burn" && (
               <>
@@ -3977,11 +4136,23 @@ function EditorWorkspace({
                                       value={cue.text}
                                       maxLength={2000}
                                       onChange={(event) => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }}
+                                      onKeyDown={splitCueAtCursor}
                                       onBlur={() => dispatch({ type: "commit" })}
                                     />
                                   </label>
                                 </fieldset>
                               ) : (
+                                <span className={g.cuePlayRow}>
+                                <button
+                                  type="button"
+                                  className={g.cuePlay}
+                                  aria-label={`Play caption ${index + 1}`}
+                                  title="Play this caption"
+                                  disabled={!!busy}
+                                  onClick={() => playCue(item)}
+                                >
+                                  <Listen size={13} aria-hidden="true" />
+                                </button>
                                 <button
                                   type="button"
                                   className={styles.cueSelect}
@@ -3993,6 +4164,7 @@ function EditorWorkspace({
                                   <small className={styles.cueTime}>{cueTimeLabel(item.start)}</small>
                                   <span className={styles.cueText} dir="auto">{item.text || "Empty caption"}</span>
                                 </button>
+                                </span>
                               )}
                             </div>
                           )}
@@ -4003,6 +4175,18 @@ function EditorWorkspace({
                   {query.trim() && !document.cues.some((item) => item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
                     <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>
                   )}
+                  <p className={g.transcriptFooter}>
+                    Press <kbd>Enter</kbd> to split a caption ·{" "}
+                    <kbd>Backspace</kbd> at the start to join it with the
+                    previous one.
+                    <button
+                      type="button"
+                      className={g.tourRestart}
+                      onClick={() => setTourStep(1)}
+                    >
+                      Restart tour
+                    </button>
+                  </p>
                 </div>
               </>
             ) : (
@@ -4879,6 +5063,42 @@ function EditorWorkspace({
           ))}
         </aside>
       </div>
+      {source && tourStep > 0 && busy !== "transcribing" && (
+        <div
+          className={g.tourCard}
+          data-step={tourStep}
+          role="dialog"
+          aria-label={`Caption tour step ${tourStep} of 5`}
+        >
+          <p className={g.tourCount}>Step {tourStep} of 5</p>
+          <h3>
+            {[
+              "Review your transcript",
+              "Live preview",
+              "Pick a style",
+              "Fine-tune the look",
+              "Export your video",
+            ][tourStep - 1]}
+          </h3>
+          <p>
+            {[
+              "Check each line on the left. Press Enter to split a caption, or Backspace at the start to join it with the previous one.",
+              "Your captions appear on the video as you edit. Drag the caption on the preview to move its position.",
+              "Choose from the Templates and Style presets on the right — colour, gradient and font are all free, with no watermark. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can also write captions in Hinglish from the transcript.",
+              "Use the Style controls on the right: vertical and horizontal position sliders, Top / Middle / Bottom, Left / Center / Right, and Caption Size %.",
+              "Export the captioned video, or download SRT / VTT captions from the Export panel on the right — free, no watermark. Use Restart tour in the transcript footer to see this tour again.",
+            ][tourStep - 1]}
+          </p>
+          <div className={g.tourActions}>
+            <button type="button" className={g.tourSkip} onClick={closeTour}>
+              Skip
+            </button>
+            <button type="button" className={g.tourNext} onClick={nextTour}>
+              {tourStep === 5 ? "Got it" : "Next"}
+            </button>
+          </div>
+        </div>
+      )}
       {source && (
         <section
           id="aenural-timeline"

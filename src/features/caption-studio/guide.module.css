@@ -246,3 +246,81 @@
 .genStage .genStageText{font-size:12px}
 .genStage .genCancel{top:20px;right:20px}
 }
+
+/* Generating interface 2026-12-24 (Faisal reference): equal skeleton
+   panels left/right, centre white card, no video or panel content. */
+.genShell{position:absolute;inset:0;z-index:9;display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr) minmax(220px,340px);gap:14px;padding:14px;box-sizing:border-box;background:#f3f7fe;background-image:radial-gradient(#d7e3f5 1px,transparent 1px);background-size:22px 22px;overflow:auto}
+.genSkeleton{display:flex;flex-direction:column;gap:16px;padding:18px;border:1px solid #e2eaf6;border-radius:14px;background:#fff;box-sizing:border-box;min-height:0}
+.genSkelHead{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #edf2fa}
+.genSkelRow{display:flex;align-items:center;gap:12px}
+.genSkelDot{flex:none;width:26px;height:26px;border-radius:7px;background:#eef2f9}
+.genSkelBar{display:block;height:14px;border-radius:6px;background:#eef2f9}
+.genSkelBlock{display:block;border-radius:10px;background:#f2f6fc}
+.genSkelPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.genCenter{display:grid;place-items:center;min-width:0;padding:18px 6px}
+.genPanel{width:min(460px,100%);box-sizing:border-box;padding:36px 38px 30px;border:1px solid #e6edf8;border-radius:18px;background:#fff;text-align:center;box-shadow:-10px 14px 34px rgba(52,211,153,.20),10px -8px 30px rgba(124,108,245,.16),0 18px 44px rgba(15,35,80,.10);font-family:StudioDM,system-ui,sans-serif}
+.genPanel h2{margin:0;font-size:23px;font-weight:800;color:#101828;letter-spacing:-.01em}
+.genPanel .genPanelStage{margin:8px 0 0;font-size:14px;color:#667085}
+.genProgressRow{display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 8px;font-size:13px;color:#475467}
+.genProgressRow strong{font-size:15px;color:#2563eb}
+.genPanel .genProgress{height:6px;border-radius:99px;background:#e5edf9;overflow:hidden}
+.genPanel .genProgress span{display:block;height:100%;border-radius:99px;background:#2563eb;transition:width .4s ease}
+.genSteps{list-style:none;margin:28px 0 0;padding:0 0 0 6px;text-align:left;position:relative}
+.genSteps::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:#e5edf9}
+.genSteps li{position:relative;display:flex;align-items:center;gap:14px;padding:7px 0;font-size:15px;color:#98a2b3}
+.genSteps li[data-state="done"]{color:#667085}
+.genSteps li[data-state="active"]{color:#101828;font-weight:600}
+.genStepIcon{position:relative;z-index:1;flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2px solid #e5edf9;color:#fff;box-sizing:border-box}
+.genSteps li[data-state="done"] .genStepIcon{background:#22c55e;border-color:#22c55e}
+.genSteps li[data-state="active"] .genStepIcon{border-color:#2563eb}
+.genSpinner{width:12px;height:12px;border-radius:50%;border:2px solid #c7dbff;border-top-color:#2563eb;animation:genSpin .8s linear infinite;box-sizing:border-box}
+@keyframes genSpin{to{transform:rotate(360deg)}}
+.genPanel .genTimer{margin:24px 0 0;padding-top:18px;border-top:1px solid #edf2fa;font-size:14px;color:#667085;font-variant-numeric:tabular-nums}
+.genPanel .genNote{margin:10px 0 0;font-size:13.5px;line-height:1.5;color:#475467}
+.genPanel .genPanelCancel{margin-top:16px;border:0;background:none;padding:8px 14px;font:600 14px StudioDM,system-ui,sans-serif;color:#475467;cursor:pointer}
+.genPanel .genPanelCancel:hover{color:#101828;text-decoration:underline}
+.shell[data-mode="dark"] .genShell{background:#0b1428;background-image:radial-gradient(#1d2c4d 1px,transparent 1px)}
+.shell[data-mode="dark"] .genSkeleton,.shell[data-mode="dark"] .genPanel{background:#101c33;border-color:#22355a}
+.shell[data-mode="dark"] .genSkelHead{border-color:#1d2c4d}
+.shell[data-mode="dark"] .genSkelDot,.shell[data-mode="dark"] .genSkelBar{background:#1a2947}
+.shell[data-mode="dark"] .genSkelBlock{background:#16233f}
+.shell[data-mode="dark"] .genPanel h2,.shell[data-mode="dark"] .genSteps li[data-state="active"]{color:#eef4ff}
+.shell[data-mode="dark"] .genPanel .genTimer{border-color:#1d2c4d}
+@media(max-width:900px){.genShell{grid-template-columns:minmax(0,1fr)}.genSkeleton{display:none}}
+@media(max-width:480px){.genPanel{padding:28px 22px 24px}}
+@media(prefers-reduced-motion:reduce){.genSpinner{animation:none}.genPanel .genProgress span{transition:none}}
+
+/* Transcript header/footer + cue play 2026-12-24 reference. */
+.transcriptPlay{flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid #dbe4f0;border-radius:50%;background:#fff;color:#2456d6;cursor:pointer}
+.transcriptPlay:disabled{opacity:.45;cursor:default}
+.transcriptTimeline{margin-left:auto;border:0;background:none;padding:6px 4px;font:700 13px StudioDM,system-ui,sans-serif;color:#2456d6;cursor:pointer}
+.transcriptTimeline:hover{text-decoration:underline}
+.cuePlayRow{display:flex;align-items:flex-start;gap:6px}
+.cuePlayRow .cuePlay{flex:none;width:26px;height:26px;margin-top:2px;display:grid;place-items:center;border:1px solid #dbe4f0;border-radius:50%;background:#fff;color:#2456d6;cursor:pointer}
+.cuePlayRow .cuePlay:hover{background:#eef4ff}
+.cuePlayRow>:last-child{flex:1;min-width:0}
+.transcriptFooter{margin:12px 2px 2px;font-size:12.5px;line-height:1.6;color:#667085}
+.transcriptFooter kbd{padding:1px 6px;border:1px solid #d0d9e8;border-bottom-width:2px;border-radius:5px;background:#f7f9fd;font:600 11.5px StudioDM,system-ui,sans-serif;color:#33415e}
+.tourRestart{margin-left:8px;border:0;background:none;padding:2px;font:700 12.5px StudioDM,system-ui,sans-serif;color:#2456d6;cursor:pointer}
+.tourRestart:hover{text-decoration:underline}
+.shell[data-mode="dark"] .transcriptPlay,.shell[data-mode="dark"] .cuePlayRow .cuePlay{background:#16233f;border-color:#2c4066;color:#8db8ff}
+.shell[data-mode="dark"] .transcriptFooter{color:#9db1d1}
+.shell[data-mode="dark"] .transcriptFooter kbd{background:#101a2e;border-color:#2c4066;color:#c7d3e8}
+
+/* Caption tour 2026-12-24: Step 1 of 5 card, Skip / Next. */
+.tourCard{position:fixed;z-index:60;width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:20px 22px 16px;border:1px solid #e2eaf6;border-radius:16px;background:#fff;box-shadow:0 22px 54px rgba(15,35,80,.22);font-family:StudioDM,system-ui,sans-serif}
+.tourCard[data-step="1"]{left:356px;bottom:120px}
+.tourCard[data-step="2"]{left:50%;bottom:120px;transform:translateX(-50%)}
+.tourCard[data-step="3"],.tourCard[data-step="4"],.tourCard[data-step="5"]{right:356px;bottom:120px}
+.tourCard .tourCount{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2563eb}
+.tourCard h3{margin:6px 0 0;font-size:19px;font-weight:800;color:#101828}
+.tourCard p{margin:8px 0 0;font-size:14px;line-height:1.55;color:#475467}
+.tourActions{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.tourActions .tourSkip{border:0;background:none;padding:8px 6px;font:600 14px StudioDM,system-ui,sans-serif;color:#667085;cursor:pointer}
+.tourActions .tourSkip:hover{color:#101828;text-decoration:underline}
+.tourActions .tourNext{min-height:40px;padding:9px 22px;border:0;border-radius:99px;background:#2563eb;color:#fff;font:700 14px StudioDM,system-ui,sans-serif;cursor:pointer}
+.tourActions .tourNext:hover{background:#1d4ed8}
+.shell[data-mode="dark"] .tourCard{background:#101c33;border-color:#22355a}
+.shell[data-mode="dark"] .tourCard h3{color:#eef4ff}
+.shell[data-mode="dark"] .tourCard p{color:#b7c6e2}
+@media(max-width:1100px){.tourCard[data-step]{left:16px;right:16px;bottom:16px;transform:none;width:auto}}
