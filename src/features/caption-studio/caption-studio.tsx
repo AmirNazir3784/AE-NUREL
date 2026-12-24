@@ -3145,6 +3145,7 @@ function EditorWorkspace({
                 </button>
               </>
             )}
+            {source && !!document.cues.length && captionDownload("srt")}
             <ExportButton open={() => go("export")} />
             {toggle}
           </div>
@@ -5164,20 +5165,6 @@ function EditorWorkspace({
               )}
             </section>
           ))}
-          {source && !!document.cues.length && !guide && !search && (
-            <div className={g.cxExportCard}>
-              <button type="button" className={g.cxExportMain} disabled={!!busy} onClick={() => go("export")}>
-                Export captioned video
-              </button>
-              <p>Free export, <strong>no watermark</strong>.</p>
-              <div className={g.cxExportRow}>
-                {captionDownload("srt")}
-                <button type="button" className={g.cxRestart} disabled={!!busy} onClick={() => videoInput.current?.click()}>
-                  Restart
-                </button>
-              </div>
-            </div>
-          )}
         </aside>
       </div>
       {source && scriptOpen && (
@@ -5223,7 +5210,7 @@ function EditorWorkspace({
               "Your captions appear on the video as you edit. Drag the caption on the preview to move its position.",
               "Choose from the Templates and Style presets on the right — colour, gradient and font are all free, with no watermark. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can choose Hinglish (Hindi in English letters) in the spoken-language menu or the Translate tab.",
               "Use the Style controls on the right: vertical and horizontal position sliders, Top / Middle / Bottom, Left / Center / Right, and Caption Size %.",
-              "Export the captioned video, or download SRT / VTT captions from the Export panel on the right — free, no watermark. Use Restart tour in the transcript footer to see this tour again.",
+              "Export the captioned video with the Export button at the top, or download the SRT file beside it — free, no watermark. Use Restart tour in the transcript footer to see this tour again.",
             ][tourStep - 1]}
           </p>
           <div className={g.tourActions}>
