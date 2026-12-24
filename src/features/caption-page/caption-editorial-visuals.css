@@ -389,12 +389,12 @@
    .cap-website-top owns it: ::before inset:0 z-index:-1 inside an
    isolated stacking context, hero content lifted to z-index:1. */
 .cap-page .cap-website-top { position:relative; isolation:isolate; }
-.cap-page .cap-website-top::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background-color:#f8fafc; background-image:radial-gradient(circle,#a0b4d060 1px,transparent 1.25px),radial-gradient(ellipse at 84% 15%,#eaf1ff,transparent 55%),radial-gradient(ellipse at 17% 88%,#ebf2ff,transparent 50%); background-size:14px 14px,auto,auto; background-position:6px 5px,0 0,0 0; }
+.cap-page .cap-website-top::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background-color:#f8fafc; background-image:radial-gradient(ellipse at 84% 15%,#eaf1ff,transparent 55%),radial-gradient(ellipse at 17% 88%,#ebf2ff,transparent 50%);  }
 .cap-page .cap-website-top > .cap-tool-hero { position:relative; z-index:1; }
 
 /* Premium entry hero redesign (Faisal, 2026-12-24): exact H1/copy/pills,
    richer composition only. */
-.cap-page .cap-website-top::before{background-color:#f6f8fd;background-image:radial-gradient(circle,#93a9cf55 1px,transparent 1.3px),radial-gradient(ellipse 60% 55% at 88% 8%,#dbeafe 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 6% 92%,#e0e7ff 0%,transparent 60%),linear-gradient(180deg,#f8fafc,#fbfcfe)}
+.cap-page .cap-website-top::before{background-color:#f6f8fd;background-image:radial-gradient(ellipse 60% 55% at 88% 8%,#dbeafe 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 6% 92%,#e0e7ff 0%,transparent 60%),linear-gradient(180deg,#f8fafc,#fbfcfe)}
 .cap-page .cap-tool-hero{align-items:center;padding-block:44px 36px}
 .cap-page .cap-tool-hero .cap-website-intro h1{font-size:clamp(46px,4.6vw,68px);line-height:1.04;letter-spacing:-.04em;font-weight:800}
 .cap-page .cap-h1-blue{background:linear-gradient(92deg,#1d4ed8,#2563eb 45%,#7c4dff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -404,7 +404,7 @@
 .cap-page .cap-tool-hero .cap-website-trust span:hover{transform:translateY(-2px);border-color:#2563eb;box-shadow:0 12px 22px -12px rgba(37,99,235,.45)}
 @media(max-width:1150px){.cap-page .cap-tool-hero{padding-block:32px 24px}}
 @media(prefers-color-scheme:dark){
- .cap-page .cap-website-top::before{background-color:#0a1020;background-image:radial-gradient(circle,#3b4a6b66 1px,transparent 1.3px),radial-gradient(ellipse 60% 55% at 88% 8%,#172554 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 6% 92%,#1e1b4b 0%,transparent 60%),linear-gradient(180deg,#0a1020,#0d1526)}
+ .cap-page .cap-website-top::before{background-color:#0a1020;background-image:radial-gradient(ellipse 60% 55% at 88% 8%,#172554 0%,transparent 60%),radial-gradient(ellipse 55% 60% at 6% 92%,#1e1b4b 0%,transparent 60%),linear-gradient(180deg,#0a1020,#0d1526)}
  .cap-page .cap-tool-hero .cap-website-intro>p{color:#cbd5e1}
  .cap-page .cap-tool-hero .cap-website-trust span{background:rgba(15,23,42,.85);border-color:#334155;color:#e2e8f0}
 }
