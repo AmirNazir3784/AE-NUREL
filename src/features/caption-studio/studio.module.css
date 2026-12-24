@@ -959,3 +959,10 @@
 [data-mode="dark"] .stage { background: linear-gradient(180deg, #16233d, #101a2e); color: #eef4ff; }
 [data-mode="dark"] .previewPlaceholder { background: linear-gradient(180deg, #16233d, #101a2e); color: #eef4ff; }
 [data-mode="dark"] .previewPlaceholder strong, [data-mode="dark"] .previewPlaceholder span { background: rgba(10,16,32,.85); color: #eef4ff; }
+
+/* Editor UI set pass: stage fills monitor, gradient instead of black void. */
+.player:not(:fullscreen){background:radial-gradient(120% 120% at 50% 0%,#1b2a4a 0%,#0a1020 70%);padding:14px;border-radius:14px}
+.player:not(:fullscreen) .stage{margin:auto;border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+[data-mode="light"] .player:not(:fullscreen),.player:not(:fullscreen){background:radial-gradient(120% 120% at 50% 0%,#22345c 0%,#0a1020 72%)}
+.transport{border-radius:12px}
+@media(max-width:760px){.player:not(:fullscreen){padding:8px}}

@@ -1261,3 +1261,22 @@
 .root.root.root.root .tabs button{font-size:12px;padding-inline:2px}
 }
 .root .recRow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);padding:3px 0;cursor:pointer}
+
+/* Editor UI set pass (2026-12-24): organized panels, no cut/centered rows. */
+.root.root .assist{gap:10px;padding:2px 2px 10px;min-height:0}
+.root.root .assist .head{position:sticky;top:0;z-index:2;background:var(--paper);padding:6px 0 8px;border-bottom:1px solid var(--edge)}
+.root.root .assist .findings{border:1px solid var(--edge);border-radius:12px;padding:14px;gap:8px}
+.root.root .assist .findings[data-primary-step]{background:linear-gradient(160deg,var(--tint),var(--paper));border-color:var(--active)}
+.root.root .assist .findings[data-primary-step] [data-cta]{width:100%;min-height:44px;font-size:15px;border-radius:10px}
+.root.root .assist .recRow{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px;width:100%;text-align:left!important;padding:8px 10px;border:1px solid var(--edge);border-radius:9px;background:var(--paper);box-sizing:border-box}
+.root.root .assist .recRow input{flex:none;margin:0}
+.root.root .assist .recRow span{flex:1;min-width:0;text-align:left}
+.root.root .assist .bar{gap:8px;margin:2px 0}
+.root.root .assist .bar button{min-height:40px;border-radius:9px}
+.root.root .assist .task{border:1px solid var(--edge);border-radius:10px;padding:2px 10px;background:var(--paper)}
+.root.root .assist .task button{min-height:52px;padding:8px 0}
+.root.root .assist [data-footer]{position:sticky;bottom:0;background:var(--paper);padding:10px 0 4px;border-top:1px solid var(--edge);z-index:2}
+.root.root [data-inspector]{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.root.root [data-monitor]{min-width:0}
+.root.root [data-stage]{border-radius:12px;box-shadow:0 18px 44px rgba(2,8,23,.35)}
+@media(max-width:760px){.root.root .assist .bar button{flex:1 1 100%}.root.root .assist .head strong{font-size:18px}}

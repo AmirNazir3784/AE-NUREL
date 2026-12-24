@@ -202,6 +202,15 @@ export function SmartGuide({
         </>
       ) : (
         <>
+          <div className={skin.findings} data-primary-step>
+            <h3>{captions ? "Captions ready" : ready ? "Detected captions ready" : "Step 1 · Generate captions"}</h3>
+            <p>{captions ? "Edit, style or translate your captions." : ready ? (info || "Use the detected captions on your video.") : "Create editable, word-timed captions for this video."}</p>
+            <div className={skin.bar}>
+              <button type="button" data-cta disabled={locked} onClick={ready && !captions ? addDraft : () => go("style")}>
+                {captions ? "Edit captions" : ready ? "Use detected captions" : "Generate Captions"}
+              </button>
+            </div>
+          </div>
           {progress !== null && (
             <div className={skin.bar} role="status">
               Scanning audio {progress}% <button onClick={cancel}>Stop</button>
@@ -284,14 +293,13 @@ export function SmartGuide({
                         )
                       }
                     />
-                    {label}
+                    <span>{label}</span>
                   </label>
                 );
               })}
               {!ready && !captions && hasAudio && (
                 <p>
-                  Captions are not generated yet — generate them first (you
-                  choose the engine), then Apply All can include them.
+                  Generate captions first to include them in Apply All.
                 </p>
               )}
               <div className={skin.bar}>
@@ -304,18 +312,6 @@ export function SmartGuide({
                 </button>
               </div>
             </div>
-          )}
-          <p className={css.groupLabel}>Start here</p>
-          {row(
-            "caption",
-            captions
-              ? "Edit captions"
-              : ready
-                ? "Use detected captions"
-                : "Generate captions",
-            <Subtitles />,
-            ready ? addDraft : () => go("style"),
-            info || undefined,
           )}
           {vertical &&
             row(
