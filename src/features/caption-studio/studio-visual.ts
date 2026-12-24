@@ -25,6 +25,7 @@ export type StudioVisualOptions = {
   overlays?: readonly StudioOverlay[];
   speakerState?: SpeakerState;
   timelineTime?: number;
+  durationSeconds?: number;
 };
 
 export function paintStudioScene(
@@ -73,6 +74,8 @@ export function paintStudioScene(
         font,
         reducedMotion,
         alignment,
+        undefined,
+        visual.durationSeconds ?? 0,
       );
       return;
     }
@@ -98,6 +101,8 @@ export function paintStudioScene(
         font,
         reducedMotion,
         alignment,
+        undefined,
+        visual.durationSeconds ?? 0,
       );
     }
     const speakers = Array.from(

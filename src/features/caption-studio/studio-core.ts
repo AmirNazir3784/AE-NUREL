@@ -57,6 +57,7 @@ export type StudioStyle = {
   preset: string;
   font: (typeof STUDIO_FONTS)[number];
   size: number;
+  sizeAuto?: boolean;
   weight: number;
   color: string;
   opacity: number;
@@ -109,6 +110,7 @@ const baseStyle: StudioStyle = {
   preset: "Podcast Pill",
   font: "Inter",
   size: 4.8,
+  sizeAuto: true,
   weight: 600,
   color: "#ffffff",
   opacity: 1,
@@ -240,6 +242,7 @@ export function validateStudioStyle(style: StudioStyle) {
       style.removePunctuation,
       style.removeFillerWords,
       style.closeGaps,
+      style.sizeAuto ?? true,
     ].some((value) => typeof value !== "boolean")
   )
     throw new Error("This caption style is not valid.");
@@ -263,7 +266,7 @@ export function validateStudioStyle(style: StudioStyle) {
     if (!/^#[\da-f]{6}$/i.test(color))
       throw new Error("Use a valid caption color.");
   const ranges: [number, number, number][] = [
-    [style.size, 2.5, 12],
+    [style.size, 1.5, 12],
     [style.weight, 100, 900],
     [style.wordBackgroundOpacity, 0, 1],
     [style.opacity, 0.1, 1],
@@ -579,6 +582,47 @@ export async function loadStudioFonts(
   await Promise.allSettled(requested);
 }
 
+/**
+ * Clean automatic caption size. Preset sizes are designed for a 9:16 reel
+ * (about 60-75px on a 1080x1920 canvas). The same percentage looks huge on
+ * landscape/long-form video, so auto mode scales it by aspect ratio:
+ * 9:16 full size, 4:5 and 1:1 medium, 16:9 about half. Long videos get a
+ * slightly smaller, calmer size; sentence presets (8 words) a touch smaller
+ * than hook presets. Moving the size slider turns auto off (manual size).
+ */
+export function autoCaptionSize(
+  style: StudioStyle,
+  width: number,
+  height: number,
+  durationSeconds = 0,
+): number {
+  if (style.sizeAuto === false || !(width > 0 && height > 0)) return style.size;
+  const aspect = width / height;
+  const anchors: [number, number][] = [
+    [9 / 16, 1],
+    [4 / 5, 0.88],
+    [1, 0.8],
+    [4 / 3, 0.66],
+    [16 / 9, 0.52],
+    [2.39, 0.46],
+  ];
+  let factor = anchors[anchors.length - 1][1];
+  if (aspect <= anchors[0][0]) factor = anchors[0][1];
+  else
+    for (let i = 1; i < anchors.length; i++) {
+      if (aspect <= anchors[i][0]) {
+        const [a0, f0] = anchors[i - 1], [a1, f1] = anchors[i];
+        const t = (Math.log(aspect) - Math.log(a0)) / (Math.log(a1) - Math.log(a0));
+        factor = f0 + (f1 - f0) * t;
+        break;
+      }
+    }
+  if (style.wordsPerCaption >= 8) factor *= 0.94;
+  if (durationSeconds > 180) factor *= 0.94;
+  else if (durationSeconds > 60) factor *= 0.97;
+  return Math.round(style.size * factor * 10) / 10;
+}
+
 // The preview and exporter call this same painter at original video dimensions.
 // Captions are drawn as text, never interpreted as HTML. Time is in milliseconds.
 export function paintStudioCaptions(
@@ -592,6 +636,7 @@ export function paintStudioCaptions(
   reducedMotion: boolean,
   alignment: StudioAlignment = [],
   measureRange: StudioRangeMeasurer = measureStudioTextRange,
+  durationSeconds = 0,
 ) {
   let active = activeStudioCues(document, time);
   if (!active.length && style.closeGaps) {
@@ -658,7 +703,10 @@ export function paintStudioCaptions(
   const base = Math.min(width, height * 1.6),
     minimum = Math.max(10, base * 0.025);
   const effectiveMaxWidth = width > height ? Math.min(style.maxWidth, 68) : style.maxWidth;
-  let size = Math.max(minimum, (base * style.size) / 100),
+  let size = Math.max(
+      minimum,
+      (base * autoCaptionSize(style, width, height, durationSeconds)) / 100,
+    ),
     lines: string[] = [];
   ctx.save();
   try {

@@ -3,7 +3,7 @@ import { PricingLink } from "@/components/site/pricing-link";
 
 import { useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
-import { PORTABLE_STUDIO_FONTS, STUDIO_FONTS, STUDIO_PRESETS, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
+import { PORTABLE_STUDIO_FONTS, STUDIO_FONTS, STUDIO_PRESETS, autoCaptionSize, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
 import { STUDIO_ANIMATIONS, STUDIO_ANIMATION_GROUPS } from "./studio-motion";
 import styles from "./studio.module.css";
 import gallery from "./style-presets.module.css";
@@ -62,7 +62,7 @@ const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: read
 };
 type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";
 
-export function StyleControls({ style, disabled, access, wordTimingAvailable = false, onChange, onPreset, onError }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void }) {
+export function StyleControls({ style, disabled, access, wordTimingAvailable = false, frameWidth = 1080, frameHeight = 1920, durationSeconds = 0, onChange, onPreset, onError }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; frameWidth?: number; frameHeight?: number; durationSeconds?: number; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
@@ -159,7 +159,10 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         <fieldset className={ui.toolFields} aria-label="Basics" disabled={disabled}>
           <div className={ui.labeledControl}><span>Position</span><div className={ui.segment} role="group" aria-label="Caption position">{(["bottom", "middle", "top"] as const).map(position => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position })}>{position[0].toUpperCase() + position.slice(1)}</button>)}</div></div>
           <div className={ui.fieldPair}>{fontChoice()}{animationChoice()}</div>
-          {slider("Text size", "size", 2.5, 12, .1, "%")}
+          {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); return <>
+            <label className={ui.rangeControl}><span>Text size{auto ? " (Auto)" : ""}<output>{effective.toFixed(1)}%</output></span><input type="range" min={1.5} max={12} step={.1} value={effective} onChange={event => onChange({ size: Number(event.target.value), sizeAuto: false })} /></label>
+            <p className={styles.note}>{auto ? "Auto size fits this video: reels get bigger captions, landscape and long videos get a smaller, clean size. Move the slider to set your own." : "Manual size. "}{!auto && <button type="button" className="button button-secondary" onClick={() => { const factor = autoCaptionSize({ ...style, size: 10, sizeAuto: true }, frameWidth, frameHeight, durationSeconds) / 10 || 1; onChange({ sizeAuto: true, size: Math.min(12, Math.max(2.5, Math.round(style.size / factor * 10) / 10)) }); }}>Reset to Auto size</button>}</p>
+          </>; })()}
           {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
           {slider("Entrance blur", "entranceBlur", 0, 100, 5, "%")}
         </fieldset>)}

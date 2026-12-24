@@ -105,6 +105,7 @@ import {
   loadStudioFonts,
   studioPlacement,
   activeStudioCues,
+  autoCaptionSize,
   splitStudioCue,
   mergeStudioCue,
   validateStudioFile,
@@ -961,6 +962,7 @@ function EditorWorkspace({
             hideText: tracks.CC,
             overlays: tracks.V2 ? [] : monitorVisuals.overlays,
             timelineTime: imageTime,
+            durationSeconds: source?.media.duration ?? 0,
           },
         );
         paintStudioWatermark(
@@ -2684,16 +2686,55 @@ function EditorWorkspace({
         </button>
       ))}
       <label>
-        Text size <output>{style.size.toFixed(1)}%</output>
+        Text size{style.sizeAuto !== false ? " (Auto)" : ""}{" "}
+        <output>
+          {autoCaptionSize(
+            style,
+            frameSize.width,
+            frameSize.height,
+            source?.media.duration ?? 0,
+          ).toFixed(1)}
+          %
+        </output>
         <input
           type="range"
-          min="2.5"
+          min="1.5"
           max="12"
           step=".1"
-          value={style.size}
-          onChange={(e) => changeStyle({ size: +e.target.value })}
+          value={autoCaptionSize(
+            style,
+            frameSize.width,
+            frameSize.height,
+            source?.media.duration ?? 0,
+          )}
+          onChange={(e) =>
+            changeStyle({ size: +e.target.value, sizeAuto: false })
+          }
         />
       </label>
+      {style.sizeAuto === false && (
+        <button
+          type="button"
+          onClick={() => {
+            const factor =
+              autoCaptionSize(
+                { ...style, size: 10, sizeAuto: true },
+                frameSize.width,
+                frameSize.height,
+                source?.media.duration ?? 0,
+              ) / 10 || 1;
+            changeStyle({
+              sizeAuto: true,
+              size: Math.min(
+                12,
+                Math.max(2.5, Math.round((style.size / factor) * 10) / 10),
+              ),
+            });
+          }}
+        >
+          Auto size
+        </button>
+      )}
     </div>
   );
   const dragging = useRef({
@@ -3348,7 +3389,7 @@ function EditorWorkspace({
                                   y: e.clientY,
                                   left: style.x,
                                   top: style.y,
-                                  size: style.size,
+                                  size: autoCaptionSize(style, frameSize.width, frameSize.height, source?.media.duration ?? 0),
                                   resize: (
                                     e.target as HTMLElement
                                   ).hasAttribute("data-scale"),
@@ -3369,8 +3410,9 @@ function EditorWorkspace({
                                   dy = e.clientY - d.y;
                                 if (d.resize)
                                   changeStyle({
+                                    sizeAuto: false,
                                     size: Math.max(
-                                      2.5,
+                                      1.5,
                                       Math.min(
                                         12,
                                         Math.round((d.size + dx / 20) * 10) /
@@ -4365,6 +4407,9 @@ function EditorWorkspace({
                     style={style}
                     access={accessEnabled ? access : undefined}
                     disabled={!!busy || (membershipGated && accessLoading)}
+                    frameWidth={frameSize.width}
+                    frameHeight={frameSize.height}
+                    durationSeconds={source?.media.duration ?? 0}
                     wordTimingAvailable={usableAlignment.some(
                       (cue) => cue.words.length > 0,
                     )}

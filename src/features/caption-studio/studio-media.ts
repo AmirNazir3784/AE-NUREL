@@ -404,6 +404,8 @@ export async function exportStudioVideo(
         font,
         reducedMotion,
         alignment,
+        undefined,
+        media.duration,
       );
       if (index % 16 === 15)
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -446,6 +448,8 @@ export async function exportStudioVideo(
             font,
             reducedMotion,
             alignment,
+            undefined,
+            media.duration,
           );
           paintStudioWatermark(ctx, width, height, watermark);
           return canvas;
@@ -766,7 +770,7 @@ export async function exportEditedStudioVideo(
             font,
             reducedMotion,
             alignment,
-            options,
+            { ...options, durationSeconds: total / 1000 },
           );
           paintStudioWatermark(ctx!, width, height, watermark);
           await videoSource.add(time / 1000, span / 1000);
