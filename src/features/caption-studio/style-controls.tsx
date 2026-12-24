@@ -17,27 +17,48 @@ const PRESET_NOTES: Record<string, string> = {
   "Luxury Editorial": "Quiet luxury, italic accent", "Modern SaaS Glass": "Dark glass, blue keyword", "Podcast Pill": "Yellow pill spoken word", "Kinetic Hook": "Huge caps, orange keyword", "Hormozi Neon": "Bold caps, neon green word", "Documentary Cinema": "Serif cinema title", "Creator Handwritten": "Purple marker keyword", "Minimal Cyber": "Mono, cyan tech highlight", "Retro VHS": "Yellow VHS caps", "Breaking News": "White news strip, red word", "3D Comic Pop": "Comic pink 3D shadow", "Karaoke Gradient": "Orange to pink gradient", "Apple Notes": "Clean white notes card", "Luxury Gold Serif": "Gold serif caps", "Sticker Cutout": "White sticker outline", "Subtle Lyric": "Soft lyric captions", "TikTok": "White box, pink keyword", "Instagram Reels": "Purple pill keyword", "YouTube Shorts": "Bold caps, yellow keyword", "Facebook Reels": "Navy bar, yellow word", "LinkedIn": "Professional navy card", "X": "Clean bold, blue keyword", "Snapchat": "Black translucent bar", "Pinterest": "Aesthetic serif italic", "YouTube Long-form": "Classic subtitle box", "Spotify Podcast": "Podcast green accent", "Threads": "Dark glass pill", "WhatsApp Status": "Dark teal status bar", "Podcast Clip": "Poppins, purple pill word", "Documentary Cinzel": "Cinzel-style serif caps", "Finance B2B": "Mono, teal finance highlight", "Fitness Hype": "Anton caps, lime keyword", "Real Estate": "Cormorant-style gold serif", "E-commerce UGC": "Rubik, yellow pill word", "Gaming": "Cyber cyan frame glow", "Coaching": "Glass card, blue keyword", "TikTok Proxima": "Bold white, cyan keyword", "Instagram Serif": "Cream serif italic", "YouTube Poppins": "Poppins, red pill keyword", "Facebook Jakarta": "Navy glass, blue accent",
 };
 
-const PRESET_SAMPLES: Record<string, readonly [string, string, string]> = {
-  "Luxury Editorial": ["we build ", "systems", " that scale"], "Modern SaaS Glass": ["Design your ", "workflow", " faster"],
-  "Podcast Pill": ["Never miss a ", "single", " detail"], "Kinetic Hook": ["STOP ", "SCROLLING", " NOW"],
-  "Hormozi Neon": ["MAKE EVERY ", "SECOND", " COUNT"], "Documentary Cinema": ["THE UNTOLD ", "STORY", " BEGINS"],
-  "Creator Handwritten": ["Here is the ", "secret", " trick"], "Minimal Cyber": ["[01] ", "AUTOMATE", " YOUR GROWTH"],
-  "Retro VHS": ["THIS CHANGED ", "EVERYTHING", ""], "Breaking News": ["MARKET SHIFT ", "EXPLAINED", ""],
-  "3D Comic Pop": ["WAIT FOR ", "THE ENDING!", ""], "Karaoke Gradient": ["Watch how ", "this works", ""],
-  "Apple Notes": ["3 rules I wish I ", "knew sooner", ""], "Luxury Gold Serif": ["ELEVATE ", "YOUR BRAND", ""],
-  "Sticker Cutout": ["THIS IS ", "CRAZY!", ""], "Subtle Lyric": ["Keep moving ", "forward", " every single day"],
-  "TikTok": ["How to grow fast ", "in 2026", ""], "Instagram Reels": ["build a ", "brand", " people trust"],
-  "YouTube Shorts": ["THIS ONE ", "MISTAKE", " COSTS YOU"], "Facebook Reels": ["Watch this before ", "you post", ""],
-  "LinkedIn": ["3 lessons from ", "scaling a team", ""], "X": ["Nobody is talking about this ", "shift", ""],
-  "Snapchat": ["Wait until you see ", "what happens next", ""], "Pinterest": ["aesthetic ", "WORKSPACE SETUP", ""],
-  "YouTube Long-form": ["The exact framework behind ", "viral growth", ""], "Spotify Podcast": ["Building something people ", "love", ""],
-  "Threads": ["honestly, most creators ", "overthink this part", ""], "WhatsApp Status": ["Quick update before ", "tomorrow's launch", ""],
-  "TikTok Proxima": ["Stop scrolling if you ", "edit", ""], "Instagram Serif": ["the secret to ", "effortless growth", ""],
-  "YouTube Poppins": ["3 Tricks To ", "Double", " Views"], "Facebook Jakarta": ["Here is what ", "nobody tells you", ""],
-  "Podcast Clip": ["Here is what ", "nobody", " tells you"], "Documentary Cinzel": ["THE HIDDEN ", "TRUTH REVEALED", ""],
-  "Finance B2B": ["[01] ", "COMPOUNDING", " BEATS TIMING"], "Fitness Hype": ["NO ", "EXCUSES", " TODAY"],
-  "Real Estate": ["$4.5M ", "Modern Villa", ""], "E-commerce UGC": ["Stop ", "wasting money", " on cheap gear"],
-  "Gaming": ["CLUTCHING THE ", "FINAL ROUND!", ""], "Coaching": ["Step 1: ", "Master", " your offer first"],
+type SampleSeg = readonly [string, string?];
+const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: readonly (readonly SampleSeg[])[] }> = {
+  "Luxury Editorial": { label: "01. LUXURY EDITORIAL", lines: [[["we build "], ["systems", "serif-i"]], [["that scale"]]] },
+  "Modern SaaS Glass": { label: "02. MODERN SAAS GLASS", lines: [[["Design your"]], [["workflow", "hl"], [" faster"]]] },
+  "Podcast Pill": { label: "03. PODCAST PILL", lines: [[["Never miss a"]], [["single", "hl"], [" detail"]]] },
+  "Kinetic Hook": { label: "04. KINETIC HOOK", lines: [[["STOP"]], [["SCROLLING", "hl"]], [["NOW"]]] },
+  "Hormozi Neon": { label: "05. HORMOZI NEON", lines: [[["MAKE EVERY"]], [["SECOND", "hl"], [" COUNT"]]] },
+  "Documentary Cinema": { label: "06. DOCUMENTARY CINEMA", lines: [[["THE UNTOLD"]], [["STORY BEGINS"]]] },
+  "Creator Handwritten": { label: "07. CREATOR HANDWRITTEN", lines: [[["Here is the ", "", ], ["\u21aa", "arrow"]], [["secret", "hl"], [" trick"]]] },
+  "Minimal Cyber": { label: "08. MINIMAL CYBER", lines: [[["[01] "], ["AUTOMATE", "hl"]], [["YOUR GROWTH"]]] },
+  "Retro VHS": { label: "09. RETRO VHS", deco: "play", lines: [[["THIS CHANGED"]], [["EVERYTHING"]]] },
+  "Breaking News": { label: "10. BREAKING NEWS", deco: "live", lines: [[["MARKET SHIFT EXPLAINED"]]] },
+  "3D Comic Pop": { label: "11. 3D COMIC POP", lines: [[["WAIT FOR"]], [["THE ENDING!"]]] },
+  "Karaoke Gradient": { label: "12. KARAOKE GRADIENT", lines: [[["Watch how", "grad"]], [["this works"]]] },
+  "Apple Notes": { label: "13. APPLE NOTES", deco: "notes", lines: [[["3 rules I wish I"]], [["knew sooner"]]] },
+  "Luxury Gold Serif": { label: "14. LUXURY GOLD SERIF", lines: [[["ELEVATE"]], [["YOUR BRAND"]]] },
+  "Sticker Cutout": { label: "15. STICKER CUTOUT", lines: [[["THIS IS"]], [["CRAZY!", "hl"]]] },
+  "Subtle Lyric": { label: "16. SUBTLE LYRIC", lines: [[["Keep moving forward"]], [["every single day", "muted"]]] },
+  "TikTok": { label: "TIKTOK \u2022 TIKTOK SANS", lines: [[["How to grow fast"]], [["in 2026"]]] },
+  "Instagram Reels": { label: "INSTAGRAM REELS \u2022 INTER", lines: [[["build a "], ["brand", "hl"]], [["people trust"]]] },
+  "YouTube Shorts": { label: "YOUTUBE SHORTS \u2022 ROBOTO", lines: [[["THIS ONE "], ["MISTAKE", "hl"]], [["COSTS YOU"]]] },
+  "Facebook Reels": { label: "FACEBOOK REELS \u2022 HELVETICA", deco: "top-yellow", lines: [[["Watch this before"]], [["you post"]]] },
+  "TikTok Proxima": { label: "TIKTOK \u2022 PROXIMA NOVA", lines: [[["Stop scrolling"]], [["if you "], ["edit", "hl"]]] },
+  "Instagram Serif": { label: "INSTAGRAM \u2022 SF PRO + SERIF", lines: [[["the secret to"]], [["effortless growth", "serif-i"]]] },
+  "YouTube Poppins": { label: "YOUTUBE SHORTS \u2022 POPPINS", lines: [[["3 Tricks To"]], [["Double", "hl"], [" Views"]]] },
+  "Facebook Jakarta": { label: "FACEBOOK \u2022 PLUS JAKARTA SANS", deco: "left-blue", lines: [[["Here is what"]], [["nobody tells you"]]] },
+  "LinkedIn": { label: "LINKEDIN \u2022 SEGOE UI / INTER", deco: "bottom-blue", lines: [[["3 lessons from"]], [["scaling a team"]]] },
+  "X": { label: "X (TWITTER) \u2022 CHIRP / SF PRO", lines: [[["Nobody is talking"]], [["about this "], ["shift", "hl"]]] },
+  "Snapchat": { label: "SNAPCHAT SPOTLIGHT \u2022 AVENIR NEXT", lines: [[["Wait until you see"]], [["what happens next"]]] },
+  "Pinterest": { label: "PINTEREST IDEA PIN \u2022 PLAYFAIR + DM SANS", lines: [[["aesthetic", "serif-i"]], [["WORKSPACE SETUP", "small"]]] },
+  "YouTube Long-form": { label: "YOUTUBE LONG-FORM \u2022 16:9", lines: [[["The exact framework behind viral growth", "small"]]] },
+  "Spotify Podcast": { label: "SPOTIFY VIDEO PODCAST \u2022 16:9", deco: "dot", lines: [[["Building something people love"]], [["takes years of patience", "muted"]]] },
+  "Threads": { label: "THREADS \u2022 4:5 FEED", lines: [[["honestly, most creators"]], [["overthink this part"]]] },
+  "WhatsApp Status": { label: "WHATSAPP STATUS \u2022 9:16 FULL", deco: "top-green", lines: [[["Quick update before"]], [["tomorrow's launch \u{1F680}"]]] },
+  "Podcast Clip": { label: "PODCAST CLIP \u2022 POPPINS PILL", lines: [[["Here is what"]], [["nobody", "hl"], [" tells you"]]] },
+  "Documentary Cinzel": { label: "DOCUMENTARY \u2022 CINZEL SERIF", lines: [[["THE HIDDEN"]], [["TRUTH REVEALED"]]] },
+  "Finance B2B": { label: "FINANCE & B2B \u2022 GEIST MONO", lines: [[["[01] "], ["COMPOUNDING", "hl"]], [["BEATS TIMING"]]] },
+  "Fitness Hype": { label: "FITNESS & HYPE \u2022 ANTON CAPS", lines: [[["NO "], ["EXCUSES", "hl"]], [["TODAY"]]] },
+  "Real Estate": { label: "REAL ESTATE \u2022 CORMORANT + SANS", lines: [[["$4.5M Modern Villa"]], [["BEVERLY HILLS \u2022 TOUR", "small"]]] },
+  "E-commerce UGC": { label: "E-COMMERCE UGC \u2022 RUBIK BOLD", lines: [[["Stop "], ["wasting money", "hl"]], [["on cheap gear"]]] },
+  "Gaming": { label: "GAMING & STREAM \u2022 RAJDHANI CYBER", deco: "frame", lines: [[["CLUTCHING THE"]], [["FINAL ROUND!"]]] },
+  "Coaching": { label: "COACHING & COURSES \u2022 PLUS JAKARTA", lines: [[["Step 1: "], ["Master", "hl"]], [["your offer first"]]] },
 };
 type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";
 
@@ -73,13 +94,13 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   const visiblePresets = STUDIO_PRESETS;
   function presetButton(preset: StudioStyle) {
     const locked = !!access?.presets && !access.presets.includes(preset.preset);
-    const hasWordSample = preset.wordHighlight && wordTimingAvailable;
+    const sample = PRESET_SAMPLES[preset.preset];
     const specimenStyle: CSSProperties = {
       fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
-      fontSize: Math.max(13, Math.min(20, preset.size * 2.8)), fontWeight: preset.weight,
+      fontSize: Math.max(13, Math.min(21, preset.size * 3)), fontWeight: preset.weight,
       fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
       letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
-      lineHeight: preset.lineHeight, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
+      lineHeight: preset.lineHeight, textAlign: preset.align, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
       textDecoration: [preset.underline ? "underline" : "", preset.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
       WebkitTextStroke: preset.outline ? `${preset.outline / 6}px ${preset.outlineColor}` : undefined, paintOrder: "stroke fill",
       textShadow: preset.shadow ? `${preset.shadowX / 6}px ${preset.shadowY / 5}px ${preset.shadowBlur / 5}px ${preset.shadowColor}${Math.round(preset.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
@@ -92,7 +113,18 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       aria-pressed={style.preset === preset.preset} disabled={disabled || locked}
       title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " — " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
       <span className={gallery.stage} data-position={preset.position} data-preset={preset.preset} aria-hidden="true">
-        <span className={gallery.specimen} style={specimenStyle}>{(PRESET_SAMPLES[preset.preset]?.[0] ?? "Make it ")}<span className={gallery.spoken} style={hasWordSample ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>{PRESET_SAMPLES[preset.preset]?.[1] ?? "yours"}</span>{PRESET_SAMPLES[preset.preset]?.[2] ?? ""}</span>
+        {sample && <span className={gallery.boardLabel}>{sample.label}</span>}
+        <span className={gallery.specimen} data-deco={sample?.deco} style={specimenStyle}>
+          {sample?.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
+          {sample?.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
+          {sample?.deco === "notes" && <span className={gallery.decoNotesBar} />}
+          {(sample?.lines ?? [[["Make it "], ["yours", "hl"]]]).map((line, i) => (
+            <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => (
+              <span key={j} className={kind === "hl" ? gallery.spoken : kind ? gallery["seg-" + kind] : undefined}
+                style={kind === "hl" ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>{text}</span>
+            ))}</span>
+          ))}
+        </span>
       </span>
       <span className={gallery.details}><strong>{preset.preset}</strong>{hint && <small>{hint}</small>}</span>
       {locked && <span className={gallery.lock} aria-hidden="true"><Icon name="lock" size={10} /> Premium</span>}
