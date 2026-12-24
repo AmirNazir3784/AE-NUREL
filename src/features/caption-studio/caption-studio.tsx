@@ -2869,6 +2869,49 @@ function EditorWorkspace({
             )}
             {toggle}
           </div>
+
+          {workflow === "captions" && (
+            <div className={ui.captionBar} data-header-captions aria-label="Caption controls">
+                    {source && workflow === "captions" && (
+                      <GenerationControls
+                        compact
+                        onImportSrt={() => subtitleInput.current?.click()}
+                        key={source.url}
+                        available={transcriptionAvailable}
+                        busy={
+                          !!busy ||
+                          (membershipGated &&
+                            (accessLoading ||
+                              !!accessError ||
+                              (!access.signedIn && !access.guest)))
+                        }
+                        transcribing={busy === "transcribing"}
+                        duration={source.media.duration}
+                        hasAudio={!!source.media.audioTracks}
+                        stage={transcriptionStage}
+                        progress={transcriptionProgress}
+                        access={accessEnabled ? access : undefined}
+                        freeFeatures={freeFeatures}
+                        hasCaptions={document.cues.length > 0}
+                        audioTrackList={source.media.audioTrackList}
+                        selectedAudioTrack={source.media.selectedAudioTrack}
+                        onSelectAudioTrack={(index) => {
+                          if (index === source.media.selectedAudioTrack || busy) return;
+                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
+                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
+                          invalidate();
+                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
+                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
+                        }}
+                        accountNotice={membershipStatus}
+                        onGenerate={(settings) =>
+                          void generateCaptions(settings)
+                        }
+                        onCancel={cancel}
+                      />
+                    )}
+            </div>
+          )}
           <div className={styles.workbenchActions} data-workspace-actions>
             {workflow === "captions" && (
               <>
@@ -3085,53 +3128,6 @@ function EditorWorkspace({
         >
           {source ? (
             <>
-              {workflow === "captions" && (
-                <div className={ui.captionBar} aria-label="Caption controls">
-                  <div className={ui.captionTabs} role="group" aria-label="Caption panels">
-                    <button type="button" aria-pressed={inspector === "style" && !styleTab && !guide} onClick={() => { setGuide(false); collapse(false); openInspector("style"); stylesOpen(false); }}>Transcript</button>
-                    <button type="button" aria-pressed={inspector === "style" && styleTab && !guide} onClick={() => { setGuide(false); collapse(false); openInspector("style"); stylesOpen(true); }}>Styles</button>
-                    <button type="button" aria-pressed={inspector === "publish" && !guide} onClick={() => go("publish", "translate")}>Translate</button>
-                  </div>
-                    {source && workflow === "captions" && (
-                      <GenerationControls
-                        compact
-                        onImportSrt={() => subtitleInput.current?.click()}
-                        key={source.url}
-                        available={transcriptionAvailable}
-                        busy={
-                          !!busy ||
-                          (membershipGated &&
-                            (accessLoading ||
-                              !!accessError ||
-                              (!access.signedIn && !access.guest)))
-                        }
-                        transcribing={busy === "transcribing"}
-                        duration={source.media.duration}
-                        hasAudio={!!source.media.audioTracks}
-                        stage={transcriptionStage}
-                        progress={transcriptionProgress}
-                        access={accessEnabled ? access : undefined}
-                        freeFeatures={freeFeatures}
-                        hasCaptions={document.cues.length > 0}
-                        audioTrackList={source.media.audioTrackList}
-                        selectedAudioTrack={source.media.selectedAudioTrack}
-                        onSelectAudioTrack={(index) => {
-                          if (index === source.media.selectedAudioTrack || busy) return;
-                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
-                          setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
-                          invalidate();
-                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
-                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
-                        }}
-                        accountNotice={membershipStatus}
-                        onGenerate={(settings) =>
-                          void generateCaptions(settings)
-                        }
-                        onCancel={cancel}
-                      />
-                    )}
-                </div>
-              )}
               {videoId !== undefined && !playing && (
                 <div className={skin.floatTools}>
                   <button type="button"
@@ -3952,34 +3948,6 @@ function EditorWorkspace({
           className={`${styles.controls} ${styles.styleSide}`}
           aria-label="Editing tools"
         >
-          {source && workflow === "captions" && (
-            <div className={g.search}>
-              <Search size={17} aria-hidden="true" />
-              <input
-                type="search"
-                ref={searchBox}
-                placeholder={inspector === "video" && !guide ? "Search video tools..." : "Search tools..."}
-                aria-label="Search tools"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setSearch("");
-                  if (e.key === "Enter") matches[0]?.[1]();
-                }}
-              />
-              {!search && <kbd className={g.searchKbd}>Ctrl K</kbd>}
-              {search &&
-                (matches.length ? (
-                  matches.map(([name, fn]) => (
-                    <button type="button" key={name} onClick={fn}>
-                      {name}
-                    </button>
-                  ))
-                ) : (
-                  <p role="status">No match. Try blur, music or crop.</p>
-                ))}
-            </div>
-          )}
           {guide && !search && assistant}
           {!guide && !search && (
             <>
