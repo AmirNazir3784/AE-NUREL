@@ -323,7 +323,7 @@
 /* Editor workspace layout (reference 13 Dec): top bar + 3 white panels */
 .studioSkin{background:#f4f8ff;border:0;border-radius:0;padding:0}
 .studioSkin [data-workspace-header]{background:#fff;border:0;border-bottom:1px solid #e3ebf7;border-radius:0;min-height:58px;margin:0;padding:8px 16px}
-.topIdentity{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.topIdentity{grid-column:1;justify-self:start;display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
 .topIdentity .brandMark{width:auto;height:auto;border:0;background:transparent;color:#2563eb!important}
 .brandName{font-size:19px;font-weight:800;color:#102747;letter-spacing:-.02em}
 .crumbs{display:flex;align-items:center;gap:8px;margin-left:10px;padding-left:16px;border-left:1px solid #e3ebf7;font-size:13.5px;color:#5b7290;white-space:nowrap;overflow:hidden}
@@ -815,7 +815,7 @@
 
 /* Marked screenshot 2026-12-24: caption controls in top header,
    compact one row, no dark box above video, no tabs. */
-.captionBar[data-header-captions]{flex:1 1 auto;min-width:0;background:transparent;border:0;border-radius:0;padding:0;margin:0;justify-content:center}
+.captionBar[data-header-captions]{grid-column:2;justify-self:center;min-width:0;background:transparent;border:0;border-radius:0;padding:0;margin:0;justify-content:center}
 .captionBar[data-header-captions] .captionTools{justify-content:center}
 .captionBar[data-header-captions] .captionPill{background:#eef4fb;border-color:#d5e3f5;color:#344b68}
 .captionBar[data-header-captions] .captionPill select{color:#102747;max-width:104px}
@@ -827,4 +827,4 @@
 .captionBar[data-header-captions] .captionProgress{color:#102747}
 .captionBar[data-header-captions] .captionServer{color:#344b68}
 .captionBar[data-header-captions] .captionServer input[type=password]{background:#fff;border-color:#d5e3f5;color:#102747}
-@media(max-width:1100px){.captionBar[data-header-captions]{flex-basis:100%;order:3}}
+@media(max-width:1100px){.captionBar[data-header-captions]{grid-column:1/-1;order:3}}

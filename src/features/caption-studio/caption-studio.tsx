@@ -2868,7 +2868,6 @@ function EditorWorkspace({
                 <Check size={16} />
               </span>
             )}
-            {toggle}
           </div>
 
           {workflow === "captions" && (
@@ -2955,6 +2954,7 @@ function EditorWorkspace({
               </>
             )}
             <ExportButton open={() => go("export")} />
+            {toggle}
           </div>
           {(!!error || !!session.error) && (
             <p className={styles.workbenchError} role="alert">
