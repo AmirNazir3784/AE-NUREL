@@ -208,9 +208,9 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         </fieldset>)}
       {group("Words and cleanup", "How many words show at once, and text cleanup", "clock", false,
         <fieldset className={ui.toolFields} aria-label="Words and cleanup" disabled={disabled}>
-          <label>Words per caption<select value={style.wordsPerCaption} onChange={e => onChange({ wordsPerCaption: Number(e.target.value) as StudioStyle["wordsPerCaption"] })}>
+          <label>Words per caption<select value={style.wordsPerCaption} onChange={e => onChange({ wordsPerCaption: Number(e.target.value) as StudioStyle["wordsPerCaption"], wordsPerCaptionUserSet: true })}>
             <option value={0}>Full caption</option><option value={1}>1 word</option><option value={3}>3 words</option><option value={5}>5 words</option><option value={8}>8 words</option>
-          </select></label>
+          </select></label><p>Auto: complete sentences on long landscape video, short word groups on reels/shorts. Your choice here overrides auto.</p>
           {toggle("Remove punctuation", "removePunctuation")}
           {toggle("Remove filler words", "removeFillerWords")}
           {toggle("Close gaps between captions", "closeGaps")}

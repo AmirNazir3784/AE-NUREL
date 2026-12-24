@@ -102,6 +102,8 @@ export type StudioStyle = {
   gradientColor: string;
   entranceBlur: number;
   wordsPerCaption: 0 | 1 | 3 | 5 | 8;
+  /** True only when the user picked Words per caption themselves. */
+  wordsPerCaptionUserSet?: boolean;
   removePunctuation: boolean;
   removeFillerWords: boolean;
   closeGaps: boolean;
@@ -155,6 +157,7 @@ const baseStyle: StudioStyle = {
   gradientColor: "#7c3aed",
   entranceBlur: 0,
   wordsPerCaption: 0,
+  wordsPerCaptionUserSet: false,
   removePunctuation: false,
   removeFillerWords: false,
   closeGaps: false,
@@ -167,49 +170,49 @@ export const STUDIO_PRESETS: readonly StudioStyle[] = [
   // 16 platform-native (incl. Vol. 2 variants), Vol. 5 and Vol. 6 = 40.
   // Preview and MP4 export share
   // paintStudioCaptions, so these values are the exported look too.
-  preset("Luxury Editorial", { font:"Inter", weight:400, size:5.6, color:"#ffffff", shadow:true, shadowOpacity:.75, shadowBlur:22, shadowY:5, lineHeight:1.22, templateColor:"#e8dcc3", wordHighlight:true, wordColor:"#f3e5c3", animation:"fade", motionDuration:500, y:79, maxWidth:82 }),
-  preset("Modern SaaS Glass", { font:"Inter", weight:700, size:5.7, color:"#ffffff", background:true, highlight:"#111827", backgroundOpacity:.58, radius:42, paddingX:58, paddingY:34, shadow:true, shadowOpacity:.45, shadowBlur:24, shadowY:7, lineHeight:1.22, templateColor:"#2f7bff", wordHighlight:true, wordColor:"#3b82f6", animation:"rise", motionDuration:340, y:79, maxWidth:84 }),
-  preset("Podcast Pill", { font:"Inter", weight:800, size:6.1, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, lineHeight:1.2, templateColor:"#ffe600", wordHighlight:true, wordColor:"#111111", wordBackground:true, wordBackgroundColor:"#ffe600", wordBackgroundOpacity:1, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Kinetic Hook", { font:"Montserrat", weight:900, size:7.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.65, shadowBlur:14, shadowY:5, lineHeight:1.04, templateColor:"#ff4d00", wordHighlight:true, wordColor:"#ff4d00", animation:"punch", motionDuration:240, y:74, maxWidth:82 }),
-  preset("Hormozi Neon", { font:"Montserrat", weight:900, size:7.1, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowColor:"#000000", shadowOpacity:.55, shadowBlur:20, shadowY:4, lineHeight:1.08, templateColor:"#00ff66", wordHighlight:true, wordColor:"#00ff66", animation:"punch", motionDuration:250, y:78, maxWidth:86 }),
-  preset("Documentary Cinema", { font:"Playfair Display", weight:600, size:5.7, color:"#fff8ec", textCase:"upper", letterSpacing:3, shadow:true, shadowOpacity:.9, shadowBlur:20, shadowY:5, lineHeight:1.28, templateColor:"#d6b25e", wordHighlight:true, wordColor:"#e7c873", animation:"fade", motionDuration:600, y:80, maxWidth:84 }),
-  preset("Creator Handwritten", { font:"Caveat", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, rotation:-1, lineHeight:1.18, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, animation:"settle", motionDuration:340, y:79, maxWidth:84 }),
-  preset("Minimal Cyber", { font:"Geist Mono", weight:700, size:5.6, color:"#ffffff", textCase:"upper", letterSpacing:2, shadow:true, shadowColor:"#0891b2", shadowOpacity:.7, shadowBlur:18, shadowY:3, lineHeight:1.25, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#67e8f9", wordBackground:true, wordBackgroundColor:"#164e63", wordBackgroundOpacity:.92, animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
-  preset("Retro VHS", { font:"Montserrat", weight:900, size:6.8, color:"#ffe600", textCase:"upper", outline:0, shadow:true, shadowColor:"#000000", shadowOpacity:.75, shadowBlur:14, shadowY:5, lineHeight:1.1, templateColor:"#00e676", wordHighlight:true, wordColor:"#ffffff", animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
-  preset("Breaking News", { font:"Oswald", weight:700, size:6, color:"#111827", textCase:"upper", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:5, paddingX:48, paddingY:26, shadow:true, shadowOpacity:.5, shadowBlur:14, shadowY:5, lineHeight:1.15, templateColor:"#dc2626", wordHighlight:true, wordColor:"#dc2626", animation:"whip-left", motionDuration:300, y:80, maxWidth:86 }),
-  preset("3D Comic Pop", { font:"Anton", weight:400, italic:true, size:7.4, color:"#ffffff", textCase:"upper", outline:5, outlineColor:"#111111", shadow:true, shadowColor:"#ec4899", shadowOpacity:1, shadowBlur:0, shadowX:6, shadowY:6, rotation:-2, lineHeight:1.05, templateColor:"#ec4899", wordHighlight:true, wordColor:"#f9a8d4", animation:"elastic", motionDuration:380, y:77, maxWidth:84 }),
-  preset("Karaoke Gradient", { font:"Poppins", weight:800, size:6.2, color:"#ffffff", gradient:true, templateColor:"#ff7a00", gradientColor:"#ec4899", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.18, wordHighlight:true, wordColor:"#ffffff", animation:"pop", motionDuration:300, y:79, maxWidth:84 }),
-  preset("Apple Notes", { font:"Inter", weight:500, size:5.6, color:"#111827", align:"left", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:36, paddingX:56, paddingY:34, shadow:true, shadowOpacity:.42, shadowBlur:20, shadowY:7, lineHeight:1.25, templateColor:"#fbbf24", wordHighlight:true, wordColor:"#d97706", animation:"rise", motionDuration:340, y:79, maxWidth:82 }),
-  preset("Luxury Gold Serif", { font:"Playfair Display", weight:700, size:6.2, color:"#e8c877", textCase:"upper", letterSpacing:2, shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.2, templateColor:"#d4af37", wordHighlight:true, wordColor:"#fff0b3", animation:"fade", motionDuration:600, y:79, maxWidth:84 }),
-  preset("Sticker Cutout", { font:"Montserrat", weight:900, size:7, color:"#111827", textCase:"upper", outline:13, outlineColor:"#ffffff", shadow:true, shadowOpacity:.55, shadowBlur:16, shadowY:7, rotation:-2, lineHeight:1.08, templateColor:"#2563eb", wordHighlight:true, wordColor:"#2563eb", animation:"elastic", motionDuration:380, y:78, maxWidth:84 }),
-  preset("Subtle Lyric", { font:"Inter", weight:600, size:5.4, color:"#ffffff", shadow:true, shadowOpacity:.7, shadowBlur:18, shadowY:4, lineHeight:1.3, templateColor:"#cbd5e1", wordHighlight:true, wordColor:"#cbd5e1", animation:"fade", motionDuration:500, y:80, maxWidth:82 }),
+  preset("Luxury Editorial", { font:"Inter", weight:400, size:5.6, color:"#ffffff", shadow:true, shadowOpacity:.75, shadowBlur:22, shadowY:5, lineHeight:1.22, templateColor:"#e8dcc3", wordHighlight:true, wordColor:"#f3e5c3", wordsPerCaption:5, animation:"fade", motionDuration:500, y:79, maxWidth:82 }),
+  preset("Modern SaaS Glass", { font:"Inter", weight:700, size:5.7, color:"#ffffff", background:true, highlight:"#111827", backgroundOpacity:.58, radius:42, paddingX:58, paddingY:34, shadow:true, shadowOpacity:.45, shadowBlur:24, shadowY:7, lineHeight:1.22, templateColor:"#2f7bff", wordHighlight:true, wordColor:"#3b82f6", wordsPerCaption:5, animation:"rise", motionDuration:340, y:79, maxWidth:84 }),
+  preset("Podcast Pill", { font:"Inter", weight:800, size:6.1, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, lineHeight:1.2, templateColor:"#ffe600", wordHighlight:true, wordColor:"#111111", wordBackground:true, wordBackgroundColor:"#ffe600", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Kinetic Hook", { font:"Montserrat", weight:900, size:7.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.65, shadowBlur:14, shadowY:5, lineHeight:1.04, templateColor:"#ff4d00", wordHighlight:true, wordColor:"#ff4d00", wordsPerCaption:3, animation:"punch", motionDuration:240, y:74, maxWidth:82 }),
+  preset("Hormozi Neon", { font:"Montserrat", weight:900, size:7.1, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowColor:"#000000", shadowOpacity:.55, shadowBlur:20, shadowY:4, lineHeight:1.08, templateColor:"#00ff66", wordHighlight:true, wordColor:"#00ff66", wordsPerCaption:5, animation:"punch", motionDuration:250, y:78, maxWidth:86 }),
+  preset("Documentary Cinema", { font:"Playfair Display", weight:600, size:5.7, color:"#fff8ec", textCase:"upper", letterSpacing:3, shadow:true, shadowOpacity:.9, shadowBlur:20, shadowY:5, lineHeight:1.28, templateColor:"#d6b25e", wordHighlight:true, wordColor:"#e7c873", wordsPerCaption:5, animation:"fade", motionDuration:600, y:80, maxWidth:84 }),
+  preset("Creator Handwritten", { font:"Caveat", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, rotation:-1, lineHeight:1.18, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"settle", motionDuration:340, y:79, maxWidth:84 }),
+  preset("Minimal Cyber", { font:"Geist Mono", weight:700, size:5.6, color:"#ffffff", textCase:"upper", letterSpacing:2, shadow:true, shadowColor:"#0891b2", shadowOpacity:.7, shadowBlur:18, shadowY:3, lineHeight:1.25, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#67e8f9", wordBackground:true, wordBackgroundColor:"#164e63", wordBackgroundOpacity:.92, wordsPerCaption:5, animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
+  preset("Retro VHS", { font:"Montserrat", weight:900, size:6.8, color:"#ffe600", textCase:"upper", outline:0, shadow:true, shadowColor:"#000000", shadowOpacity:.75, shadowBlur:14, shadowY:5, lineHeight:1.1, templateColor:"#00e676", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:5, animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
+  preset("Breaking News", { font:"Oswald", weight:700, size:6, color:"#111827", textCase:"upper", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:5, paddingX:48, paddingY:26, shadow:true, shadowOpacity:.5, shadowBlur:14, shadowY:5, lineHeight:1.15, templateColor:"#dc2626", wordHighlight:true, wordColor:"#dc2626", wordsPerCaption:5, animation:"whip-left", motionDuration:300, y:80, maxWidth:86 }),
+  preset("3D Comic Pop", { font:"Anton", weight:400, italic:true, size:7.4, color:"#ffffff", textCase:"upper", outline:5, outlineColor:"#111111", shadow:true, shadowColor:"#ec4899", shadowOpacity:1, shadowBlur:0, shadowX:6, shadowY:6, rotation:-2, lineHeight:1.05, templateColor:"#ec4899", wordHighlight:true, wordColor:"#f9a8d4", wordsPerCaption:3, animation:"elastic", motionDuration:380, y:77, maxWidth:84 }),
+  preset("Karaoke Gradient", { font:"Poppins", weight:800, size:6.2, color:"#ffffff", gradient:true, templateColor:"#ff7a00", gradientColor:"#ec4899", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.18, wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:5, animation:"pop", motionDuration:300, y:79, maxWidth:84 }),
+  preset("Apple Notes", { font:"Inter", weight:500, size:5.6, color:"#111827", align:"left", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:36, paddingX:56, paddingY:34, shadow:true, shadowOpacity:.42, shadowBlur:20, shadowY:7, lineHeight:1.25, templateColor:"#fbbf24", wordHighlight:true, wordColor:"#d97706", wordsPerCaption:8, animation:"rise", motionDuration:340, y:79, maxWidth:82 }),
+  preset("Luxury Gold Serif", { font:"Playfair Display", weight:700, size:6.2, color:"#e8c877", textCase:"upper", letterSpacing:2, shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.2, templateColor:"#d4af37", wordHighlight:true, wordColor:"#fff0b3", wordsPerCaption:5, animation:"fade", motionDuration:600, y:79, maxWidth:84 }),
+  preset("Sticker Cutout", { font:"Montserrat", weight:900, size:7, color:"#111827", textCase:"upper", outline:13, outlineColor:"#ffffff", shadow:true, shadowOpacity:.55, shadowBlur:16, shadowY:7, rotation:-2, lineHeight:1.08, templateColor:"#2563eb", wordHighlight:true, wordColor:"#2563eb", wordsPerCaption:3, animation:"elastic", motionDuration:380, y:78, maxWidth:84 }),
+  preset("Subtle Lyric", { font:"Inter", weight:600, size:5.4, color:"#ffffff", shadow:true, shadowOpacity:.7, shadowBlur:18, shadowY:4, lineHeight:1.3, templateColor:"#cbd5e1", wordHighlight:true, wordColor:"#cbd5e1", wordsPerCaption:8, animation:"fade", motionDuration:500, y:80, maxWidth:82 }),
   // Platform-native systems.
-  preset("TikTok", { font:"Rubik", weight:800, size:6, color:"#111827", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:28, paddingX:52, paddingY:30, shadow:true, shadowOpacity:.45, shadowBlur:16, shadowY:6, lineHeight:1.2, templateColor:"#111827", wordHighlight:true, wordColor:"#111827", animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Instagram Reels", { font:"Inter", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, animation:"rise", motionDuration:320, y:79, maxWidth:84 }),
-  preset("YouTube Shorts", { font:"Montserrat", weight:900, size:6.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.85, shadowBlur:12, shadowY:5, lineHeight:1.1, templateColor:"#ffe600", wordHighlight:true, wordColor:"#ffe600", animation:"punch", motionDuration:260, y:78, maxWidth:84 }),
-  preset("Facebook Reels", { font:"Inter", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0b1f3a", backgroundOpacity:.96, radius:6, paddingX:56, paddingY:30, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, lineHeight:1.22, templateColor:"#ffd60a", wordHighlight:true, wordColor:"#ffffff", animation:"rise", motionDuration:320, y:80, maxWidth:88 }),
-  preset("LinkedIn", { font:"Inter", weight:700, size:5.7, color:"#ffffff", background:true, highlight:"#0a2540", backgroundOpacity:.98, radius:8, paddingX:56, paddingY:32, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, align:"left", lineHeight:1.25, templateColor:"#0a66c2", wordHighlight:true, wordColor:"#ffffff", animation:"rise", motionDuration:340, y:80, maxWidth:84 }),
-  preset("X", { font:"Inter", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#1d9bf0", wordHighlight:true, wordColor:"#1d9bf0", animation:"snap", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Snapchat", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.72, radius:5, paddingX:52, paddingY:28, shadow:false, lineHeight:1.25, templateColor:"#ffffff", wordHighlight:true, wordColor:"#ffffff", animation:"fade", motionDuration:320, y:80, maxWidth:86 }),
-  preset("Pinterest", { font:"Playfair Display", weight:600, italic:true, size:6.2, color:"#fff8ec", shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.2, templateColor:"#e60023", wordHighlight:true, wordColor:"#f3d27a", animation:"fade", motionDuration:550, y:79, maxWidth:82 }),
-  preset("YouTube Long-form", { font:"Inter", weight:600, size:4.9, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.78, radius:8, paddingX:44, paddingY:22, shadow:false, lineHeight:1.3, templateColor:"#ff0033", wordHighlight:true, wordColor:"#ffe600", animation:"fade", motionDuration:300, y:86, maxWidth:88 }),
-  preset("Spotify Podcast", { font:"Inter", weight:700, size:5.5, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, align:"left", lineHeight:1.28, templateColor:"#1db954", wordHighlight:true, wordColor:"#ffffff", animation:"fade", motionDuration:420, y:80, maxWidth:84 }),
-  preset("Threads", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#111111", backgroundOpacity:.68, radius:42, paddingX:54, paddingY:30, shadow:true, shadowOpacity:.45, shadowBlur:18, shadowY:6, lineHeight:1.28, templateColor:"#ffffff", wordHighlight:true, wordColor:"#d6d6d6", animation:"fade", motionDuration:420, y:80, maxWidth:82 }),
-  preset("WhatsApp Status", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#0b2e2a", backgroundOpacity:.96, radius:5, paddingX:54, paddingY:30, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, lineHeight:1.28, templateColor:"#25d366", wordHighlight:true, wordColor:"#ffffff", animation:"rise", motionDuration:320, y:80, maxWidth:86 }),
+  preset("TikTok", { font:"Rubik", weight:800, size:6, color:"#111827", background:true, highlight:"#ffffff", backgroundOpacity:1, radius:28, paddingX:52, paddingY:30, shadow:true, shadowOpacity:.45, shadowBlur:16, shadowY:6, lineHeight:1.2, templateColor:"#111827", wordHighlight:true, wordColor:"#111827", wordsPerCaption:5, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Instagram Reels", { font:"Inter", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"rise", motionDuration:320, y:79, maxWidth:84 }),
+  preset("YouTube Shorts", { font:"Montserrat", weight:900, size:6.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.85, shadowBlur:12, shadowY:5, lineHeight:1.1, templateColor:"#ffe600", wordHighlight:true, wordColor:"#ffe600", wordsPerCaption:5, animation:"punch", motionDuration:260, y:78, maxWidth:84 }),
+  preset("Facebook Reels", { font:"Inter", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0b1f3a", backgroundOpacity:.96, radius:6, paddingX:56, paddingY:30, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, lineHeight:1.22, templateColor:"#ffd60a", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"rise", motionDuration:320, y:80, maxWidth:88 }),
+  preset("LinkedIn", { font:"Inter", weight:700, size:5.7, color:"#ffffff", background:true, highlight:"#0a2540", backgroundOpacity:.98, radius:8, paddingX:56, paddingY:32, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, align:"left", lineHeight:1.25, templateColor:"#0a66c2", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"rise", motionDuration:340, y:80, maxWidth:84 }),
+  preset("X", { font:"Inter", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#1d9bf0", wordHighlight:true, wordColor:"#1d9bf0", wordsPerCaption:5, animation:"snap", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Snapchat", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.72, radius:5, paddingX:52, paddingY:28, shadow:false, lineHeight:1.25, templateColor:"#ffffff", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"fade", motionDuration:320, y:80, maxWidth:86 }),
+  preset("Pinterest", { font:"Playfair Display", weight:600, italic:true, size:6.2, color:"#fff8ec", shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.2, templateColor:"#e60023", wordHighlight:true, wordColor:"#f3d27a", wordsPerCaption:5, animation:"fade", motionDuration:550, y:79, maxWidth:82 }),
+  preset("YouTube Long-form", { font:"Inter", weight:600, size:4.9, color:"#ffffff", background:true, highlight:"#000000", backgroundOpacity:.78, radius:8, paddingX:44, paddingY:22, shadow:false, lineHeight:1.3, templateColor:"#ff0033", wordHighlight:true, wordColor:"#ffe600", wordsPerCaption:8, animation:"fade", motionDuration:300, y:86, maxWidth:88 }),
+  preset("Spotify Podcast", { font:"Inter", weight:700, size:5.5, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, align:"left", lineHeight:1.28, templateColor:"#1db954", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"fade", motionDuration:420, y:80, maxWidth:84 }),
+  preset("Threads", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#111111", backgroundOpacity:.68, radius:42, paddingX:54, paddingY:30, shadow:true, shadowOpacity:.45, shadowBlur:18, shadowY:6, lineHeight:1.28, templateColor:"#ffffff", wordHighlight:true, wordColor:"#d6d6d6", wordsPerCaption:8, animation:"fade", motionDuration:420, y:80, maxWidth:82 }),
+  preset("WhatsApp Status", { font:"Inter", weight:600, size:5.5, color:"#ffffff", background:true, highlight:"#0b2e2a", backgroundOpacity:.96, radius:5, paddingX:54, paddingY:30, shadow:true, shadowOpacity:.5, shadowBlur:16, shadowY:6, lineHeight:1.28, templateColor:"#25d366", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"rise", motionDuration:320, y:80, maxWidth:86 }),
   // Vol. 5.
-  preset("TikTok Proxima", { font:"Rubik", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.2, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#22d3ee", animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Instagram Serif", { font:"Playfair Display", weight:600, italic:true, size:6, color:"#fff6e5", shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.22, templateColor:"#f3d27a", wordHighlight:true, wordColor:"#f3d27a", animation:"fade", motionDuration:500, y:79, maxWidth:82 }),
-  preset("YouTube Poppins", { font:"Poppins", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.2, templateColor:"#ff0033", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#ff0033", wordBackgroundOpacity:1, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Facebook Jakarta", { font:"Plus Jakarta Sans", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0f2748", backgroundOpacity:.92, radius:22, paddingX:54, paddingY:32, shadow:true, shadowOpacity:.5, shadowBlur:18, shadowY:6, align:"left", lineHeight:1.24, templateColor:"#1877f2", wordHighlight:true, wordColor:"#ffffff", animation:"rise", motionDuration:320, y:80, maxWidth:84 }),
-  preset("Podcast Clip", { font:"Poppins", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, animation:"pop", motionDuration:300, y:79, maxWidth:84 }),
-  preset("Documentary Cinzel", { font:"Cinzel", weight:700, size:5.8, color:"#fff8ec", textCase:"upper", letterSpacing:4, shadow:true, shadowOpacity:.9, shadowBlur:22, shadowY:5, lineHeight:1.3, templateColor:"#c9a86a", wordHighlight:true, wordColor:"#e7c873", animation:"fade", motionDuration:650, y:80, maxWidth:84 }),
-  preset("Finance B2B", { font:"Geist Mono", background:true, highlight:"#0b1f3a", backgroundOpacity:.92, radius:22, paddingX:52, paddingY:30, weight:700, size:5.5, color:"#ffffff", textCase:"upper", letterSpacing:2, shadow:true, shadowColor:"#0f766e", shadowOpacity:.65, shadowBlur:16, shadowY:3, lineHeight:1.28, templateColor:"#2dd4bf", wordHighlight:true, wordColor:"#2dd4bf", wordBackground:false, animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
-  preset("Fitness Hype", { font:"Anton", weight:400, size:7.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.85, shadowBlur:12, shadowY:6, lineHeight:1.05, templateColor:"#a3e635", wordHighlight:true, wordColor:"#a3e635", animation:"punch", motionDuration:240, y:76, maxWidth:84 }),
+  preset("TikTok Proxima", { font:"Rubik", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.2, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#22d3ee", wordsPerCaption:5, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Instagram Serif", { font:"Playfair Display", weight:600, italic:true, size:6, color:"#fff6e5", shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.22, templateColor:"#f3d27a", wordHighlight:true, wordColor:"#f3d27a", wordsPerCaption:5, animation:"fade", motionDuration:500, y:79, maxWidth:82 }),
+  preset("YouTube Poppins", { font:"Poppins", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.85, shadowBlur:18, shadowY:5, lineHeight:1.2, templateColor:"#ff0033", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#ff0033", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Facebook Jakarta", { font:"Plus Jakarta Sans", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0f2748", backgroundOpacity:.92, radius:22, paddingX:54, paddingY:32, shadow:true, shadowOpacity:.5, shadowBlur:18, shadowY:6, align:"left", lineHeight:1.24, templateColor:"#1877f2", wordHighlight:true, wordColor:"#ffffff", wordsPerCaption:8, animation:"rise", motionDuration:320, y:80, maxWidth:84 }),
+  preset("Podcast Clip", { font:"Poppins", weight:700, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:18, shadowY:5, lineHeight:1.22, templateColor:"#8b5cf6", wordHighlight:true, wordColor:"#ffffff", wordBackground:true, wordBackgroundColor:"#7c3aed", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"pop", motionDuration:300, y:79, maxWidth:84 }),
+  preset("Documentary Cinzel", { font:"Cinzel", weight:700, size:5.8, color:"#fff8ec", textCase:"upper", letterSpacing:4, shadow:true, shadowOpacity:.9, shadowBlur:22, shadowY:5, lineHeight:1.3, templateColor:"#c9a86a", wordHighlight:true, wordColor:"#e7c873", wordsPerCaption:5, animation:"fade", motionDuration:650, y:80, maxWidth:84 }),
+  preset("Finance B2B", { font:"Geist Mono", background:true, highlight:"#0b1f3a", backgroundOpacity:.92, radius:22, paddingX:52, paddingY:30, weight:700, size:5.5, color:"#ffffff", textCase:"upper", letterSpacing:2, shadow:true, shadowColor:"#0f766e", shadowOpacity:.65, shadowBlur:16, shadowY:3, lineHeight:1.28, templateColor:"#2dd4bf", wordHighlight:true, wordColor:"#2dd4bf", wordBackground:false, wordsPerCaption:5, animation:"snap", motionDuration:300, y:79, maxWidth:84 }),
+  preset("Fitness Hype", { font:"Anton", weight:400, size:7.8, color:"#ffffff", textCase:"upper", outline:0, shadow:true, shadowOpacity:.85, shadowBlur:12, shadowY:6, lineHeight:1.05, templateColor:"#a3e635", wordHighlight:true, wordColor:"#a3e635", wordsPerCaption:3, animation:"punch", motionDuration:240, y:76, maxWidth:84 }),
   // Vol. 6.
-  preset("Real Estate", { font:"Cormorant Garamond", weight:600, size:6, color:"#f5e9d3", letterSpacing:1, shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.22, templateColor:"#c9a86a", wordHighlight:true, wordColor:"#e7c873", animation:"fade", motionDuration:600, y:79, maxWidth:84 }),
-  preset("E-commerce UGC", { font:"Rubik", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, lineHeight:1.2, templateColor:"#ffe600", wordHighlight:true, wordColor:"#111111", wordBackground:true, wordBackgroundColor:"#ffe600", wordBackgroundOpacity:1, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Gaming", { font:"Rajdhani", weight:700, size:6.4, color:"#ecfeff", textCase:"upper", letterSpacing:2, background:true, highlight:"#082f49", backgroundOpacity:.72, radius:5, paddingX:52, paddingY:28, shadow:true, shadowColor:"#06b6d4", shadowOpacity:.9, shadowBlur:26, shadowY:0, lineHeight:1.15, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#67e8f9", animation:"snap", motionDuration:280, y:79, maxWidth:84 }),
-  preset("Coaching", { font:"Plus Jakarta Sans", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0f2a52", backgroundOpacity:.58, radius:42, paddingX:58, paddingY:34, shadow:true, shadowOpacity:.45, shadowBlur:24, shadowY:7, lineHeight:1.24, templateColor:"#3b82f6", wordHighlight:true, wordColor:"#60a5fa", animation:"rise", motionDuration:360, y:79, maxWidth:84 }),
+  preset("Real Estate", { font:"Cormorant Garamond", weight:600, size:6, color:"#f5e9d3", letterSpacing:1, shadow:true, shadowOpacity:.85, shadowBlur:20, shadowY:5, lineHeight:1.22, templateColor:"#c9a86a", wordHighlight:true, wordColor:"#e7c873", wordsPerCaption:5, animation:"fade", motionDuration:600, y:79, maxWidth:84 }),
+  preset("E-commerce UGC", { font:"Rubik", weight:800, size:6, color:"#ffffff", shadow:true, shadowOpacity:.8, shadowBlur:16, shadowY:5, lineHeight:1.2, templateColor:"#ffe600", wordHighlight:true, wordColor:"#111111", wordBackground:true, wordBackgroundColor:"#ffe600", wordBackgroundOpacity:1, wordsPerCaption:5, animation:"pop", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Gaming", { font:"Rajdhani", weight:700, size:6.4, color:"#ecfeff", textCase:"upper", letterSpacing:2, background:true, highlight:"#082f49", backgroundOpacity:.72, radius:5, paddingX:52, paddingY:28, shadow:true, shadowColor:"#06b6d4", shadowOpacity:.9, shadowBlur:26, shadowY:0, lineHeight:1.15, templateColor:"#22d3ee", wordHighlight:true, wordColor:"#67e8f9", wordsPerCaption:5, animation:"snap", motionDuration:280, y:79, maxWidth:84 }),
+  preset("Coaching", { font:"Plus Jakarta Sans", weight:700, size:5.8, color:"#ffffff", background:true, highlight:"#0f2a52", backgroundOpacity:.58, radius:42, paddingX:58, paddingY:34, shadow:true, shadowOpacity:.45, shadowBlur:24, shadowY:7, lineHeight:1.24, templateColor:"#3b82f6", wordHighlight:true, wordColor:"#60a5fa", wordsPerCaption:5, animation:"rise", motionDuration:360, y:79, maxWidth:84 }),
 ];
 export function studioPlacement(
   style: StudioStyle,
@@ -334,6 +337,7 @@ export function parseStudioStyle(text: string): StudioStyle {
             key === "gradientColor" ||
             key === "entranceBlur" ||
             key === "wordsPerCaption" ||
+            key === "wordsPerCaptionUserSet" ||
             key === "removePunctuation" ||
             key === "removeFillerWords" ||
             key === "closeGaps"
@@ -583,6 +587,23 @@ export async function loadStudioFonts(
 }
 
 /**
+ * Words shown at once. Complete sentences are only for long-form
+ * full-width landscape video; reels/shorts (vertical or short) keep the
+ * preset's short word groups. A user's own Words-per-caption choice
+ * always wins over this automatic rule.
+ */
+export function effectiveWordsPerCaption(
+  style: StudioStyle,
+  width: number,
+  height: number,
+  durationSeconds = 0,
+): StudioStyle["wordsPerCaption"] {
+  if (style.wordsPerCaptionUserSet) return style.wordsPerCaption;
+  const longLandscape = width >= height * 1.2 && durationSeconds >= 60;
+  return longLandscape ? 0 : style.wordsPerCaption;
+}
+
+/**
  * Clean automatic caption size. Preset sizes are designed for a 9:16 reel
  * (about 60-75px on a 1080x1920 canvas). The same percentage looks huge on
  * landscape/long-form video, so auto mode scales it by aspect ratio:
@@ -617,7 +638,8 @@ export function autoCaptionSize(
         break;
       }
     }
-  if (style.wordsPerCaption >= 8 || (style.wordsPerCaption === 0 && style.size <= 5.8)) factor *= 0.94;
+  const effectiveWords = effectiveWordsPerCaption(style, width, height, durationSeconds);
+  if (effectiveWords >= 8 || (effectiveWords === 0 && style.size <= 5.8)) factor *= 0.94;
   if (durationSeconds > 180) factor *= 0.94;
   else if (durationSeconds > 60) factor *= 0.97;
   return Math.round(style.size * factor * 10) / 10;
@@ -725,8 +747,9 @@ export function paintStudioCaptions(
     original = original.replace(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
   if (style.removePunctuation)
     original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
+  const wordsPerCaption = effectiveWordsPerCaption(style, width, height, durationSeconds);
   let displayOffset = 0;
-  if (style.wordsPerCaption === 0 && original.length > 84) {
+  if (wordsPerCaption === 0 && original.length > 84) {
     // Complete-sentence display: a long cue shows one sentence/clause
     // piece at a time (<=84 chars = 2 lines x 42), never a crowded wall
     // and never an arbitrary word-count slice. Piece timing follows the
@@ -759,15 +782,15 @@ export function paintStudioCaptions(
     displayOffset = chosen.from;
     original = chosen.text;
   }
-  if (style.wordsPerCaption > 0) {
+  if (wordsPerCaption > 0) {
     const wordMatches = [...original.matchAll(/\S+/g)];
-    if (wordMatches.length > style.wordsPerCaption) {
+    if (wordMatches.length > wordsPerCaption) {
       const start = Math.min(...active.map((c) => c.start!));
       const end = Math.max(...active.map((c) => c.end!));
       const progress = end > start ? Math.min(0.999, Math.max(0, (time - start) / (end - start))) : 0;
-      const groups = Math.ceil(wordMatches.length / style.wordsPerCaption);
+      const groups = Math.ceil(wordMatches.length / wordsPerCaption);
       const group = Math.min(groups - 1, Math.floor(progress * groups));
-      const slice = wordMatches.slice(group * style.wordsPerCaption, (group + 1) * style.wordsPerCaption);
+      const slice = wordMatches.slice(group * wordsPerCaption, (group + 1) * wordsPerCaption);
       displayOffset = slice[0].index;
       original = slice.map((m) => m[0]).join(" ");
     }
@@ -836,11 +859,11 @@ export function paintStudioCaptions(
         (width * effectiveMaxWidth) / 100 - (size * style.paddingX) / 50,
         (value) => ctx.measureText(value).width,
       );
-      const lineCap = style.wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
-      const charsOk = style.wordsPerCaption !== 0 || lines.every((line) => line.length <= 42 || !line.includes(" "));
+      const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
+      const charsOk = wordsPerCaption !== 0 || lines.every((line) => line.length <= 42 || !line.includes(" "));
       if ((lines.length <= lineCap && charsOk) || !style.fit) break;
     }
-    const lineCap = style.wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
+    const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
     if (size < minimum || lines.length > lineCap)
       throw new Error(
         `This caption cannot fit in ${lineCap} readable lines. Shorten or split it, or adjust text size and layout.`,
