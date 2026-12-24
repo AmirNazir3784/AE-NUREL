@@ -816,9 +816,9 @@ export function paintStudioCaptions(
         const current = document.cues[first];
         if (prev.start === null || prev.end === null || current.start === null) break;
         if (sentenceEnd.test(plain(prev))) break;
-        if (current.start - prev.end > 1200) break;
+        if (current.start - prev.end > 400) break;
         if ((plain(prev) + " " + combined()).length > 144) break;
-        if ((document.cues[last].end ?? 0) - prev.start > 12000) break;
+        if ((document.cues[last].end ?? 0) - prev.start > 9000) break;
         first--;
       }
       while (last < document.cues.length - 1) {
@@ -826,9 +826,9 @@ export function paintStudioCaptions(
         const next = document.cues[last + 1];
         if (current.end === null || next.start === null || next.end === null) break;
         if (sentenceEnd.test(combined())) break;
-        if (next.start - current.end > 1200) break;
+        if (next.start - current.end > 400) break;
         if ((combined() + " " + plain(next)).length > 144) break;
-        if (next.end - (document.cues[first].start ?? next.start) > 12000) break;
+        if (next.end - (document.cues[first].start ?? next.start) > 9000) break;
         last++;
       }
       active = document.cues.slice(first, last + 1);
@@ -875,6 +875,27 @@ export function paintStudioCaptions(
   if (style.removePunctuation)
     original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
   let displayOffset = 0;
+  // Existing cues can already contain two finished dialogues. Show one
+  // complete dialogue at a time, chosen by cue progress, instead of
+  // painting both sentences as one wall.
+  if (wordsPerCaption === 0) {
+    const sentencePieces = [...original.matchAll(/[^.!?…。！？؟۔।॥]+[.!?…。！？؟۔।॥][”’"')\]]*|[^.!?…。！？؟۔।॥]+$/gu)]
+      .map((match) => ({ from: match.index, text: match[0].trim() }))
+      .filter((piece) => piece.text);
+    if (sentencePieces.length > 1) {
+      const start = Math.min(...active.map((c) => c.start!));
+      const end = Math.max(...active.map((c) => c.end!));
+      const progress = end > start ? Math.min(0.999, Math.max(0, (time - start) / (end - start))) : 0;
+      const total = sentencePieces.reduce((sum, piece) => sum + piece.text.length, 0) || 1;
+      let acc = 0, chosen = sentencePieces[sentencePieces.length - 1];
+      for (const piece of sentencePieces) {
+        acc += piece.text.length / total;
+        if (progress < acc) { chosen = piece; break; }
+      }
+      displayOffset = chosen.from;
+      original = chosen.text;
+    }
+  }
   const pieceLimit = fullWidthDialogue ? 144 : 84;
   if (wordsPerCaption === 0 && original.length > pieceLimit) {
     // Complete-sentence display: a long cue shows one sentence/clause

@@ -6,7 +6,7 @@
 // first/last spoken word (no drift), with balanced RTL-safe breaks.
 import { textSeparator } from "./text-boundaries.ts";
 
-export type TimedWord = { text: string; startMs: number; endMs: number };
+export type TimedWord = { text: string; startMs: number; endMs: number; speaker?: string };
 export type SegmentedCue = { text: string; start: number; end: number };
 
 export const MAX_LINE_CHARS = 42;
@@ -22,6 +22,38 @@ function segmentationLimits(completeDialogue: boolean) {
 }
 const SENTENCE_END = /[.!?…。！？؟۔।॥][”’"')\]]*$/u;
 const CLAUSE_END = /[,;:،؛、—–-][”’"')\]]*$/u;
+const bareWord = (value: string) => value.toLocaleLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+// Words that cannot finish a dialogue/line: articles, prepositions,
+// conjunctions and Urdu/Hindi/Arabic postpositions. A boundary or line
+// break after/before one of these cuts a phrase in the middle (the
+// screenshot broke "مجھ / سے" across lines).
+const INCOMPLETE_END = new Set([
+  "a", "an", "the", "and", "or", "but", "if", "of", "to", "in", "on", "at", "for", "with", "from", "by", "as", "that", "because", "so",
+  "y", "e", "o", "pero", "que", "de", "en", "con", "para", "por", "et", "ou", "mais", "que", "de", "à", "und", "oder", "aber", "dass", "von", "zu", "mit",
+  "کا", "کی", "کے", "کو", "سے", "میں", "پر", "نے", "اور", "لیکن", "کہ", "تو", "بھی", "جو", "جب", "اگر", "کیونکہ", "تک", "بعد", "پہلے", "ساتھ", "لیے", "والا", "والی", "والے",
+  "का", "की", "के", "को", "से", "में", "पर", "ने", "और", "लेकिन", "कि", "तो", "भी", "जो", "जब", "अगर", "क्योंकि", "तक", "बाद", "पहले", "साथ", "लिए",
+  "في", "من", "إلى", "على", "و", "لكن", "أن", "إن", "مع", "عن", "بعد", "قبل",
+]);
+const LINE_START_OK = new Set([
+  "and", "but", "or", "so", "because", "then", "now", "y", "pero", "et", "mais", "und", "aber",
+  "اور", "لیکن", "پھر", "اب", "تو", "और", "लेकिन", "फिर", "अब", "तो", "لكن", "ثم",
+]);
+const DIALOGUE_START = new Set([
+  "i", "you", "he", "she", "we", "they", "what", "why", "how", "when", "where", "who", "listen", "look", "wait", "no", "yes",
+  "میں", "تم", "آپ", "وہ", "ہم", "یہ", "کیا", "کیوں", "کیسے", "کب", "کہاں", "کون", "سنو", "دیکھو", "رکو", "نہیں", "ہاں",
+  "मैं", "तुम", "आप", "वह", "हम", "यह", "क्या", "क्यों", "कैसे", "कब", "कहाँ", "कौन", "सुनो", "देखो", "रुको", "नहीं", "हाँ",
+  "أنا", "أنت", "هو", "هي", "نحن", "ما", "لماذا", "كيف", "متى", "أين", "من", "لا", "نعم",
+]);
+const LIKELY_DIALOGUE_END = new Set([
+  "ہے", "ہیں", "تھا", "تھی", "تھے", "ہوگا", "ہوگی", "ہوں گے", "گا", "گی", "گے", "نہیں", "چاہیے", "سکتا", "سکتی", "سکتے", "دیا", "دی", "لیا", "لی", "گیا", "گئی", "گئے", "رہا", "رہی", "رہے",
+  "है", "हैं", "था", "थी", "थे", "होगा", "होगी", "गा", "गी", "गे", "नहीं", "चाहिए", "सकता", "सकती", "सकते", "दिया", "दी", "लिया", "ली", "गया", "गई", "गए", "रहा", "रही", "रहे",
+]);
+const ABBREVIATION_END = new Set(["mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "etc", "e.g", "i.e"]);
+function isSentenceEndToken(value: string): boolean {
+  if (!SENTENCE_END.test(value)) return false;
+  const core = bareWord(value);
+  return !ABBREVIATION_END.has(core) && !/^\p{L}$/u.test(core) && !/^\d+[.]\d+$/u.test(value.trim());
+}
 
 export function joinWords(words: readonly { text: string }[]): string {
   let text = "";
@@ -52,10 +84,16 @@ export function balanceLines(text: string, completeDialogue = false): string {
   for (let i = 0; i < words.length - 1; i++) {
     left = left ? left + " " + words[i] : words[i];
     const right = words.slice(i + 1).join(" ");
-    // Prefer clause punctuation at the break, then balance, then limit.
-    const clauseBonus = CLAUSE_END.test(words[i]) ? -12 : 0;
+    // Prefer a clause/syntactic break over pure balance. Never break
+    // after an incomplete word or before a postposition/function word.
+    const clauseBonus = CLAUSE_END.test(words[i]) ? -34 : 0;
+    const startBonus = LINE_START_OK.has(bareWord(words[i + 1])) ? -16 : 0;
+    const incompletePenalty =
+      (INCOMPLETE_END.has(bareWord(words[i])) ? 90 : 0) +
+      (INCOMPLETE_END.has(bareWord(words[i + 1])) ? 90 : 0);
+    const orphanPenalty = Math.min(left.length, right.length) < clean.length * 0.18 ? 42 : 0;
     const over = Math.max(0, left.length - lineChars) + Math.max(0, right.length - lineChars);
-    const score = over * 100 + Math.abs(left.length - right.length) + clauseBonus;
+    const score = over * 100 + Math.abs(left.length - right.length) + clauseBonus + startBonus + incompletePenalty + orphanPenalty;
     if (score < bestScore) { bestScore = score; best = i; }
   }
   if (best < 0) return clean;
@@ -154,12 +192,16 @@ const QUESTION_START = /^(who|what|where|when|why|how|do|does|did|is|are|was|wer
  * callers: they only call this when the dialogue actually ends.
  */
 export function restoreDialoguePunctuation(text: string): string {
-  const flat = text.replace(/\n/g, " ").replace(/\s+/gu, " ").trim();
-  if (!flat || SENTENCE_END.test(flat) || CLAUSE_END.test(flat)) return flat;
+  let flat = text.replace(/\n/g, " ").replace(/\s+/gu, " ").trim();
+  if (!flat || SENTENCE_END.test(flat)) return flat;
+  // A finished dialogue cannot end on a comma/semicolon: replace that
+  // clause mark with the proper terminator below.
+  flat = flat.replace(/[,;:،؛、]+([”’"')\]]*)$/u, "$1").trim();
   const question =
     QUESTION_START.test(flat) ||
     /^(क्या|क्यों|कैसे|کیا|کیوں|کیسے|هل|ما|من|كيف|لماذا|آیا|چرا|چگونه|কী|কেন|কীভাবে|என்ன|ஏன்|எப்படி|ఏమి|ఎందుకు|ఎలా|무엇|왜|어떻게|kim|ne|neden|nasıl|apa|mengapa|bagaimana|gì|tại sao|อะไร|ทำไม|ποιος|τι|γιατί|מי|מה|למה|kto|co|dlaczego|wie|wat|waarom|chi|cosa|perché|wer|was|wie|warum|quem|como|porque|кто|что|как|почему|хто|що|як|чому)/iu.test(flat) ||
-    /(کیا|क्या|吗|嗎|呢|か|까)\s*$/u.test(flat);
+    /(کیا|क्या|吗|嗎|呢|か|까)\s*$/u.test(flat) ||
+    /(?:^|\s)(کیا|کیوں|کیسے|کب|کہاں|کون|کس|کتنا|کتنی|क्या|क्यों|कैसे|कब|कहाँ|कौन|किस|कितना|कितनी|هل|لماذا|كيف|متى|أين|من)(?:\s|$)/u.test(flat);
   const urduScript = /[ےھٹڈڑںۓ]/u.test(flat);
   const terminator = urduScript
     ? (question ? "\u061F" : "\u06D4")
@@ -210,7 +252,7 @@ export function segmentTimedWords(
     const prev = words.at(-1);
     const startMs = prev ? Math.max(word.startMs, prev.endMs) : word.startMs;
     if (word.endMs <= startMs) continue; // duplicate/fully overlapped
-    words.push({ text: word.text.replace(/\s+/gu, " ").trim(), startMs, endMs: word.endMs });
+    words.push({ text: word.text.replace(/\s+/gu, " ").trim(), startMs, endMs: word.endMs, ...(word.speaker ? { speaker: word.speaker } : {}) });
   }
   // A punctuation-only token (e.g. an orphan Urdu ؟ from the model)
   // belongs to the previous word, never to a cue of its own.
@@ -224,16 +266,28 @@ export function segmentTimedWords(
   const normalized = normalizeNames(attached, names);
 
   const cues: SegmentedCue[] = [];
+  const finishedCues: boolean[] = [];
   let current: TimedWord[] = [];
-  const flush = () => {
+  const flush = (finished = false) => {
     if (!current.length) return;
     cues.push({
       text: balanceLines(joinWords(current), completeDialogue),
       start: current[0].startMs,
       end: current[current.length - 1].endMs,
     });
+    finishedCues.push(finished);
     current = [];
   };
+  // Dialogue pauses are usually a few hundred ms, not a full second.
+  // The old fixed 1000ms rule merged separate dialogues into one cue.
+  // Use the speaker's own word-gap rhythm: a boundary pause is clearly
+  // longer than ordinary between-word gaps, clamped to a sane range.
+  const gaps = normalized.slice(1)
+    .map((word, i) => word.startMs - normalized[i].endMs)
+    .filter((gap) => gap > 0 && gap < 2000)
+    .sort((a, b) => a - b);
+  const medianGap = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 80;
+  const boundaryGapMs = Math.min(650, Math.max(320, medianGap * 3.5));
 
   for (let i = 0; i < normalized.length; i++) {
     const word = normalized[i];
@@ -242,14 +296,30 @@ export function segmentTimedWords(
     const text = joinWords(current);
     const durationMs = word.endMs - current[0].startMs;
     const gapMs = next ? next.startMs - word.endMs : Infinity;
-    const sentenceEnd = SENTENCE_END.test(word.text);
+    const sentenceEnd = isSentenceEndToken(word.text);
     const clauseEnd = CLAUSE_END.test(word.text);
+    const incomplete = INCOMPLETE_END.has(bareWord(word.text));
 
     if (!next) break;
-    // A complete sentence gets its own appearance; never glue the next
-    // sentence onto it (that made the crowded two-line walls).
-    if (sentenceEnd && (text.length >= 12 || gapMs > 250 || durationMs >= 800)) { flush(); continue; }
-    if (completeDialogue ? gapMs > 1000 && text.length >= 20 : gapMs > 700) { flush(); continue; } // dialogue pause / speaker paused
+    // Strongest boundary signals first: the model's own sentence
+    // punctuation and a speaker change. Neither needs a long pause.
+    if (sentenceEnd) { flush(true); continue; }
+    if (word.speaker && next.speaker && word.speaker !== next.speaker) { flush(true); continue; }
+    // A clause mark plus a real pause is where that dialogue ended.
+    if (clauseEnd && gapMs >= 420 && text.length >= 18) { flush(true); continue; }
+    // Verb-final languages (Urdu/Hindi) often lose punctuation in ASR:
+    // a likely sentence-final verb + a fresh dialogue opener + even a
+    // short pause is a boundary, e.g. "...دلکش ہے | میں تمہیں...".
+    if (!incomplete && text.length >= 28 && gapMs >= 220 &&
+      LIKELY_DIALOGUE_END.has(bareWord(word.text)) &&
+      DIALOGUE_START.has(bareWord(next.text))) { flush(true); continue; }
+    // Adaptive dialogue pause. Do not end on an incomplete phrase
+    // unless the silence is unmistakably a new turn.
+    if (gapMs >= boundaryGapMs && text.length >= 18 && (!incomplete || gapMs >= 900)) {
+      flush(true);
+      continue;
+    }
+    if (gapMs >= 900 && text.length >= 8) { flush(!incomplete); continue; }
     const nextText = joinWords([...current, next]);
     const nextDuration = next.endMs - current[0].startMs;
     const wouldOverflow = nextText.length > limits.cueChars || nextDuration > limits.cueMs;
@@ -258,36 +328,48 @@ export function segmentTimedWords(
     const tooFast = !completeDialogue &&
       text.length >= 42 && text.length / Math.max(0.4, durationMs / 1000) > limits.cps && durationMs >= MIN_CUE_MS;
     if (wouldOverflow || tooFast) {
-      // Prefer splitting at the last clause boundary inside the cue when
-      // the tail still reads as a phrase; otherwise split here.
-      if (!clauseEnd && !sentenceEnd && current.length > 4) {
-        let splitAt = -1;
-        for (let j = current.length - 2; j >= 2; j--) {
-          if (CLAUSE_END.test(current[j].text) && joinWords(current.slice(j + 1)).length >= 10) { splitAt = j; break; }
+      // Split at the best earlier boundary (clause mark, likely
+      // dialogue end, or longest pause), not at an arbitrary word.
+      if (current.length > 4) {
+        let splitAt = -1, splitScore = -Infinity;
+        for (let j = 2; j < current.length - 1; j++) {
+          const left = joinWords(current.slice(0, j + 1));
+          const right = joinWords(current.slice(j + 1));
+          if (left.length < limits.cueChars * 0.35 || right.length < 10) continue;
+          if (INCOMPLETE_END.has(bareWord(current[j].text)) || INCOMPLETE_END.has(bareWord(current[j + 1].text))) continue;
+          const pause = current[j + 1].startMs - current[j].endMs;
+          const score =
+            (CLAUSE_END.test(current[j].text) ? 500 : 0) +
+            (LIKELY_DIALOGUE_END.has(bareWord(current[j].text)) ? 320 : 0) +
+            (DIALOGUE_START.has(bareWord(current[j + 1].text)) ? 160 : 0) +
+            Math.min(pause, 900) -
+            Math.abs(left.length - limits.cueChars * 0.62);
+          if (score > splitScore) { splitScore = score; splitAt = j; }
         }
         if (splitAt >= 0) {
           const tail = current.slice(splitAt + 1);
+          const boundaryFinished = CLAUSE_END.test(current[splitAt].text) ||
+            LIKELY_DIALOGUE_END.has(bareWord(current[splitAt].text));
           current = current.slice(0, splitAt + 1);
-          flush();
+          flush(boundaryFinished);
           current = tail;
           continue;
         }
       }
-      flush();
+      flush(false);
     }
   }
-  flush();
+  flush(true);
 
-  // Punctuation restoration in both modes: a cue that ends at a real
-  // pause (or the last cue) is a finished dialogue and gets its
-  // terminator; the next sentence is capitalised. Reels keep short
-  // word groups in the painter, but the final group carries the
-  // restored full stop / question mark.
+  // Punctuation restoration in both modes. A cue is finished when the
+  // boundary calculation above said so (sentence mark, speaker change,
+  // dialogue pause), when a real pause follows, or when it is last.
+  // Overflow fragments keep no fake terminator.
   for (let i = 0; i < cues.length; i++) {
     const cue = cues[i];
     const flat = cue.text.replace(/\n/g, " ").trim();
     const gapAfter = cues[i + 1] ? cues[i + 1].start - cue.end : Infinity;
-    const finished = gapAfter > 350 || i === cues.length - 1;
+    const finished = finishedCues[i] || gapAfter > 350 || i === cues.length - 1;
     if (finished && flat) cue.text = balanceLines(restoreDialoguePunctuation(flat), completeDialogue);
     const prevFlat = i > 0 ? cues[i - 1].text.replace(/\n/g, " ").trim() : "";
     if ((i === 0 || SENTENCE_END.test(prevFlat)) && /^\p{Ll}/u.test(cue.text)) {
@@ -345,9 +427,9 @@ export function resegmentCues<T extends { text: string; start: number | null; en
     const text = cue.text.replace(/\s+/gu, " ").trim();
     if (prev && prev.start !== null && prev.end !== null && cue.start !== null && cue.end !== null
       && !SENTENCE_END.test(prevText)
-      && cue.start - prev.end <= (completeDialogue ? 1200 : 400)
+      && cue.start - prev.end <= 400
       && prevText.length + 1 + text.length <= limits.cueChars
-      && cue.end - prev.start <= (completeDialogue ? 12000 : limits.cueMs)) {
+      && cue.end - prev.start <= limits.cueMs) {
       merged[merged.length - 1] = { ...prev, text: prevText + " " + text, end: cue.end };
     } else {
       merged.push({ ...cue, text });
@@ -356,13 +438,18 @@ export function resegmentCues<T extends { text: string; start: number | null; en
   const out: T[] = [];
   for (const cue of merged) {
     const text = cue.text.replace(/\s+/gu, " ").trim();
-    if (text.length <= limits.cueChars || cue.start === null || cue.end === null || cue.end <= cue.start) {
+    // One complete dialogue per appearance: a cue holding two finished
+    // sentences is split at the sentence boundary even when it fits.
+    const sentencePieces = text.match(/[^.!?…。！？؟۔।॥]+[.!?…。！？؟۔।॥][”’"')\]]*|[^.!?…。！？؟۔।॥]+$/gu)
+      ?.map((piece) => piece.trim()).filter(Boolean) ?? [text];
+    if ((text.length <= limits.cueChars && sentencePieces.length < 2) || cue.start === null || cue.end === null || cue.end <= cue.start) {
       out.push({ ...cue, text: balanceLines(text, completeDialogue) });
       continue;
     }
     // Split into sentence/clause pieces within the active format limit.
     const pieces: string[] = [];
-    let rest = text;
+    let rest = sentencePieces.length > 1 ? sentencePieces[0] : text;
+    const queued = sentencePieces.length > 1 ? sentencePieces.slice(1) : [];
     while (rest.length > limits.cueChars) {
       const window = rest.slice(0, limits.cueChars + 1);
       let cut = -1;
@@ -378,12 +465,30 @@ export function resegmentCues<T extends { text: string; start: number | null; en
       rest = rest.slice(cut).trim();
     }
     if (rest) pieces.push(rest);
+    for (const queuedPiece of queued) {
+      let queuedRest = queuedPiece;
+      while (queuedRest.length > limits.cueChars) {
+        const window = queuedRest.slice(0, limits.cueChars + 1);
+        let cut = -1;
+        for (const pattern of [/[,;:،؛、—–-]\s/gu, /\s/gu]) {
+          let match: RegExpExecArray | null;
+          while ((match = pattern.exec(window))) if (match.index >= 24) cut = match.index + match[0].length;
+          if (cut > 0) break;
+        }
+        if (cut <= 0) cut = limits.cueChars;
+        pieces.push(queuedRest.slice(0, cut).trim());
+        queuedRest = queuedRest.slice(cut).trim();
+      }
+      if (queuedRest) pieces.push(queuedRest);
+    }
     const totalChars = pieces.reduce((sum, p) => sum + p.length, 0) || 1;
     let cursor = cue.start;
+    let consumed = 0;
     pieces.forEach((piece, index) => {
+      consumed += piece.length;
       const end = index === pieces.length - 1
         ? cue.end!
-        : Math.round(cursor + (cue.end! - cue.start!) * (piece.length / totalChars));
+        : Math.round(cue.start! + (cue.end! - cue.start!) * (consumed / totalChars));
       out.push({
         ...cue,
         text: balanceLines(piece, completeDialogue),

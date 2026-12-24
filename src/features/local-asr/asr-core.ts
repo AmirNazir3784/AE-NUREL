@@ -14,7 +14,7 @@ export const ASR_SAMPLE_RATE = 16_000;
 export const ASR_MAX_SECONDS = 60;
 export const ASR_MAX_BYTES = 25 * 1024 * 1024;
 export type Backend = "auto" | "wasm" | "webgpu";
-export type TimedText = { text: string; timestamp: [number | null, number | null] };
+export type TimedText = { text: string; timestamp: [number | null, number | null]; speaker?: string };
 export type AsrProgress = { stage: "loading" | "download" | "detecting" | "transcribing" | "preparing" | "translating" | "building"; file?: string; loaded?: number; total?: number; preparation?: { loaded: number; total: number }; completed?: number; sections?: number; unit?: "sections" | "captions" | "thoughts" | "sentences"; backend?: string; warning?: string };
 export type AsrResult = { chunks: TimedText[]; text: string; language?: string; backend: string; loadMs: number; inferenceMs: number; cacheHits: number; downloadedBytes: number; speechActivity?: SpeechActivity & { elapsedMs: number }; requests: { method: string; url: string }[] };
 export type WorkerReply = { id: number } & ({ type: "progress"; progress: AsrProgress } | { type: "result"; result: AsrResult } | { type: "error"; message: string });
@@ -62,7 +62,7 @@ export function captionDocument(chunks: readonly TimedText[], duration: number, 
     if (!text) continue;
     const [start, end] = chunk.timestamp;
     if (start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start > duration || end > duration + 0.1) throw new Error("The model returned incomplete timing. No subtitle file was invented. Try a clearer, shorter recording.");
-    words.push({ text, startMs: Math.round(start * 1000), endMs: Math.min(Math.round(duration * 1000), Math.round(end * 1000)) });
+    words.push({ text, startMs: Math.round(start * 1000), endMs: Math.min(Math.round(duration * 1000), Math.round(end * 1000)), ...(chunk.speaker ? { speaker: chunk.speaker } : {}) });
   }
   for (const cue of segmentTimedWords(words, names, segmentation)) {
     document.cues.push({ id: "asr-" + document.cues.length, start: cue.start, end: cue.end, text: cue.text, identifier: "", srtSettings: "", vttSettings: "" });

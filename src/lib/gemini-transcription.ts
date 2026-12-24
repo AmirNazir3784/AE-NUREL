@@ -5,30 +5,88 @@ export function parseOffset(v: unknown): number {
   if (v && typeof v === "object") { const o = v as { seconds?: unknown; nanos?: unknown }; return Number(o.seconds ?? 0) + Number(o.nanos ?? 0) / 1e9; }
   return NaN;
 }
+const wordCore = (value: string) =>
+  value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/**
+ * Gemini's timed words can be bare words while the segment text carries
+ * the model's sentence punctuation. That punctuation is the dialogue
+ * boundary signal, so transfer it onto the matching timed words instead
+ * of discarding it and later guessing boundaries from pauses alone.
+ */
+function attachSegmentPunctuation(words: GeminiWord[], segmentText: string) {
+  const clean = segmentText
+    .replace(/^\s*(?:speaker\s*\d+|spk\s*\d+)\s*[:\-]\s*/iu, "")
+    .trim();
+  if (!clean || !words.length) return;
+  const tokens = clean.split(/\s+/u).filter(Boolean);
+  let cursor = 0;
+  for (const [tokenIndex, token] of tokens.entries()) {
+    if (!/[\p{L}\p{N}]/u.test(token)) {
+      // A punctuation-only token belongs to the previous spoken word.
+      if (cursor > 0) words[cursor - 1] = { ...words[cursor - 1], text: words[cursor - 1].text + token };
+      continue;
+    }
+    const core = wordCore(token);
+    let match = -1;
+    for (let i = cursor; i < Math.min(words.length, cursor + 5); i++) {
+      const candidate = wordCore(words[i].text);
+      if (candidate === core || (candidate.length > 2 && core.length > 2 && (candidate.includes(core) || core.includes(candidate)))) {
+        match = i;
+        break;
+      }
+    }
+    if (match < 0) {
+      // Counts can differ when the model joins/splits a word. Only use
+      // positional alignment when the remaining counts still line up.
+      if (tokens.length - tokenIndex !== words.length - cursor) continue;
+      match = cursor;
+    }
+    const leading = token.match(/^[^\p{L}\p{N}]+/u)?.[0] ?? "";
+    const trailing = token.match(/[^\p{L}\p{N}]+$/u)?.[0] ?? "";
+    const current = words[match].text;
+    words[match] = {
+      ...words[match],
+      text: (leading && !current.startsWith(leading) ? leading : "") + current +
+        (trailing && !current.endsWith(trailing) ? trailing : ""),
+    };
+    cursor = match + 1;
+  }
+}
+
 export function parseGeminiTranscription(json: unknown): { words: GeminiWord[]; language?: string; text: string } {
   const root = json as { candidates?: { content?: { parts?: Record<string, unknown>[] } }[] };
   const parts = root.candidates?.[0]?.content?.parts ?? [];
   const words: GeminiWord[] = []; let language: string | undefined; let text = "";
   for (const part of parts) {
-    if (typeof part.text === "string") text += part.text;
+    if (typeof part.text === "string") text += (text ? " " : "") + part.text.trim();
     const tx = (part.audioTranscription ?? part.audio_transcription) as Record<string, unknown> | undefined;
     if (!tx) continue;
     language = language ?? (tx.languageCode as string) ?? (tx.language_code as string);
     const speaker = (tx.speakerLabel as string) ?? (tx.speaker_label as string);
-    if (typeof tx.text === "string" && !text) text = tx.text;
+    const segmentWords: GeminiWord[] = [];
     for (const w of (tx.words as Record<string, unknown>[] | undefined) ?? []) {
       const word = String(w.word ?? w.text ?? "").trim();
       const start = parseOffset(w.startOffset ?? w.start_offset);
       const end = parseOffset(w.endOffset ?? w.end_offset);
       if (word && Number.isFinite(start) && Number.isFinite(end) && end > start)
-        words.push({ text: word, start, end, speaker: (w.speaker as string) ?? speaker });
+        segmentWords.push({ text: word, start, end, speaker: (w.speaker as string) ?? speaker });
     }
+    if (typeof tx.text === "string" && tx.text.trim()) {
+      attachSegmentPunctuation(segmentWords, tx.text);
+      if (!text.includes(tx.text.trim())) text += (text ? " " : "") + tx.text.trim();
+    }
+    words.push(...segmentWords);
   }
   words.sort((a, b) => a.start - b.start);
   return { words, language, text: text.trim() };
 }
 export function wordsToTimedText(words: GeminiWord[], offset = 0) {
-  return words.map(w => ({ text: w.text, timestamp: [w.start + offset, w.end + offset] as [number, number] }));
+  return words.map(w => ({
+    text: w.text,
+    timestamp: [w.start + offset, w.end + offset] as [number, number],
+    ...(w.speaker ? { speaker: w.speaker } : {}),
+  }));
 }
 // BCP-47 tags help Gemini honour the explicit spoken language/script
 // (ur-PK Urdu script vs hi-IN Devanagari, zh-Hans, pt-BR, ...). Output is
