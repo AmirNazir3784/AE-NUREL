@@ -1888,3 +1888,75 @@
   .root.root.root.root.root.root.root[data-mode] [data-cx-transcript-count]{padding:2px 4px!important;font-size:10px!important}
   .root.root.root.root.root.root.root[data-mode] [data-cx-transcript-menu]{width:18px!important;min-width:18px!important}
 }
+
+/* Dark mode visuals + original tool icon (Faisal, 2026-12-24).
+   Screenshot faults: top header selects white inside light pills,
+   right-panel group cards with glaring white icon circles, content
+   sliding under the sticky tabs with no separation, black player
+   sides, dim rail, and the generating screen's olive monitor frame
+   clashing with its navy shell. Transcript now stays in the grid
+   before captions exist (data-cues follows the source), so its
+   empty state is themed here too. */
+.root.root.root.root.root.root.root[data-mode] [data-identity] > span:first-child{
+  display:inline-grid!important;place-items:center!important;flex:none!important;
+  width:34px!important;height:34px!important;border-radius:9px!important;
+  background:linear-gradient(135deg,#d946ef,#7c3aed)!important;color:#fff!important;
+  box-shadow:0 4px 12px rgba(124,58,237,.35)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label,
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] > div > span{
+  background:var(--sub)!important;border-color:var(--edge)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] :is(select,input,button){
+  background:transparent!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] select option{
+  background:var(--paper)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] svg{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] input::placeholder{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-workspace-actions] :is(select,button):not([data-cta]){
+  background:var(--sub)!important;color:var(--ink)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details{
+  background:var(--paper)!important;border-color:var(--edge)!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary{
+  background:transparent!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary:hover{
+  background:var(--sub)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary > span:first-child{
+  background:var(--tint)!important;color:var(--active)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary strong{color:var(--ink)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary small{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] details > summary > svg{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [data-cx-head]{
+  background:var(--paper)!important;border-bottom:1px solid var(--edge)!important;
+  box-shadow:0 10px 18px -12px rgba(0,0,0,.65)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [data-inspector-scroll]{
+  scroll-padding-top:104px!important;background:var(--paper)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-layout] [data-monitor]{
+  background:linear-gradient(150deg,#1b2a4a,#0b1428 62%,#0a1020)!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"][data-generating] [data-layout] [data-monitor],
+.root.root.root.root.root.root.root[data-mode="dark"][data-generating]{
+  background:#0b1428!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] nav button{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] nav button[aria-pressed="true"]{
+  background:var(--tint)!important;color:var(--active)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] nav button svg{color:inherit!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] h3{color:var(--ink)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] p{color:var(--soft)!important}
+.root.root.root.root.root.root.root[data-mode="dark"] [aria-label="Caption timeline"]{
+  background:var(--paper)!important;border-color:var(--edge)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root[data-mode="dark"] [aria-label="Caption timeline"] button:not([data-cta]){
+  background:var(--sub)!important;color:var(--ink)!important;border-color:var(--edge)!important;
+}
