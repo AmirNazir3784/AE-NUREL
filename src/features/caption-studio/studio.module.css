@@ -764,7 +764,7 @@
   .workspace { grid-template-areas: "preview preview" "captions style"; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container caption-workbench (width >= 1000px) {
-  .workspace { grid-template-areas: "captions preview style"; grid-template-columns: minmax(225px, .85fr) minmax(0, 1.9fr) minmax(255px, .95fr); }
+  .workspace { grid-template-areas: "captions preview style"; grid-template-columns: minmax(240px, .9fr) minmax(0, 1.9fr) minmax(240px, .9fr); }
 }
 @media (min-height: 760px) {
   @container caption-workbench (width >= 1000px) {
