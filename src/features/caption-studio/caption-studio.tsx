@@ -1466,6 +1466,7 @@ function EditorWorkspace({
   }
   function addCaption() {
     if (!source || busy) return;
+    setError("");
     if (document.cues.length >= STUDIO_LIMITS.cues) {
       setError(`Use ${STUDIO_LIMITS.cues} captions or fewer.`);
       return;

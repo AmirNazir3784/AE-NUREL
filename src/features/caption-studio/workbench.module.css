@@ -1262,3 +1262,14 @@
 .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions] :is(button,select){min-height:38px!important;padding:8px 11px!important;font-size:13px!important}
 .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack{min-height:38px}
 }
+
+/* Header audio selector repair 2026-12-24: the identity label sits
+   outside .captionBar, so studio-wide label/select rules stacked the
+   icon over a white select and stretched the black box tall. Force
+   the same single-row black pill as the other header boxes. */
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack{display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;height:42px!important;min-height:42px!important;max-height:42px!important;width:auto!important;align-self:center!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack select{display:block!important;width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack:hover select,.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack:focus-within select{background:transparent!important;color:#0a1020!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack svg{flex:none!important}
+@media(max-width:1400px){.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack{height:40px!important;min-height:40px!important;max-height:40px!important}}
+@media(max-width:900px){.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack{height:38px!important;min-height:38px!important;max-height:38px!important}}
