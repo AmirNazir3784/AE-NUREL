@@ -79,9 +79,9 @@ export function createStudioStore() {
     activeToolTab: {
       section: createDomain<InspectorGroup>("style"),
       tool: createDomain<InspectorTool>(""),
-      guide: createDomain(true),
+      guide: createDomain(false),
       collapsed: createDomain(false),
-      styles: createDomain(false),
+      styles: createDomain(true),
     },
   };
 }

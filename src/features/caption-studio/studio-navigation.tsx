@@ -1,6 +1,5 @@
 "use client";
 import {
-  Scan,
   AudioLines,
   Subtitles,
   Film,
@@ -27,26 +26,21 @@ type Go = (
 export function Rail({
   go,
   manual,
-  showGuide,
   burn,
   onShortcuts,
 }: {
   go: Go;
   manual: () => void;
-  showGuide: () => void;
   burn: boolean;
   onShortcuts?: () => void;
 }) {
   const tabs = useStudioStore().activeToolTab;
   const [section] = useDomain(tabs.section),
     [tool] = useDomain(tabs.tool),
-    [guide] = useDomain(tabs.guide),
     [closed] = useDomain(tabs.collapsed);
   const active = closed
     ? ""
-    : guide
-      ? "guide"
-      : tool === "cleanup"
+    : tool === "cleanup"
         ? "audio"
         : tool === "visuals" || section === "cuts"
           ? "layers"
@@ -55,12 +49,6 @@ export function Rail({
             : section;
   return (
     <nav aria-label="Editing categories" className={g.rail + " " + css.rail}>
-      {!burn && (
-        <button aria-pressed={active === "guide"} onClick={showGuide}>
-          <Scan />
-          Guide
-        </button>
-      )}
       {(
         [
           ["style", Subtitles, "Captions"],

@@ -10,7 +10,6 @@ import {
 } from "./studio-store";
 import { Rail, DrawerTabs, ExportButton } from "./studio-navigation";
 import { TrackHead } from "./timeline-controls";
-import { SmartGuide } from "./smart-guide";
 import { SelectionHeader } from "./inspector-ui";
 import { useUploadAnalysis } from "./use-upload-analysis";
 import { signature } from "./object-track";
@@ -551,9 +550,9 @@ function EditorWorkspace({
   const grab = useRef({ x: 0, y: 0 });
 
   const [fx, setFx] = useState<Finish>(clean);
-  const [guide, setGuide] = useDomain(activeToolTab.guide),
-    [collapsed, collapse] = useDomain(activeToolTab.collapsed),
-    [search, setSearch] = useState("");
+  const [collapsed, collapse] = useDomain(activeToolTab.collapsed),
+    [search, setSearch] = useState(""),
+    [searchOpen, setSearchOpen] = useState(false);
   const [zone, setZone] = useState("Shorts");
   const [review, setReview] = useState<"silence" | "filler" | "manual">(
     "silence",
@@ -1285,7 +1284,10 @@ function EditorWorkspace({
       } catch {}
       setTitle(name.slice(0, 100));
       inspect(null);
-      stylesOpen(false);
+      setInspector("style");
+      setTool("");
+      setCxTab("templates");
+      stylesOpen(true);
       setTracks({});
       setSocial(false);
       timelineState.zoom.set(1);
@@ -1295,7 +1297,7 @@ function EditorWorkspace({
       setScanNote("");
       setDraft(null);
       setFx(clean);
-      setGuide(workflow === "captions" && !restored);
+      setSearchOpen(false);
       collapse(false);
 
       tell("");
@@ -2339,10 +2341,10 @@ function EditorWorkspace({
     mode: "silence" | "filler" | "manual" = "silence",
   ) {
     inspect(null);
-    stylesOpen(false);
-    setGuide(false);
+    stylesOpen(group === "style");
     collapse(false);
     setSearch("");
+    setSearchOpen(false);
     setReview(mode);
     openInspector(group);
     setTool(next);
@@ -2357,10 +2359,17 @@ function EditorWorkspace({
   }
   function manualMode() {
     inspect(null);
-    setGuide(false);
     collapse(true);
     setSearch("");
+    setSearchOpen(false);
     dockOpen(true);
+  }
+  function openSearch() {
+    inspect(null);
+    collapse(false);
+    setSearch("");
+    setSearchOpen(true);
+    requestAnimationFrame(() => searchBox.current?.focus());
   }
   function jump(group: InspectorGroup, target: string) {
     go(group);
@@ -2563,24 +2572,6 @@ function EditorWorkspace({
     invalidate();
     tell("");
   }
-  function applyQuick(ids: string[]) {
-    if (locked) return;
-    const batch = [
-      ...(ids.includes("pause") ? remainingPauses : []),
-      ...(ids.includes("filler") ? remainingFillers : []),
-    ];
-    if (batch.length) {
-      if (!toggleCuts(batch, true)) return;
-      setSkipPreview(true);
-    }
-    if (ids.includes("vertical")) {
-      setFraming({ ratio: "9:16", fit: "cover" });
-      setGuides(true);
-    }
-    invalidate();
-    if (ids.includes("caption")) addDraft();
-    tell("Applied to preview");
-  }
   function addDraft() {
     if (!draft || document.cues.length || busy) return;
     dispatch({ type: "apply", document: draft });
@@ -2602,21 +2593,6 @@ function EditorWorkspace({
       ),
     [pauses, fillers, selectedCuts, sequenceView],
   );
-  const savings = useMemo(
-    () =>
-      remainingPauses.length
-        ? outputDuration -
-          projectSequence(
-            sequence,
-            mergeCuts([...cuts, ...remainingPauses], durationMs),
-          ).duration
-        : 0,
-    [remainingPauses, outputDuration, sequence, cuts, durationMs],
-  );
-  const vertical =
-    source &&
-    source.media.width / source.media.height > 0.59 &&
-    framing.ratio !== "9:16";
   const genPercent = (() => {
     const fromStage = transcriptionStage.match(/(\d+)%/);
     if (fromStage) return Math.min(100, Number(fromStage[1]));
@@ -2743,37 +2719,6 @@ function EditorWorkspace({
       invalidate();
     }
   }
-  const assistant = source && guide && !search && (
-    <SmartGuide
-      key={source.url}
-      go={go}
-      pauses={remainingPauses}
-      fillers={remainingFillers}
-      savings={savings}
-      vertical={!!vertical}
-      locked={locked}
-      captions={!!document.cues.length}
-      close={manualMode}
-      seek={(t) => {
-        video.current?.pause();
-        seek(t);
-      }}
-      apply={applyQuick}
-      cut={(items) => {
-        if (!toggleCuts(items, true)) return false;
-        setSkipPreview(true);
-        tell("Applied to preview");
-        return true;
-      }}
-      addDraft={addDraft}
-      progress={waveformProgress}
-      cancel={cancelWaveform}
-      note={scanNote}
-      cancelSpeech={stopSpeech}
-      scanning={!!speechJob.current}
-      hasAudio={!!source.media.audioTracks}
-    />
-  );
   const [index, setIndex] = useState<number[]>([]);
   const [reverse, rewind] = useState(false);
   useEffect(() => {
@@ -2840,10 +2785,7 @@ function EditorWorkspace({
     if (e.ctrlKey || e.metaKey) {
       if (k === "k" && workflow === "captions") {
         e.preventDefault();
-        inspect(null);
-        setGuide(true);
-        collapse(false);
-        requestAnimationFrame(() => searchBox.current?.focus());
+        openSearch();
       }
       if (k === "z" || k === "y") {
         e.preventDefault();
@@ -3071,7 +3013,7 @@ function EditorWorkspace({
                           setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
                           invalidate();
                           setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
-                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions, Guide and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
+                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
                         }}
                         accountNotice={membershipStatus}
                         onGenerate={(settings) =>
@@ -3181,7 +3123,7 @@ function EditorWorkspace({
           <button type="button" onClick={() => go("layers")}>Review mask</button>
         </div>
       )}
-      {!guide && speech && !speech.startsWith("Preparing speech") &&
+      {speech && !speech.startsWith("Preparing speech") &&
         !speech.startsWith("Checking speech") && (
         <div className={g.banner} role="status">
           {speech}{" "}
@@ -3190,6 +3132,18 @@ function EditorWorkspace({
           ) : (
             <button type="button" onClick={() => status("")}>Dismiss</button>
           )}
+        </div>
+      )}
+      {source && scanNote && (
+        <div className={g.banner} role="status">
+          {scanNote}{" "}
+          <button type="button" onClick={() => setScanNote("")}>Dismiss</button>
+        </div>
+      )}
+      {source && draft && !document.cues.length && !busy && (
+        <div className={g.banner} role="status">
+          Detected captions are ready ({draft.cues.length} lines).{" "}
+          <button type="button" onClick={addDraft}>Use detected captions</button>
         </div>
       )}
       {notice && (
@@ -3204,14 +3158,14 @@ function EditorWorkspace({
         </div>
       )}
       {busy === "transcribing" &&
-        (guide || collapsed || inspector !== "style") && (
+        (collapsed || inspector !== "style") && (
           <div className={g.banner} role="status">
             {transcriptionStage}
             <button type="button" onClick={cancel}>Cancel</button>
           </div>
         )}
       {busy === "exporting" &&
-        (guide || collapsed || inspector !== "export") && (
+        (collapsed || inspector !== "export") && (
           <div className={g.banner} role="status">
             Exporting {progress}% <button type="button" onClick={cancel}>Cancel</button>
           </div>
@@ -3226,10 +3180,8 @@ function EditorWorkspace({
         }
         data-selected-clip={videoId !== undefined || undefined}
         data-closed={collapsed || undefined}
-        data-guide={guide || undefined}
         data-cues={
           (!collapsed &&
-            !guide &&
             (!!document.cues.length || workflow === "burn")) ||
           undefined
         }
@@ -3240,21 +3192,7 @@ function EditorWorkspace({
             go={go}
             manual={manualMode}
             burn={workflow === "burn"}
-            onShortcuts={() => {
-              inspect(null);
-              setGuide(true);
-              collapse(false);
-              requestAnimationFrame(() => searchBox.current?.focus());
-            }}
-            showGuide={() => {
-              inspect(null);
-              setGuide(true);
-              collapse(false);
-              setSearch("");
-              inspectorSections.current[inspector]
-                ?.closest("aside")
-                ?.scrollTo(0, 0);
-            }}
+            onShortcuts={openSearch}
           />
         )}
         <section
@@ -3519,7 +3457,6 @@ function EditorWorkspace({
                           !playing &&
                           !fx.mask.path &&
                           inspector === "layers" &&
-                          !guide &&
                           !collapsed &&
                           !locked &&
                           overlayTime >= fx.mask.start &&
@@ -3601,7 +3538,6 @@ function EditorWorkspace({
                           !playing &&
                           !fx.mask.path &&
                           inspector === "layers" &&
-                          !guide &&
                           !collapsed &&
                           !locked &&
                           overlayTime >= fx.mask.start &&
@@ -3673,7 +3609,7 @@ function EditorWorkspace({
                           !tracks.CC &&
                           !tracks.CCLock &&
                           !locked &&
-                          (inspector === "style" || guide || collapsed) && (
+                          (inspector === "style" || collapsed) && (
                             <div
                               className={skin.captionHandle}
                               onClick={(e) => {
@@ -4142,15 +4078,46 @@ function EditorWorkspace({
           className={`${styles.controls} ${styles.styleSide}`}
           aria-label="Editing tools"
         >
-          {guide && !search && assistant}
-          {!guide && !search && (
+          {searchOpen && source && (
+            <div className={g.search} role="search" aria-label="Search tools">
+              <Search size={18} aria-hidden="true" />
+              <input
+                ref={searchBox}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setSearch("");
+                    setSearchOpen(false);
+                  }
+                }}
+                placeholder="Search tools..."
+                aria-label="Search tools"
+              />
+              <span className={g.searchKbd}>Ctrl K</span>
+              {matches.map(([name, action]) => (
+                <button
+                  key={name}
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setSearchOpen(false);
+                    action();
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+              {!matches.length && <p>No tools found.</p>}
+            </div>
+          )}
+          {!searchOpen && (
             <>
               <DrawerTabs go={go} burn={workflow === "burn"} />
               <SelectionHeader close={manualMode} />
             </>
           )}
-          {!guide &&
-            !search &&
+          {!searchOpen &&
             ((inspector === "style" && tracks.CCLock) ||
               (inspector === "video" && tool !== "visuals" && tracks.V1Lock) ||
               (inspector === "audio" && tracks.A1Lock) ||
@@ -4169,7 +4136,7 @@ function EditorWorkspace({
               }}
               tabIndex={-1}
               className={styles.inspectorGroup}
-              hidden={!source || guide || !!search || inspector !== group.id}
+              hidden={!source || searchOpen || inspector !== group.id}
               inert={
                 (group.id === "cuts" && (tracks.V2Lock || tracks.V1Lock)) ||
                 (group.id === "style" && tracks.CCLock) ||
@@ -5029,9 +4996,6 @@ function EditorWorkspace({
         <section
           id="aenural-timeline"
           data-collapsed={!dock || undefined}
-          onClickCapture={() => {
-            if (guide) manualMode();
-          }}
           className={ui.timelineSection}
           aria-label="Caption timeline section"
         >
