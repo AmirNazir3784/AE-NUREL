@@ -4064,6 +4064,7 @@ function EditorWorkspace({
           <div data-transcript-head className={styles.transcriptHeader}>
             <div className={styles.panelTabsRow}>
               <strong className={styles.panelTitle}>Transcript</strong>
+              <span className={styles.transcriptCount}>{document.cues.length}</span>
               <button
                 type="button"
                 className={g.transcriptPlay}
@@ -4077,9 +4078,6 @@ function EditorWorkspace({
               >
                 <Listen size={14} aria-hidden="true" />
               </button>
-              <span className={styles.transcriptCount}>
-                {document.cues.length} {document.cues.length === 1 ? "line" : "lines"}
-              </span>
               <button
                 type="button"
                 className={g.transcriptTimeline}
@@ -4251,17 +4249,6 @@ function EditorWorkspace({
                                   </label>
                                 </fieldset>
                               ) : (
-                                <span className={g.cuePlayRow}>
-                                <button
-                                  type="button"
-                                  className={g.cuePlay}
-                                  aria-label={`Play caption ${index + 1}`}
-                                  title="Play this caption"
-                                  disabled={!!busy}
-                                  onClick={() => playCue(item)}
-                                >
-                                  <Listen size={13} aria-hidden="true" />
-                                </button>
                                 <button
                                   type="button"
                                   className={styles.cueSelect}
@@ -4273,7 +4260,6 @@ function EditorWorkspace({
                                   <small className={styles.cueTime}>{cueTimeLabel(item.start)}</small>
                                   <span className={styles.cueText} dir="auto">{item.text || "Empty caption"}</span>
                                 </button>
-                                </span>
                               )}
                             </div>
                           )}

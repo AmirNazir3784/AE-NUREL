@@ -426,3 +426,15 @@
 .shell[data-mode="dark"] .transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline{color:#8db8ff !important}
 .shell[data-mode="dark"] .transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn{color:#b7c6e2 !important}
 .shell[data-mode="dark"] .transcriptFooter{border-top-color:#1d2c4d}
+
+/* Transcript panel minimal (2026-12-24): header play / Timeline / menu
+   as quiet square buttons on the right, like the reference. */
+.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay{margin-left:auto;width:36px;height:36px;border:1px solid #e2eaf6 !important;border-radius:11px;background:#fff !important;color:#344054 !important}
+.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay:hover:not(:disabled){background:#f2f6fc !important;border-color:#c9d9f2 !important;color:#1853b3 !important}
+.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline{margin-left:0;height:36px;padding:0 14px;border:1px solid #e2eaf6 !important;border-radius:11px;background:#f2f6fc !important;font:650 13px StudioDM,system-ui,sans-serif;color:#344054 !important}
+.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline:hover{text-decoration:none;background:#e8f0fd !important;color:#1853b3 !important}
+.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn{width:36px;height:36px;border:1px solid #e2eaf6 !important;border-radius:11px;background:#fff !important;color:#475467 !important}
+.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn:hover:not(:disabled){background:#f2f6fc !important;color:#1853b3 !important}
+.transcriptFooter{border-top:0;padding-top:2px}
+.shell[data-mode="dark"] .transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay.transcriptPlay,.shell[data-mode="dark"] .transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn.transcriptMenuBtn{background:#16233f !important;border-color:#2c4066 !important;color:#b7c6e2 !important}
+.shell[data-mode="dark"] .transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline.transcriptTimeline{background:#16233f !important;border-color:#2c4066 !important;color:#b7c6e2 !important}
