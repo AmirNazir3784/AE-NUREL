@@ -1,6 +1,6 @@
 "use client";
 import {
-  Sparkles,
+  Scan,
   AudioLines,
   Subtitles,
   Film,
@@ -57,8 +57,8 @@ export function Rail({
     <nav aria-label="Editing categories" className={g.rail + " " + css.rail}>
       {!burn && (
         <button aria-pressed={active === "guide"} onClick={showGuide}>
-          <Sparkles />
-          Studio
+          <Scan />
+          Guide
         </button>
       )}
       {(

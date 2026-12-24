@@ -4208,7 +4208,7 @@ function EditorWorkspace({
               <input
                 type="search"
                 ref={searchBox}
-                placeholder="Search tools..."
+                placeholder={inspector === "video" && !guide ? "Search video tools..." : "Search tools..."}
                 aria-label="Search tools"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -4392,18 +4392,7 @@ function EditorWorkspace({
                     )}
                     {source ? (
                       <>
-                        <div className={ui.toolCard}>
-                          <div className={ui.toolCardHead}>
-                            <span data-detail className={ui.toolIcon}>
-                              <Icon name="crop" size={16} />
-                            </span>
-                            <span>
-                              <strong>Framing</strong>
-                              <small>
-                                Canvas size and aspect ratio
-                              </small>
-                            </span>
-                          </div>
+                        <div>
                           <FramingControls
                             value={framing}
                             onChange={(value) => {
@@ -4421,6 +4410,7 @@ function EditorWorkspace({
                           duration={source.media.duration}
                           disabled={locked}
                           seek={(ms) => seek(ms / 1000)}
+                          onClipMaker={() => openTool("clip")}
                           split={(points) => {
                             const next = points.reduce(
                               (edit, ms) => splitSequence(edit, ms, "linked"),

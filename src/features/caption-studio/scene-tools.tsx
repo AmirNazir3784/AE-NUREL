@@ -11,6 +11,7 @@ export function SourceTools({
   disabled,
   split,
   seek,
+  onClipMaker,
 }: {
   file: File;
   duration: number;
@@ -18,6 +19,7 @@ export function SourceTools({
   disabled: boolean;
   split?: (at: number[]) => void;
   seek?: (ms: number) => void;
+  onClipMaker?: () => void;
 }) {
   const [progress, update] = useState<number | null>(null),
     [error, report] = useState(""),
@@ -105,27 +107,44 @@ export function SourceTools({
   }
   if (duration > 120)
     return (
-      <div className={frameCss.note}>
-        <strong>{audio ? "Original audio" : "Scene detection"}</strong>
-        <p>
-          This video is longer than two minutes. Use Clip maker below to
-          select a clip of up to two minutes first, then{" "}
-          {audio
-            ? "extract its voice from here."
-            : "scene detection can find the cuts for you."}
-        </p>
+      <div className={frameCss.panel}>
+        <div className={frameCss.head}>
+          <strong className={frameCss.headTitle}>
+            {audio ? "Original audio" : "Scene detection"}
+          </strong>
+          <span className={frameCss.badge}>&gt; 2 min video</span>
+        </div>
+        <div className={frameCss.noteCard}>
+          <p>
+            {audio
+              ? "Trim under 2 min in Clip maker to extract its voice."
+              : "Trim under 2 min in Clip maker to auto-detect cuts."}
+          </p>
+          {onClipMaker && (
+            <button
+              type="button"
+              className={frameCss.clipLink}
+              disabled={disabled}
+              onClick={onClipMaker}
+            >
+              Clip maker <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
       </div>
     );
   return (
-    <div className={`${css.form} ${frameCss.section}`}>
-      <div className={frameCss.sectionHead}>
-        <strong>{audio ? "Original audio" : "Scene detection"}</strong>
-        <small className={frameCss.helper}>
-          {audio
-            ? "Download the source voice as a mono WAV file."
-            : "Find likely cuts automatically, then split the timeline at them."}
-        </small>
+    <div className={`${css.form} ${frameCss.panel}`}>
+      <div className={frameCss.head}>
+        <strong className={frameCss.headTitle}>
+          {audio ? "Original audio" : "Scene detection"}
+        </strong>
       </div>
+      <p className={frameCss.helper}>
+        {audio
+          ? "Download the source voice as a mono WAV file."
+          : "Find likely cuts automatically, then split the timeline at them."}
+      </p>
       {progress === null ? (
         <button
           data-setting={audio ? "extract" : "scenes"}
@@ -187,14 +206,17 @@ export function Grade({
     change({ ...value, look: { ...look, ...x } });
   const [color, setColor] = useState(false);
   return (
-    <fieldset className={`${css.form} ${frameCss.section}`} disabled={disabled}>
-      <div className={frameCss.sectionHead}>
-        <strong>Motion &amp; color</strong>
-        <small className={frameCss.helper}>
-          {color
-            ? "Color: brightness, contrast and saturation of the picture."
-            : "Motion: slow zoom and focus point, plus opacity and flip."}
-        </small>
+    <fieldset className={`${css.form} ${frameCss.panel}`} disabled={disabled}>
+      <div className={frameCss.head}>
+        <strong className={frameCss.headTitle}>Motion &amp; color</strong>
+        <button
+          type="button"
+          className={frameCss.resetLink}
+          disabled={!value.look}
+          onClick={() => change({ ...value, look: undefined })}
+        >
+          Reset
+        </button>
       </div>
       <div className={frameCss.tabs} role="group" aria-label="Motion or color">
         {["Motion", "Color"].map((name, i) => (
@@ -222,19 +244,23 @@ export function Grade({
       ).map(
         (k, i) =>
           color === i >= 4 && (
-            <label key={k}>
-              {
-                [
-                  "Start zoom",
-                  "End zoom",
-                  "Horizontal focus",
-                  "Vertical focus",
-                  "Brightness",
-                  "Contrast",
-                  "Saturation",
-                ][i]
-              }{" "}
-              {look[k]}%
+            <label key={k} className={frameCss.sliderRow}>
+              <span className={frameCss.sliderHead}>
+                <span>
+                  {
+                    [
+                      "Start zoom",
+                      "End zoom",
+                      "Horizontal focus",
+                      "Vertical focus",
+                      "Brightness",
+                      "Contrast",
+                      "Saturation",
+                    ][i]
+                  }
+                </span>
+                <span className={frameCss.valuePill}>{look[k]}%</span>
+              </span>
               <input
                 type="range"
                 min={i < 2 ? 100 : i === 4 || i === 5 ? 30 : 0}
@@ -247,8 +273,11 @@ export function Grade({
       )}
       {!color && (
         <>
-          <label>
-            Opacity {look.opacity ?? 100}%
+          <label className={frameCss.sliderRow}>
+            <span className={frameCss.sliderHead}>
+              <span>Opacity</span>
+              <span className={frameCss.valuePill}>{look.opacity ?? 100}%</span>
+            </span>
             <input
               type="range"
               min="0"
@@ -265,12 +294,6 @@ export function Grade({
           </button>
         </>
       )}
-      <button
-        disabled={!value.look}
-        onClick={() => change({ ...value, look: undefined })}
-      >
-        Reset motion and color
-      </button>
     </fieldset>
   );
 }
