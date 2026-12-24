@@ -2395,3 +2395,46 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root.root[data-mode] [role="search"][aria-label="Search tools"] > button{transition:none!important}
 }
+
+/* Canvas ratio (Original) dropdown 2026-12-24: flat clean option
+   rows, no bordered cards. Generic inspector button rules were
+   boxing each option; pin border/margin/background here and keep
+   the black hover with white text in both modes. */
+.root.root.root.root.root.root.root.root.root[data-mode] span:has(> [aria-label="Canvas ratio options"]){
+  background:#fff!important;border:1px solid var(--edge)!important;border-radius:12px!important;
+  padding:6px!important;box-shadow:0 18px 44px rgba(7,23,53,.22)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"]{
+  display:grid!important;gap:2px!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"]{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+  width:100%!important;margin:0!important;padding:9px 10px!important;min-height:0!important;
+  border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;
+  color:var(--ink)!important;font:500 13.5px StudioDM,system-ui,sans-serif!important;text-align:left!important;cursor:pointer;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"][aria-selected="true"]{
+  background:var(--tint)!important;color:var(--active)!important;font-weight:650!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"]:is(:hover,:focus-visible):not(:disabled){
+  background:#0a1020!important;color:#fff!important;border:0!important;outline:none!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"]:is(:hover,:focus-visible):not(:disabled) :is(span,svg){
+  color:#fff!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] span:has(> [aria-label="Canvas ratio options"]){
+  background:var(--paper)!important;border-color:var(--edge)!important;box-shadow:0 18px 44px rgba(0,0,0,.5)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [aria-label="Canvas ratio options"] > [role="option"]{
+  background:transparent!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [aria-label="Canvas ratio options"] > [role="option"][aria-selected="true"]{
+  background:var(--tint)!important;color:var(--active)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [aria-label="Canvas ratio options"] > [role="option"]:is(:hover,:focus-visible):not(:disabled){
+  background:#000!important;color:#fff!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"]{transition:none!important}
+}
