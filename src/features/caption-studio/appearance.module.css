@@ -1370,3 +1370,31 @@
 .root.root.root [data-monitor] [data-stage]{width:100%;margin-inline:0;border-radius:14px;overflow:hidden}
 .root.root.root [data-monitor] [data-stage] video{border-radius:14px}
 @media(max-width:760px){.root.root.root [data-layout] [data-monitor]{padding:10px!important}}
+
+/* Large reference player 2026-12-24: the monitor height is sized so a
+   landscape video fills the monitor width (rail + side panel take ~450px,
+   so editor height = viewport - 226px matches a 16:9 stage), instead of
+   the old viewport - 367px cap that left a small card with dark sides.
+   Before-captions and generating cards use the same --editor-h in
+   guide.module.css, so the video is the same large size in every state. */
+@media (min-width: 801px) {
+  .root.root.root.root[data-studio-ready] [data-layout] {
+    --editor-h: clamp(540px, calc(100dvh - 226px), 920px);
+  }
+  .root.root.root [data-layout] [data-monitor] {
+    padding: 14px !important;
+    overflow: hidden;
+  }
+}
+@media (max-width: 800px) {
+  .root.root.root [data-layout] [data-monitor] {
+    height: auto !important;
+    max-height: none !important;
+    padding: 10px !important;
+  }
+  .root.root.root [data-monitor] [data-stage] {
+    width: min(100%, calc(72dvh * var(--video-ratio))) !important;
+    margin-inline: auto !important;
+    border-radius: 14px;
+  }
+}

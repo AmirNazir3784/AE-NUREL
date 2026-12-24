@@ -1011,3 +1011,20 @@
 .captionSide[data-transcript] .captionSearchRow .captionSearch input{width:auto!important;flex:1 1 auto;min-width:0;min-height:42px;padding:0!important;padding-inline-start:0!important;border:0!important;background:transparent!important;font-size:14px}
 .cueRow .cueEditor .cueTimeField input{width:104px!important;min-height:0!important;border:0!important;border-bottom:1px dashed transparent!important;background:transparent!important;padding:2px 0!important;font-size:12.5px!important}
 .cueRow .cueEditor .cueTimeField input:focus{border-bottom-color:var(--accent)!important}
+
+/* Large reference player 2026-12-24: controls and file bar overlay the
+   video, so the stage only reserves the monitor padding (28px), not the
+   old 118px/158px control strip that shrank it into a small card. The
+   player wrapper itself adds no padding or blue/dark card around it. */
+.player:not(:fullscreen) { padding: 0; background: transparent; border-radius: 14px; }
+.player:not(:fullscreen) .stage { margin: auto; border-radius: 14px; }
+@media (min-width: 801px) {
+  .player.player.player.player.player.player.player.player.player:not(:fullscreen) .stage {
+    width: min(100%, calc((var(--editor-h, calc(100dvh - 226px)) - 28px) * var(--video-ratio))) !important;
+    max-height: calc(var(--editor-h, calc(100dvh - 226px)) - 28px);
+  }
+  .player.player.player.player.player.player.player.player.player:not(:fullscreen):has(> div:not([data-stage])) .stage {
+    width: min(100%, calc((var(--editor-h, calc(100dvh - 226px)) - 76px) * var(--video-ratio))) !important;
+    max-height: calc(var(--editor-h, calc(100dvh - 226px)) - 76px);
+  }
+}

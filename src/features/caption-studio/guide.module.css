@@ -223,3 +223,25 @@
 .shell.shell[data-mode="dark"] .search{background:#16233f;border-color:#2c4066}
 .shell.shell[data-mode="dark"] .search input{color:#eef4ff}
 .shell.shell[data-mode="dark"] .searchKbd{background:#101a2e;border-color:#2c4066;color:#c7d3e8}
+
+/* Large reference player 2026-12-24: before captions and while generating,
+   the video card is exactly the same large size as the player after
+   captions (same --editor-h, same 28px monitor padding reserve). The
+   title/status/cancel sit as overlay pills on the video instead of
+   taking a strip below it that shrank the card. */
+.genStage{padding:14px}
+.genCard{width:min(100%,calc((var(--editor-h,calc(100dvh - 226px)) - 28px)*var(--gen-ratio,1.7778)));max-height:calc(100% - 0px);border-radius:14px;background:#0a1020}
+.genCard .genMeta{top:0;bottom:auto;padding:14px 16px 26px;background:linear-gradient(180deg,rgba(4,8,18,.55),transparent)}
+.genStage .genTitle,.genStage .genText,.genStage .genStageText{position:absolute;left:50%;transform:translateX(-50%);z-index:3;margin:0;max-width:calc(100% - 48px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 16px;border-radius:99px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(15,23,42,.22)}
+.genStage .genTitle{bottom:62px}
+.genStage .genText{bottom:24px;padding-block:5px}
+.genStage .genStageText{bottom:104px;padding-block:5px}
+.genStage .genCancel{position:absolute;top:26px;right:26px;z-index:3;margin:0;background:rgba(255,255,255,.94)}
+@media(max-width:800px){
+.genStage{padding:10px}
+.genCard{width:min(100%,calc(72dvh*var(--gen-ratio,1.7778)))}
+.genStage .genTitle{bottom:56px;font-size:14px}
+.genStage .genText{bottom:20px;font-size:12px}
+.genStage .genStageText{bottom:94px;font-size:12px}
+.genStage .genCancel{top:20px;right:20px}
+}
