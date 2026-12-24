@@ -983,16 +983,35 @@
   outline: 1px dashed #fff;
 }
 .root.root.root .captionHandle button[data-scale] {
-  inset: auto -6px -6px auto;
+  /* Large persistent hit area so the handle never vanishes while the
+     pointer travels to the corner; the visible square is ::after. */
+  inset: auto -16px -16px auto;
   cursor: nwse-resize;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 0;
+  opacity: 1;
+  z-index: 2;
+}
+.root.root.root .captionHandle button[data-scale]::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
   width: 13px;
   height: 13px;
   background: #1755b9;
   border: 2px solid white;
-  opacity: 0;
+  box-sizing: border-box;
+  opacity: 0.9;
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
-.root.root.root .captionHandle:is(:hover, :focus-within) button[data-scale] {
+.root.root.root .captionHandle:is(:hover, :focus-within) button[data-scale]::after,
+.root.root.root .captionHandle button[data-scale]:hover::after,
+.root.root.root .captionHandle button[data-scale]:focus-visible::after {
   opacity: 1;
+  transform: scale(1.15);
 }
 @media (min-width: 801px) {
   .root.root.root.root.root
