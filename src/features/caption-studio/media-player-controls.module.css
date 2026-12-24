@@ -218,3 +218,19 @@
 @media (max-width: 450px) {
   .controls.controls .volume .range { display: block; width: 48px; }
 }
+
+/* Auto-hide 2026-12-24: controls fade/slide out smoothly while playing
+   and the pointer is idle or gone; any move/touch/key/focus brings them
+   back. Paused keeps them visible (handled in the component). */
+.controls.controls {
+  transition: opacity .35s ease, transform .35s ease;
+}
+.controls.controls:not([data-visible]) {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls.controls { transition: opacity .15s linear; }
+  .controls.controls:not([data-visible]) { transform: none; }
+}

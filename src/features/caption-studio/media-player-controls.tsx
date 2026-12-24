@@ -35,7 +35,13 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
   guides?: boolean; onToggleGuides?: () => void;
 }) {
   const [speed, setSpeed] = useState(1);
+  const [visible, setVisible] = useState(true);
   const audible = useRef(1);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const hideTimer = useRef<number | undefined>(undefined);
+  const playingRef = useRef(playing);
+  const interactingRef = useRef(false);
+  playingRef.current = playing;
   const end = Number.isFinite(duration) ? Math.max(0, duration) : 0, at = clamp(time, 0, end);
   const audioVolume = clamp(audio.volume, 0, 1), silent = audio.muted || audioVolume === 0;
   const percent = Math.round(audioVolume * 100);
@@ -49,6 +55,69 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
     return () => media.removeEventListener("ratechange", update);
   }, [videoRef]);
 
+  /* Auto-hide like a normal player: while playing, controls fade out after
+     the pointer sits still (or leaves) for a moment, and come back on any
+     pointer move, touch, keyboard press or focus. Paused = always shown,
+     and never hide mid-drag (scrub/volume) or while keyboard focus is
+     inside the bar. Works the same in fullscreen. */
+  function scheduleHide(delay = 2600) {
+    window.clearTimeout(hideTimer.current);
+    if (!playingRef.current) return;
+    hideTimer.current = window.setTimeout(() => {
+      if (playingRef.current && !interactingRef.current) setVisible(false);
+    }, delay);
+  }
+  function poke() {
+    setVisible(true);
+    scheduleHide();
+  }
+  useEffect(() => {
+    if (!playing) {
+      window.clearTimeout(hideTimer.current);
+      setVisible(true);
+    } else {
+      scheduleHide();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing]);
+  useEffect(() => {
+    const stage = sectionRef.current?.parentElement;
+    if (!stage) return;
+    const onMove = () => poke();
+    const onLeave = () => scheduleHide(900);
+    const onKey = () => poke();
+    const onUp = () => {
+      if (interactingRef.current) {
+        interactingRef.current = false;
+        poke();
+      }
+    };
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerenter", onMove);
+    stage.addEventListener("pointerleave", onLeave);
+    stage.addEventListener("touchstart", onMove, { passive: true });
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onMove);
+    window.addEventListener("pointerup", onUp);
+    poke();
+    return () => {
+      window.clearTimeout(hideTimer.current);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerenter", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+      stage.removeEventListener("touchstart", onMove);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onMove);
+      window.removeEventListener("pointerup", onUp);
+      stage.style.cursor = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const stage = sectionRef.current?.parentElement;
+    if (stage) stage.style.cursor = !visible && playing ? "none" : "";
+  }, [visible, playing]);
+
   function changeVolume(value: number) {
     if (value > 0) audible.current = value;
     onAudioChange({ volume: value, muted: false });
@@ -59,7 +128,10 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
   }
   const playLabel = playing ? "Pause video" : "Play video";
   const fullscreenLabel = fullscreen ? "Exit fullscreen preview" : "Fullscreen preview";
-  return <section className={css.controls} data-fullscreen={fullscreen || undefined} aria-label="Video playback controls">
+  return <section ref={sectionRef} className={css.controls} data-fullscreen={fullscreen || undefined} data-visible={visible || undefined} aria-label="Video playback controls"
+    onPointerDown={() => { interactingRef.current = true; setVisible(true); window.clearTimeout(hideTimer.current); }}
+    onFocus={() => { interactingRef.current = true; setVisible(true); window.clearTimeout(hideTimer.current); }}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) { interactingRef.current = false; scheduleHide(); } }}>
     <div className={css.tools}>
       <div className={css.transport} role="group" aria-label="Playback">
         <button className={css.primary} type="button" aria-label={playLabel} title={playLabel} onClick={onTogglePlay} disabled={disabled || !end}><GlyphIcon name={playing ? "pause" : "play"} /></button>
