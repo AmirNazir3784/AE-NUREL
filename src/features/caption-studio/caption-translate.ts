@@ -65,7 +65,7 @@ export function detectCaptionSource(text: string): string {
 // even with languageCodes set, so the output script is checked and, on a
 // mismatch, cues are converted to the selected spoken language.
 const SCRIPT_FAMILIES: Array<{ key: string; languages: string[]; pattern: RegExp }> = [
-  { key: "arabic", languages: ["ur", "ar", "fa", "ps", "sd"], pattern: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/gu },
+  { key: "arabic", languages: ["ur", "ar", "fa", "ps", "sd"], pattern: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/gu },
   { key: "devanagari", languages: ["hi", "mr", "ne", "sa"], pattern: /[\u0900-\u097F]/gu },
   { key: "bengali", languages: ["bn", "as"], pattern: /[\u0980-\u09FF]/gu },
   { key: "gurmukhi", languages: ["pa"], pattern: /[\u0A00-\u0A7F]/gu },
@@ -91,12 +91,63 @@ const SCRIPT_FAMILIES: Array<{ key: string; languages: string[]; pattern: RegExp
   { key: "armenian", languages: ["hy"], pattern: /[\u0530-\u058F]/gu },
   { key: "tibetan", languages: ["bo"], pattern: /[\u0F00-\u0FFF]/gu },
 ];
+// Zero-tolerance per-cue script validation, shared by BOTH engines.
+// A cue is bad when any single word carries 2+ letters from a foreign
+// script family (e.g. Devanagari words inside an Urdu cue, Urdu words
+// inside a Hindi/English cue). Majority-script aggregate checks let
+// exactly that mixed cue through, so every cue is checked on its own
+// and a bad cue is retried/corrected — never applied mixed.
+const FAMILY_DEFAULT_LANGUAGE: Record<string, string> = {
+  arabic: "ur", devanagari: "hi", bengali: "bn", gurmukhi: "pa",
+  gujarati: "gu", tamil: "ta", telugu: "te", kannada: "kn",
+  malayalam: "ml", cyrillic: "ru", greek: "el", hebrew: "he",
+  japanese: "ja", hangul: "ko", han: "zh", thai: "th", oriya: "or",
+  sinhala: "si", myanmar: "my", khmer: "km", lao: "lo",
+  ethiopic: "am", georgian: "ka", armenian: "hy", tibetan: "bo",
+};
+function familyOfLetter(ch: string): string | null {
+  for (const f of SCRIPT_FAMILIES) {
+    f.pattern.lastIndex = 0;
+    if (f.pattern.test(ch)) return f.key;
+  }
+  return null;
+}
+export function cueScriptIssue(text: string, target: string): { foreignFamily: string } | null {
+  if (!target || target === "same" || target === "auto") return null;
+  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(target));
+  const clean = text.replace(/<[^>]*>/g, " ");
+  // Words = letter/mark runs, so combining vowel signs stay with their word.
+  for (const word of clean.split(/[^\p{L}\p{M}]+/u)) {
+    if (!word) continue;
+    const foreignByFamily = new Map<string, number>();
+    for (const ch of word) {
+      if (!/\p{L}/u.test(ch)) continue;
+      const fam = familyOfLetter(ch);
+      if (family) {
+        // Japanese legitimately mixes kanji (han) with kana.
+        if (fam && fam !== family.key && !(family.key === "japanese" && fam === "han"))
+          foreignByFamily.set(fam, (foreignByFamily.get(fam) ?? 0) + 1);
+      } else if (fam) {
+        // Latin-script target: any non-Latin script word is foreign.
+        foreignByFamily.set(fam, (foreignByFamily.get(fam) ?? 0) + 1);
+      }
+    }
+    for (const [fam, count] of foreignByFamily)
+      if (count >= 2) return { foreignFamily: fam };
+  }
+  return null;
+}
 export function spokenScriptMismatch(text: string, spokenLanguage: string): { mismatch: boolean; detectedSource: string } {
-  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(spokenLanguage));
   const detectedSource = detectCaptionSource(text);
+  // Zero tolerance: even one foreign-script word in otherwise matching
+  // captions is a mismatch (majority Urdu + Hindi words must convert).
+  const issue = cueScriptIssue(text, spokenLanguage);
+  if (issue) {
+    const foreignLanguage = FAMILY_DEFAULT_LANGUAGE[issue.foreignFamily] ?? detectedSource;
+    return { mismatch: true, detectedSource: foreignLanguage === spokenLanguage ? detectedSource : foreignLanguage };
+  }
+  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(spokenLanguage));
   if (!family) {
-    // Latin-script spoken language: captions dominated by a non-Latin
-    // script are in the wrong language/script and must be converted.
     const sample = text.slice(0, 20000);
     let foreign = 0;
     for (const f of SCRIPT_FAMILIES) foreign += (sample.match(f.pattern) ?? []).length;
@@ -109,10 +160,7 @@ export function spokenScriptMismatch(text: string, spokenLanguage: string): { mi
     const count = (sample.match(f.pattern) ?? []).length;
     if (f.key === family.key) expected += count; else foreign += count;
   }
-  // Japanese legitimately mixes kanji (han) with kana.
   if (family.key === "japanese") {
-    // Kanji alone is Chinese, not Japanese: han only counts as expected
-    // when kana is present too.
     const han = (sample.match(/[\u4E00-\u9FFF]/gu) ?? []).length;
     if (expected > 0) { expected += han; foreign -= han; }
   }
@@ -129,6 +177,7 @@ export type TranslationProgress = (percent: number, label?: string) => void;
 async function translateCuesOnDevice(
   document: EditorDocument, indexes: number[], source: string, target: string,
   signal: AbortSignal, onPercent?: TranslationProgress, basePercent = 0,
+  route?: "direct" | "pivot",
 ): Promise<Map<number, string>> {
   const [{ TranslationClient }, { translateStudioDocument }, { selectTranslationModel }] = await Promise.all([
     import("../local-asr/translation-client"),
@@ -142,9 +191,12 @@ async function translateCuesOnDevice(
   // hi->ur has no compact OPUS model, so it fell back to the 632 MB
   // M2M100 download (the long silent 0%). Pivot through English with the
   // compact hi-en + en-ur models (~250 MB total) whenever both legs exist.
+  const canPivot = from !== "en" && target !== "en"
+    && selectTranslationModel(from, "en").compact && selectTranslationModel("en", target).compact;
   const legs: Array<[string, string]> =
-    !selectTranslationModel(from, target).compact && from !== "en" && target !== "en"
-      && selectTranslationModel(from, "en").compact && selectTranslationModel("en", target).compact
+    route === "pivot" && canPivot ? [[from, "en"], ["en", target]]
+    : route === "direct" ? [[from, target]]
+    : !selectTranslationModel(from, target).compact && canPivot
       ? [[from, "en"], ["en", target]]
       : [[from, target]];
   const subset: EditorDocument = { ...document, cues: indexes.map((i) => document.cues[i]) };
@@ -230,6 +282,31 @@ async function translateOnDevice(
     const base = partial?.percent ?? 0;
     const done = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, base);
     for (const i of indexes) translated[i] = { id: document.cues[i].id, text: done.get(i)! };
+    // On-device output is validated per cue too — it used to bypass the
+    // server zero-tolerance check and apply mixed-script cues as-is.
+    // Bad cues are retranslated once via the other route (direct <->
+    // English pivot); still mixed = pause with good cues kept, never
+    // apply the mixed cue.
+    let bad = indexes.filter((i) => cueScriptIssue(translated[i]!.text, target));
+    if (bad.length) {
+      for (const route of ["pivot", "direct"] as const) {
+        if (!bad.length) break;
+        try {
+          const fixed = await translateCuesOnDevice(document, bad, source, target, signal, onPercent, base, route);
+          for (const i of bad) if (!cueScriptIssue(fixed.get(i)!, target)) translated[i] = { id: document.cues[i].id, text: fixed.get(i)! };
+        } catch { /* try the other route; final guard below pauses */ }
+        bad = indexes.filter((i) => cueScriptIssue(translated[i]!.text, target));
+      }
+    }
+    if (bad.length) {
+      for (const i of bad) translated[i] = undefined;
+      const good = translated.filter(Boolean).length;
+      throw new CaptionTranslationPausedError(
+        `On-device translation mixed another script into ${bad.length} caption(s) and could not correct them. Mixed captions were not applied — retry with Gemini, or keep the original captions.`,
+        "script",
+        { translated: [...translated], done: good, percent: Math.floor(good / Math.max(1, document.cues.length) * 100) },
+      );
+    }
   }
   onPercent?.(100);
   return applyCueTranslations(document, translated as Array<{ id: string; text: string }>, target);
@@ -321,13 +398,28 @@ export async function translateCaptionDocument(
       if (indexes.length > 5) return splitBatch(indexes);
       throw new CaptionTranslationError(data?.error || "Translation failed. Please try again.", data?.code || "service");
     }
+    // Client-side zero-tolerance validation of EVERY cue, not only the
+    // server check: a mixed-script cue is never accepted into the result.
+    const bad: number[] = [];
     for (const item of data.translations) {
       if (!indexes.includes(item.index) || typeof item.text !== "string" || !item.text.trim())
         throw new CaptionTranslationError("Translation returned an invalid cue. Please try again.", "response");
+      if (cueScriptIssue(item.text, target)) { bad.push(item.index); continue; }
       translated[item.index] = { id: cues[item.index].id, text: item.text };
     }
-    done += indexes.length;
+    done += indexes.length - bad.length;
     report();
+    if (bad.length) {
+      // Per-cue correction retry (single-cue requests are far less likely
+      // to mix scripts); after 2 rounds pause with good cues preserved so
+      // the user chooses on-device / retry / keep original.
+      if (attempt >= 2)
+        throw new CaptionTranslationError(
+          `Gemini kept mixing another script into ${bad.length} caption(s). Mixed captions were not applied.`,
+          "script",
+        );
+      for (const index of bad) await translateBatch([index], attempt + 1);
+    }
   };
   let next = 0;
   const worker = async () => { while (next < batches.length) await translateBatch(batches[next++]); };

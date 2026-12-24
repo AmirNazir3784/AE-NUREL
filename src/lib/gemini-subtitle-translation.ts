@@ -206,26 +206,25 @@ export function scriptIssue(translations: TranslationCueInput[], req: Translatio
   for (const cue of translations) {
     if (/[\uFFFD\uE000-\uF8FF]/.test(cue.text))
       return `Cue ${cue.index} contained garbled characters. Rewrite every cue cleanly in ${script.name} with correct spelling.`;
-    if (!script.ranges.length) {
-      const letters = [...cue.text.replace(/<[^>]*>/g, "")].filter((ch) => /\p{L}/u.test(ch));
-      const nonLatin = letters.filter((ch) => (ch.codePointAt(0) ?? 0) >= 0x0250).length;
-      if (letters.length > 3 && nonLatin > letters.length * 0.4)
-        return `Cue ${cue.index} was written in the wrong script. Rewrite EVERY cue in the native script of ${languageName(req.target)}.`;
-      continue;
-    }
+    // Zero tolerance, word by word, for every target incl. Latin-script
+    // languages: one word with 2+ foreign-script letters (e.g. Devanagari
+    // words inside an Urdu cue, Urdu words inside an English cue) rejects
+    // the batch for a correction retry instead of reaching the user.
+    // Aggregate ratios let exactly that mixed cue through.
     let expected = 0, foreign = 0;
-    for (const ch of cue.text.replace(/<[^>]*>/g, "")) {
-      const cp = ch.codePointAt(0) ?? 0;
-      if (!/\p{L}/u.test(ch)) continue;
-      if (inRanges(cp, script.ranges)) expected++;
-      else if (cp >= 0x0250) foreign++; // non-Latin letter outside expected script (Latin names/URLs allowed)
+    for (const word of cue.text.replace(/<[^>]*>/g, " ").split(/[^\p{L}\p{M}]+/u)) {
+      if (!word) continue;
+      let wordForeign = 0;
+      for (const ch of word) {
+        const cp = ch.codePointAt(0) ?? 0;
+        if (!/\p{L}/u.test(ch)) continue;
+        if (script.ranges.length && inRanges(cp, script.ranges)) expected++;
+        else if (cp >= 0x0250) { foreign++; wordForeign++; }
+      }
+      if (wordForeign >= 2)
+        return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no transliteration and no other script anywhere.`;
     }
-    // Zero tolerance for mixed script: even one foreign-script word (2+
-    // letters, e.g. Devanagari words inside an Urdu cue) rejects the batch
-    // for a correction retry instead of reaching the user.
-    if (foreign >= 2)
-      return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no transliteration and no other script anywhere.`;
-    if (expected === 0 && foreign > 0)
+    if (script.ranges.length && expected === 0 && foreign > 0)
       return `Cue ${cue.index} was not written in ${script.name}. Rewrite EVERY cue only in ${script.name}.`;
   }
   return null;
