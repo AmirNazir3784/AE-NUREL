@@ -132,7 +132,14 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     if (colorTimer.current) clearTimeout(colorTimer.current);
     colorTimer.current = setTimeout(flushColor, 120);
   }
-  useEffect(() => () => { if (colorTimer.current) clearTimeout(colorTimer.current); }, []);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const lastBlur = useRef(55);
+  // Flush a pending colour on unmount (tab switch) instead of losing it.
+  useEffect(() => () => {
+    if (colorTimer.current) clearTimeout(colorTimer.current);
+    if (pendingColor.current) onChangeRef.current(pendingColor.current);
+  }, []);
   const [fontOpen, setFontOpen] = useState(true);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
@@ -144,7 +151,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   function choice(label: string, key: "align" | "textCase", options: readonly (readonly [string,string])[]) { return <label>{label}<select value={style[key]} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>; }
   function fontPicker() {
     const templateFont = style.templateFont ?? STUDIO_PRESETS.find(item => item.preset === style.preset)?.font ?? style.font;
-    const templateActive = style.fontFromTemplate ?? style.font === templateFont;
+    const templateActive = (style.fontFromTemplate ?? true) && style.font === templateFont;
     const entries: readonly { label: string; font: StudioStyle["font"]; weight: number }[] = [
       { label: "BANGERS", font: "Bangers", weight: 400 },
       { label: "Barlow Condensed", font: "Barlow Condensed", weight: 600 },
@@ -181,7 +188,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           return <button key={entry.font} type="button" aria-pressed={active} disabled={disabled}
             className={gallery.fontBtn + (active ? " " + gallery.fontBtnActive : "")}
             data-cx-font-tile
-            onClick={() => onChange({ font: entry.font, templateFont, fontFromTemplate: false })}>
+            onClick={() => onChange({ font: entry.font, weight: entry.weight, templateFont, fontFromTemplate: false })}>
             <span data-cx-font-sample style={specimen(entry.font, entry.weight)}>{entry.label}</span>
           </button>;
         })}
@@ -229,7 +236,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   onPresetRef.current = onPreset;
   const galleryCards = useMemo(() => visiblePresets.map(preset => {
     const locked = !!access?.presets && !access.presets.includes(preset.preset);
-    const hint = preset.wordHighlight && !wordTimingAvailable ? "Word highlight needs timing" : PRESET_NOTES[preset.preset];
+    const hint = PRESET_NOTES[preset.preset];
     return <PresetCard key={preset.preset} preset={preset} selected={activePresetName === preset.preset} disabled={disabled} locked={locked} hint={hint} onPreset={value => onPresetRef.current(value)} />;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [activePresetName, disabled, access, wordTimingAvailable]);
@@ -255,7 +262,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           {visiblePresets.map((sel, index) => {
             const isSelected = sel.preset === activePresetName;
             const presetLocked = !!access?.presets && !access.presets.includes(sel.preset);
-          const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => { const value = colorDraft[key] ?? style[key]; return <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={value} disabled={disabled} onChange={e => scheduleColor(key, { [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} onBlur={flushColor} /><i style={{ background: value }} /><code>{value.toUpperCase()}</code><Pipette size={12} aria-hidden="true" /></label>{extra}</div>; };
+          const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => { const value = colorDraft[key] ?? style[key]; return <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={value} disabled={disabled} onChange={e => scheduleColor(key, { [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true, ...(style.gradient ? { templateColor: e.target.value } : {}) } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} onBlur={flushColor} /><i style={{ background: value }} /><code>{value.toUpperCase()}</code><Pipette size={12} aria-hidden="true" /></label>{extra}</div>; };
           return <div key={sel.preset} className={gallery.presetEntry} data-expanded={isSelected || undefined}>
             {galleryCards[index]}
             {isSelected && !presetLocked && <div className={gallery.detailCard} aria-label={"Selected preset controls: " + sel.preset}>
@@ -285,7 +292,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         </div>
         {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); const pct = Math.round(effective / 6.1 * 100); return <>
           <div className={ui.cxPosHead} data-cx-position-label><span>Caption size</span><output>{pct}%</output></div>
-          <input type="range" min={40} max={220} step={1} value={pct} aria-label="Caption size percent" onChange={e => onChange({ size: Math.min(12, Math.max(1.5, 6.1 * Number(e.target.value) / 100)), sizeAuto: false })} />
+          <input type="range" min={30} max={197} step={1} value={Math.max(30, Math.min(197, pct))} aria-label="Caption size percent" onChange={e => onChange({ size: Math.min(12, Math.max(1.5, 6.1 * Number(e.target.value) / 100)), sizeAuto: false })} />
           {auto && <small className={ui.microcopy}>Auto size for this video — move the slider to set your own.</small>}
         </>; })()}
       </fieldset>
@@ -322,8 +329,8 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         ], value => onChange({ textCase: value }))}
       </fieldset>
       <fieldset className={ui.cxEffects} data-cx-effects aria-label="Caption effects" disabled={disabled}>
-        {effectToggle("Pop animation", "Bouncy scale-in as each caption appears.", style.animation === "pop", checked => onChange({ animation: checked ? "pop" : "none" }))}
-        {effectToggle("Blur", "Soft blur as each caption appears.", style.entranceBlur > 0, checked => onChange({ entranceBlur: checked ? 55 : 0 }))}
+        {effectToggle("Pop animation", "Animated entrance as each caption appears.", style.animation !== "none", checked => onChange({ animation: checked ? (STUDIO_PRESETS.find(item => item.preset === activePresetName)?.animation !== "none" ? STUDIO_PRESETS.find(item => item.preset === activePresetName)!.animation : "pop") : "none" }))}
+        {effectToggle("Blur", "Soft blur as each caption appears.", style.entranceBlur > 0, checked => { if (!checked && style.entranceBlur > 0) lastBlur.current = style.entranceBlur; onChange({ entranceBlur: checked ? lastBlur.current : 0 }); })}
         {effectToggle("Hover drift", "Subtle floating motion.", style.hoverDrift, checked => onChange({ hoverDrift: checked }))}
         {effectToggle("Remove filler words", "Hide um, uh and similar hesitation sounds.", style.removeFillerWords, checked => onChange({ removeFillerWords: checked }))}
         {effectToggle("Remove punctuation", "Hide punctuation on the video.", style.removePunctuation, checked => onChange({ removePunctuation: checked }))}
@@ -337,7 +344,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           <button type="button" aria-pressed={style.italic} title="Italic" onClick={() => onChange({ italic: !style.italic })}><em>I</em></button>
           <button type="button" aria-pressed={style.underline} title="Underline" onClick={() => onChange({ underline: !style.underline })}><u>U</u></button>
           <span className={ui.quickDivider} aria-hidden="true" />
-          {(["left","center","right"] as const).map(align => <button key={align} type="button" aria-pressed={style.align === align} title={"Align " + align} aria-label={"Align " + align} onClick={() => onChange({ align })}>{align === "left" ? "☰" : align === "center" ? "≡" : "☰"}</button>)}
+          {(["left","center","right"] as const).map(align => <button key={align} type="button" aria-pressed={style.align === align} title={"Align " + align} aria-label={"Align " + align} onClick={() => onChange({ align })}>{align === "left" ? "L" : align === "center" ? "C" : "R"}</button>)}
           <label className={ui.quickSpacing}>Spacing
             <input type="range" min={-2} max={12} step={.5} value={style.letterSpacing} aria-label="Letter spacing" onChange={e => onChange({ letterSpacing: Number(e.target.value) })} />
             <output>{style.letterSpacing}</output>
@@ -362,28 +369,28 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       {advancedLocked && <p className={ui.microcopy}>Advanced controls require the Source Window package.</p>}
       <div className={ui.styleGroups}>
       {group("Text", "Size, weight and spacing", "subtitle", false,
-        <fieldset className={ui.toolFields} aria-label="Text" disabled={disabled}>
+        <fieldset className={ui.toolFields} aria-label="Text" disabled={disabled || advancedLocked}>
           {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); return <>
             <label className={ui.rangeControl}><span>Text size{auto ? " (Auto)" : ""}<output>{effective.toFixed(1)}%</output></span><input type="range" min={1.5} max={12} step={.1} value={effective} onChange={event => onChange({ size: Number(event.target.value), sizeAuto: false })} /></label>
-            <p className={styles.note}>{auto ? "Auto size fits this video: reels get bigger captions, landscape and long videos get a smaller, clean size. Move the slider to set your own." : "Manual size. "}{!auto && <button type="button" className="button button-secondary" onClick={() => { const factor = autoCaptionSize({ ...style, size: 10, sizeAuto: true }, frameWidth, frameHeight, durationSeconds) / 10 || 1; onChange({ sizeAuto: true, size: Math.min(12, Math.max(2.5, Math.round(style.size / factor * 10) / 10)) }); }}>Reset to Auto size</button>}</p>
+            <p className={styles.note}>{auto ? "Auto size fits this video: reels get bigger captions, landscape and long videos get a smaller, clean size. Move the slider to set your own." : "Manual size. "}{!auto && <button type="button" className="button button-secondary" onClick={() => { const factor = autoCaptionSize({ ...style, size: 10, sizeAuto: true }, frameWidth, frameHeight, durationSeconds) / 10 || 1; onChange({ sizeAuto: true, size: Math.min(12, Math.max(1.5, Math.round(style.size / factor * 10) / 10)) }); }}>Reset to Auto size</button>}</p>
           </>; })()}
           {slider("Font weight", "weight", 100, 900, 100)}
           {toggle("Italic", "italic")}{toggle("Underline", "underline")}{toggle("Strikethrough", "strikethrough")}
           {slider("Letter spacing", "letterSpacing", -2, 12, .5, "%")}{slider("Word spacing", "wordSpacing", -2, 20, .5, "%")}
-          {slider("Line spacing", "lineHeight", 1, 1.8, .05)}{slider("Caption width", "maxWidth", 40, 94, 1, "%")}{slider("Maximum lines", "maxLines", 1, 4)}
+          {slider("Line spacing", "lineHeight", 1, 1.8, .05)}{slider("Caption width", "maxWidth", 40, frameWidth > frameHeight ? 68 : 94, 1, "%")}{slider("Maximum lines", "maxLines", 1, 4)}
           <label className={styles.inline}><input type="checkbox" checked={style.fit} onChange={event => onChange({ fit: event.target.checked })} />Auto-fit long captions</label>
         </fieldset>)}
       {group("Color and highlight", "Text, spoken word, outline, shadow and background", "eye", false, <>
-        <fieldset className={ui.toolFields} aria-label="Color and highlight" disabled={disabled}>
+        <fieldset className={ui.toolFields} aria-label="Color and highlight" disabled={disabled || advancedLocked}>
           <div className={ui.fieldPair}>{color("Text color", "color")}{color("Background color", "highlight")}</div>
           {toggle("Caption background", "background")}
           <div className={ui.fieldPair}>{color("Template color", "templateColor")}{color("Gradient color", "gradientColor")}</div>
           {toggle("Gradient", "gradient")}
-          {toggle("Highlight spoken words", "wordHighlight", !wordTimingAvailable)}
-          {wordTimingAvailable && style.wordHighlight ? <>
+          {toggle("Highlight spoken words", "wordHighlight")}
+          {style.wordHighlight && <>
             {color("Active word color", "wordColor")}{toggle("Background behind the active word", "wordBackground")}
             {style.wordBackground && <>{color("Active word background", "wordBackgroundColor")}{slider("Active word background opacity", "wordBackgroundOpacity", 0, 1, .05, "%", true)}</>}
-          </> : !wordTimingAvailable && <p className={ui.microcopy}>Generate captions for word timing to highlight spoken words.</p>}
+          </>}
         </fieldset>
         <fieldset className={ui.toolFields} aria-label="Outline, shadow and background" disabled={disabled || advancedLocked}>
           {slider("Caption opacity", "opacity", .1, 1, .05, "%", true)}
@@ -395,7 +402,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         </fieldset>
       </>)}
       {group("Position and rotate", "Place, align and rotate the captions", "crop", false,
-        <fieldset className={ui.toolFields} aria-label="Position and rotate" disabled={disabled}>
+        <fieldset className={ui.toolFields} aria-label="Position and rotate" disabled={disabled || advancedLocked}>
           <div className={ui.labeledControl}><span>Position</span><div className={ui.segment} role="group" aria-label="Caption position">{(["bottom", "middle", "top"] as const).map(position => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position })}>{position[0].toUpperCase() + position.slice(1)}</button>)}</div></div>
           {choice("Alignment", "align", [["left","Left"],["center","Center"],["right","Right"]])}
           {slider("Rotate text", "rotation", -30, 30, 1, "\u00b0")}
@@ -404,9 +411,9 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           <button type="button" className="button button-secondary" onClick={() => onChange({ x: 50, align: "center" })}>Center horizontally</button>
         </fieldset>)}
       {group("Animation details", "Fine-tune animation type and timing", "spark", false,
-        <fieldset className={ui.toolFields} aria-label="Animation details" disabled={disabled}>
+        <fieldset className={ui.toolFields} aria-label="Animation details" disabled={disabled || advancedLocked}>
           {animationChoice()}
-          {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
+          {(style.animation !== "none" || style.entranceBlur > 0) && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
           {slider("Entrance blur", "entranceBlur", 0, 100, 5, "%")}
         </fieldset>)}
       {!onTiming && group("Caption continuity", "Control gaps between captions", "clock", false,
@@ -415,8 +422,8 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         </fieldset>)}
       {group("Save or load style", "Reuse your settings, or reset them", "file", false, <>
         <div className={styles.actions}><DownloadButton label="Save style" filename="aenural-caption-style.json" content={() => JSON.stringify({ version: 1, style }, null, 2)} disabled={disabled} variant="secondary" onDownloaded={() => {}} onError={onError} /><button type="button" className="button button-secondary" disabled={disabled} onClick={() => fileInput.current?.click()}>Load style</button><input ref={fileInput} type="file" accept=".json,application/json" className="sr-only" aria-label="Load caption style" disabled={disabled} onChange={async event => { const file = event.target.files?.[0]; event.target.value = ""; if (!file) return; try { if (file.size > 32_768) throw new Error("Choose a style file smaller than 32 KiB."); onPreset(parseStudioStyle(await file.text())); } catch (error) { onError(error instanceof Error ? error.message : "This style could not be loaded."); } }} /></div>
-        <fieldset className={ui.toolFields} aria-label="Reset style" disabled={disabled}>
-          <button type="button" className="button button-secondary" onClick={() => { const base = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; onPreset(base); }}>Reset style</button>
+        <fieldset className={ui.toolFields} aria-label="Reset style" disabled={disabled || advancedLocked}>
+          <button type="button" className="button button-secondary" onClick={() => { const base = STUDIO_PRESETS.find(item => item.preset === activePresetName) ?? STUDIO_PRESETS[0]; onPreset(base); }}>Reset style</button>
         </fieldset>
       </>)}
       </div>

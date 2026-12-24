@@ -27,6 +27,7 @@ import {
   ArrowRight,
   X,
   Play as Listen,
+  Pause,
   Check,
   SkipBack,
   SkipForward,
@@ -420,7 +421,9 @@ function EditorWorkspace({
   // Do not change the renderer's existing preset/custom-style semantics.
   const [cxBasePreset, setCxBasePreset] = useState(STUDIO_PRESETS[0].preset);
   const cxSelectedPreset = STUDIO_PRESETS.some(item => item.preset === chosenStyle.preset)
-    ? chosenStyle.preset : cxBasePreset;
+    ? chosenStyle.preset
+    : chosenStyle.basePreset && STUDIO_PRESETS.some(item => item.preset === chosenStyle.basePreset)
+      ? chosenStyle.basePreset : cxBasePreset;
   useEffect(() => {
     if (STUDIO_PRESETS.some(item => item.preset === chosenStyle.preset))
       setCxBasePreset(chosenStyle.preset);
@@ -671,6 +674,10 @@ function EditorWorkspace({
     !!fx.mask ||
     !!fx.insert ||
     !!fx.fade ||
+    !!fx.transition ||
+    sequence.pieces.some((piece) => piece.gainDb) ||
+    JSON.stringify(framing) !== JSON.stringify(DEFAULT_FRAMING) ||
+    tracks.V1 || tracks.V2 || tracks.CC ||
     mappedOutput ||
     videoGaps.length > 0 ||
     framing.ratio !== "source" ||
@@ -892,7 +899,12 @@ function EditorWorkspace({
         preference.matches +
         wordKey +
         studioTimelineOverlayFrameKey(overlays, imageTime, preference.matches) +
-        (animated ? Math.floor(shownTime * 0.06) : "");
+        JSON.stringify(framing) +
+        JSON.stringify(tracks) +
+        overlays.length +
+        // Time-dependent grouping/highlight/drift must repaint even when
+        // animation is None or reduced-motion is on.
+        (active.length ? Math.floor(shownTime / 50) : "");
       if (
         !fx.clips &&
         !fx.look &&
@@ -1302,6 +1314,10 @@ function EditorWorkspace({
       setCxTab("templates");
       setCxBasePreset(STUDIO_PRESETS[0].preset);
       setTimingCueId(null);
+      originalTimings.current = new Map();
+      setTranscriptMenu(false);
+      setScriptOpen(false);
+      setScriptText("");
       stylesOpen(true);
       setTracks({});
       setSocial(false);
@@ -1417,6 +1433,10 @@ function EditorWorkspace({
         throw new Error("Import up to 5000 captions.");
       dispatch({ type: "apply", document: loaded });
       rememberTimings(loaded);
+      setQuery("");
+      setTranscriptMenu(false);
+      setScriptOpen(false);
+      setScriptText("");
       setGeneratedTranslation(null);
       setPendingCaptionTranslation(null);
       setAlignment([]);
@@ -1456,18 +1476,28 @@ function EditorWorkspace({
       return;
     }
     try {
-      const id = `studio-${++cueId.current}`,
+      let id = `studio-${++cueId.current}`;
+      while (document.cues.some((item) => item.id === id)) id = `studio-${++cueId.current}`;
         added = addEditorCue(document, id).cues.find((item) => item.id === id)!;
       const durationMsTotal = Math.floor(source.media.duration * 1000);
       const start = Math.min(
         Math.round(timelineState.seconds.get() * 1000),
         Math.max(0, durationMsTotal - Math.min(2000, durationMsTotal)),
       );
+      const nextStart = document.cues
+        .map((item) => item.start)
+        .filter((value): value is number => value !== null && value > start)
+        .sort((a, b) => a - b)[0];
       const next = {
         ...added,
         start,
-        end: Math.min(start + 2000, Math.floor(source.media.duration * 1000)),
+        end: Math.min(
+          start + 2000,
+          Math.floor(source.media.duration * 1000),
+          nextStart ?? Number.POSITIVE_INFINITY,
+        ),
       };
+      if (next.end <= next.start) next.end = next.start + 500;
       const index = document.cues.findIndex(
           (item) => item.start !== null && item.start > start,
         ),
@@ -1476,6 +1506,7 @@ function EditorWorkspace({
       video.current?.pause();
       setQuery("");
       dispatch({ type: "apply", document: { ...document, cues } });
+      originalTimings.current.set(id, { start: next.start, end: next.end });
       setSelected(id);
       setEditTarget(id);
       invalidate();
@@ -1494,11 +1525,17 @@ function EditorWorkspace({
       setError("Original timings are not available for these captions yet. Generate or import captions first.");
       return;
     }
+    let resetCount = 0;
     const cues = document.cues.map(cue => {
       const original = originalTimings.current.get(cue.id);
+      if (original) resetCount++;
       return original ? { ...cue, start: original.start, end: original.end, startDraft: undefined, endDraft: undefined } : cue;
     });
-    dispatch({ type: "apply", document: { ...document, cues }, notice: "Caption timings reset to the original generated/imported timings. Your text edits were kept." });
+    if (!resetCount) {
+      setError("Original timings are not available for these captions yet. Generate or import captions first.");
+      return;
+    }
+    dispatch({ type: "apply", document: { ...document, cues }, notice: `Timings reset for ${resetCount} caption${resetCount === 1 ? "" : "s"}. Your text edits were kept.` });
     invalidate();
   }
   function applyOwnScript() {
@@ -1530,6 +1567,10 @@ function EditorWorkspace({
         if (cursor < words.length && texts.length) texts[texts.length - 1] = `${texts[texts.length - 1]} ${words.slice(cursor).join(" ")}`.trim();
       }
     }
+    if (texts.some((text) => !text.trim())) {
+      setError("Your script is too short for these captions — some captions would become empty. Add more text or use one line per caption.");
+      return;
+    }
     const cues = document.cues.map((cue, index) => ({ ...cue, text: texts[index] ?? cue.text }));
     dispatch({ type: "apply", document: { ...document, cues }, notice: "Your script is now on the captions. Timings were kept exactly the same." });
     setScriptOpen(false);
@@ -1540,8 +1581,8 @@ function EditorWorkspace({
     if (tracks.CCLock) return;
     styleTouched.current = true;
     setStyle((previous) => {
-      const next = { ...previous, preset: "Custom", ...value };
-      if (value.position && value.position !== "custom")
+      const next = { ...previous, preset: "Custom", basePreset: previous.basePreset ?? previous.preset, ...value };
+      if (value.position && value.position !== "custom" && value.y === undefined)
         return studioPlacement(next, value.position);
       return value.y !== undefined ? { ...next, position: "custom" } : next;
     });
@@ -1740,7 +1781,7 @@ function EditorWorkspace({
         ? await exportEditedStudioVideo(
             source.file,
             source.media,
-            edited.document,
+            tracks.CC ? { ...edited.document, cues: [] } : edited.document,
             exportStyle,
             format,
             kept,
@@ -1749,10 +1790,11 @@ function EditorWorkspace({
             edited.alignment,
             accessEnabled && policy.watermark,
             {
-              finish: fx,
+              finish: tracks.V2 ? { ...fx, mask: undefined, insert: undefined } : fx,
               slots: sequenceView.slots,
               framing,
               ...exportVisuals,
+              ...(tracks.V2 ? { overlays: [] } : {}),
               social60: social && framing.ratio === "9:16",
               resolution: exportResolution,
               fps: exportFps,
@@ -2342,11 +2384,6 @@ function EditorWorkspace({
     if (!item) return;
     video.current?.pause();
     setSelected(id);
-    if (
-      edit ||
-      !item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
-    )
-      setQuery("");
     if (edit) setEditTarget(id);
     if (item.start !== null) seek(item.start / 1000);
   };
@@ -2394,9 +2431,8 @@ function EditorWorkspace({
       );
       if (!item) return;
       if (
-        target === "Motion" ||
-        target === "Color" ||
-        (target === "replace" && !item.closest("details")?.open)
+        (target === "Motion" || target === "Color" || target === "replace") &&
+        !item.closest("details")?.open
       )
         item.click();
       item.focus();
@@ -2678,7 +2714,8 @@ function EditorWorkspace({
     if (next === 3 || next === 4) { go("style"); setCxTab(next === 3 ? "templates" : "style"); }
     if (next === 5) go("export");
   }
-  function playCue(item: { start: number | null }) {
+  function playCue(item: { start: number | null; id?: string }) {
+    if (item.id) { setSelected(item.id); setEditTarget(item.id); }
     if (item.start !== null) seek(item.start / 1000);
     requestAnimationFrame(() => video.current?.play().catch(() => {}));
   }
@@ -2686,28 +2723,31 @@ function EditorWorkspace({
     event: React.KeyboardEvent<HTMLTextAreaElement>,
   ) {
     if (!cue || cue.start === null || cue.end === null) return;
+    if ((event.nativeEvent as KeyboardEvent).isComposing) return;
     const el = event.currentTarget,
       at = el.selectionStart ?? cue.text.length;
     if (event.key === "Enter" && !event.shiftKey) {
       const before = cue.text.slice(0, at).trim(),
         after = cue.text.slice(at).trim();
-      if (!before || !after) return;
+      if (!before || !after) { event.preventDefault(); return; }
       event.preventDefault();
       const ratio = Math.min(
           0.9,
           Math.max(0.1, before.length / Math.max(1, cue.text.trim().length)),
         ),
-        splitAt = Math.round(cue.start + (cue.end - cue.start) * ratio),
-        id = `studio-${++cueId.current}`,
+        splitAt = Math.min(cue.end - 1, Math.max(cue.start + 1, Math.round(cue.start + (cue.end - cue.start) * ratio))),
+        id = (() => { let next = `studio-${++cueId.current}`; while (document.cues.some((item) => item.id === next)) next = `studio-${++cueId.current}`; return next; })(),
         cues = document.cues.flatMap((item) =>
           item.id === cue.id
             ? [
-                { ...item, text: before, end: splitAt },
-                { ...item, id, text: after, start: splitAt },
+                { ...item, text: before, end: splitAt, startDraft: undefined, endDraft: undefined },
+                { ...item, id, text: after, start: splitAt, startDraft: undefined, endDraft: undefined },
               ]
             : [item],
         );
       dispatch({ type: "apply", document: { ...document, cues } });
+      originalTimings.current.set(cue.id, { start: cue.start, end: splitAt });
+      originalTimings.current.set(id, { start: splitAt, end: cue.end });
       setSelected(id);
       setEditTarget(id);
       invalidate();
@@ -2723,7 +2763,7 @@ function EditorWorkspace({
           .join(" "),
         cues = document.cues.flatMap((item, itemIndex) =>
           itemIndex === index - 1
-            ? [{ ...item, text: joined, end: cue.end ?? item.end }]
+            ? [{ ...item, text: joined, end: Math.max(item.end ?? 0, cue.end ?? item.end ?? 0) || item.end, startDraft: undefined, endDraft: undefined }]
             : itemIndex === index
               ? []
               : [item],
@@ -3851,24 +3891,25 @@ function EditorWorkspace({
                 className={`${g.transcriptPlay} ${styles.cxTranscriptPlay}`} data-cx-transcript-play
                 aria-label={playing ? "Pause" : "Play from first caption"}
                 title={playing ? "Pause" : "Play from first caption"}
-                disabled={!document.cues.length}
+                disabled={!document.cues.length || !!busy}
                 onClick={() => {
                   if (playing) video.current?.pause();
-                  else if (document.cues[0]) playCue(document.cues[0]);
+                  else { const first = document.cues.find((item) => item.start !== null) ?? document.cues[0]; if (first) playCue(first); }
                 }}
               >
-                <Listen size={14} aria-hidden="true" />
+                {playing ? <Pause size={14} aria-hidden="true" /> : <Listen size={14} aria-hidden="true" />}
               </button>
               <strong className={styles.panelTitle}>Transcript</strong>
-              <span className={styles.transcriptCount} data-cx-transcript-count>{document.cues.length}</span>
+              <span className={styles.transcriptCount} data-cx-transcript-count>{query.trim() ? `${document.cues.filter((item) => item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).length} of ${document.cues.length}` : document.cues.length}</span>
               <button
                 type="button"
                 className={`${g.transcriptTimeline} ${styles.cxTranscriptTimeline}`} data-cx-transcript-timeline
-                onClick={() =>
-                  window.document
+                onClick={() => {
+                  dockOpen(true);
+                  requestAnimationFrame(() => window.document
                     .getElementById("aenural-timeline")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                }
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }));
+                }}
               >
                 Timeline
               </button>
@@ -3976,7 +4017,7 @@ function EditorWorkspace({
                   </div>
                   <div className={styles.cueList} data-cx-cue-list aria-label="Caption cues">
                     {document.cues.map((item, index) => {
-                      if (!item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
+                      if (cue?.id !== item.id && !item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
                         return null;
                       const isSelected = cue?.id === item.id;
                       return (
@@ -4012,7 +4053,7 @@ function EditorWorkspace({
                                 onTimeChange={(field, value) => { if (cue) { dispatch({ type: "draft", id: cue.id, field, value }); invalidate(); } }}
                                 onCommit={() => dispatch({ type: "commit" })}
                                 onTextKeyDown={splitCueAtCursor}
-                                onDelete={() => { if (cue) { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setTimingCueId(null); setSelected(""); setEditTarget(""); invalidate(); } }}
+                                onDelete={() => { if (cue) { const at = document.cues.findIndex((item) => item.id === cue.id); const neighbour = document.cues[at + 1] ?? document.cues[at - 1]; dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setTimingCueId(null); setSelected(neighbour?.id ?? ""); setEditTarget(neighbour?.id ?? ""); invalidate(); } }}
                               />
                             </div>
                           )}
@@ -4139,6 +4180,16 @@ function EditorWorkspace({
               }
             >
               <h3 className="sr-only">{group.title}</h3>
+              {source && group.id === "layers" && (
+                <div className={ui.toolList}>
+                  <ToolRow
+                    title="Images & emoji"
+                    description="Add timeline images and caption popups"
+                    icon="eye"
+                    onClick={() => go("video", "visuals")}
+                  />
+                </div>
+              )}
               {source && (group.id === "layers" || group.id === "cuts") && (
                 <>
                   <Clock>
@@ -4220,7 +4271,7 @@ function EditorWorkspace({
                           }}
                           change={(next) => {
                             const clips = { ...fx.clips };
-                            if (next.look) clips[videoId] = next.look;
+                            if (next.look) clips[videoId] = { ...next.look, ramp: fx.clips?.[videoId]?.ramp };
                             else delete clips[videoId];
                             changeFx({
                               ...fx,
@@ -4238,7 +4289,7 @@ function EditorWorkspace({
                           <FramingControls
                             value={framing}
                             onChange={(value) => {
-                              setSocial(false);
+                              if (value.ratio !== "9:16") setSocial(false);
                               setFraming(value);
                               setGuides(value.ratio === "9:16");
                               invalidate();
@@ -4275,6 +4326,12 @@ function EditorWorkspace({
                             disabled={locked}
                           />
                         )}
+                        <ToolRow
+                          title="Images & emoji"
+                          description="Add timeline images and caption popups"
+                          icon="eye"
+                          onClick={() => openTool("visuals")}
+                        />
                         <ToolRow
                           title="Clip maker"
                           description="Cut a short clip (up to 2 minutes) from a longer video"
@@ -4366,7 +4423,7 @@ function EditorWorkspace({
                     </div>
                     <div className={styles.cxSaveRow}>
                       <button type="button" className={styles.cxSavePreset} disabled={!!busy}
-                        onClick={() => { const blob = new Blob([JSON.stringify({ version: 1, style }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "aenural-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell("Preset saved as a file — load it anytime from Style."); }}>
+                        onClick={() => { const name = window.prompt("Preset name", chosenStyle.preset === "Custom" ? cxSelectedPreset + " custom" : chosenStyle.preset)?.trim().slice(0, 40); if (!name) return; const saved = { ...chosenStyle, preset: name, basePreset: chosenStyle.basePreset ?? cxSelectedPreset }; const blob = new Blob([JSON.stringify({ version: 1, style: saved }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell(`Preset "${name}" saved as a file — load it anytime from Style.`); }}>
                         <Plus size={14} aria-hidden="true" /> Save as preset
                       </button>
                     </div>
@@ -4411,7 +4468,7 @@ function EditorWorkspace({
               <StyleControls
                 section="customize"
                 selectedPresetName={cxSelectedPreset}
-                onTiming={() => window.document.getElementById("aenural-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                onTiming={() => { dockOpen(true); requestAnimationFrame(() => window.document.getElementById("aenural-timeline")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}
                 onResetTiming={resetTimings}
                 style={style}
                 access={accessEnabled ? access : undefined}

@@ -70,16 +70,17 @@ export function TranscriptCueRow({
           <X size={13} aria-hidden="true" />
         </button>}
       </div>
-      {selected && timingOpen && (
+      {selected && (timingOpen || invalidStart || invalidEnd) && (
         <div id={timingId} data-cx-timing-editor>
           <label><span>Start</span>
-            <input aria-label="Start time" value={startDraft} aria-invalid={invalidStart}
+            <input aria-label="Start time" dir="ltr" inputMode="decimal" value={startDraft} aria-invalid={invalidStart} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setTimingOpen(false); }}
               disabled={disabled} onChange={e => onTimeChange("start", e.target.value)} onBlur={onCommit} />
           </label>
           <label><span>End</span>
-            <input aria-label="End time" value={endDraft} aria-invalid={invalidEnd}
+            <input aria-label="End time" dir="ltr" inputMode="decimal" value={endDraft} aria-invalid={invalidEnd} onKeyDown={e => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setTimingOpen(false); }}
               disabled={disabled} onChange={e => onTimeChange("end", e.target.value)} onBlur={onCommit} />
           </label>
+          {(invalidStart || invalidEnd) && <small role="alert">End time must be after start time.</small>}
         </div>
       )}
     </div>

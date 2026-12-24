@@ -60,6 +60,8 @@ export const STUDIO_FONTS = [
 ] as const;
 export type StudioStyle = {
   preset: string;
+  /** Preset this style started from; survives edits that mark it Custom. */
+  basePreset?: string;
   font: (typeof STUDIO_FONTS)[number];
   /** Font supplied by the selected preset, shown as Template in the picker. */
   templateFont?: (typeof STUDIO_FONTS)[number];
@@ -123,6 +125,7 @@ export type StudioStyle = {
 };
 const baseStyle: StudioStyle = {
   preset: "Podcast Pill",
+  basePreset: "Podcast Pill",
   font: "Inter",
   templateFont: "Inter",
   fontFromTemplate: true,
@@ -185,6 +188,7 @@ function preset(name: string, changes: Partial<StudioStyle> = {}): StudioStyle {
   return {
     ...baseStyle,
     preset: name,
+    basePreset: name,
     ...changes,
     templateFont: changes.font ?? baseStyle.font,
     fontFromTemplate: true,
@@ -252,7 +256,6 @@ export function studioPlacement(
   return {
     ...style,
     position,
-    x: 50,
     y: { top: 18, middle: 50, bottom: 84 }[position],
   };
 }
@@ -261,6 +264,10 @@ export function validateStudioStyle(style: StudioStyle) {
     !style ||
     typeof style.preset !== "string" ||
     style.preset.length > 40 ||
+    (style.basePreset !== undefined &&
+      (typeof style.basePreset !== "string" || style.basePreset.length > 40)) ||
+    (style.wordsPerCaptionUserSet !== undefined &&
+      typeof style.wordsPerCaptionUserSet !== "boolean") ||
     !["top", "middle", "bottom", "custom"].includes(style.position) ||
     [
       style.background,
@@ -382,7 +389,9 @@ export function parseStudioStyle(text: string): StudioStyle {
             key === "hoverDrift" ||
             key === "wordsPerLine" ||
             key === "fontFromTemplate" ||
-            key === "templateFont"
+            key === "templateFont" ||
+            key === "basePreset" ||
+            key === "sizeAuto"
           ? baseStyle[key]
           : undefined,
     ]),
@@ -763,6 +772,8 @@ export function chooseAutoCaptionStyle(input: AutoStyleInput): {
   if (nonLatin) {
     // Serif/handwritten/caps presets break many scripts; keep a clean sans.
     style.font = "Inter";
+    style.templateFont = "Inter";
+    style.fontFromTemplate = false;
     style.textCase = "original";
     style.letterSpacing = 0;
     style.italic = false;
@@ -870,10 +881,43 @@ export function paintStudioCaptions(
         : Infinity;
     if (gapAfter > 350) original = restoreDialoguePunctuation(original);
   }
-  if (style.removeFillerWords)
-    original = original.replace(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
-  if (style.removePunctuation)
-    original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
+  // Cleaning rewrites the text, so keep an old->new index map: word
+  // highlight spans are in pre-cleaning coordinates and must be remapped,
+  // otherwise removing "um" shifts the highlight onto the wrong letters.
+  let cleanMap: number[] | null = null;
+  if (style.removeFillerWords || style.removePunctuation) {
+    const removed = new Array<boolean>(original.length).fill(false);
+    if (style.removeFillerWords)
+      for (const m of original.matchAll(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi))
+        for (let i = m.index; i < m.index + m[0].length; i++) removed[i] = true;
+    if (style.removePunctuation)
+      for (const m of original.matchAll(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g))
+        for (let i = m.index; i < m.index + m[0].length; i++) removed[i] = true;
+    let cleaned = "";
+    cleanMap = new Array<number>(original.length + 1);
+    for (let i = 0; i < original.length; i++) {
+      cleanMap[i] = cleaned.length;
+      if (!removed[i]) cleaned += original[i];
+    }
+    cleanMap[original.length] = cleaned.length;
+    const lead = cleaned.length - cleaned.trimStart().length;
+    original = cleaned.trim().replace(/\s{2,}/g, " ");
+    if (lead || /\s{2,}/.test(cleaned)) {
+      // Rebuild the map against the trimmed/collapsed text.
+      const map = cleanMap;
+      cleanMap = map.map((pos) => {
+        let out = 0, seen = 0;
+        for (const ch of cleaned) {
+          if (seen >= pos) break;
+          seen++;
+          if (seen <= lead) continue;
+          if (ch === " " && cleaned[seen - 2] === " ") continue;
+          out++;
+        }
+        return Math.max(0, Math.min(original.length, out));
+      });
+    }
+  }
   let displayOffset = 0;
   // Existing cues can already contain two finished dialogues. Show one
   // complete dialogue at a time, chosen by cue progress, instead of
@@ -980,8 +1024,8 @@ export function paintStudioCaptions(
   let highlights = style.wordHighlight
     ? studioWordSpans(active, alignment, time)
         .map((span) => ({
-          from: span.from - displayOffset,
-          to: span.to - displayOffset,
+          from: (cleanMap ? cleanMap[Math.max(0, Math.min(cleanMap.length - 1, span.from))] : span.from) - displayOffset,
+          to: (cleanMap ? cleanMap[Math.max(0, Math.min(cleanMap.length - 1, span.to))] : span.to) - displayOffset,
         }))
         .filter((span) => span.to > 0 && span.from < original.length)
         .map((span) => ({
@@ -1208,7 +1252,7 @@ export function paintStudioCaptions(
     }
     // Board decorations that the gallery card shows must also paint on video.
     {
-      const deco = style.preset;
+      const deco = style.basePreset ?? style.preset;
       ctx.save();
       ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
       const bar = Math.max(3, size * 0.09);
@@ -1341,8 +1385,8 @@ export function paintStudioCaptions(
         ctx.strokeText(line, textX, y);
       }
       if (begin < 0 || !ranges.length) {
-        const lineColor = (style.preset === "Subtle Lyric" || style.preset === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color;
-        if (style.gradient && !style.background && !(style.preset === "Karaoke Gradient" && index > 0)) {
+        const lineColor = ((style.basePreset ?? style.preset) === "Subtle Lyric" || (style.basePreset ?? style.preset) === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color;
+        if (style.gradient && !style.background && !((style.basePreset ?? style.preset) === "Karaoke Gradient" && index > 0)) {
           const grad = ctx.createLinearGradient(-widest / 2, 0, widest / 2, 0);
           grad.addColorStop(0, style.templateColor);
           grad.addColorStop(1, style.gradientColor);
@@ -1358,6 +1402,17 @@ export function paintStudioCaptions(
               : style.align === "right"
                 ? lineWidth
                 : 0);
+        // Gradient text must paint even when a word highlight exists:
+        // draw the gradient line first, then only the highlighted word
+        // on top (transparent base), instead of dropping the gradient.
+        const gradientText = style.gradient && !style.background && !((style.basePreset ?? style.preset) === "Karaoke Gradient" && index > 0);
+        if (gradientText) {
+          const grad = ctx.createLinearGradient(-widest / 2, 0, widest / 2, 0);
+          grad.addColorStop(0, style.templateColor);
+          grad.addColorStop(1, style.gradientColor);
+          ctx.fillStyle = grad;
+          ctx.fillText(line, textX, y);
+        }
         drawStudioHighlightedLine(
           ctx,
           line,
@@ -1365,7 +1420,7 @@ export function paintStudioCaptions(
           y,
           size,
           lineHeight,
-          (style.preset === "Subtle Lyric" || style.preset === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color,
+          gradientText ? "rgba(0,0,0,0)" : ((style.basePreset ?? style.preset) === "Subtle Lyric" || (style.basePreset ?? style.preset) === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color,
           style.randomHighlights
             ? ["#00e5ff", "#ff2e88", "#ffe600", "#4ade80", "#a78bfa", "#fb923c"][
                 Math.abs(
