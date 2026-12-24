@@ -1,7 +1,7 @@
 "use client";
 import { PricingLink } from "@/components/site/pricing-link";
 
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
 import { STUDIO_PRESETS, autoCaptionSize, parseStudioStyle, studioFontStack, type StudioStyle } from "./studio-core";
 import { STUDIO_ANIMATIONS, STUDIO_ANIMATION_GROUPS } from "./studio-motion";
@@ -67,8 +67,73 @@ const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: read
 };
 type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";
 
+
+// Memoised so a colour tick in the detail card does not re-render all
+// 43 preset cards; a card only re-renders when its own props change.
+const PresetCard = memo(function PresetCard({ preset, selected, disabled, locked, hint, onPreset }: { preset: StudioStyle; selected: boolean; disabled: boolean; locked: boolean; hint?: string; onPreset: (value: StudioStyle) => void }) {
+  const sample = PRESET_SAMPLES[preset.preset];
+  const specimenStyle: CSSProperties = {
+    fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
+    fontSize: Math.max(13, Math.min(21, preset.size * 3)), fontWeight: preset.weight,
+    fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
+    letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
+    lineHeight: preset.lineHeight, textAlign: preset.align, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
+    textDecoration: [preset.underline ? "underline" : "", preset.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
+    WebkitTextStroke: preset.outline ? `${preset.outline / 6}px ${preset.outlineColor}` : undefined, paintOrder: "stroke fill",
+    textShadow: preset.shadow ? `${preset.shadowX / 6}px ${preset.shadowY / 5}px ${preset.shadowBlur / 5}px ${preset.shadowColor}${Math.round(preset.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
+    backgroundColor: preset.background && !preset.gradient ? `${preset.highlight}${Math.round(preset.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
+    backgroundImage: preset.gradient && preset.background ? `linear-gradient(90deg, ${preset.templateColor}, ${preset.gradientColor})` : undefined,
+    borderRadius: preset.radius / 5, padding: preset.background ? `${preset.paddingY / 7}px ${preset.paddingX / 6}px` : undefined,
+  };
+  return <button aria-label={preset.preset + (locked ? " \u00b7 Premium, locked" : "")} type="button"
+    aria-pressed={selected} disabled={disabled || locked}
+    title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " \u2014 " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
+    <span className={gallery.stage} data-position={preset.position} data-preset={preset.preset} aria-hidden="true">
+      {sample && <span className={gallery.boardLabel}>{sample.label}</span>}
+      <span className={gallery.specimen} data-deco={sample?.deco} style={specimenStyle}>
+        {sample?.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
+        {sample?.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
+        {sample?.deco === "notes" && <span className={gallery.decoNotesBar} />}
+        {(sample?.lines ?? [[["Make it "], ["yours", "hl"]]]).map((line, i) => (
+          <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => (
+            <span key={j} className={kind === "hl" ? gallery.spoken : kind ? gallery["seg-" + kind] : undefined}
+              style={kind === "hl" ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>{text}</span>
+          ))}</span>
+        ))}
+      </span>
+    </span>
+    <span className={gallery.details}><strong>{preset.preset}</strong>{PRESET_BADGES[preset.preset] && <em className={gallery.presetBadge}>{PRESET_BADGES[preset.preset]}</em>}{hint && <small>{hint}</small>}</span>
+    {selected && <span className={gallery.selectedCheck} aria-hidden="true">✓</span>}
+    {locked && <span className={gallery.lock} aria-hidden="true"><Icon name="lock" size={10} /> Premium</span>}
+  </button>;
+});
+
 export function StyleControls({ style, disabled, access, wordTimingAvailable = false, frameWidth = 1080, frameHeight = 1920, durationSeconds = 0, section = "all", onChange, onPreset, onError, captionText, onCaptionText, onCaptionCommit, pipAspect, pipSize, pipAvailable, onPip }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; frameWidth?: number; frameHeight?: number; durationSeconds?: number; section?: "all" | "presets" | "customize"; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void; captionText?: string; onCaptionText?: (value: string) => void; onCaptionCommit?: () => void; pipAspect?: string; pipSize?: number; pipAvailable?: boolean; onPip?: (aspect: string, size: number) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
+  // Native colour pickers fire onChange continuously while dragging.
+  // Sending every tick to the workspace re-rendered the whole editor and
+  // repainted the full-size preview canvas each time, which made the
+  // tool lag frame by frame. Keep the swatch/hex live locally and send
+  // one debounced update (flushed on blur) to the workspace instead.
+  const [colorDraft, setColorDraft] = useState<Partial<Record<ColorKey, string>>>({});
+  const colorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingColor = useRef<Partial<StudioStyle> | null>(null);
+  function flushColor() {
+    if (colorTimer.current) { clearTimeout(colorTimer.current); colorTimer.current = null; }
+    if (pendingColor.current) {
+      const value = pendingColor.current;
+      pendingColor.current = null;
+      setColorDraft({});
+      onChange(value);
+    }
+  }
+  function scheduleColor(key: ColorKey, value: Partial<StudioStyle>) {
+    setColorDraft(previous => ({ ...previous, [key]: value[key] as string }));
+    pendingColor.current = { ...pendingColor.current, ...value };
+    if (colorTimer.current) clearTimeout(colorTimer.current);
+    colorTimer.current = setTimeout(flushColor, 120);
+  }
+  useEffect(() => () => { if (colorTimer.current) clearTimeout(colorTimer.current); }, []);
   const [fontOpen, setFontOpen] = useState(true);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
@@ -76,7 +141,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   function slider(label: string, key: NumericKey, min: number, max: number, step = 1, unit = "", ratio = false) {
     return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : Number(style[key].toFixed(2))}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
   }
-  function color(label: string, key: ColorKey) { return <label>{label}<span className={ui.colorWell}><input type="color" value={style[key]} onChange={event => onChange({ [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} /><code title={style[key].toUpperCase()}>{style[key].toUpperCase()}</code></span></label>; }
+  function color(label: string, key: ColorKey) { const value = colorDraft[key] ?? style[key]; return <label>{label}<span className={ui.colorWell}><input type="color" value={value} onChange={event => scheduleColor(key, { [key]: event.target.value, ...(key === "highlight" ? { background: true } : key === "wordColor" ? { wordHighlight: true } : {}) })} onBlur={flushColor} /><code title={value.toUpperCase()}>{value.toUpperCase()}</code></span></label>; }
   function choice(label: string, key: "align" | "textCase", options: readonly (readonly [string,string])[]) { return <label>{label}<select value={style[key]} onChange={event => onChange({ [key]: event.target.value })}>{options.map(([value,text]) => <option key={value} value={value}>{text}</option>)}</select></label>; }
   function fontPicker() {
     const templateFont = style.templateFont ?? STUDIO_PRESETS.find(item => item.preset === style.preset)?.font ?? style.font;
@@ -147,45 +212,14 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     </select></label>;
   }
   const visiblePresets = STUDIO_PRESETS;
-  function presetButton(preset: StudioStyle) {
+  const onPresetRef = useRef(onPreset);
+  onPresetRef.current = onPreset;
+  const galleryCards = useMemo(() => visiblePresets.map(preset => {
     const locked = !!access?.presets && !access.presets.includes(preset.preset);
-    const sample = PRESET_SAMPLES[preset.preset];
-    const specimenStyle: CSSProperties = {
-      fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
-      fontSize: Math.max(13, Math.min(21, preset.size * 3)), fontWeight: preset.weight,
-      fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
-      letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
-      lineHeight: preset.lineHeight, textAlign: preset.align, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
-      textDecoration: [preset.underline ? "underline" : "", preset.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
-      WebkitTextStroke: preset.outline ? `${preset.outline / 6}px ${preset.outlineColor}` : undefined, paintOrder: "stroke fill",
-      textShadow: preset.shadow ? `${preset.shadowX / 6}px ${preset.shadowY / 5}px ${preset.shadowBlur / 5}px ${preset.shadowColor}${Math.round(preset.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
-      backgroundColor: preset.background && !preset.gradient ? `${preset.highlight}${Math.round(preset.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
-      backgroundImage: preset.gradient && preset.background ? `linear-gradient(90deg, ${preset.templateColor}, ${preset.gradientColor})` : undefined,
-      borderRadius: preset.radius / 5, padding: preset.background ? `${preset.paddingY / 7}px ${preset.paddingX / 6}px` : undefined,
-    };
     const hint = preset.wordHighlight && !wordTimingAvailable ? "Word highlight needs timing" : PRESET_NOTES[preset.preset];
-    return <button aria-label={preset.preset + (locked ? " · Premium, locked" : "")} type="button" key={preset.preset}
-      aria-pressed={style.preset === preset.preset} disabled={disabled || locked}
-      title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " — " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
-      <span className={gallery.stage} data-position={preset.position} data-preset={preset.preset} aria-hidden="true">
-        {sample && <span className={gallery.boardLabel}>{sample.label}</span>}
-        <span className={gallery.specimen} data-deco={sample?.deco} style={specimenStyle}>
-          {sample?.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
-          {sample?.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
-          {sample?.deco === "notes" && <span className={gallery.decoNotesBar} />}
-          {(sample?.lines ?? [[["Make it "], ["yours", "hl"]]]).map((line, i) => (
-            <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => (
-              <span key={j} className={kind === "hl" ? gallery.spoken : kind ? gallery["seg-" + kind] : undefined}
-                style={kind === "hl" ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>{text}</span>
-            ))}</span>
-          ))}
-        </span>
-      </span>
-      <span className={gallery.details}><strong>{preset.preset}</strong>{PRESET_BADGES[preset.preset] && <em className={gallery.presetBadge}>{PRESET_BADGES[preset.preset]}</em>}{hint && <small>{hint}</small>}</span>
-      {style.preset === preset.preset && <span className={gallery.selectedCheck} aria-hidden="true">✓</span>}
-      {locked && <span className={gallery.lock} aria-hidden="true"><Icon name="lock" size={10} /> Premium</span>}
-    </button>;
-  }
+    return <PresetCard key={preset.preset} preset={preset} selected={style.preset === preset.preset} disabled={disabled} locked={locked} hint={hint} onPreset={value => onPresetRef.current(value)} />;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [style.preset, disabled, access, wordTimingAvailable]);
   // Customize is grouped into collapsed sections (Basics open first) so
   // every setting sits under a clear heading. All controls below are the
   // same controls as before, only regrouped: background/gradient colours
@@ -205,7 +239,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       {section !== "customize" && <section className={gallery.presetPanel} aria-label="Caption presets">
         <div className={gallery.heading}><h3>Caption Styles</h3><span>{visiblePresets.length} presets</span></div>
         {(() => { const sel = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; const sample = PRESET_SAMPLES[sel.preset];
-          const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={style[key]} disabled={disabled} onChange={e => onChange({ [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} /><i style={{ background: style[key] }} /><code>{style[key].toUpperCase()}</code></label>{extra}</div>;
+          const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => { const value = colorDraft[key] ?? style[key]; return <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={value} disabled={disabled} onChange={e => scheduleColor(key, { [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} onBlur={flushColor} /><i style={{ background: value }} /><code>{value.toUpperCase()}</code></label>{extra}</div>; };
           return <div className={gallery.detailCard} aria-label={"Selected preset " + sel.preset}>
             <div className={gallery.detailPreview} data-preset={sel.preset}>
               <span className={gallery.detailSpecimen} style={{ fontFamily: studioFontStack(sel.font, k => `var(${k}, ${sel.font})`), fontWeight: sel.weight, color: style.color, WebkitTextStroke: style.outline ? `${style.outline / 6}px ${style.outlineColor}` : undefined, textShadow: "0 3px 10px rgba(0,0,0,.55)", backgroundColor: style.background ? `${style.highlight}${Math.round(style.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined, borderRadius: style.radius / 5, padding: style.background ? "6px 14px" : undefined }}>
@@ -219,7 +253,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
             {style.outline > 0 ? hexRow("Stroke", "outlineColor", <button type="button" className={gallery.rowX} aria-label="Remove stroke" disabled={disabled} onClick={() => onChange({ outline: 0 })}>×</button>) : <div className={gallery.detailRow}><span>Stroke</span><button type="button" className={gallery.addBtn} disabled={disabled} onClick={() => onChange({ outline: 6 })}>+</button></div>}
             {style.background ? hexRow("Background", "highlight", <button type="button" className={gallery.rowX} aria-label="Remove background" disabled={disabled} onClick={() => onChange({ background: false })}>×</button>) : <div className={gallery.detailRow}><span>Background</span><button type="button" className={gallery.addBtn} aria-label="Add background" disabled={disabled} onClick={() => onChange({ background: true })}>+</button></div>}
           </div>; })()}
-        <div id={galleryId} className={gallery.gallery}>{visiblePresets.map(presetButton)}</div>
+        <div id={galleryId} className={gallery.gallery}>{galleryCards}</div>
         <span className={gallery.srOnly} role="status">{visiblePresets.length} presets caption presets shown.</span>
         {access && !access.premium && <p className={styles.note}>Five starter styles are included free. <PricingLink href="/pricing#plans">Unlock all styles and advanced controls with the Source Window package.</PricingLink></p>}
       </section>}

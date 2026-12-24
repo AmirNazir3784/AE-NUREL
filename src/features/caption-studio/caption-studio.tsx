@@ -305,6 +305,13 @@ function EditorWorkspace({
     [chosenStyle, accessEnabled, access.premium],
   );
   const styleTouched = useRef(false);
+  // Preview paint reads the latest style through a ref so a colour tick
+  // does not tear down/rebuild the whole draw effect (listeners, rAF loop
+  // and a full font load) on every picker event.
+  const styleRef = useRef(style);
+  const styleVersion = useRef(0);
+  const drawPreview = useRef<(() => void) | null>(null);
+  const fontSignature = useRef("");
   const videoIdentity = useRef(""),
     projectRestored = useRef(false);
   const [project, setProject] = useState<{
@@ -859,19 +866,21 @@ function EditorWorkspace({
       const animated =
         !preference.matches &&
         active.length > 0 &&
-        (style.animation !== "none" ||
+        (styleRef.current.animation !== "none" ||
           monitorVisuals.overlays.some(
             (o) =>
               !isTimelineImage(o) &&
               o.motion !== "none" &&
               active.some((c) => c.id === o.cueId),
           ));
-      const wordKey = style.wordHighlight
+      const wordKey = styleRef.current.wordHighlight
         ? JSON.stringify(
             studioWordSpans(active, previewCaptions.alignment, shownTime),
           )
         : "";
       const key =
+        styleVersion.current +
+        "|" +
         String(element!.paused) +
         active.map((c) => c.id).join("|") +
         preference.matches +
@@ -976,8 +985,8 @@ function EditorWorkspace({
           overlay!.height,
           previewCaptions.document,
           shownTime,
-          style,
-          studioFont(style),
+          styleRef.current,
+          studioFont(styleRef.current),
           preference.matches || element!.paused,
           previewCaptions.alignment,
           {
@@ -1065,22 +1074,11 @@ function EditorWorkspace({
     element.addEventListener("play", start);
     element.addEventListener("pause", stop);
     preference.addEventListener("change", draw);
-    void loadStudioFonts(style, document.cues)
-      .then(() => {
-        if (!stopped) {
-          lastKey = "";
-          start();
-        }
-      })
-      .catch(() => {
-        if (!stopped) {
-          lastKey = "";
-          draw();
-        }
-      });
+    drawPreview.current = draw;
     draw();
     return () => {
       stopped = true;
+      if (drawPreview.current === draw) drawPreview.current = null;
       decoder?.dispose();
       cancelAnimationFrame(frame);
       element.removeEventListener("loadeddata", sync);
@@ -1095,7 +1093,6 @@ function EditorWorkspace({
   }, [
     source,
     document,
-    style,
     accessEnabled,
     access.watermark,
     sequenceView,
@@ -1109,6 +1106,34 @@ function EditorWorkspace({
     tracks,
     audioSettings,
   ]);
+
+  // Style-only changes repaint the preview in place: no listener/rAF
+  // teardown, and fonts reload only when the font itself changes.
+  useEffect(() => {
+    styleRef.current = style;
+    styleVersion.current += 1;
+    drawPreview.current?.();
+  }, [style]);
+  useEffect(() => {
+    const signature =
+      `${style.italic}|${style.weight}|${style.font}` +
+      (document.cues.some((cue) => /\p{Script=Arabic}/u.test(cue.text))
+        ? "|ar"
+        : "");
+    if (fontSignature.current === signature) return;
+    fontSignature.current = signature;
+    let live = true;
+    void loadStudioFonts(style, document.cues).finally(() => {
+      if (live) {
+        styleVersion.current += 1;
+        drawPreview.current?.();
+      }
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [style.font, style.weight, style.italic, document]);
 
   function invalidate() {
     ++revision.current;
