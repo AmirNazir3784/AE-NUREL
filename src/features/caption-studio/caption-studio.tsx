@@ -129,6 +129,7 @@ import {
   ToolRow,
 } from "./inspector-ui";
 import { StyleControls } from "./style-controls";
+import { TranscriptCueRow } from "./transcript-cue-row";
 import {
   captionDocument,
   type AsrProgress,
@@ -230,9 +231,7 @@ function durationLabel(seconds: number) {
 }
 function cueTimeLabel(ms: number | null) {
   if (ms === null) return "Check timing";
-  const total = Math.max(0, ms), m = Math.floor(total / 60000),
-    sec = Math.floor((total % 60000) / 1000), cs = Math.floor((total % 1000) / 10);
-  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
+  return durationLabel(ms / 1000);
 }
 function initialSession() {
   const document = emptyEditor();
@@ -416,6 +415,7 @@ function EditorWorkspace({
   const locked = !!busy;
   const [inspector, setInspector] = useDomain(activeToolTab.section);
   const [cxTab, setCxTab] = useState<"templates" | "style">("templates");
+  const [timingCueId, setTimingCueId] = useState<string | null>(null);
   // Keep the chosen template expanded when normal style edits mark it Custom.
   // Do not change the renderer's existing preset/custom-style semantics.
   const [cxBasePreset, setCxBasePreset] = useState(STUDIO_PRESETS[0].preset);
@@ -478,12 +478,13 @@ function EditorWorkspace({
   useEffect(() => {
     if (selected && selectedRow.current) {
       const panel =
+        selectedRow.current.closest<HTMLElement>("[data-cx-cue-list]") ??
         selectedRow.current.closest<HTMLElement>("[data-transcript]");
       if (panel) {
         const rect = selectedRow.current.getBoundingClientRect(),
           box = panel.getBoundingClientRect();
-        if (rect.top < box.top || rect.top > box.bottom - 80)
-          panel.scrollTop += rect.top - box.top - 110;
+        if (rect.top < box.top || rect.bottom > box.bottom)
+          panel.scrollTop += rect.top - box.top - 10;
       }
     }
   }, [selected]);
@@ -1300,6 +1301,7 @@ function EditorWorkspace({
       setTool("");
       setCxTab("templates");
       setCxBasePreset(STUDIO_PRESETS[0].preset);
+      setTimingCueId(null);
       stylesOpen(true);
       setTracks({});
       setSocial(false);
@@ -3837,15 +3839,16 @@ function EditorWorkspace({
         <aside
           hidden={!source}
           data-transcript
+          data-cx-transcript
           inert={tracks.CCLock}
           className={`${styles.controls} ${styles.captionSide}`}
           aria-label="Caption controls"
         >
           <div data-transcript-head className={styles.transcriptHeader}>
-            <div className={styles.panelTabsRow}>
+            <div className={styles.panelTabsRow} data-cx-transcript-header>
               <button
                 type="button"
-                className={`${g.transcriptPlay} ${styles.cxTranscriptPlay}`}
+                className={`${g.transcriptPlay} ${styles.cxTranscriptPlay}`} data-cx-transcript-play
                 aria-label={playing ? "Pause" : "Play from first caption"}
                 title={playing ? "Pause" : "Play from first caption"}
                 disabled={!document.cues.length}
@@ -3857,10 +3860,10 @@ function EditorWorkspace({
                 <Listen size={14} aria-hidden="true" />
               </button>
               <strong className={styles.panelTitle}>Transcript</strong>
-              <span className={styles.transcriptCount}>{document.cues.length}</span>
+              <span className={styles.transcriptCount} data-cx-transcript-count>{document.cues.length}</span>
               <button
                 type="button"
-                className={`${g.transcriptTimeline} ${styles.cxTranscriptTimeline}`}
+                className={`${g.transcriptTimeline} ${styles.cxTranscriptTimeline}`} data-cx-transcript-timeline
                 onClick={() =>
                   window.document
                     .getElementById("aenural-timeline")
@@ -3872,7 +3875,7 @@ function EditorWorkspace({
               <span className={g.transcriptMenuWrap}>
                 <button
                   type="button"
-                  className={g.transcriptMenuBtn}
+                  className={g.transcriptMenuBtn} data-cx-transcript-menu
                   aria-label="Transcript options"
                   aria-haspopup="menu"
                   aria-expanded={transcriptMenu}
@@ -3936,20 +3939,20 @@ function EditorWorkspace({
           <section
             id="studio-captions"
             tabIndex={-1}
-            className={styles.transcriptBody}
+            className={styles.transcriptBody} data-cx-transcript-body
             aria-label="Caption text and timing"
           >
             {style.wordHighlight &&
               alignment.length > 0 &&
               usableAlignment.length < document.cues.length && (
-                <p className={styles.note} role="status">
+                <p data-cx-caption-status role="status">
                   Highlighting paused for edited captions.
                 </p>
               )}
             {document.cues.length ? (
               <>
-                <div className={styles.captionWorkspace}>
-                  <div className={styles.captionSearchRow}>
+                <div className={styles.captionWorkspace} data-cx-transcript-workspace>
+                  <div className={styles.captionSearchRow} data-cx-transcript-search>
                     <label className={styles.captionSearch}>
                       <Search size={16} aria-hidden="true" />
                       <span className="sr-only">Search caption text</span>
@@ -3971,7 +3974,7 @@ function EditorWorkspace({
                       <Icon name="plus" size={17} />
                     </button>
                   </div>
-                  <div className={styles.cueList} aria-label="Caption cues">
+                  <div className={styles.cueList} data-cx-cue-list aria-label="Caption cues">
                     {document.cues.map((item, index) => {
                       if (!item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
                         return null;
@@ -3986,67 +3989,31 @@ function EditorWorkspace({
                               data-selected={isSelected || undefined}
                               data-active={isActive || undefined}
                             >
-                              {isSelected && cue ? (
-                                <fieldset className={styles.cueEditor} disabled={!!busy}>
-                                  <legend className="sr-only">Edit caption {index + 1}</legend>
-                                  <div className={styles.cueEditorTop}>
-                                    <span className={styles.cueTimeInputs}>
-                                      {(["start", "end"] as const).map((field) => (
-                                        <span key={field} className={styles.cueTimeField}>
-                                          {field === "end" && <span aria-hidden="true">–</span>}
-                                          <input
-                                            aria-label={field === "start" ? "Start time" : "End time"}
-                                            value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))}
-                                            onChange={(event) => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }}
-                                            onBlur={() => dispatch({ type: "commit" })}
-                                            aria-invalid={cue[field] === null || (cue.start !== null && cue.end !== null && cue.end <= cue.start)}
-                                          />
-                                        </span>
-                                      ))}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      className={styles.cueDelete}
-                                      aria-label="Delete caption"
-                                      title="Delete caption"
-                                      onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); setEditTarget(""); invalidate(); }}
-                                    >
-                                      <X size={16} aria-hidden="true" />
-                                    </button>
-                                  </div>
-                                  <label>
-                                    <span className="sr-only">Caption {index + 1} text</span>
-                                    <textarea
-                                      ref={textSelection}
-                                      rows={2}
-                                      dir="auto"
-                                      value={cue.text}
-                                      maxLength={2000}
-                                      onChange={(event) => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }}
-                                      onKeyDown={splitCueAtCursor}
-                                      onBlur={() => dispatch({ type: "commit" })}
-                                    />
-                                  </label>
-                                </fieldset>
-                              ) : (
-                                <div className={styles.cxCueLine}>
-                                  <button type="button" className={styles.cxCuePlay}
-                                    disabled={!!busy || item.start === null}
-                                    aria-label={`Play caption ${index + 1}`} title="Play this caption"
-                                    onClick={() => playCue(item)}><Listen size={12} aria-hidden="true" /></button>
-                                <button
-                                  type="button"
-                                  className={styles.cueSelect}
-                                  title={item.text}
-                                  aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`}
-                                  disabled={!!busy}
-                                  onClick={() => selectCue(item.id, true)}
-                                >
-                                  <small className={styles.cueTime}>{cueTimeLabel(item.start)}</small>
-                                  <span className={styles.cueText} dir="auto">{item.text || "Empty caption"}</span>
-                                </button>
-                                </div>
-                              )}
+                              <TranscriptCueRow
+                                key={item.id + (isSelected ? "-edit" : "-read")}
+                                number={index + 1}
+                                timeLabel={cueTimeLabel(item.start)}
+                                exactStart={item.start === null ? "" : formatEditorTime(item.start, document.format)}
+                                selected={isSelected && !!cue}
+                                disabled={!!busy}
+                                canPlay={item.start !== null}
+                                text={isSelected && cue ? cue.text : item.text}
+                                active={isActive}
+                                textRef={isSelected ? textSelection : undefined}
+                                startDraft={cue?.startDraft ?? (cue?.start == null ? "" : formatEditorTime(cue.start, document.format))}
+                                endDraft={cue?.endDraft ?? (cue?.end == null ? "" : formatEditorTime(cue.end, document.format))}
+                                invalidStart={cue?.start == null || (cue?.end != null && cue.end <= cue.start)}
+                                invalidEnd={cue?.end == null || (cue?.start != null && cue.end <= cue.start)}
+                                onPlay={() => playCue(item)}
+                                initialTimingOpen={timingCueId === item.id}
+                                onSelect={() => { setTimingCueId(null); selectCue(item.id, true); }}
+                                onSelectTime={() => { setTimingCueId(item.id); selectCue(item.id); }}
+                                onTextChange={(value) => { if (cue) { dispatch({ type: "draft", id: cue.id, field: "text", value }); invalidate(); } }}
+                                onTimeChange={(field, value) => { if (cue) { dispatch({ type: "draft", id: cue.id, field, value }); invalidate(); } }}
+                                onCommit={() => dispatch({ type: "commit" })}
+                                onTextKeyDown={splitCueAtCursor}
+                                onDelete={() => { if (cue) { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setTimingCueId(null); setSelected(""); setEditTarget(""); invalidate(); } }}
+                              />
                             </div>
                           )}
                         </Interval>
@@ -4056,7 +4023,7 @@ function EditorWorkspace({
                   {query.trim() && !document.cues.some((item) => item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
                     <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>
                   )}
-                  <p className={g.transcriptFooter}>
+                  <p className={g.transcriptFooter} data-cx-transcript-footer>
                     Press <kbd>Enter</kbd> to split a caption ·{" "}
                     <kbd>Backspace</kbd> at the start to join it with the
                     previous one.
@@ -4097,6 +4064,7 @@ function EditorWorkspace({
         <aside
           hidden={!source}
           data-inspector
+          data-cx-utility-inspector={!searchOpen && (inspector === "audio" || inspector === "layers" || inspector === "cuts" || (inspector === "video" && tool === "visuals")) || undefined}
           data-caption-style-panel={inspector === "style" && !searchOpen || undefined}
           className={`${styles.controls} ${styles.styleSide}`}
           aria-label="Editing tools"
@@ -4160,6 +4128,7 @@ function EditorWorkspace({
               }}
               tabIndex={-1}
               className={styles.inspectorGroup}
+              data-cx-utility-panel={group.id === "audio" ? "audio" : (group.id === "layers" || group.id === "cuts" || (group.id === "video" && tool === "visuals")) ? "overlays" : undefined}
               hidden={!source || searchOpen || inspector !== group.id}
               inert={
                 (group.id === "cuts" && (tracks.V2Lock || tracks.V1Lock)) ||
@@ -4524,7 +4493,7 @@ function EditorWorkspace({
                     </div>
                     <div hidden={tool === "speakers" || tool === "cleanup"}>
                       {!tool && (
-                        <div className={ui.toolList}>
+                        <div className={ui.toolList} data-cx-tool-list>
                           <ToolHeading
                             title="Audio"
                             description="Cut speech, add music, or clean the voice below."

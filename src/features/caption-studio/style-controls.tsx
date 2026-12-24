@@ -156,52 +156,65 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       { label: "Shrikhand", font: "Shrikhand", weight: 400 },
     ];
     const specimen = (font: StudioStyle["font"], weight: number): CSSProperties => ({
-      fontFamily: studioFontStack(font, key => `var(${key}, ${font})`),
-      fontWeight: weight,
+      fontFamily: entries.some(entry => entry.font === font)
+        ? `"AENural Picker ${font}", ${studioFontStack(font, key => `var(${key}, ${font})`)}`
+        : studioFontStack(font, key => `var(${key}, ${font})`),
+      fontWeight: entries.find(entry => entry.font === font)?.weight ?? weight,
     });
     return <div className={gallery.fontPicker}>
-      <div className={gallery.fontHead}>
+      <div className={gallery.fontHead} data-cx-font-head>
         <span>FONT</span>
-        <button type="button" className={gallery.fontToggle} aria-expanded={fontOpen} disabled={disabled} onClick={() => setFontOpen(open => !open)}>
+        <button type="button" className={gallery.fontToggle} data-cx-font-toggle aria-expanded={fontOpen} disabled={disabled} onClick={() => setFontOpen(open => !open)}>
           {templateActive ? `Template (${templateFont})` : style.font}
           <span aria-hidden="true">{fontOpen ? "\u2303" : "\u2304"}</span>
         </button>
       </div>
-      {fontOpen && <div className={gallery.fontGrid} role="group" aria-label="Caption font">
+      {fontOpen && <div className={gallery.fontGrid} data-cx-font-grid role="group" aria-label="Caption font">
         <button type="button" aria-pressed={templateActive} disabled={disabled}
           className={gallery.fontBtn + (templateActive ? " " + gallery.fontBtnActive : "")}
-          style={specimen(templateFont, 600)}
+          data-cx-font-tile
           onClick={() => onChange({ font: templateFont, templateFont, fontFromTemplate: true })}>
-          Template ({templateFont})
+          <span data-cx-font-sample style={specimen(templateFont, 600)}>Template ({templateFont})</span>
         </button>
         {entries.map(entry => {
           const active = !templateActive && style.font === entry.font;
           return <button key={entry.font} type="button" aria-pressed={active} disabled={disabled}
             className={gallery.fontBtn + (active ? " " + gallery.fontBtnActive : "")}
-            style={specimen(entry.font, entry.weight)}
+            data-cx-font-tile
             onClick={() => onChange({ font: entry.font, templateFont, fontFromTemplate: false })}>
-            {entry.label}
+            <span data-cx-font-sample style={specimen(entry.font, entry.weight)}>{entry.label}</span>
           </button>;
         })}
       </div>}
     </div>;
   }
   function segmented<T extends string | number>(label: string, options: readonly { value: T; label: string; active: boolean }[], onPick: (value: T) => void, note?: string) {
-    return <div className={gallery.controlBlock}>
-      <span className={gallery.controlLabel}>{label}</span>
-      <div className={gallery.segmented} role="group" aria-label={label}>
+    return <div className={gallery.controlBlock} data-cx-control-block>
+      <span className={gallery.controlLabel} data-cx-control-label>{label}</span>
+      <div className={gallery.segmented} data-cx-segmented role="group" aria-label={label}>
         {options.map(option => <button key={String(option.value)} type="button" aria-pressed={option.active} disabled={disabled}
           className={gallery.segmentBtn + (option.active ? " " + gallery.segmentBtnActive : "")}
           onClick={() => onPick(option.value)}>{option.label}</button>)}
       </div>
-      {note && <p className={gallery.controlNote}>{note}</p>}
+      {note && <p className={gallery.controlNote} data-cx-control-note>{note}</p>}
     </div>;
   }
   function effectToggle(label: string, description: string, checked: boolean, onToggle: (checked: boolean) => void) {
-    return <label className={gallery.toggleRow}>
-      <span><strong>{label}</strong><small>{description}</small></span>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onToggle(e.target.checked)} />
-    </label>;
+    const descriptionId = galleryId + "-effect-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    // A neutral two-column container, NOT a form label. The application's
+    // legacy .studio label rules force labels into vertical columns.
+    return <div data-cx-effect-row>
+      <div data-cx-effect-copy>
+        <strong>{label}</strong>
+        {description && <small id={descriptionId}>{description}</small>}
+      </div>
+      <button type="button" role="switch" data-cx-effect-switch
+        aria-label={label} aria-checked={checked}
+        aria-describedby={description ? descriptionId : undefined}
+        disabled={disabled} onClick={() => onToggle(!checked)}>
+        <span aria-hidden="true" />
+      </button>
+    </div>;
   }
   function animationChoice() {
     return <label>Animation<select disabled={advancedLocked} value={style.animation} onChange={e => onChange({animation:e.target.value as StudioStyle["animation"]})}>
@@ -235,7 +248,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       <div className={ui.styleGroupBody}>{children}</div>
     </details>;
   }
-  return <div className={ui.styleWorkspace}>
+  return <div className={ui.styleWorkspace} data-cx-style-controls={section !== "presets" || undefined}>
       {section !== "customize" && <section className={gallery.presetPanel} aria-label="Caption presets">
         <div className={gallery.heading}><h3>Caption Styles</h3><span>{visiblePresets.length} presets</span></div>
         <div id={galleryId} className={gallery.gallery}>
@@ -259,19 +272,19 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         {access && !access.premium && <p className={styles.note}>Five starter styles are included free. <PricingLink href="/pricing#plans">Unlock all styles and advanced controls with the Source Window package.</PricingLink></p>}
       </section>}
       {section !== "presets" && <>
-      <fieldset className={ui.cxPosition} aria-label="Caption position and size" disabled={disabled}>
-        <div className={ui.cxPosHead}><span>Vertical position</span><small>Tip: drag the caption on the video</small></div>
+      <fieldset className={ui.cxPosition} data-cx-position aria-label="Caption position and size" disabled={disabled}>
+        <div className={ui.cxPosHead} data-cx-position-label><span>Vertical position</span><small>Tip: drag the caption on the video</small></div>
         <input type="range" min={0} max={100} step={1} value={style.y} aria-label="Vertical position" onChange={e => onChange({ y: Number(e.target.value) })} />
-        <div className={ui.segment} role="group" aria-label="Vertical position preset">
+        <div className={ui.segment} data-cx-segmented role="group" aria-label="Vertical position preset">
           {([["top", 12], ["middle", 50], ["bottom", 88]] as const).map(([position, y]) => <button key={position} type="button" aria-pressed={style.position === position} onClick={() => onChange({ position, y })}>{position[0].toUpperCase() + position.slice(1)}</button>)}
         </div>
-        <div className={ui.cxPosHead}><span>Horizontal position</span></div>
+        <div className={ui.cxPosHead} data-cx-position-label><span>Horizontal position</span></div>
         <input type="range" min={0} max={100} step={1} value={style.x} aria-label="Horizontal position" onChange={e => onChange({ x: Number(e.target.value) })} />
-        <div className={ui.segment} role="group" aria-label="Horizontal position preset">
+        <div className={ui.segment} data-cx-segmented role="group" aria-label="Horizontal position preset">
           {([["left", 18], ["center", 50], ["right", 82]] as const).map(([align, x]) => <button key={align} type="button" aria-pressed={style.align === align} onClick={() => onChange({ align, x })}>{align[0].toUpperCase() + align.slice(1)}</button>)}
         </div>
         {(() => { const auto = style.sizeAuto !== false; const effective = autoCaptionSize(style, frameWidth, frameHeight, durationSeconds); const pct = Math.round(effective / 6.1 * 100); return <>
-          <div className={ui.cxPosHead}><span>Caption size</span><output>{pct}%</output></div>
+          <div className={ui.cxPosHead} data-cx-position-label><span>Caption size</span><output>{pct}%</output></div>
           <input type="range" min={40} max={220} step={1} value={pct} aria-label="Caption size percent" onChange={e => onChange({ size: Math.min(12, Math.max(1.5, 6.1 * Number(e.target.value) / 100)), sizeAuto: false })} />
           {auto && <small className={ui.microcopy}>Auto size for this video — move the slider to set your own.</small>}
         </>; })()}
@@ -279,14 +292,14 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       <fieldset className={ui.cxFontSection} aria-label="Caption font" disabled={disabled}>
         {fontPicker()}
       </fieldset>
-      {onTiming && <fieldset className={ui.cxTiming} aria-label="Caption timing" disabled={disabled}>
-        <div className={gallery.controlLabel}>Caption timing</div>
+      {onTiming && <fieldset className={ui.cxTiming} data-cx-timing aria-label="Caption timing" disabled={disabled}>
+        <div className={gallery.controlLabel} data-cx-control-label>Caption timing</div>
         <div className={ui.cxTimingRow}>
           <button type="button" onClick={onTiming}>Open timeline</button>
           {onResetTiming && <button type="button" onClick={onResetTiming}>Reset timing</button>}
         </div>
-        <p className={gallery.controlNote}>Adjust the start and end of captions on the timeline.</p>
-        <div className={gallery.controlLabel}>Caption hold</div>
+        <p className={gallery.controlNote} data-cx-control-note>Adjust caption timing on the timeline.</p>
+        <div className={gallery.controlLabel} data-cx-control-label>Caption hold</div>
         {effectToggle("Close gaps", "Keep captions visible through short pauses.", style.closeGaps, checked => onChange({ closeGaps: checked }))}
       </fieldset>}
       <fieldset className={ui.cxPrimarySettings} aria-label="Caption grouping and text case" disabled={disabled}>
@@ -296,26 +309,26 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         ], value => value === 0
           ? onChange({ wordsPerCaption: STUDIO_PRESETS.find(item => item.preset === activePresetName)?.wordsPerCaption ?? 5, wordsPerCaptionUserSet: false })
           : onChange({ wordsPerCaption: value as StudioStyle["wordsPerCaption"], wordsPerCaptionUserSet: true }),
-          "Auto uses complete sentences on long landscape video and short word groups on reels. Changing this regroups the captions and clears manual line-break edits in preview and export.")}
+          "Regroups captions; manual line-break edits are cleared in preview and export.")}
         {segmented("Words per line", [
           { value: 0, label: "Auto", active: style.wordsPerLine === 0 },
           ...[1, 2, 3, 4].map(value => ({ value, label: String(value), active: style.wordsPerLine === value })),
         ], value => onChange({ wordsPerLine: value as StudioStyle["wordsPerLine"] }),
-          "Auto fits each line to the caption width. A fixed number wraps the line after that many words.")}
+          "Auto wraps when a line gets too wide.")}
         {segmented("Text case", [
           { value: "original", label: "Original", active: style.textCase === "original" },
           { value: "upper", label: "UPPER", active: style.textCase === "upper" },
           { value: "lower", label: "Lower", active: style.textCase === "lower" },
         ], value => onChange({ textCase: value }))}
       </fieldset>
-      <fieldset className={ui.cxEffects} aria-label="Caption effects" disabled={disabled}>
-        {effectToggle("Pop animation", "Captions scale in with a soft pop as each line appears.", style.animation === "pop", checked => onChange({ animation: checked ? "pop" : "none" }))}
-        {effectToggle("Blur", "Each caption starts softly blurred, then sharpens into focus.", style.entranceBlur > 0, checked => onChange({ entranceBlur: checked ? 55 : 0 }))}
-        {effectToggle("Hover drift", "Captions gently float while they are on screen.", style.hoverDrift, checked => onChange({ hoverDrift: checked }))}
-        {effectToggle("Remove filler words", "Hide um, uh and similar filler words from the captions.", style.removeFillerWords, checked => onChange({ removeFillerWords: checked }))}
-        {effectToggle("Remove punctuation", "Hide full stops, commas and other punctuation marks.", style.removePunctuation, checked => onChange({ removePunctuation: checked }))}
-        {effectToggle("Emojis", "Add a matching emoji to each caption. Free for everyone.", style.emojis, checked => onChange({ emojis: checked }))}
-        {effectToggle("Random highlights", "Give the spoken word a different highlight colour as captions play.", style.randomHighlights, checked => onChange({ randomHighlights: checked, ...(checked ? { wordHighlight: true } : {}) }))}
+      <fieldset className={ui.cxEffects} data-cx-effects aria-label="Caption effects" disabled={disabled}>
+        {effectToggle("Pop animation", "Bouncy scale-in as each caption appears.", style.animation === "pop", checked => onChange({ animation: checked ? "pop" : "none" }))}
+        {effectToggle("Blur", "Soft blur as each caption appears.", style.entranceBlur > 0, checked => onChange({ entranceBlur: checked ? 55 : 0 }))}
+        {effectToggle("Hover drift", "Subtle floating motion.", style.hoverDrift, checked => onChange({ hoverDrift: checked }))}
+        {effectToggle("Remove filler words", "Hide um, uh and similar hesitation sounds.", style.removeFillerWords, checked => onChange({ removeFillerWords: checked }))}
+        {effectToggle("Remove punctuation", "Hide punctuation on the video.", style.removePunctuation, checked => onChange({ removePunctuation: checked }))}
+        {effectToggle("Emojis", "Add a matching emoji to each caption.", style.emojis, checked => onChange({ emojis: checked }))}
+        {effectToggle("Random highlights", "Colour words for extra emphasis.", style.randomHighlights, checked => onChange({ randomHighlights: checked, ...(checked ? { wordHighlight: true } : {}) }))}
       </fieldset>
       <div className={ui.cxAdvancedTitle}>Additional AENural controls</div>
       <fieldset className={ui.quickText} aria-label="Font and caption text" disabled={disabled}>
