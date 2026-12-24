@@ -79,6 +79,17 @@ type Props = {
   captionReadOnly?: boolean;
   onSequenceEdit?: (edit: SequenceEdit) => boolean | void;
   onPlayEditedAudio?: () => void;
+  overlayLane?: React.ReactNode;
+  overlayRows?: number;
+  audioVolume?: number;
+  musicVolume?: number;
+  onAudioVolume?: (value: number) => void;
+  onMusicVolume?: (value: number) => void;
+  transitionLabel?: string;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
 };
 
 const clamp = (value: number, min: number, max: number) =>
@@ -132,6 +143,17 @@ export function CaptionTimeline({
   captionReadOnly = false,
   onSequenceEdit,
   onPlayEditedAudio,
+  overlayLane,
+  overlayRows = 1,
+  audioVolume,
+  musicVolume,
+  onAudioVolume,
+  onMusicVolume,
+  transitionLabel,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
 }: Props) {
   const [markers, mark] = useState<number[]>([]);
   const [zoom, setZoom] = useDomain(useStudioStore().timelineState.zoom);
@@ -666,7 +688,10 @@ export function CaptionTimeline({
           {lane === "video" ? (
             <>
               <Icon name="video" size={15} />
-              <span>{clip.gap ? "Picture gap" : `Video ${index + 1}`}</span>
+              <span>{clip.gap ? "Picture gap" : file?.name ? `${file.name} · ${index + 1}` : `Video ${index + 1}`}</span>
+              {index > 0 && transitionLabel && !clip.gap && (
+                <em className={ui.transitionChip}>⤢ {transitionLabel}</em>
+              )}
             </>
           ) : (
             <span>
@@ -823,6 +848,8 @@ export function CaptionTimeline({
         tracks={tracks}
         busy={!!busy}
         toggleTrack={toggleTrack}
+        volume={id === "A1" ? audioVolume : id === "A2" ? musicVolume : undefined}
+        onVolume={id === "A1" ? onAudioVolume : id === "A2" ? onMusicVolume : undefined}
       />
     );
   }
@@ -847,6 +874,23 @@ export function CaptionTimeline({
           </span>
         </div>
         <div className={ui.timelineControls}>
+          {onUndo && (
+            <button type="button" className={ui.toolIcon} disabled={busy || !canUndo} onClick={onUndo} title="Undo" aria-label="Undo">↩</button>
+          )}
+          {onRedo && (
+            <button type="button" className={ui.toolIcon} disabled={busy || !canRedo} onClick={onRedo} title="Redo" aria-label="Redo">↪</button>
+          )}
+          <button type="button" className={ui.toolIcon} disabled={busy || !selectedMedia} title="Delete selected clip" aria-label="Delete selected clip"
+            onClick={() => clipAction("remove")}>🗑</button>
+          <button type="button" className={ui.toolIcon} disabled={busy || !sequenceReady} title="Split at playhead (Ctrl+B)" aria-label="Split at playhead"
+            onClick={() => cut(timeMs)}>✂</button>
+          <span className={ui.timelineDivider} aria-hidden="true" />
+          <button type="button" className={ui.toolIcon} disabled={busy} title="Go to start" aria-label="Go to start" onClick={() => onSeek(0)}>⏮</button>
+          {onPlayEditedAudio && (
+            <button type="button" className={ui.toolIcon} disabled={busy} title="Play from here" aria-label="Play from here" onClick={onPlayEditedAudio}>▶</button>
+          )}
+          <button type="button" className={ui.toolIcon} disabled={busy} title="Go to end" aria-label="Go to end" onClick={() => onSeek(ms / 1000)}>⏭</button>
+          <span className={ui.timelineDivider} aria-hidden="true" />
           <button
             type="button"
             className={ui.snapButton}
@@ -937,10 +981,13 @@ export function CaptionTimeline({
       <div data-frame className={ui.timelineFrame}>
         <div className={ui.trackLabels}>
           <div className={ui.trackLabelSpacer} />
-          <div className={ui.trackLabelVideo}>{head("V1", "Video")}</div>
-          <div className={ui.trackLabelAudio}>{head("A1", "Audio")}</div>
           <div style={{ height: cueHeight }}>{head("CC", "Captions")}</div>
-          {music && <div className={skin.trackName}>{head("A2")}</div>}
+          <div className={ui.trackLabelVideo}>{head("V1", "Video 1")}</div>
+          {overlayLane && (
+            <div style={{ height: overlayRows * 35 + 4, marginTop: 4 }}>{head("V2", "Overlay / Effects")}</div>
+          )}
+          <div className={ui.trackLabelAudio}>{head("A1", "Audio 1")}</div>
+          <div className={skin.trackName}>{head("A2", "Audio 2 · Music")}</div>
         </div>
         <div className={ui.timelineScroll} ref={scroll}>
           <div
@@ -1015,103 +1062,6 @@ export function CaptionTimeline({
                 </span>
               ))}
               {seekSurface("Scrub sequence time")}
-            </div>
-            <div
-              className={ui.videoTrack}
-              onKeyDown={mediaShortcuts}
-              data-media-lane="video"
-              data-cutting={(razor && target !== "audio") || undefined}
-            >
-              {file && (
-                <Filmstrip
-                  file={file}
-                  width={trackWidth}
-                  view={view}
-                  duration={rawMs}
-                />
-              )}
-              {seekSurface("Scrub from the video track")}
-              {renderMediaRow(videoRows, "video")}
-            </div>
-
-            <div
-              className={ui.waveform}
-              onKeyDown={mediaShortcuts}
-              data-media-lane="audio"
-              data-cutting={(razor && target !== "video") || undefined}
-            >
-              {showWaveform && peaks.length > 0 ? (
-                <svg
-                  viewBox={`0 0 ${trackWidth} 48`}
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Source audio waveform"
-                >
-                  {peaks.map((height, i) => {
-                    const spacing = trackWidth / peaks.length;
-                    const bar = Math.min(4.5, spacing * 0.54);
-                    const at = (((i + 0.5) / peaks.length) * ms) / 1000;
-                    const clip = audioRows.find(
-                      (c) =>
-                        c.output <= at * 1000 &&
-                        at * 1000 < c.output + c.end - c.start,
-                    );
-                    const muted = tracks.A1 || !clip || clip.muted;
-                    return (
-                      <rect
-                        key={i}
-                        x={(i + 0.5) * spacing - bar / 2}
-                        y={(48 - height) / 2}
-                        width={bar}
-                        height={height}
-                        rx={bar / 2}
-                        opacity={muted ? 0.13 : height < 5 ? 0.52 : 1}
-                      />
-                    );
-                  })}
-                </svg>
-              ) : (
-                <small>
-                  {!hasAudio
-                    ? "No source audio"
-                    : !showWaveform
-                      ? "Waveform hidden"
-                      : waveformProgress != null
-                        ? "Reading audio…"
-                        : "Waveform not available"}
-                </small>
-              )}
-              {highlights.flatMap((h, i) =>
-                view.slots.flatMap((s, j) => {
-                  const from = Math.max(s.start, h.start),
-                    to = Math.min(s.end, h.end);
-                  if (to <= from) return [];
-                  return [
-                    <i
-                      key={i + "-" + j}
-                      aria-hidden
-                      style={{
-                        position: "absolute",
-                        pointerEvents: "none",
-                        zIndex: 4,
-                        top: 0,
-                        height: "100%",
-                        left: percent(s.output + from - s.start) + "%",
-                        width: percent(to - from) + "%",
-                        background:
-                          h.kind === "silence"
-                            ? "repeating-linear-gradient(120deg,#cb86213b 0 4px,#cb862176 4px 6px)"
-                            : "#9568ed69",
-                        borderBottom:
-                          "3px solid " +
-                          (h.kind === "silence" ? "#b87917" : "#8964c6"),
-                      }}
-                    />,
-                  ];
-                }),
-              )}
-              {seekSurface("Scrub from the audio track")}
-              {hasAudio && renderMediaRow(audioRows, "audio")}
             </div>
             <div className={ui.cueArea} style={{ height: cueHeight }}>
               {!layout.items.length && (
@@ -1216,13 +1166,109 @@ export function CaptionTimeline({
                 );
               })}
             </div>
-            {music && (
-              <div className={skin.musicLane}>
-                <button disabled={busy} type="button" title={music.name} onClick={openMusic}>
-                  {music.name}
-                </button>
-              </div>
-            )}
+            <div
+              className={ui.videoTrack}
+              onKeyDown={mediaShortcuts}
+              data-media-lane="video"
+              data-cutting={(razor && target !== "audio") || undefined}
+            >
+              {file && (
+                <Filmstrip
+                  file={file}
+                  width={trackWidth}
+                  view={view}
+                  duration={rawMs}
+                />
+              )}
+              {seekSurface("Scrub from the video track")}
+              {renderMediaRow(videoRows, "video")}
+            </div>
+
+            {overlayLane && <div className={ui.overlayLane}>{overlayLane}</div>}
+            <div
+              className={ui.waveform}
+              onKeyDown={mediaShortcuts}
+              data-media-lane="audio"
+              data-cutting={(razor && target !== "video") || undefined}
+            >
+              {showWaveform && peaks.length > 0 ? (
+                <svg
+                  viewBox={`0 0 ${trackWidth} 48`}
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Source audio waveform"
+                >
+                  {peaks.map((height, i) => {
+                    const spacing = trackWidth / peaks.length;
+                    const bar = Math.min(4.5, spacing * 0.54);
+                    const at = (((i + 0.5) / peaks.length) * ms) / 1000;
+                    const clip = audioRows.find(
+                      (c) =>
+                        c.output <= at * 1000 &&
+                        at * 1000 < c.output + c.end - c.start,
+                    );
+                    const muted = tracks.A1 || !clip || clip.muted;
+                    return (
+                      <rect
+                        key={i}
+                        x={(i + 0.5) * spacing - bar / 2}
+                        y={(48 - height) / 2}
+                        width={bar}
+                        height={height}
+                        rx={bar / 2}
+                        opacity={muted ? 0.13 : height < 5 ? 0.52 : 1}
+                      />
+                    );
+                  })}
+                </svg>
+              ) : (
+                <small>
+                  {!hasAudio
+                    ? "No source audio"
+                    : !showWaveform
+                      ? "Waveform hidden"
+                      : waveformProgress != null
+                        ? "Reading audio…"
+                        : "Waveform not available"}
+                </small>
+              )}
+              {highlights.flatMap((h, i) =>
+                view.slots.flatMap((s, j) => {
+                  const from = Math.max(s.start, h.start),
+                    to = Math.min(s.end, h.end);
+                  if (to <= from) return [];
+                  return [
+                    <i
+                      key={i + "-" + j}
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        pointerEvents: "none",
+                        zIndex: 4,
+                        top: 0,
+                        height: "100%",
+                        left: percent(s.output + from - s.start) + "%",
+                        width: percent(to - from) + "%",
+                        background:
+                          h.kind === "silence"
+                            ? "repeating-linear-gradient(120deg,#cb86213b 0 4px,#cb862176 4px 6px)"
+                            : "#9568ed69",
+                        borderBottom:
+                          "3px solid " +
+                          (h.kind === "silence" ? "#b87917" : "#8964c6"),
+                      }}
+                    />,
+                  ];
+                }),
+              )}
+              {seekSurface("Scrub from the audio track")}
+              {hasAudio && renderMediaRow(audioRows, "audio")}
+            </div>
+            <div className={skin.musicLane}>
+              <button disabled={busy} type="button" title={music ? music.name : "Add background music"} onClick={openMusic}>
+                {music ? `♪ ${music.name}` : "♪ Audio 2 · Add music"}
+              </button>
+            </div>
             {razor && hoverTime !== null && (
               <div
                 className={ui.razorGuide}

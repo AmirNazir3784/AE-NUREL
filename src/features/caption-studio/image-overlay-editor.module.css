@@ -33,3 +33,14 @@
 .extra:disabled{opacity:.55;cursor:default}
 .extra:focus-visible{outline:2px solid #1554ba;outline-offset:-2px}
 .toolbar>:first-child{flex:none}
+
+/* Embedded overlay/effects lane in pro timeline */
+.track[data-embedded]{margin:0}
+.embeddedBar{display:flex;align-items:center;gap:6px;margin:0 0 4px;flex-wrap:wrap}
+.embeddedBar small{color:#59708e}
+.rail{background:#0f766e;border-color:#0b5f57}
+.clip{background:#14b8a6;border-color:#0d9488;color:#042f2e}
+.clip[data-active=true]{background:#2dd4bf;border-color:#f0fdfa}
+.extra{background:#14b8a6;border-color:#0d9488;color:#042f2e;font-weight:700}
+.empty{color:#ccfbf1;padding:8px 10px}
+.head{background:#f43f5e;width:2px}

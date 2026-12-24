@@ -17,12 +17,16 @@ export const TrackHead = memo(function TrackHead({
   tracks,
   busy,
   toggleTrack,
+  volume,
+  onVolume,
 }: {
   id: string;
   label?: string;
   tracks: Record<string, boolean>;
   busy: boolean;
   toggleTrack: (id: string) => void;
+  volume?: number;
+  onVolume?: (value: number) => void;
 }) {
   const hidden = tracks[id],
     locked = tracks[id + "Lock"],
@@ -34,8 +38,9 @@ export const TrackHead = memo(function TrackHead({
     id +
     (audio ? "" : " in preview");
   return (
-    <div className={skin.laneHead}>
+    <div className={skin.laneHead} data-track={id}>
       <strong>{label ?? id}</strong>
+      <span className={skin.laneHeadBtns}>
       <button
         disabled={busy || (audio && locked)}
         title={action}
@@ -54,6 +59,21 @@ export const TrackHead = memo(function TrackHead({
       >
         <L size={13} />
       </button>
+      </span>
+      {audio && onVolume && (
+        <input
+          className={skin.laneVolume}
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={volume ?? 0}
+          disabled={busy}
+          aria-label={(label ?? id) + " volume"}
+          title={(label ?? id) + " volume " + Math.round((volume ?? 0) * 100) + "%"}
+          onChange={(e) => onVolume(+e.target.value)}
+        />
+      )}
     </div>
   );
 });

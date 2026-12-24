@@ -26,6 +26,7 @@ type TrackProps = OverlayProps & {
   /** V2 hide/lock controls, kept with the one overlay track. */
   trackHead?: ReactNode;
   extrasDisabled?: boolean;
+  embedded?: boolean;
 };
 type TrimMode = "move" | "start" | "end";
 type TimingDrag = { item: TimelineImageOverlay; pointer: number; x: number; width: number; mode: TrimMode; moved: boolean };
@@ -48,7 +49,7 @@ function adjustImageTime(range: TimelineImageRange, mode: TrimMode, delta: numbe
   return {...range,start,end:start+span};
 }
 
-export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, disabled, onChange, onSelect, onSeek, extras = [], addLayer, trackHead, extrasDisabled }: TrackProps) {
+export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, disabled, onChange, onSelect, onSeek, extras = [], addLayer, trackHead, extrasDisabled, embedded }: TrackProps) {
   const input=useRef<HTMLInputElement>(null), rail=useRef<HTMLDivElement>(null), drag=useRef<TimingDrag|null>(null);
   const [draft,setDraft]=useState<{id:string;range:TimelineImageRange}|null>(null);
   const [message,setMessage]=useState("");
@@ -154,16 +155,26 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
     onSelect(item.id); commit(item,range);
     if (!(range.start <= timeMs && timeMs < range.end)) onSeek(range.start/1000);
   }
-  return <section className={styles.track} aria-label="PiP track">
-    <div className={styles.toolbar}>
+  return <section className={styles.track} data-embedded={embedded || undefined} aria-label="Overlay and effects track">
+    {!embedded && <div className={styles.toolbar}>
       {trackHead}
-      <span><strong>PiP</strong><small>{rows.length + extraRows.length ? `${rows.length + extraRows.length} on timeline` : "Place pictures over the video"}</small></span>
+      <span><strong>Overlay / Effects</strong><small>{rows.length + extraRows.length ? `${rows.length + extraRows.length} on timeline` : "Place pictures over the video"}</small></span>
       {addLayer&&<button type="button" className={styles.button} disabled={disabled} onClick={addLayer}>+ Add overlay</button>}
       <button type="button" className={styles.button} disabled={disabled||loading||!playable||overlays.length>=MAX_STUDIO_OVERLAYS} onClick={()=>input.current?.click()}>{loading?"Preparing image…":"+ Add image"}</button>
       <input type="file" ref={input} className={styles.srOnly} tabIndex={-1} aria-label="Upload timeline image" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
         onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value="";if(file)void add(file);}} />
       {selected&&<button type="button" className={styles.remove} disabled={disabled} onClick={()=>remove(selected)}>Remove image</button>}
-    </div>
+    </div>}
+    {embedded && <>
+      <input type="file" ref={input} className={styles.srOnly} tabIndex={-1} aria-label="Upload timeline image" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+        onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value="";if(file)void add(file);}} />
+      <div className={styles.embeddedBar}>
+        {addLayer&&<button type="button" className={styles.button} disabled={disabled} onClick={addLayer}>+ Add overlay</button>}
+        <button type="button" className={styles.button} disabled={disabled||loading||!playable||overlays.length>=MAX_STUDIO_OVERLAYS} onClick={()=>input.current?.click()}>{loading?"Preparing…":"+ Add image"}</button>
+        {selected&&<button type="button" className={styles.remove} disabled={disabled} onClick={()=>remove(selected)}>Remove image</button>}
+        <small role="status">{message}</small>
+      </div>
+    </>}
     <div className={styles.rail} ref={rail} style={{height:count*35+4}}
       onDragOver={event=>{if(Array.from(event.dataTransfer.types).includes("Files")){event.preventDefault();event.dataTransfer.dropEffect=disabled||loading?"none":"copy";}}}
       onDrop={event=>{
@@ -172,7 +183,7 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
         const file=event.dataTransfer.files[0], rect=event.currentTarget.getBoundingClientRect();
         if(file&&rect.width)void add(file,cap((event.clientX-rect.left)/rect.width,0,1)*durationMs);
       }}>
-      {!rows.length&&!extraRows.length&&<small className={styles.empty}>Add an image at the playhead, drop a PNG, JPEG or WebP here, or add an overlay.</small>}
+      {!rows.length&&!extraRows.length&&<small className={styles.empty}>Overlay / Effects — add an image or blur effect here.</small>}
       {rows.map(({item,row})=>{
         const range=draft?.id===item.id?draft.range:item.timeline;
         if(range.start>=durationMs||range.end<=0)return null;

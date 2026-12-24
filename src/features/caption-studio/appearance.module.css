@@ -1338,3 +1338,20 @@
 .safeZone[data-active="true"] { border-color:#7db8ff; border-width:2px; }
 .safeZoneLabel { position:absolute; top:6px; right:6px; padding:2px 7px; border-radius:99px; background:rgba(10,16,32,.72); color:#fff; font:600 10px/1.5 var(--font-platform,system-ui,sans-serif); white-space:nowrap; }
 .safeZone[data-active="true"] .safeZoneLabel { background:#2456d6; }
+
+/* Pro timeline track heads + layout mess fix 2026-12-24 */
+.root .laneHead{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;height:100%;min-width:0}
+.root .laneHead strong{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.root .laneHeadBtns{display:flex;gap:4px;align-items:center}
+.root .laneVolume{width:100%;height:14px;accent-color:var(--cta);cursor:pointer}
+.root .trackName{height:46px;margin-top:4px;text-align:left}
+.root .musicLane{height:46px;margin-top:4px;border-radius:6px}
+.root .musicLane button{background:#1e3a5f;color:#bfdbfe;border:1px solid #2b4a73;border-radius:6px}
+.root[data-mode="light"] [data-layout] [data-monitor]{background:linear-gradient(180deg,#eef2f7,#e2e8f2)!important;color:var(--ink)!important}
+.root[data-mode="light"] [data-monitor-head]{color:var(--ink)!important}
+.root[data-mode="light"] [data-monitor-head] :is(span,svg){color:var(--ink)!important}
+.root[data-mode="light"] [data-monitor-head] button{background:#fff!important;color:var(--ink)!important;border-color:var(--edge)!important}
+.root [data-monitor]{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.root [data-stage]{flex:0 1 auto;margin-inline:auto;max-height:100%}
+.root [data-monitor]>div:not([data-stage]){flex:none}
+.root .tools details p{position:absolute;z-index:30;max-width:320px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px;box-shadow:0 10px 30px rgba(2,8,23,.25)}

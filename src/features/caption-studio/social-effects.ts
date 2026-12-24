@@ -7,6 +7,7 @@ export type Mask = {
   lost?: number;
   signature?: string;
   strength?: number;
+  feather?: number;
   start: number;
   end: number;
   x: number;
@@ -209,7 +210,7 @@ export function finishFrame(
         if (m.mode === "Blur" && "filter" in ctx)
           ctx.filter =
             "blur(" +
-            Math.max(3, Math.max(w, h) * (m.strength ?? 65) * 0.00032) +
+            Math.max(3, Math.max(w, h) * ((m.strength ?? 45) * 0.00032 + (m.feather ?? 20) * 0.00008)) +
             "px)";
         ctx.fillStyle = "black";
         ctx.fillRect(x, y, width, height);

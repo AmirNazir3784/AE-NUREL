@@ -715,3 +715,33 @@
 .quickPip { display:grid; gap:8px; }
 .quickPip label { display:flex; align-items:center; gap:9px; font:650 12px var(--font-platform,system-ui,sans-serif); }
 .quickPip small { color:var(--muted,#64748b); font-size:11.5px; }
+
+/* Pro multi-track timeline 2026-12-24: Captions/Video1/Overlay/Audio1/Audio2, compact, light+dark */
+.timelineSection .timeline{--ct-ruler:30px;--ct-audio:46px;--ct-gap:4px;padding:8px 10px 10px}
+.timeline .timelineHead{margin:0 0 6px;gap:6px 10px}
+.timeline .timelineMeta,.timeline .timelineControls{gap:5px}
+.timeline .toolIcon{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--ct-line);border-radius:7px;background:#fff;color:#334961;cursor:pointer;font-size:14px;line-height:1}
+.timeline .toolIcon:hover:not(:disabled){border-color:#8bb4f9;color:#1956cb}
+.timeline :is(.snapButton,.waveButton,.razorButton){height:30px;min-height:30px;padding:0 9px;font-size:12px;border-radius:7px}
+.timeline .waveButton{width:30px;padding:0}
+.timeline .timelineDivider{height:24px;margin:0 3px}
+.timelineFrame{grid-template-columns:132px minmax(0,1fr);gap:8px}
+.timeline .cueArea{margin-top:0}
+.timeline .timelineCue{height:40px;border-radius:6px;background:#7c5cd6;border-color:#6a4bc4}
+.timeline .timelineCue .captionText{color:#fff;font-size:11.5px;text-align:left}
+.timeline .timelineCue .cueRange{color:#e6defc;font-size:9.5px;text-align:left}
+.timeline .timelineCue[data-selected=true]{background:#5b3df0;border-color:#4a2fd0;box-shadow:0 0 0 2px #c9bcff}
+.timeline .videoTrack{height:42px;margin-top:4px;border-radius:6px}
+.timeline .trackLabelVideo{height:42px;margin-top:4px}
+.timeline .videoClip{background:#3d4f9e;border-color:#2f3f85;color:#fff;border-radius:5px}
+.timeline .videoClip[aria-pressed=true]{background:#2f3f85;border-color:#7db8ff}
+.timeline .transitionChip{flex:none;font-style:normal;font-size:10px;font-weight:650;background:#ffffff2b;border:1px solid #ffffff55;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.timeline .overlayLane{margin-top:4px}
+.timeline .waveform{height:46px;border-radius:6px;background:#173d33;border-color:#123128}
+.timeline .waveform svg{height:40px;fill:#4ade80}
+.timeline .waveform small{color:#b7e4c7}
+.timeline .audioClip{background:#ffffff14;border-color:#ffffff33;color:#d1fae5}
+.timeline .timelinePlayhead{background:#f43f5e;top:18px}
+.timeline .timelinePlayhead::before{background:#f43f5e}
+.timeline .audioEditor{margin-top:8px;padding:8px}
+@media(max-width:760px){.timelineFrame{grid-template-columns:92px minmax(0,1fr);gap:6px}}

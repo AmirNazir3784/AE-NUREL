@@ -62,6 +62,9 @@ export function CleanupControls(props: {
     [terms, setTerms] = useState(FILLERS);
   const [first, setFirst] = useState("0"),
     [last, setLast] = useState("");
+  const [autoCut, setAutoCut] = useState(true),
+    [fillerOn, setFillerOn] = useState(true),
+    [sensitivity, setSensitivity] = useState(50);
   const all = [
     ...(props.pauses ?? []),
     ...(props.fillers ?? []),
@@ -83,13 +86,68 @@ export function CleanupControls(props: {
       summary={
         <>
           <div>
-            <strong>Clean up video</strong>
-            <small>Silence, filler words and manual cuts</small>
+            <strong>Filler Words &amp; Silences</strong>
+            <small>Checklist, auto-cut pauses and filler sensitivity</small>
           </div>
         </>
       }
     >
       <div className={css.body}>
+
+        {(props.pauses?.length || props.fillers?.length) ? (
+          <div className={css.combined}>
+            <ul aria-label="Filler words and silences checklist">
+              {[...(props.pauses ?? []), ...(props.fillers ?? [])]
+                .sort((a, b) => a.start - b.start)
+                .map((c) => (
+                  <li key={c.id}>
+                    <label>
+                      <input type="checkbox" checked={props.selected.has(c.id)} disabled={props.busy}
+                        onChange={(e) => props.onToggle([c], e.target.checked)} />
+                      <span>
+                        <b dir="auto">{c.kind === "silence" ? "Silence" : c.label}</b>
+                        <small>{cueTime(c.start)} · {seconds(c.end - c.start)}</small>
+                      </span>
+                    </label>
+                    <button type="button" disabled={props.busy} onClick={() => props.onSeek(c.start)}
+                      aria-label={`Go to ${c.label} at ${cueTime(c.start)}`}>Go to</button>
+                  </li>
+                ))}
+            </ul>
+            <button type="button" data-cta className={css.primary} disabled={props.busy || !all.length}
+              onClick={() => props.onPreview(true)}>
+              Remove Selected ({all.length})
+            </button>
+            <label className={css.switchRow}>
+              <span>Auto-cut pauses &gt;0.5s</span>
+              <input type="checkbox" role="switch" checked={autoCut} disabled={props.busy}
+                onChange={(e) => {
+                  setAutoCut(e.target.checked);
+                  const long = (props.pauses ?? []).filter((c) => c.end - c.start > 500);
+                  if (long.length) props.onToggle(long, e.target.checked);
+                }} />
+            </label>
+            <label className={css.switchRow}>
+              <span>Filler sensitivity</span>
+              <input type="checkbox" role="switch" checked={fillerOn} disabled={props.busy}
+                onChange={(e) => {
+                  setFillerOn(e.target.checked);
+                  if (props.fillers?.length) props.onToggle(props.fillers, e.target.checked);
+                }} />
+            </label>
+            <label className={css.sensitivity}>
+              Sensitivity {sensitivity}%
+              <input type="range" min="0" max="100" step="5" value={sensitivity} disabled={props.busy || !fillerOn}
+                aria-label="Filler sensitivity"
+                onChange={(e) => {
+                  const v = +e.target.value;
+                  setSensitivity(v);
+                  setTerms(v < 34 ? "um, uh, erm, er, umm, uhh" : v < 67 ? FILLERS : FILLERS + ", actually, basically, literally, right, so");
+                }} />
+              <small>{sensitivity < 34 ? "Only um / uh sounds" : sensitivity < 67 ? "Standard filler words" : "Also like, you know, actually…"}</small>
+            </label>
+          </div>
+        ) : null}
         <div className={css.mode} role="group" aria-label="Cleanup tool">
           <button
             type="button"

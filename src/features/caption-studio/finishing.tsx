@@ -45,7 +45,7 @@ export function Finishing({
     if (!m) return;
     const next = { ...m, ...patch };
     if (
-      Object.keys(patch).some((k) => !["strength", "mode", "shape"].includes(k))
+      Object.keys(patch).some((k) => !["strength", "mode", "shape", "feather"].includes(k))
     ) {
       next.path = undefined;
       next.signature = undefined;
@@ -220,7 +220,8 @@ export function Finishing({
                       toX: 35,
                       toY: 30,
                       mode: "Blur",
-                      strength: 65,
+                      strength: 45,
+                      feather: 20,
                     },
                   });
                 }}
@@ -230,18 +231,20 @@ export function Finishing({
             </>
           ) : (
             <>
-              <h4 className={css.groupHead}>Effect</h4>
-              <div className={skin.zones}>
-                {(["Blur", "Pixelate", "Cover"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    aria-pressed={m.mode === mode}
-                    onClick={() => update({ mode })}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
+              <h4 className={css.groupHead}>Blur Properties</h4>
+              <label>
+                Type
+                <select
+                  aria-label="Blur type"
+                  value={m.mode}
+                  onChange={(e) => update({ mode: e.target.value as Mask["mode"] })}
+                >
+                  <option value="Blur">Gaussian</option>
+                  <option value="Pixelate">Pixelate</option>
+                  <option value="Cover">Cover</option>
+                </select>
+              </label>
+              {m.path && <p role="status">[Face Blur - Tracked]</p>}
               {!m.path && (
                 <p>
                   Drag the box over your subject. Use the corner to resize it.
@@ -299,16 +302,28 @@ export function Finishing({
                 </select>
               </label>
               {m.mode !== "Cover" && (
-                <label>
-                  Strength {m.strength ?? 65}%
-                  <input
-                    type="range"
-                    min="10"
-                    max="100"
-                    value={m.strength ?? 65}
-                    onChange={(e) => update({ strength: +e.target.value })}
-                  />
-                </label>
+                <>
+                  <label>
+                    Strength {m.strength ?? 45}%
+                    <input
+                      type="range"
+                      min="10"
+                      max="100"
+                      value={m.strength ?? 45}
+                      onChange={(e) => update({ strength: +e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Feather {m.feather ?? 20}%
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={m.feather ?? 20}
+                      onChange={(e) => update({ feather: +e.target.value })}
+                    />
+                  </label>
+                </>
               )}
               <h4 className={css.groupHead}>Timing</h4>
               <div className={skin.bar}>

@@ -2788,16 +2788,9 @@ function EditorWorkspace({
               </button>
             </>
           )}{" "}
-          <details>
-            <summary>
-              <Keyboard /> Shortcuts
-            </summary>
-            <p>
-              Space play or pause / J reverse / K stop / L forward / arrows step
-              / C razor / V select / S snap / M marker / Ctrl B split / Q W
-              ripple trim / Ctrl K search
-            </p>
-          </details>
+          <span title="Space play/pause · J/K/L shuttle · C razor · V select · S snap · M marker · Ctrl+B split · Q/W ripple trim · Ctrl+K search">
+            <Keyboard /> Shortcuts
+          </span>
         </>
       )}
     </div>
@@ -5160,7 +5153,17 @@ function EditorWorkspace({
                     sourceDurationMs={durationMs}
                     captionReadOnly={mappedPreview || tracks.CCLock}
                     onSequenceEdit={updateSequence}
-                  />
+                    transitionLabel={fx.fade ? ({ dissolve: "Cross Dissolve", zoom: "Smooth Zoom", push: "Push Right", "fade-black": "Fade to Black", glitch: "Glitch Wipe" } as const)[fx.transition ?? "fade-black"] : undefined}
+                    audioVolume={previewLevel.volume}
+                    onAudioVolume={(value) => updateMonitorLevel({ volume: value, muted: value === 0 })}
+                    musicVolume={audioSettings.musicVolume}
+                    onMusicVolume={(value) => { setAudioSettings({ ...audioSettings, musicVolume: value }); invalidate(); }}
+                    onUndo={() => restore()}
+                    onRedo={() => restore(true)}
+                    canUndo={!!before.length}
+                    canRedo={!!after.length}
+                    overlayRows={(() => { const ends: number[] = []; const place = (a: number, b: number) => { let r = ends.findIndex((v) => v <= a); if (r === -1) r = ends.length; ends[r] = b; }; overlays.forEach((o) => { if (o.kind === "image" && o.timeline) place(o.timeline.start, o.timeline.end); }); if (fx.mask) place(fx.mask.start, fx.mask.end); if (fx.insert) place(fx.insert.start, fx.insert.end); return Math.max(1, ends.length); })()}
+                    overlayLane={
                   <ImageOverlayTrack
                     key={source.url}
                     addLayer={() => go("video", "visuals")}
@@ -5178,7 +5181,7 @@ function EditorWorkspace({
                     }
                     extras={[
                       ...(fx.mask
-                        ? [{ ...fx.mask, label: fx.mask.mode, open: maskPanel }]
+                        ? [{ ...fx.mask, label: fx.mask.path ? "Blur Effect [Tracked Face]" : "Blur Effect", open: maskPanel }]
                         : []),
                       ...(fx.insert
                         ? [
@@ -5203,6 +5206,9 @@ function EditorWorkspace({
                     onChange={changeOverlays}
                     onSeek={(seconds) =>
                       seek(projectToSource(sequenceView, seconds * 1000) / 1000)
+                    }
+                    embedded
+                  />
                     }
                   />
                 </>
