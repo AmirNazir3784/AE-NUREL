@@ -1218,3 +1218,19 @@
 .presetPop{font-family:Anton,"Arial Black",sans-serif;text-transform:uppercase;font-size:19px;color:#fff;background:transparent;text-shadow:2px 2px 0 #1f1235,-2px 2px 0 #1f1235,2px -2px 0 #1f1235,-2px -2px 0 #1f1235,0 6px 16px rgba(0,0,0,.8)}
 .presetPop::before{content:"Word Pop"}
 @media(max-width:640px){.presetBeast,.presetWarm,.presetPop{font-size:15px}}
+
+/* Demo preset captions redesign: short lines, distinct presets, no truncation */
+.capLine{bottom:16px;max-width:88%;white-space:nowrap;overflow:visible;text-overflow:clip;font-size:clamp(17px,2.2vw,25px);line-height:1.15;padding:10px 16px;border-radius:12px}
+.capLine i{padding:2px 7px;margin:0 -3px;border-radius:7px}
+.capLine::before{left:10px;top:-11px;font-size:8px;padding:3px 7px;border-radius:999px;background:#0a1020;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.presetBeast{background:#ffd21f;color:#111827;font-family:Anton,"Arial Black",sans-serif;text-transform:uppercase;box-shadow:0 10px 24px rgba(0,0,0,.35);text-shadow:none;--cap-hl:#1e9be0}
+.presetBeast i{color:inherit}
+.presetWarm{background:transparent;color:#fff;font-size:clamp(22px,3vw,34px);text-shadow:3px 3px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 8px 20px rgba(0,0,0,.8);--cap-hl:#ff6a00}
+.presetBold{background:#052e16;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;text-transform:none;border:1px solid rgba(163,230,53,.55);--cap-hl:#1e9be0}
+.presetBold i{color:#ecfdf5}
+.presetPodcast{background:rgba(8,47,73,.9);color:#ecfeff;border:1px solid #22d3ee;box-shadow:0 0 26px rgba(34,211,238,.75);text-shadow:0 0 12px #22d3ee;--cap-hl:#1e9be0}
+.presetMarker{background:#fff;color:#111827;font-family:Inter,system-ui,sans-serif;text-transform:none;box-shadow:0 12px 28px rgba(0,0,0,.4);--cap-hl:#1e9be0}
+.presetMarker i{color:#111827}
+.presetTypewriter{background:#09090b;color:#fff;border-radius:999px;font-family:Inter,system-ui,sans-serif;--cap-hl:#1e9be0}
+.presetPop{background:#e11d48;color:#fff;rotate:-2deg;box-shadow:0 12px 28px rgba(225,29,72,.45);text-shadow:none;--cap-hl:#1e9be0}
+@media(max-width:640px){.capLine{font-size:16px;padding:8px 12px;bottom:12px}.presetWarm{font-size:21px}}

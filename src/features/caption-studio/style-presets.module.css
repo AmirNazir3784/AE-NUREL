@@ -94,3 +94,15 @@
 .specimen{filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
 .spoken{padding:.02em .14em;margin:0 -.05em}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.card:not(:disabled):hover{transform:none}}
+
+/* Editor preset previews: larger specimen, distinct stage tints */
+.stage{min-height:86px;padding:16px 8px 12px}
+.specimen{max-width:98%;line-height:1.15}
+.spoken{padding:.04em .18em}
+.stage[data-preset="Creator Punch"]{background:linear-gradient(150deg,#3a2b00,#111827)}
+.stage[data-preset="Beast Punch"]{background:linear-gradient(150deg,#431407,#111827)}
+.stage[data-preset="Karaoke Fill"]{background:linear-gradient(150deg,#052e16,#111827)}
+.stage[data-preset="Neon Glow"]{background:linear-gradient(150deg,#082f49,#111827)}
+.stage[data-preset="Social Box"]{background:linear-gradient(150deg,#334155,#0f172a)}
+.stage[data-preset="Podcast Viral"]{background:linear-gradient(150deg,#1a2e05,#09090b)}
+.stage[data-preset="Word Pop"]{background:linear-gradient(150deg,#4c0519,#111827)}

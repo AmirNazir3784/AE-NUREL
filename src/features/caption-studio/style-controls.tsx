@@ -74,7 +74,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     const hasWordSample = preset.wordHighlight && wordTimingAvailable;
     const specimenStyle: CSSProperties = {
       fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
-      fontSize: Math.max(10, Math.min(17, preset.size * 2.35)), fontWeight: preset.weight,
+      fontSize: Math.max(13, Math.min(20, preset.size * 2.8)), fontWeight: preset.weight,
       fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
       letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
       lineHeight: preset.lineHeight, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
@@ -89,7 +89,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     return <button aria-label={preset.preset + (locked ? " · Premium, locked" : "")} type="button" key={preset.preset}
       aria-pressed={style.preset === preset.preset} disabled={disabled || locked}
       title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " — " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
-      <span className={gallery.stage} data-position={preset.position} aria-hidden="true">
+      <span className={gallery.stage} data-position={preset.position} data-preset={preset.preset} aria-hidden="true">
         <span className={gallery.specimen} style={specimenStyle}>Make it <span className={gallery.spoken} style={hasWordSample ? { color: preset.wordColor, backgroundColor: preset.wordBackground ? `${preset.wordBackgroundColor}${Math.round(preset.wordBackgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined } : undefined}>yours</span></span>
       </span>
       <span className={gallery.details}><strong>{preset.preset}</strong>{hint && <small>{hint}</small>}</span>
