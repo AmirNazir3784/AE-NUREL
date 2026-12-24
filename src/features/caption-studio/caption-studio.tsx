@@ -551,6 +551,14 @@ function EditorWorkspace({
     target: string;
     seed: number;
   } | null>(null);
+  // Caption-language translation that failed after generation (e.g. Gemini
+  // quota): keep the original captions and offer a visible one-tap retry
+  // instead of silently leaving original-language captions on the video.
+  const [pendingCaptionTranslation, setPendingCaptionTranslation] = useState<{
+    original: EditorDocument;
+    source: string;
+    target: string;
+  } | null>(null);
   const musicLevel = useRef(0.18);
   const [title, setTitle] = useState(""),
     [savedTitle, markTitle] = useState(false);
@@ -1693,6 +1701,7 @@ function EditorWorkspace({
       }
       setTranscriptionStage("Preparing audio");
       let captions: EditorDocument, words: TimedText[];
+      let detectedLanguage = settings.language;
       if (settings.mode === "gemini") {
         try {
           const { transcribeWithGemini } = await import("./gemini-captions");
@@ -1711,6 +1720,7 @@ function EditorWorkspace({
             true,
           );
           words = result.words;
+          if (result.language) detectedLanguage = result.language;
         } catch (geminiFailure) {
           if (abort.signal.aborted) throw geminiFailure;
           setTranscriptionStage("Gemini unavailable — using Whisper on-device…");
@@ -1735,6 +1745,7 @@ function EditorWorkspace({
             source.media.selectedAudioTrack,
           );
           smartInsightsState.language.set(result.detectedLanguage);
+          if (result.detectedLanguage) detectedLanguage = result.detectedLanguage;
           smartInsightsState.speechSeconds.set(result.speechSeconds);
           captions = result.document;
           words = result.words;
@@ -1760,6 +1771,7 @@ function EditorWorkspace({
           true,
         );
         words = result.words;
+        detectedLanguage = "en";
       } else {
         const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all(
           [import("../local-asr/asr-client"), import("./studio-transcription")],
@@ -1792,6 +1804,7 @@ function EditorWorkspace({
           source.media.selectedAudioTrack,
         );
         smartInsightsState.language.set(result.detectedLanguage);
+          if (result.detectedLanguage) detectedLanguage = result.detectedLanguage;
         smartInsightsState.speechSeconds.set(result.speechSeconds);
         captions = result.document;
         words = result.words;
@@ -1802,12 +1815,12 @@ function EditorWorkspace({
       // translated copy, keep the original for Back to original captions.
       let finalCaptions = captions;
       let translationNote = "";
-      if (needsTranslation(settings.language, settings.captionLanguage) && captions.cues.length) {
+      if (needsTranslation(detectedLanguage, settings.captionLanguage) && captions.cues.length) {
         setTranscriptionStage("Translating captions… 0%");
         try {
           finalCaptions = await translateCaptionDocument(
             captions,
-            settings.language,
+            detectedLanguage,
             settings.captionLanguage,
             abort.signal,
             (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
@@ -1819,14 +1832,24 @@ function EditorWorkspace({
             target: settings.captionLanguage,
             seed: Date.now(),
           });
+          setPendingCaptionTranslation(null);
           translationNote = " Translated captions are on the video — original kept in Captions → Translate.";
         } catch (translationFailure) {
           if (abort.signal.aborted) throw translationFailure;
           setGeneratedTranslation(null);
-          translationNote = ` Caption translation failed (${translationFailure instanceof Error ? translationFailure.message : "try again"}). Original captions kept — use Captions → Translate to retry.`;
+          setPendingCaptionTranslation({
+            original: captions,
+            source: detectedLanguage,
+            target: settings.captionLanguage,
+          });
+          translationNote = ` Caption translation failed — captions are still in the original language, not translated yet.`;
+          setError(
+            `Captions generated, but translation to the selected caption language failed: ${translationFailure instanceof Error ? translationFailure.message : "try again"} Use the on-device option below or retry.`,
+          );
         }
       } else {
         setGeneratedTranslation(null);
+        setPendingCaptionTranslation(null);
       }
       abort.signal.throwIfAborted();
       dispatch({
@@ -1867,6 +1890,49 @@ function EditorWorkspace({
           failure instanceof Error
             ? failure.message
             : "Transcription failed. Try again.",
+        );
+    } finally {
+      if (job.current === abort) {
+        job.current = null;
+        setBusy(null);
+      }
+    }
+  }
+  async function retryPendingCaptionTranslation(engine: "gemini" | "device") {
+    const pending = pendingCaptionTranslation;
+    if (!pending || busy) return;
+    const abort = new AbortController();
+    job.current = abort;
+    setBusy("transcribing");
+    setError("");
+    setTranscriptionStage("Translating captions… 0%");
+    try {
+      const translated = await translateCaptionDocument(
+        pending.original,
+        pending.source,
+        pending.target,
+        abort.signal,
+        (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
+        engine,
+      );
+      setGeneratedTranslation({
+        original: pending.original,
+        translated,
+        target: pending.target,
+        seed: Date.now(),
+      });
+      setPendingCaptionTranslation(null);
+      dispatch({
+        type: "apply",
+        document: translated,
+        notice: "Translated captions are on the video — original kept in Captions → Translate.",
+      });
+      setTranscriptionStage("Captions ready");
+      invalidate();
+    } catch (failure) {
+      if (!abort.signal.aborted)
+        setError(
+          `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language.`,
         );
     } finally {
       if (job.current === abort) {
@@ -2719,6 +2785,24 @@ function EditorWorkspace({
           {(!!error || !!session.error) && (
             <p className={styles.workbenchError} role="alert">
               {error || session.error}
+            </p>
+          )}
+          {pendingCaptionTranslation && !busy && (
+            <p className={styles.workbenchNote} role="status">
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => void retryPendingCaptionTranslation("device")}
+              >
+                Use on-device translation (no quota)
+              </button>{" "}
+              <button
+                type="button"
+                className="button"
+                onClick={() => void retryPendingCaptionTranslation("gemini")}
+              >
+                Retry Gemini translation
+              </button>
             </p>
           )}
           {session.notice && (
