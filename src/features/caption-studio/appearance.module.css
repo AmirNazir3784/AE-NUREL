@@ -1288,3 +1288,10 @@
 .root.root .task button strong{white-space:normal;line-height:1.3}
 .root.root .task button small{line-height:1.35}
 .root.root .task[data-picked]{border-color:#2563eb;background:#eef4ff}
+
+/* Exact screenshot pass: Guide rows/footer */
+.root.root .task button::after{content:"›";margin-inline-start:auto;color:#7d93b2;font-size:20px;line-height:1}
+.root.root .task button svg{flex:none;color:#2563eb}
+.root.root .assist .bar{display:flex;gap:8px}
+.root.root .assist .bar button{flex:1 1 0;white-space:nowrap}
+.root.root .assist .groupLabel{letter-spacing:.08em}

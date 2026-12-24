@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { extractStudioSamples, pcmWave } from "./studio-audio";
 import css from "./guide.module.css";
-import look from "./framing.module.css";
+import frameCss from "./framing.module.css";
 import type { Finish } from "./social-effects";
 
 export function SourceTools({
@@ -105,7 +105,7 @@ export function SourceTools({
   }
   if (duration > 120)
     return (
-      <div className={look.note}>
+      <div className={frameCss.note}>
         <strong>{audio ? "Original audio" : "Scene detection"}</strong>
         <p>
           This video is longer than two minutes. Use Clip maker below to
@@ -117,10 +117,10 @@ export function SourceTools({
       </div>
     );
   return (
-    <div className={`${css.form} ${look.section}`}>
-      <div className={look.sectionHead}>
+    <div className={`${css.form} ${frameCss.section}`}>
+      <div className={frameCss.sectionHead}>
         <strong>{audio ? "Original audio" : "Scene detection"}</strong>
-        <small className={look.helper}>
+        <small className={frameCss.helper}>
           {audio
             ? "Download the source voice as a mono WAV file."
             : "Find likely cuts automatically, then split the timeline at them."}
@@ -187,16 +187,16 @@ export function Grade({
     change({ ...value, look: { ...look, ...x } });
   const [color, setColor] = useState(false);
   return (
-    <fieldset className={`${css.form} ${look.section}`} disabled={disabled}>
-      <div className={look.sectionHead}>
+    <fieldset className={`${css.form} ${frameCss.section}`} disabled={disabled}>
+      <div className={frameCss.sectionHead}>
         <strong>Motion &amp; color</strong>
-        <small className={look.helper}>
+        <small className={frameCss.helper}>
           {color
             ? "Color: brightness, contrast and saturation of the picture."
             : "Motion: slow zoom and focus point, plus opacity and flip."}
         </small>
       </div>
-      <div className={look.tabs} role="group" aria-label="Motion or color">
+      <div className={frameCss.tabs} role="group" aria-label="Motion or color">
         {["Motion", "Color"].map((name, i) => (
           <button
             key={name}

@@ -42,3 +42,11 @@
 .sectionHead.sectionHead small{display:block;line-height:1.45}
 .section.section label{display:grid;gap:6px}
 .section.section input[type=range]{width:100%;margin:0}
+
+/* Exact screenshot pass: framing/motion */
+.section.section{box-shadow:0 1px 2px rgba(16,39,71,.04)}
+.section.section label{font-size:13px;color:#334961}
+.section.section label input[type=range]{accent-color:#2563eb;min-height:28px}
+.section.section>button{min-height:40px;border-radius:9px}
+.note.note{border-style:solid;background:#f3f8ff}
+.framing.framing select:disabled{background:#f1f5f9;color:#8496b0}

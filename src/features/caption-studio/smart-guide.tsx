@@ -321,7 +321,7 @@ export function SmartGuide({
               () => apply(["vertical"]),
               insights.isHorizontal ? "9:16 · Center crop" : "Crop to 9:16",
             )}
-          <p className={css.groupLabel}>Shortcuts — each opens its own panel</p>
+          <p className={css.groupLabel}>Shortcuts</p>
           {row(
             "audio",
             "Music & replace audio",

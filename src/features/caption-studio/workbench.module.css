@@ -687,3 +687,14 @@
 .goToTime.goToTime{display:inline-flex;align-items:center;gap:8px}
 .clipHelper.clipHelper{margin:6px 2px 0}
 .studioSkin [data-cta][data-cta],.entrySkin [data-cta][data-cta]{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:10px 16px;white-space:normal;text-align:center;line-height:1.3;border-radius:10px;box-sizing:border-box}
+
+/* Exact screenshot pass: timeline/file/cta */
+.timeline.timeline .audioTools{align-items:stretch}
+.timeline.timeline .clipGroup{border:1px solid #dbe6f3;background:#f8fbff}
+.timeline.timeline .audioTools button:disabled{color:#8aa0ba;background:#f1f5f9;opacity:1}
+.timeline.timeline .clipHelper{color:#64748b;font-size:12px}
+.timeline.timeline .timeNavigation{border:1px solid #dbe6f3;border-radius:10px;background:#f8fbff;margin-top:8px}
+.studioSkin.studioSkin [data-cta][data-cta]{background:#1656c1;color:#fff;border:1px solid #1656c1;max-width:100%}
+.studioSkin.studioSkin [data-cta][data-cta]:disabled{opacity:.55}
+.fileBar.fileBar .fileName{color:#fff}
+.fileBar.fileBar .fileName small{color:#b9cbe4}

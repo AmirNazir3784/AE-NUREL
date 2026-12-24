@@ -88,3 +88,10 @@
 .check.check input{flex:none;margin:0}
 .slider.slider{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .slider.slider .sliderLabel{margin-right:auto}
+
+/* Exact screenshot pass: audio rows */
+.flat.flat label.check.check{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
+.flat.flat label.slider.slider{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;text-align:left!important}
+.flat.flat .slider.slider input[type=range]{flex:1 1 100%;width:100%}
+.flat.flat .hearBtn.hearBtn{height:44px;padding:0 8px;font-size:13px;white-space:nowrap;gap:6px}
+.flat.flat .hearRow{gap:8px}

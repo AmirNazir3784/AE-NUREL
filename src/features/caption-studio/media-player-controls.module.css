@@ -133,3 +133,10 @@
 
 .controls.controls .elapsed,.controls.controls .total{white-space:nowrap}
 .controls.controls .scrub{min-width:0;flex:1 1 auto}
+
+/* Exact screenshot pass: player */
+.controls.controls{gap:6px;padding:6px 8px}
+.controls.controls .speed select{min-width:58px;height:36px;border-radius:8px}
+.controls.controls .volume .range{width:76px}
+.controls.controls button{width:38px;height:38px;border-radius:8px}
+.controls.controls .time{font-size:12.5px}

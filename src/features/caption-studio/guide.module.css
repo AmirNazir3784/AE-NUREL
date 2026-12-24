@@ -123,3 +123,8 @@
 .form.form input[type=file]{width:100%;max-width:100%;color:#40597a;font-size:13px}
 .form.form input[type=file]::file-selector-button{border:1px solid #c0d2e6;padding:8px 14px;border-radius:9px;background:#1656c1;color:#fff;cursor:pointer;margin-inline-end:10px;font:inherit;font-weight:650}
 .form.form input[type=file]:disabled::file-selector-button{opacity:.55;cursor:not-allowed}
+
+/* Exact screenshot pass: replace picture */
+.groupHead.groupHead{font-size:15px;letter-spacing:0;text-transform:none;color:#102747;margin:14px 0 4px}
+.form.form details p{margin:4px 0}
+.form.form summary{padding:4px 0}
