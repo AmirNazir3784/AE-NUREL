@@ -73,6 +73,7 @@ import {
 } from "react";
 import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
+import { AE_LOGO_DATA_URI } from "@/components/site/ae-logo";
 import { plainCaption } from "@/lib/subtitle-conversion";
 import { FileUpload } from "@/components/tools/file-upload";
 import { DownloadButton } from "@/components/tools/download-button";
@@ -2950,7 +2951,7 @@ function EditorWorkspace({
       {(source || pendingFile) && (
         <header className={styles.workbenchBar} data-workspace-header>
           <div className={ui.topIdentity} data-identity>
-            <span className={ui.brandMark} aria-hidden="true"><Icon name="caption-spark" size={20} /></span>
+            <span className={ui.brandMark} data-brand-logo aria-hidden="true"><img src={AE_LOGO_DATA_URI} alt="" width={46} height={28} draggable={false} /></span>
             <strong className={ui.brandName}>
               AENural Caption Studio
             </strong>

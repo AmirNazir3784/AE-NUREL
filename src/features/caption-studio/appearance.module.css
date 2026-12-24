@@ -2470,3 +2470,18 @@
 .root.root.root.root.root.root.root.root.root[data-mode="dark"] button[data-cx-padding-trigger]:is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled){
   background:#000!important;border-color:#000!important;color:#fff!important;
 }
+
+
+/* Caption Studio header identity: new AE logo mark instead of the
+   purple caption tile (2026-12-24). */
+.root.root.root.root.root.root.root[data-mode] [data-identity] > span[data-brand-logo]{
+  width:46px!important;height:28px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root[data-mode] [data-identity] > span[data-brand-logo] img{
+  display:block!important;width:46px!important;height:28px!important;object-fit:contain!important;
+}
+@media(max-width:900px){
+  .root.root.root.root.root.root.root[data-mode] [data-identity] > span[data-brand-logo]{width:42px!important;height:26px!important}
+  .root.root.root.root.root.root.root[data-mode] [data-identity] > span[data-brand-logo] img{width:42px!important;height:26px!important}
+}
