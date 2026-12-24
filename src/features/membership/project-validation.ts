@@ -6,7 +6,8 @@ import { STUDIO_PRESETS, STUDIO_LIMITS } from "../caption-studio/studio-core";
 import { AUTO_CAPTION_FREE_FEATURES } from "@/lib/auto-caption-features";
 
 export function accessibleStyle(style: StudioStyle, premium: boolean): StudioStyle {
-  if (premium) return style;
+  // All 40 board presets are free; never degrade them to a generic style.
+  if (premium || STUDIO_PRESETS.some((p) => p.preset === style.preset)) return style;
   const base=STUDIO_PRESETS.find(p=>p.preset===style.preset&&FREE_CAPTION_PRESETS.includes(p.preset as typeof FREE_CAPTION_PRESETS[number]))||STUDIO_PRESETS[0];
   return {...base,preset:base.preset,font:["Inter","Sora","Arial"].includes(style.font)?style.font:"Inter",size:style.size,color:style.color,highlight:style.highlight,position:style.position,x:style.x,y:style.y,align:style.align,background:style.background,animation:"none",wordHighlight:false,wordBackground:false};
 }

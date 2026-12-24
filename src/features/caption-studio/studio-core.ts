@@ -606,15 +606,18 @@ export function paintStudioCaptions(
     original = original.replace(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
   if (style.removePunctuation)
     original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
+  let displayOffset = 0;
   if (style.wordsPerCaption > 0) {
-    const words = original.split(/\s+/).filter(Boolean);
-    if (words.length > style.wordsPerCaption) {
+    const wordMatches = [...original.matchAll(/\S+/g)];
+    if (wordMatches.length > style.wordsPerCaption) {
       const start = Math.min(...active.map((c) => c.start!));
       const end = Math.max(...active.map((c) => c.end!));
       const progress = end > start ? Math.min(0.999, Math.max(0, (time - start) / (end - start))) : 0;
-      const groups = Math.ceil(words.length / style.wordsPerCaption);
+      const groups = Math.ceil(wordMatches.length / style.wordsPerCaption);
       const group = Math.min(groups - 1, Math.floor(progress * groups));
-      original = words.slice(group * style.wordsPerCaption, (group + 1) * style.wordsPerCaption).join(" ");
+      const slice = wordMatches.slice(group * style.wordsPerCaption, (group + 1) * style.wordsPerCaption);
+      displayOffset = slice[0].index;
+      original = slice.map((m) => m[0]).join(" ");
     }
   }
   const transform = (value: string) =>
@@ -627,14 +630,34 @@ export function paintStudioCaptions(
   const rtl = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(
     text.match(/\p{L}/u)?.[0] ?? "",
   );
-  const highlights = style.wordHighlight
-    ? studioWordSpans(active, alignment, time).map((span) => ({
-        from: transform(original.slice(0, span.from)).length,
-        to: transform(original.slice(0, span.to)).length,
-      }))
+  let highlights = style.wordHighlight
+    ? studioWordSpans(active, alignment, time)
+        .map((span) => ({
+          from: span.from - displayOffset,
+          to: span.to - displayOffset,
+        }))
+        .filter((span) => span.to > 0 && span.from < original.length)
+        .map((span) => ({
+          from: transform(original.slice(0, Math.max(0, span.from))).length,
+          to: transform(original.slice(0, Math.min(original.length, span.to))).length,
+        }))
     : [];
-  const base = Math.min(width, height),
+  if (style.wordHighlight && !highlights.length) {
+    // No word timing (imported/translated captions): estimate the spoken
+    // word from cue progress so the preset highlight still shows on video,
+    // exactly as the gallery card promises.
+    const words = [...text.matchAll(/\S+/g)];
+    const cueStart = Math.min(...active.map((c) => c.start!));
+    const cueEnd = Math.max(...active.map((c) => c.end!));
+    if (words.length && cueEnd > cueStart) {
+      const progress = Math.min(0.999, Math.max(0, (time - cueStart) / (cueEnd - cueStart)));
+      const word = words[Math.floor(progress * words.length)];
+      highlights = [{ from: word.index, to: word.index + word[0].length }];
+    }
+  }
+  const base = Math.min(width, height * 1.6),
     minimum = Math.max(10, base * 0.025);
+  const effectiveMaxWidth = width > height ? Math.min(style.maxWidth, 68) : style.maxWidth;
   let size = Math.max(minimum, (base * style.size) / 100),
     lines: string[] = [];
   ctx.save();
@@ -655,7 +678,7 @@ export function paintStudioCaptions(
         );
       lines = wrapCaption(
         text,
-        (width * style.maxWidth) / 100 - (size * style.paddingX) / 50,
+        (width * effectiveMaxWidth) / 100 - (size * style.paddingX) / 50,
         (value) => ctx.measureText(value).width,
       );
       if (lines.length <= style.maxLines || !style.fit) break;
@@ -796,6 +819,51 @@ export function paintStudioCaptions(
       ctx.fill();
       ctx.globalAlpha = style.opacity * motion.opacity;
     }
+    // Board decorations that the gallery card shows must also paint on video.
+    {
+      const deco = style.preset;
+      ctx.save();
+      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0;
+      const bar = Math.max(3, size * 0.09);
+      if (deco === "Facebook Reels" || deco === "WhatsApp Status") {
+        ctx.fillStyle = deco === "Facebook Reels" ? "#ffd60a" : "#25d366";
+        ctx.fillRect(-boxWidth / 2, -boxHeight / 2 - bar, boxWidth, bar);
+      } else if (deco === "LinkedIn") {
+        ctx.fillStyle = "#0a66c2";
+        ctx.fillRect(-boxWidth / 2, boxHeight / 2, boxWidth, bar);
+      } else if (deco === "Facebook Jakarta") {
+        ctx.fillStyle = "#1877f2";
+        ctx.fillRect(-boxWidth / 2 - bar, -boxHeight / 2, bar, boxHeight);
+      } else if (deco === "Apple Notes") {
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.roundRect(-boxWidth / 2, -boxHeight / 2, boxWidth, size * 0.34, [Math.min((size * style.radius) / 100, boxHeight / 2), Math.min((size * style.radius) / 100, boxHeight / 2), 0, 0]);
+        ctx.fill();
+      } else if (deco === "Gaming") {
+        ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = Math.max(2, size * 0.06);
+        ctx.shadowColor = "#06b6d4"; ctx.shadowBlur = size * 0.35;
+        ctx.strokeRect(-boxWidth / 2 - size * 0.18, -boxHeight / 2 - size * 0.18, boxWidth + size * 0.36, boxHeight + size * 0.36);
+      } else if (deco === "Retro VHS" || deco === "Breaking News") {
+        const label = deco === "Retro VHS" ? "PLAY \u25b6" : "LIVE UPDATE";
+        ctx.font = `700 ${size * 0.42}px ${font}`;
+        const chipW = ctx.measureText(label).width + size * 0.5, chipH = size * 0.72;
+        const chipX = deco === "Retro VHS" ? -chipW / 2 : -boxWidth / 2;
+        const chipY = -boxHeight / 2 - chipH - size * 0.22;
+        ctx.fillStyle = deco === "Retro VHS" ? "#052e16" : "#dc2626";
+        ctx.beginPath(); ctx.roundRect(chipX, chipY, chipW, chipH, size * 0.12); ctx.fill();
+        if (deco === "Retro VHS") { ctx.strokeStyle = "#00e676"; ctx.lineWidth = Math.max(1.5, size * 0.045); ctx.stroke(); }
+        ctx.fillStyle = deco === "Retro VHS" ? "#00e676" : "#ffffff";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(label, chipX + chipW / 2, chipY + chipH / 2);
+        ctx.font = `${style.italic ? "italic " : ""}${style.weight} ${size}px ${font}`;
+      } else if (deco === "Spotify Podcast") {
+        ctx.fillStyle = "#1db954";
+        ctx.beginPath();
+        ctx.arc(-widest / 2 - size * 0.42, -lineHeight / 2, size * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     ctx.shadowColor = style.shadow
       ? style.shadowColor +
         Math.round(style.shadowOpacity * 255)
@@ -886,12 +954,13 @@ export function paintStudioCaptions(
         ctx.strokeText(line, textX, y);
       }
       if (begin < 0 || !ranges.length) {
-        if (style.gradient && !style.background) {
+        const lineColor = (style.preset === "Subtle Lyric" || style.preset === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color;
+        if (style.gradient && !style.background && !(style.preset === "Karaoke Gradient" && index > 0)) {
           const grad = ctx.createLinearGradient(-widest / 2, 0, widest / 2, 0);
           grad.addColorStop(0, style.templateColor);
           grad.addColorStop(1, style.gradientColor);
           ctx.fillStyle = grad;
-        } else ctx.fillStyle = style.color;
+        } else ctx.fillStyle = lineColor;
         ctx.fillText(line, textX, y);
       } else {
         const lineWidth = ctx.measureText(line).width,
@@ -909,7 +978,7 @@ export function paintStudioCaptions(
           y,
           size,
           lineHeight,
-          style.color,
+          (style.preset === "Subtle Lyric" || style.preset === "Spotify Podcast") && index > 0 ? "#cbd5e1" : style.color,
           style.wordColor,
           ranges,
         );
