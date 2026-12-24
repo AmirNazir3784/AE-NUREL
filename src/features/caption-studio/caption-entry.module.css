@@ -553,3 +553,17 @@
 .drop:hover{border-color:transparent}
 @keyframes entryRingSpin{to{--entry-ring-angle:360deg}}
 @media(prefers-reduced-motion:reduce){.drop::before{animation:none}}
+
+/* Entry lower section removed (Faisal, 2026-12-24): scan checkbox,
+   feature cards, Free tags, ready card and Clip Maker are gone. The
+   upper part is now the whole card: style box and upload box sit side
+   by side in two equal columns, same height, balanced padding/gap. */
+.card{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;row-gap:0}
+.demo{height:100%;min-height:340px;aspect-ratio:auto}
+.drop{height:100%;justify-content:center}
+@container caption-front (max-width:650px){
+ .card{grid-template-columns:minmax(0,1fr);row-gap:16px}
+ .drop{grid-row:1;height:auto}
+ .stylesDemo{grid-row:2}
+ .demo{height:auto;min-height:0;aspect-ratio:16/9}
+}

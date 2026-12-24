@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ComponentType } from "react";
 import { Icon } from "@/components/ui/icon";
-import { FocusedToolContent } from "./inspector-ui";
-import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { STUDIO_ACCEPT, validateStudioFile } from "./studio-limits";
 import type { VideoFraming } from "./studio-framing";
 import css from "./caption-entry.module.css";
@@ -105,12 +103,6 @@ function entrySpecimenFontCqi(card: StyleCard): number {
   return Math.max(5.4, Math.min(byWidth, heightCap, 12.4));
 }
 
-const features = [
-  ["AI Captions", "Fast, editable, word timing"],
-  ["Silence + Filler Removal", "Cut pauses, um, uh, you know"],
-  ["Translation", "Captions in another language"],
-  ["Speakers + Chapters", "Labels and YouTube chapters"],
-] as const;
 
 export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled = true, freeFeatures = false, workflow = "captions" }: {
   transcriptionAvailable: boolean; projectId?: string; accessEnabled?: boolean; freeFeatures?: boolean; workflow?: Workflow;
@@ -119,8 +111,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [clipOpen, setClipOpen] = useState(false);
-  const [autoSpeech, setAutoSpeech] = useState(true);
+  const autoSpeech = true;
   const [styleIndex, setStyleIndex] = useState(0);
 
   // Rotate the caption styles inside the video box one at a time, fast
@@ -180,7 +171,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   }
 
   const captions = workflow === "captions";
-  const showClipMaker = captions && !projectId;
   return (
     <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
       <div className={css.card}>
@@ -270,33 +260,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>
 
-        {captions && !projectId && (freeFeatures || !accessEnabled) && <label className={css.scan}><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide (first use downloads a model). Turn off to skip the scan.</label>}
-        <ul className={css.features} aria-label={captions ? "Caption Studio features" : "Subtitle tools"}>
-          {(captions ? features : [["Burn Subtitles", "Export a video with subtitles visible"], ["Editable subtitles", "Import an SRT or VTT file"]]).map(([label, detail]) =>
-            <li key={label}><strong>{label}</strong><span>{detail}</span></li>)}
-        </ul>
-
-        <div className={css.actions}>
-          <ul className={css.trust} aria-label="Upload details">
-            {(freeFeatures || !accessEnabled ? ["Free", "No sign-up", "No watermark"] : ["Free to start", "Runs in your browser"]).map(label =>
-              <li key={label}><Icon name="check" size={15} />{label}</li>)}
-          </ul>
-          {showClipMaker && <div className={css.ready}>
-            <span className={css.clipIcon}><Icon name="check" size={17} /></span>
-            <span><strong>Get Your Video Ready For Posting</strong><small>Captions, cuts and exports in one place</small></span>
-          </div>}
-          {showClipMaker && <div className={css.clip}>
-            <button className={css.clipToggle} type="button" aria-expanded={clipOpen} aria-controls={`${uid}-clip`}
-              onClick={() => setClipOpen(value => !value)}>
-              <span className={css.clipIcon}><Icon name="scissors" size={17} /></span>
-              <span><strong>Clip Maker</strong><small>Extract a clip from video</small></span>
-              <Icon name="chevron" size={15} className={css.chevron} />
-            </button>
-            <div className={css.clipBody} id={`${uid}-clip`} hidden={!clipOpen}>
-              {clipOpen && <FocusedToolContent><LongVideoClipMaker disabled={loading} onClip={openVideo} /></FocusedToolContent>}
-            </div>
-          </div>}
-        </div>
       </div>
     </section>
   );
