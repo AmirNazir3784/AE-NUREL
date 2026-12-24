@@ -154,10 +154,10 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
     onSelect(item.id); commit(item,range);
     if (!(range.start <= timeMs && timeMs < range.end)) onSeek(range.start/1000);
   }
-  return <section className={styles.track} aria-label="Overlay track">
+  return <section className={styles.track} aria-label="PiP track">
     <div className={styles.toolbar}>
       {trackHead}
-      <span><strong>Overlays</strong><small>{rows.length + extraRows.length ? `${rows.length + extraRows.length} on timeline` : "Place pictures over the video"}</small></span>
+      <span><strong>PiP</strong><small>{rows.length + extraRows.length ? `${rows.length + extraRows.length} on timeline` : "Place pictures over the video"}</small></span>
       {addLayer&&<button type="button" className={styles.button} disabled={disabled} onClick={addLayer}>+ Add overlay</button>}
       <button type="button" className={styles.button} disabled={disabled||loading||!playable||overlays.length>=MAX_STUDIO_OVERLAYS} onClick={()=>input.current?.click()}>{loading?"Preparing image…":"+ Add image"}</button>
       <input type="file" ref={input} className={styles.srOnly} tabIndex={-1} aria-label="Upload timeline image" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"

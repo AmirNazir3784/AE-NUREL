@@ -13,11 +13,13 @@ import {
 } from "lucide-react";
 export const TrackHead = memo(function TrackHead({
   id,
+  label,
   tracks,
   busy,
   toggleTrack,
 }: {
   id: string;
+  label?: string;
   tracks: Record<string, boolean>;
   busy: boolean;
   toggleTrack: (id: string) => void;
@@ -33,7 +35,7 @@ export const TrackHead = memo(function TrackHead({
     (audio ? "" : " in preview");
   return (
     <div className={skin.laneHead}>
-      <strong>{id}</strong>
+      <strong>{label ?? id}</strong>
       <button
         disabled={busy || (audio && locked)}
         title={action}

@@ -41,6 +41,7 @@ export type Finish = {
   mask?: Mask;
   fade: number;
   tone: "Black" | "White";
+  transition?: "dissolve" | "zoom" | "push" | "fade-black" | "glitch";
   insert?: Insert;
 };
 export const clean: Finish = { fade: 0, tone: "Black" };
@@ -230,9 +231,35 @@ export function finishFrame(
         );
         const alpha = 1 - distance / Math.min(fx.fade / 2, length / 2);
         if (alpha > 0) {
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = fx.tone;
-          ctx.fillRect(0, 0, w, h);
+          const kind = fx.transition ?? (fx.tone === "White" ? "dissolve" : "fade-black");
+          if (kind === "fade-black" || kind === "dissolve") {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = kind === "dissolve" ? "White" : fx.tone;
+            ctx.fillRect(0, 0, w, h);
+          } else if (kind === "zoom") {
+            const scale = 1 + alpha * 0.18;
+            ctx.globalAlpha = 1 - alpha * 0.35;
+            ctx.drawImage(ctx.canvas, (w - w * scale) / 2, (h - h * scale) / 2, w * scale, h * scale);
+          } else if (kind === "push") {
+            ctx.globalAlpha = 1;
+            ctx.drawImage(ctx.canvas, alpha * w * 0.35, 0, w, h);
+            ctx.globalAlpha = alpha * 0.5;
+            ctx.fillStyle = "Black";
+            ctx.fillRect(0, 0, alpha * w * 0.35, h);
+          } else {
+            const slices = 9;
+            ctx.globalAlpha = 1;
+            for (let n = 0; n < slices; n++) {
+              const sy = (h / slices) * n, sh = h / slices;
+              const shift = (n % 2 ? -1 : 1) * alpha * w * 0.06;
+              ctx.drawImage(ctx.canvas, 0, sy, w, sh, shift, sy, w, sh);
+            }
+            ctx.globalAlpha = alpha * 0.35;
+            ctx.fillStyle = "#ff2d78";
+            ctx.fillRect(0, h * 0.42, w, h * 0.03);
+            ctx.fillStyle = "#00e5ff";
+            ctx.fillRect(0, h * 0.55, w, h * 0.03);
+          }
         }
       }
     }

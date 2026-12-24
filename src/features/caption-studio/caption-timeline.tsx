@@ -815,10 +815,11 @@ export function CaptionTimeline({
     zoomTarget.current = ms ? timeMs / ms : 0;
     setZoom(clamp(z, 1, 16));
   }
-  function head(id: string) {
+  function head(id: string, label?: string) {
     return (
       <TrackHead
         id={id}
+        label={label}
         tracks={tracks}
         busy={!!busy}
         toggleTrack={toggleTrack}
@@ -936,9 +937,9 @@ export function CaptionTimeline({
       <div data-frame className={ui.timelineFrame}>
         <div className={ui.trackLabels}>
           <div className={ui.trackLabelSpacer} />
-          <div style={{ height: cueHeight }}>{head("CC")}</div>
-          <div className={ui.trackLabelVideo}>{head("V1")}</div>
-          <div className={ui.trackLabelAudio}>{head("A1")}</div>
+          <div className={ui.trackLabelVideo}>{head("V1", "Video")}</div>
+          <div className={ui.trackLabelAudio}>{head("A1", "Audio")}</div>
+          <div style={{ height: cueHeight }}>{head("CC", "Captions")}</div>
           {music && <div className={skin.trackName}>{head("A2")}</div>}
         </div>
         <div className={ui.timelineScroll} ref={scroll}>
@@ -1014,6 +1015,103 @@ export function CaptionTimeline({
                 </span>
               ))}
               {seekSurface("Scrub sequence time")}
+            </div>
+            <div
+              className={ui.videoTrack}
+              onKeyDown={mediaShortcuts}
+              data-media-lane="video"
+              data-cutting={(razor && target !== "audio") || undefined}
+            >
+              {file && (
+                <Filmstrip
+                  file={file}
+                  width={trackWidth}
+                  view={view}
+                  duration={rawMs}
+                />
+              )}
+              {seekSurface("Scrub from the video track")}
+              {renderMediaRow(videoRows, "video")}
+            </div>
+
+            <div
+              className={ui.waveform}
+              onKeyDown={mediaShortcuts}
+              data-media-lane="audio"
+              data-cutting={(razor && target !== "video") || undefined}
+            >
+              {showWaveform && peaks.length > 0 ? (
+                <svg
+                  viewBox={`0 0 ${trackWidth} 48`}
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Source audio waveform"
+                >
+                  {peaks.map((height, i) => {
+                    const spacing = trackWidth / peaks.length;
+                    const bar = Math.min(4.5, spacing * 0.54);
+                    const at = (((i + 0.5) / peaks.length) * ms) / 1000;
+                    const clip = audioRows.find(
+                      (c) =>
+                        c.output <= at * 1000 &&
+                        at * 1000 < c.output + c.end - c.start,
+                    );
+                    const muted = tracks.A1 || !clip || clip.muted;
+                    return (
+                      <rect
+                        key={i}
+                        x={(i + 0.5) * spacing - bar / 2}
+                        y={(48 - height) / 2}
+                        width={bar}
+                        height={height}
+                        rx={bar / 2}
+                        opacity={muted ? 0.13 : height < 5 ? 0.52 : 1}
+                      />
+                    );
+                  })}
+                </svg>
+              ) : (
+                <small>
+                  {!hasAudio
+                    ? "No source audio"
+                    : !showWaveform
+                      ? "Waveform hidden"
+                      : waveformProgress != null
+                        ? "Reading audio…"
+                        : "Waveform not available"}
+                </small>
+              )}
+              {highlights.flatMap((h, i) =>
+                view.slots.flatMap((s, j) => {
+                  const from = Math.max(s.start, h.start),
+                    to = Math.min(s.end, h.end);
+                  if (to <= from) return [];
+                  return [
+                    <i
+                      key={i + "-" + j}
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        pointerEvents: "none",
+                        zIndex: 4,
+                        top: 0,
+                        height: "100%",
+                        left: percent(s.output + from - s.start) + "%",
+                        width: percent(to - from) + "%",
+                        background:
+                          h.kind === "silence"
+                            ? "repeating-linear-gradient(120deg,#cb86213b 0 4px,#cb862176 4px 6px)"
+                            : "#9568ed69",
+                        borderBottom:
+                          "3px solid " +
+                          (h.kind === "silence" ? "#b87917" : "#8964c6"),
+                      }}
+                    />,
+                  ];
+                }),
+              )}
+              {seekSurface("Scrub from the audio track")}
+              {hasAudio && renderMediaRow(audioRows, "audio")}
             </div>
             <div className={ui.cueArea} style={{ height: cueHeight }}>
               {!layout.items.length && (
@@ -1117,103 +1215,6 @@ export function CaptionTimeline({
                   </div>
                 );
               })}
-            </div>
-            <div
-              className={ui.videoTrack}
-              onKeyDown={mediaShortcuts}
-              data-media-lane="video"
-              data-cutting={(razor && target !== "audio") || undefined}
-            >
-              {file && (
-                <Filmstrip
-                  file={file}
-                  width={trackWidth}
-                  view={view}
-                  duration={rawMs}
-                />
-              )}
-              {seekSurface("Scrub from the video track")}
-              {renderMediaRow(videoRows, "video")}
-            </div>
-
-            <div
-              className={ui.waveform}
-              onKeyDown={mediaShortcuts}
-              data-media-lane="audio"
-              data-cutting={(razor && target !== "video") || undefined}
-            >
-              {showWaveform && peaks.length > 0 ? (
-                <svg
-                  viewBox={`0 0 ${trackWidth} 48`}
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Source audio waveform"
-                >
-                  {peaks.map((height, i) => {
-                    const spacing = trackWidth / peaks.length;
-                    const bar = Math.min(4.5, spacing * 0.54);
-                    const at = (((i + 0.5) / peaks.length) * ms) / 1000;
-                    const clip = audioRows.find(
-                      (c) =>
-                        c.output <= at * 1000 &&
-                        at * 1000 < c.output + c.end - c.start,
-                    );
-                    const muted = tracks.A1 || !clip || clip.muted;
-                    return (
-                      <rect
-                        key={i}
-                        x={(i + 0.5) * spacing - bar / 2}
-                        y={(48 - height) / 2}
-                        width={bar}
-                        height={height}
-                        rx={bar / 2}
-                        opacity={muted ? 0.13 : height < 5 ? 0.52 : 1}
-                      />
-                    );
-                  })}
-                </svg>
-              ) : (
-                <small>
-                  {!hasAudio
-                    ? "No source audio"
-                    : !showWaveform
-                      ? "Waveform hidden"
-                      : waveformProgress != null
-                        ? "Reading audio…"
-                        : "Waveform not available"}
-                </small>
-              )}
-              {highlights.flatMap((h, i) =>
-                view.slots.flatMap((s, j) => {
-                  const from = Math.max(s.start, h.start),
-                    to = Math.min(s.end, h.end);
-                  if (to <= from) return [];
-                  return [
-                    <i
-                      key={i + "-" + j}
-                      aria-hidden
-                      style={{
-                        position: "absolute",
-                        pointerEvents: "none",
-                        zIndex: 4,
-                        top: 0,
-                        height: "100%",
-                        left: percent(s.output + from - s.start) + "%",
-                        width: percent(to - from) + "%",
-                        background:
-                          h.kind === "silence"
-                            ? "repeating-linear-gradient(120deg,#cb86213b 0 4px,#cb862176 4px 6px)"
-                            : "#9568ed69",
-                        borderBottom:
-                          "3px solid " +
-                          (h.kind === "silence" ? "#b87917" : "#8964c6"),
-                      }}
-                    />,
-                  ];
-                }),
-              )}
-              {seekSurface("Scrub from the audio track")}
-              {hasAudio && renderMediaRow(audioRows, "audio")}
             </div>
             {music && (
               <div className={skin.musicLane}>

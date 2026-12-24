@@ -12,7 +12,7 @@ export type OverlayAppearance = { cueId: string; placement: OverlayPlacement; si
 export type TimelineImageRange = { start:number; end:number; x:number; y:number }; // milliseconds, normalized center
 export type StudioOverlay = { id: string } & OverlayAppearance & (
   { kind: "emoji"; text: string } |
-  { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill"; timeline?: TimelineImageRange }
+  { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill"; pipAspect?: string; timeline?: TimelineImageRange }
 );
 
 function identifyRaster(bytes: Uint8Array) {
@@ -135,10 +135,17 @@ export function paintStudioOverlays(
       if (item.kind === "image") {
         const iw=item.raster.width; const ih=item.raster.height;
         if (!iw || !ih) continue;
-        const fit=edge/Math.max(iw,ih);
-        const dw=iw*fit; const dh=ih*fit;
+        const ratios: Record<string,number> = { "9:16":9/16, "1:1":1, "4:5":4/5, "16:9":16/9 };
+        const ratio=ratios[item.pipAspect ?? ""] ?? iw/ih;
+        const dw=ratio>=1?edge:edge*ratio, dh=ratio>=1?edge/ratio:edge;
+        const dx=margin+(width-2*margin-dw)*x, dy=margin+(height-2*margin-dh)*y;
+        const cropW=Math.min(iw,ih*ratio), cropH=cropW/ratio;
         ctx.imageSmoothingQuality="high";
-        ctx.drawImage(item.raster,margin+(width-2*margin-dw)*x,margin+(height-2*margin-dh)*y,dw,dh);
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") ctx.roundRect(dx,dy,dw,dh,Math.min(dw,dh)*.08); else ctx.rect(dx,dy,dw,dh);
+        ctx.clip();
+        ctx.drawImage(item.raster,(iw-cropW)/2,(ih-cropH)/2,cropW,cropH,dx,dy,dw,dh);
+        ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=Math.max(2,base*.004); ctx.stroke();
       } else if (item.text) {
         ctx.font=`${edge*.82}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji, sans-serif`;
         ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillStyle="#fff";

@@ -62,7 +62,7 @@ const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: read
 };
 type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";
 
-export function StyleControls({ style, disabled, access, wordTimingAvailable = false, frameWidth = 1080, frameHeight = 1920, durationSeconds = 0, section = "all", onChange, onPreset, onError }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; frameWidth?: number; frameHeight?: number; durationSeconds?: number; section?: "all" | "presets" | "customize"; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void }) {
+export function StyleControls({ style, disabled, access, wordTimingAvailable = false, frameWidth = 1080, frameHeight = 1920, durationSeconds = 0, section = "all", onChange, onPreset, onError, captionText, onCaptionText, onCaptionCommit, pipAspect, pipSize, pipAvailable, onPip }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; frameWidth?: number; frameHeight?: number; durationSeconds?: number; section?: "all" | "presets" | "customize"; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void; captionText?: string; onCaptionText?: (value: string) => void; onCaptionCommit?: () => void; pipAspect?: string; pipSize?: number; pipAvailable?: boolean; onPip?: (aspect: string, size: number) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
@@ -147,13 +147,47 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   }
   return <div className={ui.styleWorkspace}>
       {section !== "customize" && <section className={gallery.presetPanel} aria-label="Caption presets">
-        <div className={gallery.heading}><h3>Caption presets</h3><span>{visiblePresets.length} presets</span></div>
+        <div className={gallery.heading}><h3>Caption Styles</h3><span>{visiblePresets.length} presets</span></div>
         <div id={galleryId} className={gallery.gallery}>{visiblePresets.map(presetButton)}</div>
         <span className={gallery.srOnly} role="status">{visiblePresets.length} presets caption presets shown.</span>
         {access && !access.premium && <p className={styles.note}>Five starter styles are included free. <PricingLink href="/pricing#plans">Unlock all styles and advanced controls with the Source Window package.</PricingLink></p>}
       </section>}
       {section !== "presets" && <>
       <ToolHeading title="Customize captions" description="Changes apply to all captions. Open a group to change its settings." />
+      <fieldset className={ui.quickText} aria-label="Font and caption text" disabled={disabled}>
+        <label className={ui.quickFont}>Font
+          <select aria-label="Font" value={style.font} onChange={e => onChange({ font: e.target.value as StudioStyle["font"] })}>
+            <option value={style.font}>Auto · {style.font}</option>
+            {STUDIO_FONTS.filter(font => font !== style.font).map(font => <option key={font} value={font}>{font}</option>)}
+          </select>
+        </label>
+        <div className={ui.quickRow} role="group" aria-label="Text formatting">
+          <button type="button" aria-pressed={style.weight >= 700} title="Bold" onClick={() => onChange({ weight: style.weight >= 700 ? 600 : 800 })}><strong>B</strong></button>
+          <button type="button" aria-pressed={style.italic} title="Italic" onClick={() => onChange({ italic: !style.italic })}><em>I</em></button>
+          <button type="button" aria-pressed={style.underline} title="Underline" onClick={() => onChange({ underline: !style.underline })}><u>U</u></button>
+          <span className={ui.quickDivider} aria-hidden="true" />
+          {(["left","center","right"] as const).map(align => <button key={align} type="button" aria-pressed={style.align === align} title={"Align " + align} aria-label={"Align " + align} onClick={() => onChange({ align })}>{align === "left" ? "☰" : align === "center" ? "≡" : "☰"}</button>)}
+          <label className={ui.quickSpacing}>Spacing
+            <input type="range" min={-2} max={12} step={.5} value={style.letterSpacing} aria-label="Letter spacing" onChange={e => onChange({ letterSpacing: Number(e.target.value) })} />
+            <output>{style.letterSpacing}</output>
+          </label>
+        </div>
+        {onCaptionText && <label className={ui.quickCaption}>Caption Text
+          <textarea rows={2} dir="auto" maxLength={2000} value={captionText ?? ""} placeholder="Select a caption to edit its text" onChange={e => onCaptionText(e.target.value)} onBlur={() => onCaptionCommit?.()} />
+        </label>}
+        {onPip && <div className={ui.quickPip}>
+          <label>PiP Style
+            <select aria-label="PiP style" value={pipAspect ?? "9:16"} disabled={!pipAvailable} onChange={e => onPip(e.target.value, pipSize ?? 28)}>
+              <option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="16:9">16:9</option>
+            </select>
+          </label>
+          <label className={ui.quickSpacing}>Size
+            <input type="range" min={10} max={90} value={pipSize ?? 28} disabled={!pipAvailable} aria-label="PiP size" onChange={e => onPip(pipAspect ?? "9:16", Number(e.target.value))} />
+            <output>{pipSize ?? 28}%</output>
+          </label>
+          {!pipAvailable && <small>Add a PiP image in Overlays to use PiP style.</small>}
+        </div>}
+      </fieldset>
       {advancedLocked && <p className={ui.microcopy}>Advanced controls require the Source Window package.</p>}
       <div className={ui.styleGroups}>
       {group("Text", "Font, size, weight and letter case", "subtitle", true,

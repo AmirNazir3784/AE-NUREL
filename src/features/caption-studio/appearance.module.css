@@ -1331,3 +1331,10 @@
 .root.root[data-mode="dark"] .smartHead h3,.root.root[data-mode="dark"] .taskText strong,.root.root[data-mode="dark"] .assist .timelineBtn{color:var(--ink)}
 .root.root[data-mode="dark"] .assist .task,.root.root[data-mode="dark"] .assist .timelineBtn{background:var(--paper);border-color:var(--edge)}
 .root.root[data-mode="dark"] .taskText small,.root.root[data-mode="dark"] .smartNote{color:var(--soft)}
+
+/* Scene 5: social safe-zone guides with labels */
+.safeZones { position:absolute; inset:0; pointer-events:none; z-index:6; }
+.safeZone { position:absolute; border:1.5px dashed rgba(255,255,255,.75); border-radius:6px; }
+.safeZone[data-active="true"] { border-color:#7db8ff; border-width:2px; }
+.safeZoneLabel { position:absolute; top:6px; right:6px; padding:2px 7px; border-radius:99px; background:rgba(10,16,32,.72); color:#fff; font:600 10px/1.5 var(--font-platform,system-ui,sans-serif); white-space:nowrap; }
+.safeZone[data-active="true"] .safeZoneLabel { background:#2456d6; }

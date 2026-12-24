@@ -3308,28 +3308,17 @@ function EditorWorkspace({
                             <Share2 />
                           </div>
                         )}
-                        {guides && (
-                          <div
-                            style={
-                              frameSize.height > frameSize.width
-                                ? {
-                                    inset:
-                                      zone === "Reels"
-                                        ? "12% 16% 24% 7%"
-                                        : zone === "TikTok"
-                                          ? "10% 21% 23% 7%"
-                                          : "10% 17% 20% 8%",
-                                  }
-                                : undefined
-                            }
-                            className={styles.safeFrameGuide}
-                            data-portrait={
-                              frameSize.height > frameSize.width || undefined
-                            }
-                            aria-hidden="true"
-                          >
-                            <span>{zone} guide</span>
+                        {guides && frameSize.height > frameSize.width && (
+                          <div aria-hidden="true" className={skin.safeZones}>
+                            {([["TikTok","TikTok Safe Zone","10% 21% 23% 7%"],["Reels","Instagram Reels Overlay","12% 16% 24% 7%"],["Shorts","YouTube Shorts UI","10% 17% 20% 8%"]] as const).map(([id,label,inset]) => (
+                              <div key={id} className={skin.safeZone} data-active={zone===id||undefined} style={{inset}}>
+                                <span className={skin.safeZoneLabel}>{label}</span>
+                              </div>
+                            ))}
                           </div>
+                        )}
+                        {guides && frameSize.height <= frameSize.width && (
+                          <div className={styles.safeFrameGuide} aria-hidden="true"><span>{zone} guide</span></div>
                         )}
                         {fx.mask &&
                           !tracks.V2 &&
@@ -3726,6 +3715,13 @@ function EditorWorkspace({
                 onChange={changeStyle}
                 onPreset={(value) => { styleTouched.current = true; setStyle(accessEnabled ? accessibleStyle(value, access.premium) : value); invalidate(); }}
                 onError={setError}
+                captionText={cue?.text ?? ""}
+                onCaptionText={cue ? (value) => { dispatch({ type: "draft", id: cue.id, field: "text", value }); invalidate(); } : undefined}
+                onCaptionCommit={() => dispatch({ type: "commit" })}
+                pipAvailable={overlays.filter(item => item.kind === "image" && item.fit === "popup").length > 0}
+                pipAspect={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.pipAspect ?? "9:16"}
+                pipSize={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.size ?? 28}
+                onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
               />
             )}
             <div hidden={styleTab} className={styles.transcriptTitle}>

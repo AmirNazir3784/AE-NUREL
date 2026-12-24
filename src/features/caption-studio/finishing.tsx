@@ -125,23 +125,24 @@ export function Finishing({
                 1 +
                 (view.slots.length === 2 ? " cut" : " cuts")}
           </p>
-          <label>
-            Apply to all cuts
-            <select
-              value={fx.fade ? fx.tone : "None"}
-              onChange={(e) =>
-                change({
-                  ...fx,
-                  fade: e.target.value === "None" ? 0 : fx.fade || 400,
-                  tone: e.target.value === "White" ? "White" : "Black",
-                })
-              }
-            >
-              <option>None</option>
-              <option value="Black">Dip to black</option>
-              <option value="White">Dip to white</option>
-            </select>
-          </label>
+          <div className={css.transitionTray} role="group" aria-label="Transitions">
+            <span className={css.transitionHead}>TRANSITIONS</span>
+            <div className={css.transitionGrid}>
+              {([["dissolve","Cross Dissolve"],["zoom","Smooth Zoom"],["push","Push Right"],["fade-black","Fade to Black"],["glitch","Glitch Wipe"]] as const).map(([id,label]) => (
+                <button key={id} type="button" className={css.transitionCard} data-kind={id}
+                  aria-pressed={!!fx.fade && (fx.transition ?? "fade-black") === id}
+                  onClick={() => change({ ...fx, fade: fx.fade || 400, transition: id, tone: id === "dissolve" ? "White" : "Black" })}>
+                  <span className={css.transitionThumb} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              ))}
+              <button type="button" className={css.transitionCard} data-kind="none" aria-pressed={!fx.fade}
+                onClick={() => change({ ...fx, fade: 0, transition: undefined })}>
+                <span className={css.transitionThumb} aria-hidden="true" />
+                <span>None</span>
+              </button>
+            </div>
+          </div>
           {!!fx.fade && (
             <label>
               Duration {(fx.fade / 1000).toFixed(1)} s
