@@ -261,3 +261,33 @@
 @keyframes demoWord{0%,4.9%{background:transparent}5.5%,10%{background:var(--demo-hl)}10.6%,100%{background:transparent}}
 @container caption-front (max-width:650px){.demoLine{font-size:13px;padding:7px 11px}.demoCaption{bottom:12px}}
 @media (prefers-reduced-motion:reduce){.demoLine,.demoLine i{animation:none}.demoLine1{opacity:1}.demoLine1 i:nth-child(2){background:var(--demo-hl)}}
+
+/* Premium entry card redesign (Faisal, 2026-12-24). */
+.card{border-radius:24px;border-color:#d7e2f2;padding:clamp(16px,2.6cqw,26px);box-shadow:0 30px 60px -28px rgba(15,35,80,.35),0 4px 14px -6px rgba(15,35,80,.12);background:linear-gradient(180deg,#ffffff,#fbfcff)}
+.demo{aspect-ratio:16/9;border-radius:16px;padding:6px;background:linear-gradient(135deg,#171233,#3b1d63);box-shadow:0 18px 36px -18px rgba(49,32,110,.55)}
+.demo video{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);border-radius:11px}
+.demoCaption{bottom:22px}
+.drop{border-radius:16px;border-color:#b9c9e4;background:linear-gradient(160deg,#f8fbff,#eef4ff);transition:border-color .25s,box-shadow .25s,background .25s}
+.drop:hover{border-color:#2563eb;box-shadow:0 14px 30px -18px rgba(37,99,235,.5)}
+.uploadIcon{width:60px;height:60px;background:linear-gradient(145deg,#0a1020,#1e3a8a);color:#fff;box-shadow:0 14px 26px -12px rgba(10,16,32,.6)}
+.uploadIcon svg *{stroke:#fff}
+.dropText h2{font-size:21px;font-weight:720}
+.formats li{background:#fff;border-color:#d7e2f2;font-weight:600}
+.choose{min-height:48px;padding:12px 26px;font-size:15px}
+.features li{border-radius:14px;background:linear-gradient(160deg,#fff,#f6f9ff);border-color:#dbe4f3}
+.clip{border-radius:14px}
+.clipToggle{border-radius:14px}
+@media(prefers-color-scheme:dark){
+ .front{color-scheme:dark;color:#e2e8f0}
+ .card{background:linear-gradient(180deg,#0f172a,#0b1221);border-color:#1e293b;box-shadow:0 30px 60px -28px rgba(0,0,0,.8)}
+ .drop{background:linear-gradient(160deg,#111c33,#0d1526);border-color:#334155}
+ .dropText p,.scan,.features span,.clipToggle small{color:#94a3b8}
+ .formats li{background:#0f172a;border-color:#334155;color:#cbd5e1}
+ .features li{background:linear-gradient(160deg,#111c33,#0d1526);border-color:#1e293b}
+ .clip,.clipToggle{background:#0f172a;border-color:#1e293b;color:#e2e8f0}
+ .clipToggle:hover{background:#16223d}
+ .trust{color:#cbd5e1}
+ .choose{background:#2563eb;border-color:#2563eb}
+ .choose:hover:not(:disabled),.choose:focus-visible:not(:disabled){background:#fff;border-color:#fff;color:#0a1020}
+}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}}
