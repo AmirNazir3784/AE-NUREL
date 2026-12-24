@@ -323,6 +323,7 @@ function EditorWorkspace({
     [transcriptionProgress, setTranscriptionProgress] =
       useState<AsrProgress | null>(null);
   const asr = useRef<AsrClient | null>(null);
+  const namesRef = useRef<string[]>([]);
   const [alignment, setAlignment] = useState<StudioAlignment>([]);
   const [pauses, setPauses] = useDomain(smartInsightsState.pauses),
     [fillers, setFillers] = useDomain(smartInsightsState.fillers);
@@ -1679,6 +1680,8 @@ function EditorWorkspace({
       return;
     }
     stopSpeech();
+    const names = (settings.names ?? "").split(/[,\n]/).map((n) => n.trim()).filter(Boolean).slice(0, 1000);
+    namesRef.current = names;
     const abort = new AbortController();
     job.current = abort;
     setBusy("transcribing");
@@ -1717,12 +1720,14 @@ function EditorWorkspace({
             abort.signal,
             setTranscriptionStage,
             source.media.selectedAudioTrack,
+            names,
           );
           captions = captionDocument(
             result.words,
             source.media.duration,
             source.file.name,
             true,
+            names,
           );
           words = result.words;
           if (result.language) detectedLanguage = result.language;
@@ -1774,6 +1779,7 @@ function EditorWorkspace({
           result.duration,
           source.file.name,
           true,
+          names,
         );
         words = result.words;
         detectedLanguage = "en";
@@ -1846,6 +1852,8 @@ function EditorWorkspace({
             abort.signal,
             (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
             "gemini",
+            undefined,
+            names,
           );
           setGeneratedTranslation({
             original: captions,
@@ -1942,6 +1950,7 @@ function EditorWorkspace({
         (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
         engine,
         pending.partial,
+        namesRef.current,
       );
       setGeneratedTranslation({
         original: pending.original,

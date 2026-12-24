@@ -41,9 +41,9 @@ const BCP47: Record<string, string> = {
   or: "or-IN", si: "si-LK", my: "my-MM", km: "km-KH", lo: "lo-LA", am: "am-ET",
   ka: "ka-GE", hy: "hy-AM", pt: "pt-BR", es: "es-ES", en: "en-US",
 };
-export function buildTranscribeBody(base64: string, mimeType: string, diarization: boolean, language?: string) {
+export function buildTranscribeBody(base64: string, mimeType: string, diarization: boolean, language?: string, vocabulary: string[] = []) {
   return {
     contents: [{ parts: [{ inlineData: { mimeType, data: base64 } }] }],
-    generationConfig: { audioTranscriptionConfig: { wordTimestamp: true, ...(diarization ? { diarization: true } : {}), ...(language && language !== "auto" ? { languageCodes: [BCP47[language] ?? language] } : {}) } },
+    generationConfig: { audioTranscriptionConfig: { wordTimestamp: true, ...(diarization ? { diarization: true } : {}), ...(language && language !== "auto" ? { languageCodes: [BCP47[language] ?? language] } : {}), ...(vocabulary.length ? { customVocabulary: vocabulary.slice(0, 1000) } : {}) } },
   };
 }

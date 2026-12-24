@@ -1,7 +1,7 @@
 import { conversionFilename } from "../../lib/subtitle-conversion.ts";
 import { emptyEditor, exportEditor, type EditorDocument, type SubtitleFormat } from "../../lib/subtitle-editor.ts";
 import { VAD_URL, type SpeechActivity } from "./speech-activity.ts";
-import { textSeparator } from "./text-boundaries.ts";
+import { segmentTimedWords, type TimedWord } from "./caption-segmentation.ts";
 import { MULTILINGUAL_MODEL, MULTILINGUAL_REVISION, ENGLISH_TIMED_MODEL, ENGLISH_TIMED_REVISION, ACCURATE_ENGLISH_MODEL, ACCURATE_ENGLISH_REVISION, ACCURATE_MULTILINGUAL_MODEL, ACCURATE_MULTILINGUAL_REVISION, validateSubtitleDuration } from "./subtitle-capabilities.ts";
 
 export const ASR_MODEL = "onnx-community/whisper-tiny.en";
@@ -49,28 +49,22 @@ export function permittedAssetRequest(url: URL, method: string, hasBody: boolean
   );
 }
 
-// Use the model's actual segment intervals. No evenly distributed or fabricated timing.
-export function captionDocument(chunks: readonly TimedText[], duration: number, filename: string, longAudio = false): EditorDocument {
+// Use the model's actual word intervals. No evenly distributed or
+// fabricated timing: cue start/end are the first/last spoken word, one
+// complete sentence per appearance, max ~42 chars/line x 2 lines.
+export function captionDocument(chunks: readonly TimedText[], duration: number, filename: string, longAudio = false, names: readonly string[] = []): EditorDocument {
   (longAudio ? validateSubtitleDuration : validateDuration)(duration);
   const document: EditorDocument = { ...emptyEditor(), filename: conversionFilename(filename, "srt") };
-  let lastEnd = 0;
+  const words: TimedWord[] = [];
   for (const chunk of chunks) {
     const text = chunk.text.replace(/\s+/gu, " ").trim();
     if (!text) continue;
     const [start, end] = chunk.timestamp;
     if (start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start > duration || end > duration + 0.1) throw new Error("The model returned incomplete timing. No subtitle file was invented. Try a clearer, shorter recording.");
-    const startMs = Math.round(start * 1000), endMs = Math.min(Math.round(duration * 1000), Math.round(end * 1000));
-    if (startMs < lastEnd || endMs <= startMs) throw new Error("The model returned overlapping or invalid subtitle timings. Try a clearer recording.");
-    const previous = document.cues.at(-1);
-    const separator = previous ? textSeparator(previous.text, text) : " ";
-    const combinedLength = (previous?.text.length ?? 0) + separator.length + text.length;
-    // A word-timestamped sentence can end with a very brief final token. Keep
-    // that token in its measured sentence span instead of a 40 ms word flash.
-    const fits = combinedLength <= 84 || endMs - startMs < 900 && text.length <= 18 && combinedLength <= 100;
-    const join = previous && previous.end !== null && previous.start !== null && startMs - previous.end < 700 && endMs - previous.start <= 6000 && fits && !/[.!?。！？؟][”’"']?$/.test(previous.text);
-    if (join) { previous.text += separator + text; previous.end = endMs; }
-    else document.cues.push({ id: "asr-" + document.cues.length, start: startMs, end: endMs, text, identifier: "", srtSettings: "", vttSettings: "" });
-    lastEnd = endMs;
+    words.push({ text, startMs: Math.round(start * 1000), endMs: Math.min(Math.round(duration * 1000), Math.round(end * 1000)) });
+  }
+  for (const cue of segmentTimedWords(words, names)) {
+    document.cues.push({ id: "asr-" + document.cues.length, start: cue.start, end: cue.end, text: cue.text, identifier: "", srtSettings: "", vttSettings: "" });
   }
   return document;
 }

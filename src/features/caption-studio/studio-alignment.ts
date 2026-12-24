@@ -24,7 +24,10 @@ export function buildStudioAlignment(document: EditorDocument, chunks: readonly 
       text += separator + word;
       words.push({ from, to: text.length, start: begin, end: Math.min(finish, cue.end) });
     }
-    if (text === cue.text && plainCaption(text) === text && words.length) aligned.push({ id: cue.id, text, start: cue.start, end: cue.end, words });
+    // Cue text may carry a balanced line break; word offsets map onto the
+    // single-line form and the newline counts as the separator it replaced.
+    const cueSingleLine = cue.text.replace(/\n/g, " ");
+    if (text === cueSingleLine && plainCaption(cueSingleLine) === cueSingleLine && words.length) aligned.push({ id: cue.id, text: cue.text, start: cue.start, end: cue.end, words });
   }
   return aligned;
 }

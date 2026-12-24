@@ -18,16 +18,21 @@ export async function POST(request: Request) {
   if (!(audio instanceof Blob) || !audio.size) return NextResponse.json({ error: "No audio received." }, { status: 400 });
   if (audio.size > 16 * 1024 * 1024) return NextResponse.json({ error: "Audio chunk too large." }, { status: 413 });
   const language = String(form?.get("language") ?? "auto");
+  let vocabulary: string[] = [];
+  try { const parsed = JSON.parse(String(form?.get("vocabulary") ?? "[]")); if (Array.isArray(parsed)) vocabulary = parsed.filter((v): v is string => typeof v === "string" && !!v.trim()).map(v => v.trim().slice(0, 80)).slice(0, 1000); } catch { vocabulary = []; }
   const model = (process.env.GEMINI_TRANSCRIBE_MODEL ?? "gemini-transcribe-1").trim().replace(/[^a-zA-Z0-9._-]/g, "");
   const base64 = Buffer.from(await audio.arrayBuffer()).toString("base64");
   let lastError = "Gemini caption service had a temporary problem.";
-  for (const diarization of [true, false]) {
+  // Custom vocabulary biases recognition toward names/proper nouns; if a
+  // deployment rejects the field (400), retry without it rather than fail.
+  for (const attempt of [{ diarization: true, vocabulary }, { diarization: false, vocabulary }, { diarization: false, vocabulary: [] as string[] }]) {
+    const diarization = attempt.diarization;
     try {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
         signal: AbortSignal.timeout(240_000),
-        body: JSON.stringify(buildTranscribeBody(base64, audio.type || "audio/wav", diarization, language)),
+        body: JSON.stringify(buildTranscribeBody(base64, audio.type || "audio/wav", diarization, language, attempt.vocabulary)),
       });
       if (response.ok) {
         const result = parseGeminiTranscription(await response.json());

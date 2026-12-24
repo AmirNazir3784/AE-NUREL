@@ -19,6 +19,7 @@ export type StudioGenerationSettings = {
   quality: TranscriptionQuality;
   token: string;
   consent: boolean;
+  names: string;
 };
 type Props = {
   available: boolean;
@@ -62,6 +63,7 @@ export function GenerationControls({
   const [quality, setQuality] = useState<TranscriptionQuality>("fast");
   const [token, setToken] = useState("");
   const [consent, setConsent] = useState(false);
+  const [names, setNames] = useState("");
   const chosenQuality = access && !access.accurate ? "fast" : quality;
   const indicator = captionGenerationDisplay(progress);
   const percent =
@@ -205,6 +207,7 @@ export function GenerationControls({
                           quality: chosenQuality,
                           token,
                           consent,
+                          names,
                         })
                       }
                     >
@@ -214,7 +217,20 @@ export function GenerationControls({
                         : "Generate Captions"}
                     </button>
                   </div>
-                ) : (
+                ) : null}
+                {mode !== "server" && (
+                  <label>
+                    Names / keywords (optional)
+                    <input
+                      type="text"
+                      value={names}
+                      disabled={busy}
+                      placeholder="e.g. Tanjiro, Nezuko, AENural — comma separated"
+                      onChange={(event) => setNames(event.target.value)}
+                    />
+                  </label>
+                )}
+                {mode === "server" ? (
                   <>
                     <p className={ui.microcopy}>
                       English only · up to 60 seconds.
@@ -250,6 +266,7 @@ export function GenerationControls({
                           quality: chosenQuality,
                           token,
                           consent,
+                          names,
                         })
                       }
                     >
@@ -259,7 +276,7 @@ export function GenerationControls({
                         : "Generate Captions"}
                     </button>
                   </>
-                )}
+                ) : null}
               </div>
               {blockedReason && (
                 <p className={ui.microcopy} role="status">

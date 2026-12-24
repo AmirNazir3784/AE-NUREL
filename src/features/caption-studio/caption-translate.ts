@@ -1,5 +1,6 @@
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import { applyCueTranslations } from "../local-asr/translation-core";
+import { resegmentCues, normalizeNames } from "../local-asr/caption-segmentation";
 
 // 100-cue batches: large enough to stay quota-aware, small enough that a
 // 23-minute video (~600 cues) never sends one huge slow request that times
@@ -169,6 +170,17 @@ export function spokenScriptMismatch(text: string, spokenLanguage: string): { mi
 
 export type TranslationProgress = (percent: number, label?: string) => void;
 
+// Translated text re-segmented for readability (sentence-complete,
+// <=42 chars/line x2) inside the original speech span — no timing drift.
+// Supplied names keep their exact spelling when the script matches.
+function finishTranslated(document: EditorDocument, translated: Array<{ id: string; text: string }>, target: string, names: string[]): EditorDocument {
+  const applied = applyCueTranslations(document, translated, target);
+  const fixed = names.length
+    ? { ...applied, cues: applied.cues.map((cue) => ({ ...cue, text: normalizeNames(cue.text.split(/\s+/).map((text) => ({ text, startMs: 0, endMs: 1 })), names).map((w) => w.text).join(" ") })) }
+    : applied;
+  return { ...fixed, cues: resegmentCues(fixed.cues) };
+}
+
 // On-device translation for a subset of cues (all cues, or only the ones
 // Gemini could not finish). Progress is reported inside the caller's
 // overall slice [basePercent, 100] so switching engines never resets the
@@ -273,6 +285,7 @@ async function translateOnDevice(
   document: EditorDocument, source: string, target: string,
   signal: AbortSignal, onPercent?: TranslationProgress,
   partial?: PartialCaptionTranslation,
+  names: string[] = [],
 ): Promise<EditorDocument> {
   // Resuming after a Gemini pause: only the missing cues go on-device,
   // progress continues from the completed % (download fixes preserved).
@@ -309,7 +322,7 @@ async function translateOnDevice(
     }
   }
   onPercent?.(100);
-  return applyCueTranslations(document, translated as Array<{ id: string; text: string }>, target);
+  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names);
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
@@ -324,10 +337,11 @@ export async function translateCaptionDocument(
   onPercent?: TranslationProgress,
   engine: CaptionTranslationEngine = "gemini",
   partial?: PartialCaptionTranslation,
+  names: string[] = [],
 ): Promise<EditorDocument> {
   // Hard guard: no explicit target language = no translation, ever.
   if (!target || target === "same" || target === "auto") return document;
-  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial);
+  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names);
   const cues = document.cues;
   const translated: Array<{ id: string; text: string } | undefined> =
     partial ? [...partial.translated] : new Array(cues.length);
@@ -372,7 +386,7 @@ export async function translateCaptionDocument(
         // Per-batch timeout: one stuck request can never hang the whole job.
         signal: AbortSignal.any([signal, AbortSignal.timeout(BATCH_TIMEOUT_MS)]),
         body: JSON.stringify({
-          source, target, totalCues: cues.length,
+          source, target, totalCues: cues.length, names,
           cues: indexes.map(index => ({ index, text: cues[index].text })),
           contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map(c => c.text),
           contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map(c => c.text),
@@ -449,5 +463,5 @@ export async function translateCaptionDocument(
   }
   if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();
-  return applyCueTranslations(document, translated as Array<{ id: string; text: string }>, target);
+  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names);
 }

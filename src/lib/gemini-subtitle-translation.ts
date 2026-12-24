@@ -5,6 +5,7 @@ export type TranslationCueInput = { index: number; text: string };
 export type TranslationBatchRequest = {
   source: string; target: string; totalCues: number;
   cues: TranslationCueInput[]; contextBefore: string[]; contextAfter: string[];
+  names?: string[];
 };
 export type TranslateRequest = TranslationBatchRequest & { mode?: "translate" };
 export type SubtitleApiRequest = TranslateRequest;
@@ -38,7 +39,8 @@ export function validateTranslationBatch(value: unknown): TranslationBatchReques
   if (chars > 60000) throw new TranslationRequestError("This subtitle batch is too large.", 413);
   if (new Set(cues.map((c) => c.index)).size !== cues.length) throw new TranslationRequestError("Duplicate subtitle cue.");
   const context = (x: unknown): string[] => Array.isArray(x) ? x.filter((s): s is string => typeof s === "string" && s.length <= 1000).slice(0, 5) : [];
-  return { source, target, totalCues: v.totalCues as number, cues, contextBefore: context(v.contextBefore), contextAfter: context(v.contextAfter) };
+  const names = Array.isArray(v.names) ? v.names.filter((n): n is string => typeof n === "string" && !!n.trim()).map((n) => n.trim().slice(0, 80)).slice(0, 100) : [];
+  return { source, target, totalCues: v.totalCues as number, cues, contextBefore: context(v.contextBefore), contextAfter: context(v.contextAfter), names };
 }
 export function validateSubtitleApiRequest(value: unknown): SubtitleApiRequest {
   return { ...validateTranslationBatch(value), mode: "translate" };
@@ -58,6 +60,7 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     "- Decide ONE consistent target rendering for every recurring character name, place, organization, invented term and catchphrase, and use it identically in every cue.",
     "- Before returning, silently proofread your own translation against the source: fix mistranslations, wrong pronouns/gender, spelling/grammar, unnatural idioms and inconsistent names. Return only the corrected final cues.",
     "- Preserve names, numbers, URLs, placeholders, formatting tags (such as <i>...</i>), and intentional line breaks inside each cue.",
+    ...(req.names?.length ? [`- These names/keywords must keep ONE exact consistent rendering in every cue, never translated by meaning: ${JSON.stringify(req.names)}. If the target script differs, use one consistent native-script transliteration of each name everywhere.`] : []),
     "- Keep repeated lines translated consistently.",
     "- If a cue has no linguistic content (music symbols, numbers, punctuation), copy it unchanged.",
     "- Do not add explanations, timestamps, cue numbers, or quotation marks that were not in the source.",

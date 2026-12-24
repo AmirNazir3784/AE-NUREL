@@ -29,13 +29,13 @@ function splitWav(blob: Blob): Promise<[Blob, Blob, number] | null> {
     return [make(buffer.slice(44, 44 + half)), make(buffer.slice(44 + half)), half / 2 / rate] as [Blob, Blob, number];
   }).catch(() => null);
 }
-export async function transcribeWithGemini(file: File, duration: number, language: string, signal: AbortSignal, onStage: (s: string) => void, trackIndex = 0): Promise<{ words: TimedText[]; language?: string }> {
+export async function transcribeWithGemini(file: File, duration: number, language: string, signal: AbortSignal, onStage: (s: string) => void, trackIndex = 0, names: string[] = []): Promise<{ words: TimedText[]; language?: string }> {
   onStage("Extracting audio… 5%");
   const all: TimedText[] = []; let detected: string | undefined; let doneSeconds = 0;
   const inFlight = new Set<Promise<void>>();
   async function run(blob: Blob, offset: number, seconds: number): Promise<void> {
     signal.throwIfAborted();
-    const form = new FormData(); form.append("audio", blob, "audio.wav"); form.append("language", language);
+    const form = new FormData(); form.append("audio", blob, "audio.wav"); form.append("language", language); if (names.length) form.append("vocabulary", JSON.stringify(names.slice(0, 1000)));
     let response: Response;
     try {
       response = await fetch("/api/caption-transcribe", { method: "POST", body: form, signal });
