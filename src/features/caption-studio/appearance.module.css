@@ -2202,3 +2202,32 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"]{transition:none!important}
 }
+
+/* Font picker: white options in light mode; selected and hover are
+   black with white specimen text. Dark mode uses a dark surface so
+   the same black selected/hover state stays readable. */
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] [data-cx-font-grid]{
+  background:#fff!important;border:1px solid var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] button[data-cx-font-tile]{
+  background:#fff!important;color:var(--ink)!important;border-color:var(--edge)!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1),border-color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] button[data-cx-font-tile]:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#0a1020!important;color:#fff!important;border-color:#0a1020!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] button[data-cx-font-tile]:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)) [data-cx-font-sample]{
+  color:#fff!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] [data-cx-font-grid]{
+  background:var(--paper)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] button[data-cx-font-tile]{
+  background:var(--sub)!important;color:var(--ink)!important;border-color:var(--edge)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-style-controls] button[data-cx-font-tile]:is([aria-pressed="true"],:hover:not(:disabled),:focus-visible:not(:disabled)){
+  background:#000!important;color:#fff!important;border-color:var(--edge)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root.root[data-mode] [data-cx-style-controls] button[data-cx-font-tile]{transition:none!important}
+}
