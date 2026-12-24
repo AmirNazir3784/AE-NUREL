@@ -106,6 +106,7 @@ import {
   studioPlacement,
   activeStudioCues,
   autoCaptionSize,
+  chooseAutoCaptionStyle,
   splitStudioCue,
   mergeStudioCue,
   validateStudioFile,
@@ -301,6 +302,7 @@ function EditorWorkspace({
         : chosenStyle,
     [chosenStyle, accessEnabled, access.premium],
   );
+  const styleTouched = useRef(false);
   const videoIdentity = useRef(""),
     projectRestored = useRef(false);
   const [project, setProject] = useState<{
@@ -1296,6 +1298,7 @@ function EditorWorkspace({
       setTranscriptionProgress(null);
       setQuery("");
       setShift("0");
+      styleTouched.current = false;
       if (source) setStyle(STUDIO_PRESETS[0]);
       invalidate();
       setNeedsRender(false);
@@ -1307,6 +1310,7 @@ function EditorWorkspace({
           document: restored.captions,
           notice: "Your saved caption project is open.",
         });
+        styleTouched.current = true;
         setStyle(restored.style);
         setAlignment(restored.alignment);
         setSelected(restored.captions.cues[0]?.id || "");
@@ -1424,6 +1428,7 @@ function EditorWorkspace({
   }
   function changeStyle(value: Partial<StudioStyle>) {
     if (tracks.CCLock) return;
+    styleTouched.current = true;
     setStyle((previous) => {
       const next = { ...previous, preset: "Custom", ...value };
       if (value.position && value.position !== "custom")
@@ -1914,10 +1919,49 @@ function EditorWorkspace({
         setPendingCaptionTranslation(null);
       }
       abort.signal.throwIfAborted();
+      let autoStyleNote = "";
+      if (!styleTouched.current) {
+        // Instant auto preset: facts already known, one tiny frame sample
+        // for brightness/contrast (capped, never delays captions).
+        let brightness: number | null = null, contrast: number | null = null;
+        try {
+          const el = video.current;
+          if (el && el.videoWidth > 0) {
+            const c = document.createElement("canvas");
+            c.width = 48; c.height = 27;
+            const cx = c.getContext("2d", { willReadFrequently: true });
+            if (cx) {
+              cx.drawImage(el, 0, 0, 48, 27);
+              const data = cx.getImageData(0, 0, 48, 27).data;
+              let sum = 0; const lums: number[] = [];
+              for (let i = 0; i < data.length; i += 16) {
+                const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+                lums.push(lum); sum += lum;
+              }
+              brightness = sum / Math.max(1, lums.length);
+              contrast = Math.sqrt(lums.reduce((a, v) => a + (v - brightness!) ** 2, 0) / Math.max(1, lums.length)) * 2;
+            }
+          }
+        } catch { /* brightness is optional */ }
+        const speechSeconds = finalCaptions.cues.reduce(
+          (a, cue) => a + Math.max(0, ((cue.end ?? 0) - (cue.start ?? 0)) / 1000), 0);
+        const auto = chooseAutoCaptionStyle({
+          width: frameSize.width,
+          height: frameSize.height,
+          durationSeconds: source.media.duration,
+          language: effectiveTarget ?? detectedLanguage,
+          text: finalCaptions.cues.slice(0, 12).map((cue) => cue.text).join(" "),
+          wordsPerMinute: speechSeconds > 5 ? words.length / (speechSeconds / 60) : 0,
+          brightness,
+          contrast,
+        });
+        setStyle(accessEnabled ? accessibleStyle(auto.style, access.premium) : auto.style);
+        autoStyleNote = ` Auto style: ${auto.style.preset} (${auto.reason}). Change it anytime in Styles.`;
+      }
       dispatch({
         type: "apply",
         document: finalCaptions,
-        notice: "Your captions are ready to edit." + translationNote,
+        notice: "Your captions are ready to edit." + translationNote + autoStyleNote,
       });
       setAlignment(buildStudioAlignment(captions, words));
       setSpeakerState(emptySpeakerState());
@@ -4415,6 +4459,7 @@ function EditorWorkspace({
                     )}
                     onChange={changeStyle}
                     onPreset={(value) => {
+                      styleTouched.current = true;
                       setStyle(
                         accessEnabled
                           ? accessibleStyle(value, access.premium)

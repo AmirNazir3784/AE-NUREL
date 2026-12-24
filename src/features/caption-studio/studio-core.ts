@@ -623,6 +623,80 @@ export function autoCaptionSize(
   return Math.round(style.size * factor * 10) / 10;
 }
 
+export type AutoStyleInput = {
+  width: number;
+  height: number;
+  durationSeconds: number;
+  language?: string;
+  text: string;
+  wordsPerMinute: number;
+  /** 0 dark .. 1 bright, sampled from one frame; null when unknown. */
+  brightness: number | null;
+  /** Luminance spread 0..1; high means a busy/high-contrast picture. */
+  contrast: number | null;
+};
+
+/**
+ * Instant clean preset choice from facts already known when captions finish
+ * (no extra request, no waiting): aspect, duration, resolution, one-frame
+ * brightness/contrast, language/script and speech pace. The user can change
+ * the preset any time in Styles; auto only runs until they pick one.
+ */
+export function chooseAutoCaptionStyle(input: AutoStyleInput): {
+  style: StudioStyle;
+  reason: string;
+} {
+  const aspect = input.width / Math.max(1, input.height);
+  const portrait = aspect < 0.85;
+  const landscape = aspect > 1.2;
+  const bright = (input.brightness ?? 0.45) > 0.62;
+  const busy = (input.contrast ?? 0.25) > 0.34;
+  const lowRes = Math.min(input.width, input.height) < 540;
+  const fast = input.wordsPerMinute > 175;
+  const lang = (input.language ?? "").toLowerCase();
+  const nonLatin =
+    /^(ur|ar|fa|ps|sd|hi|mr|ne|bn|pa|gu|or|ta|te|kn|ml|si|zh|ja|ko|ru|uk|bg|sr|mk|kk|th|lo|my|km|he|yi|el|ka|hy|am|bo)/.test(lang) ||
+    /[\u0590-\u08FF\u0900-\u097F\u0980-\u0D7F\u0E00-\u0E7F\u1000-\u109F\u1780-\u17FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0400-\u04FF]/.test(input.text);
+  let name: string, reason: string;
+  if (landscape && input.durationSeconds > 180) {
+    name = "YouTube Long-form";
+    reason = "long landscape video, classic clean subtitles";
+  } else if (bright || busy) {
+    // A box behind the text stays readable on bright/busy footage.
+    name = portrait ? "TikTok" : "Modern SaaS Glass";
+    reason = "bright or busy picture, boxed captions stay readable";
+  } else if (nonLatin) {
+    name = "Modern SaaS Glass";
+    reason = "clean font and box for this language/script";
+  } else if (portrait && input.durationSeconds <= 60 && fast && !lowRes) {
+    name = "Kinetic Hook";
+    reason = "short vertical video with fast speech";
+  } else if (portrait && input.durationSeconds > 60) {
+    name = "Podcast Clip";
+    reason = "vertical talking video";
+  } else if (portrait) {
+    name = "Podcast Pill";
+    reason = "vertical reel/short, word-by-word pill";
+  } else if (landscape) {
+    name = "Modern SaaS Glass";
+    reason = "landscape video, clean glass captions";
+  } else {
+    name = "Instagram Reels";
+    reason = "square/feed video";
+  }
+  const base = STUDIO_PRESETS.find((item) => item.preset === name) ?? STUDIO_PRESETS[0];
+  const style: StudioStyle = { ...base, sizeAuto: true };
+  if (nonLatin) {
+    // Serif/handwritten/caps presets break many scripts; keep a clean sans.
+    style.font = "Inter";
+    style.textCase = "original";
+    style.letterSpacing = 0;
+    style.italic = false;
+  }
+  if (lowRes) style.weight = Math.max(style.weight, 700);
+  return { style, reason };
+}
+
 // The preview and exporter call this same painter at original video dimensions.
 // Captions are drawn as text, never interpreted as HTML. Time is in milliseconds.
 export function paintStudioCaptions(
