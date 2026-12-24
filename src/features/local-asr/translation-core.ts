@@ -48,7 +48,11 @@ export const TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca ceb cs cy
 export const SUBTITLE_LANGUAGES = TRANSLATION_CODES.map(code => ({ code, name: LANGUAGE_NAMES[code] ?? code })).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 export const translationCode = (code: string) => code === "jw" ? "jv" : code;
 export function needsTranslation(source: string, target: string) {
-  return target !== "same" && translationCode(source) !== target;
+  // "Same as original" (and auto/empty) means NEVER translate, whatever
+  // the spoken or detected language is. Only an explicit, different
+  // caption language starts translation.
+  if (!target || target === "same" || target === "auto") return false;
+  return translationCode(source) !== target;
 }
 export function validateTranslationPair(source: string, target: string) {
   if (!TRANSLATION_CODES.includes(translationCode(source))) throw new Error("This spoken language is supported for transcription but not by the local translation model. Choose Same as spoken language.");

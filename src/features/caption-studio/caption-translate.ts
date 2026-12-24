@@ -187,6 +187,8 @@ export async function translateCaptionDocument(
   engine: CaptionTranslationEngine = "gemini",
   partial?: PartialCaptionTranslation,
 ): Promise<EditorDocument> {
+  // Hard guard: no explicit target language = no translation, ever.
+  if (!target || target === "same" || target === "auto") return document;
   if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial);
   const cues = document.cues;
   const translated: Array<{ id: string; text: string } | undefined> =

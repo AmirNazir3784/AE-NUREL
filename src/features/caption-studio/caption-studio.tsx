@@ -1820,13 +1820,20 @@ function EditorWorkspace({
       // translated copy, keep the original for Back to original captions.
       let finalCaptions = captions;
       let translationNote = "";
-      if (needsTranslation(detectedLanguage, settings.captionLanguage) && captions.cues.length) {
+      // Same as original = never translate, regardless of the spoken or
+      // detected language. Only an explicit different caption language
+      // starts translation.
+      const explicitCaptionLanguage =
+        settings.captionLanguage && settings.captionLanguage !== "same" && settings.captionLanguage !== "auto"
+          ? settings.captionLanguage
+          : null;
+      if (explicitCaptionLanguage && needsTranslation(detectedLanguage, explicitCaptionLanguage) && captions.cues.length) {
         setTranscriptionStage("Translating captions… 0%");
         try {
           finalCaptions = await translateCaptionDocument(
             captions,
             detectedLanguage,
-            settings.captionLanguage,
+            explicitCaptionLanguage,
             abort.signal,
             (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
             settings.translationEngine,
@@ -1834,7 +1841,7 @@ function EditorWorkspace({
           setGeneratedTranslation({
             original: captions,
             translated: finalCaptions,
-            target: settings.captionLanguage,
+            target: explicitCaptionLanguage,
             seed: Date.now(),
           });
           setPendingCaptionTranslation(null);
@@ -1849,7 +1856,7 @@ function EditorWorkspace({
           setPendingCaptionTranslation({
             original: captions,
             source: detectedLanguage,
-            target: settings.captionLanguage,
+            target: explicitCaptionLanguage,
             partial: paused?.partial,
             percent: paused?.partial.percent ?? 0,
             message: translationFailure instanceof Error ? translationFailure.message : "Gemini translation stopped.",
