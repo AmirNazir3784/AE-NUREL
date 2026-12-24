@@ -609,13 +609,13 @@
 .chipSync{top:76px;left:16px;animation-delay:.6s}.chipSync::after{content:"EN → ES · Auto-Synced"}
 .chipActive{top:18px;right:16px}.chipActive::after{content:"✦ AI Captions Active"}
 .chipSrt{top:58px;right:16px;animation-delay:1s}.chipSrt::after{content:".SRT / .VTT"}
-.animCaption{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:92%;height:42px}
-.capLine{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:#000000b8;border-radius:9px;padding:9px 16px;font-size:1rem;font-weight:700;opacity:0;animation:animCapCycle 9s linear infinite}
+.animCaption{position:absolute;left:0;right:0;bottom:22px;width:auto;max-width:none;height:42px;pointer-events:none}
+.capLine{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:fit-content;max-width:92%;white-space:nowrap;background:#000000b8;border-radius:9px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.25;word-spacing:0;letter-spacing:0;opacity:0;animation:animCapCycle 9s linear infinite}
 .capLine i{font-style:normal}
 .capLine2{animation-delay:3s}.capLine3{animation-delay:6s}
 @keyframes animCapCycle{0%{opacity:0;transform:translate(-50%,8px)}4%,30%{opacity:1;transform:translate(-50%,0)}34%,100%{opacity:0;transform:translate(-50%,-6px)}}
-.capLine i{border-radius:5px;padding:1px 4px;animation:animWord 9s linear infinite}
-.capLine1 i{--cap-hl:#1e9be0}.capLine2 i{--cap-hl:#7c4dff}.capLine3 i{--cap-hl:#0f9d8f}
+.capLine i{border-radius:5px;padding:1px 3px;margin:0 -2px;animation:animWord 9s linear infinite}
+.capLine1 i,.capLine2 i,.capLine3 i{--cap-hl:#1e9be0}
 .capLine i:nth-child(1){animation-delay:calc(var(--cap-start,0s) + .15s)}
 .capLine i:nth-child(2){animation-delay:calc(var(--cap-start,0s) + .65s)}
 .capLine i:nth-child(3){animation-delay:calc(var(--cap-start,0s) + 1.15s)}
@@ -1168,8 +1168,8 @@
 .whatSection::before{top:0;right:0}
 .whatSection::after{bottom:0;left:0}
 @media(max-width:480px){
-.animCaption{width:94%;max-width:94%;height:auto;bottom:12px}
-.capLine{white-space:normal;text-align:center;max-width:100%;box-sizing:border-box;font-size:.78rem;line-height:1.35;padding:6px 10px}
+.animCaption{left:0;right:0;width:auto;max-width:none;height:auto;bottom:12px}
+.capLine{white-space:normal;text-align:center;width:fit-content;max-width:94%;box-sizing:border-box;font-size:.78rem;line-height:1.35;padding:6px 10px}
 }
 .faqTabs button:focus-visible,.faqQ:focus-visible{outline:2px solid #2456d6;outline-offset:2px}
 @media(prefers-color-scheme:dark){.faqTabs button:focus-visible,.faqQ:focus-visible{outline-color:#7db8ff}}

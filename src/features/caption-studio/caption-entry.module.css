@@ -245,9 +245,7 @@
 .demoLine2{animation-delay:3s}
 .demoLine3{animation-delay:6s}
 .demoLine i{font-style:normal;border-radius:5px;padding:1px 4px;animation:demoWord 9s linear infinite}
-.demoLine1 i{--demo-hl:#1e9be0}
-.demoLine2 i{--demo-hl:#7c4dff}
-.demoLine3 i{--demo-hl:#0f9d8f}
+.demoLine1 i,.demoLine2 i,.demoLine3 i{--demo-hl:#1e9be0}
 /* Word timings inside each 3s line window (line starts at 0s/3s/6s). */
 .demoLine i:nth-child(1){animation-delay:calc(var(--demo-start,0s) + .15s)}
 .demoLine i:nth-child(2){animation-delay:calc(var(--demo-start,0s) + .65s)}
@@ -316,7 +314,7 @@
 
 /* Entry spacing normalize (Faisal screenshot, 2026-12-24): caption words
    use normal word spacing; right cards use the same 9px gap as features. */
-.demoLine { word-spacing: 0; letter-spacing: 0; }
+.demoLine { width: fit-content; word-spacing: 0; letter-spacing: 0; }
 .demoLine i { padding: 1px 3px; margin: 0 -2px; }
 .actions { gap: 9px; }
 .actions .ready { margin-top: 0; }
