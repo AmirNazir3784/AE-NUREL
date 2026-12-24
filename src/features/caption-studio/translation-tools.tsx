@@ -21,9 +21,13 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
   const [percent, setPercent] = useState(0);
   const [result, setResult] = useState<JobResult | null>(null), [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // Original cues snapshot taken on Apply, so the user can go back exactly
+  // and re-apply the kept translated copy afterwards.
+  const [original, setOriginal] = useState<EditorDocument | null>(null);
+  const [applied, setApplied] = useState(false);
   const active = useRef<AbortController | null>(null);
   const signature = useMemo(() => JSON.stringify([document.filename, document.cues.map(c => [c.id, c.start, c.end, c.text, c.startDraft, c.endDraft]), source, target]), [document, source, target]);
-  const current = result?.key === signature ? result.value : null;
+  const current = result && (result.key === signature || applied) ? result.value : null;
   const canStart = !!document.cues.length && !editorExportErrors(document, "srt").length && source !== target;
   useEffect(() => () => { active.current?.abort(); }, []);
   useEffect(() => () => { active.current?.abort(); }, [signature]);
@@ -137,8 +141,22 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
       </div>}
       {error && <p className={css.error} role="alert">{error}</p>}
       {notice && !job && <p role="status">{notice}</p>}
-      {result && !current && <p>The caption text, timing or languages changed. Translate again for a matching download.</p>}
+      {result && !current && !applied && <p>The caption text, timing or languages changed. Translate again for a matching download.</p>}
       {current && <>
+        <div className={css.readyActions} role="group" aria-label="Translated captions ready">
+          <strong>{applied ? "Translated captions are on the video." : "Translation ready."}</strong>
+          <div className={css.actions}>
+            {onApply && !applied && <button type="button" className="button button-primary" disabled={busy || !!job || !!editorExportErrors(current, "srt").length}
+              onClick={() => { setOriginal(document); onApply(current); setApplied(true); setNotice("Translated captions applied to the video. Timings are unchanged."); }}>
+              Apply translated captions to video
+            </button>}
+            {(["srt", "vtt"] as const).map(format => <DownloadButton key={format} filename={current.filename.replace(/\.srt$/i, "") + `.${format}`} label={`Download ${format.toUpperCase()}`} disabled={busy || !!job || !!editorExportErrors(current, format).length} content={() => exportEditor(current, format)} mimeType={format === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} onDownloaded={() => setNotice(`Translated ${format.toUpperCase()} downloaded.`)} onError={setError} variant="secondary" />)}
+            {onApply && applied && original && <button type="button" className="button button-secondary" disabled={busy || !!job}
+              onClick={() => { onApply(original); setApplied(false); setNotice("Original captions restored. The translated copy is kept here to re-apply or download."); }}>
+              Back to original captions
+            </button>}
+          </div>
+        </div>
         <fieldset className={css.results} disabled={busy || !!job} aria-labelledby={id}>
           <legend id={id}>Review translated captions</legend>
           <p>Check the translation before downloading or applying.</p>
@@ -146,18 +164,11 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
             <label><small>Caption {index + 1} · {cue.start === null ? "Invalid time" : formatEditorTime(cue.start, "vtt")}</small>
               <textarea dir="auto" rows={2} value={cue.text} maxLength={4000} onChange={e => {
                 const text = e.target.value;
-                setResult({ key: signature, value: { ...current, cues: current.cues.map((c, i) => i === index ? { ...c, text } : c) } });
+                setResult({ key: result?.key ?? signature, value: { ...current, cues: current.cues.map((c, i) => i === index ? { ...c, text } : c) } });
               }} />
             </label>
           </li>)}</ol>
         </fieldset>
-        <div className={css.actions}>
-          {onApply && <button type="button" className="button button-primary" disabled={busy || !!job || !!editorExportErrors(current, "srt").length}
-            onClick={() => { onApply(current); setNotice("Translated captions applied to the editor. Timings are unchanged."); }}>
-            Apply to editor
-          </button>}
-          {(["srt", "vtt"] as const).map(format => <DownloadButton key={format} filename={current.filename.replace(/\.srt$/i, "") + `.${format}`} label={`Download translated ${format.toUpperCase()}`} disabled={busy || !!job || !!editorExportErrors(current, format).length} content={() => exportEditor(current, format)} mimeType={format === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} onDownloaded={() => setNotice(`Translated ${format.toUpperCase()} downloaded.`)} onError={setError} variant="secondary" />)}
-        </div>
       </>}
     </div>
   </ToolDisclosure>;

@@ -29,3 +29,5 @@
 .panel > summary { min-height: 42px; padding-block: 8px; }
 .panel > summary:focus-visible { outline: 2px solid var(--focus, #356ae6); outline-offset: -2px; }
 .results ol{max-height:none;overflow:visible}
+.readyActions{position:sticky;top:0;z-index:3;display:grid;gap:.5rem;width:100%;padding:.65rem;border:1px solid var(--border,#c9dcf5);border-radius:10px;background:var(--surface,#fff);box-shadow:0 6px 18px rgba(16,39,71,.12)}
+.results ol{max-height:20rem;overflow:auto}
