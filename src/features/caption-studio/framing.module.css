@@ -35,3 +35,10 @@
 .note.note strong{font-size:14px;color:var(--text,#102747)}
 .note.note p{margin:0;color:var(--muted,#47607c);font-size:.8rem;line-height:1.5}
 @media(pointer:coarse){.framing.framing select,.tabs.tabs button{min-height:44px}}
+
+/* Client-ready polish 2026-12-24 */
+.sectionHead.sectionHead{display:grid;gap:3px}
+.sectionHead.sectionHead strong{display:block}
+.sectionHead.sectionHead small{display:block;line-height:1.45}
+.section.section label{display:grid;gap:6px}
+.section.section input[type=range]{width:100%;margin:0}

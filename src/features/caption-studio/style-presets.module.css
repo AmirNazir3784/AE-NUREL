@@ -166,3 +166,7 @@
 .specimen[data-deco="left-blue"]{border-left:5px solid #1877f2}
 .specimen[data-deco="frame"]{border:2px solid #22d3ee;box-shadow:0 0 14px rgba(34,211,238,.55),inset 0 0 12px rgba(34,211,238,.25);padding:8px 12px}
 .specimen[data-deco="dot"] .specLine:first-child::before{content:"";display:inline-block;width:.42em;height:.42em;margin-right:.45em;border-radius:50%;background:#1ed760;vertical-align:.08em}
+
+/* Client-ready polish 2026-12-24: specimen never clipped */
+.specimen.specimen{max-width:100%;overflow-wrap:break-word;text-wrap:balance}
+.card.card{min-width:0;overflow:hidden}

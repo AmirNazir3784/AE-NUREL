@@ -126,3 +126,10 @@
   .volume .range { display: none; }
   .speed > select { min-width: 54px; }
 }
+
+/* Client-ready polish 2026-12-24: player bar alignment */
+.controls.controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.controls.controls button{flex:none}
+
+.controls.controls .elapsed,.controls.controls .total{white-space:nowrap}
+.controls.controls .scrub{min-width:0;flex:1 1 auto}

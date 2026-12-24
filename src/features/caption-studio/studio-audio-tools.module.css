@@ -81,3 +81,10 @@
 .flat section[aria-label="Voice cleanup"]{border-top:1px solid #e6eef8;margin-top:18px;padding-top:18px}
 .flat select{min-height:40px;max-width:100%}
 @media(max-width:420px){.hearRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hearBtn{padding:10px 6px;font-size:13px;white-space:normal}}
+
+/* Client-ready polish 2026-12-24 */
+.hearBtn.hearBtn{white-space:nowrap;flex:1 1 0;min-width:0}
+.check.check{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left}
+.check.check input{flex:none;margin:0}
+.slider.slider{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.slider.slider .sliderLabel{margin-right:auto}

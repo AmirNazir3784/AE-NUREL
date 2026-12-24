@@ -115,3 +115,11 @@
 .shell.shell .rail button{min-width:52px;padding-inline:1px}
 .shell.shell [data-workspace-actions] select{max-width:84px}
 }
+
+/* Client-ready polish 2026-12-24 */
+.groupLabel.groupLabel{margin:16px 0 6px}
+.form.form details{border:1px solid #d7e3f3;border-radius:12px;padding:10px 12px;background:#f8fbff;display:grid;gap:8px}
+.form.form summary{cursor:pointer;font-weight:700;color:#102747;list-style-position:outside}
+.form.form input[type=file]{width:100%;max-width:100%;color:#40597a;font-size:13px}
+.form.form input[type=file]::file-selector-button{border:1px solid #c0d2e6;padding:8px 14px;border-radius:9px;background:#1656c1;color:#fff;cursor:pointer;margin-inline-end:10px;font:inherit;font-weight:650}
+.form.form input[type=file]:disabled::file-selector-button{opacity:.55;cursor:not-allowed}
