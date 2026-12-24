@@ -689,7 +689,7 @@
 .root.root.root.root [data-inspector] [data-cta] {
   min-height: 36px;
 }
-.root.root.root.root [data-inspector] :is(button, select, input):focus-visible {
+.root.root.root.root [data-inspector] button:focus-visible {
   outline: 2px solid var(--active);
   outline-offset: 1px;
 }
@@ -1444,4 +1444,15 @@
   margin-inline: auto;
   align-items: center;
   justify-content: center;
+}
+
+/* Boxes (search, text, select, textarea): no blue focus outline,
+   only a subtle border change (Faisal, 2026-12-24). Buttons keep
+   their keyboard focus ring. */
+.root.root.root.root.root :is(input, select, textarea):is(:focus, :focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.root.root.root.root.root :is(input, select, textarea):is(:focus, :focus-visible):not([aria-invalid="true"]) {
+  border-color: color-mix(in srgb, var(--foreground, #101828) 28%, transparent) !important;
 }

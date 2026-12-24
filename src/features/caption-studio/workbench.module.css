@@ -20,7 +20,8 @@
 .studioSkin :global(.text-button), .entrySkin :global(.text-button) { color:var(--accent); }
 .studioSkin :global(.destructive-action) { color:#ffaeab; }
 .studioSkin :is(input[type=range], input[type=checkbox], progress), .entrySkin input[type=range] { accent-color:var(--accent); }
-.studioSkin :is(input,select,textarea,button,summary,a):focus-visible, .entrySkin :is(button,summary,a,input):focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.studioSkin :is(button,summary,a):focus-visible, .entrySkin :is(button,summary,a):focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.studioSkin :is(input,select,textarea):is(:focus,:focus-visible), .entrySkin input:is(:focus,:focus-visible) { outline:none; box-shadow:none; border-color:color-mix(in srgb, var(--foreground, #101828) 28%, transparent); }
 .studioSkin :global(.button):disabled { opacity:.6; }
 .studioSkin [data-workspace-header] { background:#ffffff; min-height:54px; margin-bottom:7px; border-radius:10px; }
 .studioSkin [data-monitor-head] { background:transparent; }

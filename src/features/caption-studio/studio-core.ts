@@ -1007,7 +1007,7 @@ export function paintStudioCaptions(
   // Only complete-dialogue full-width landscape uses the wider width.
   // Reels keep the preset width; short landscape keeps the old cap.
   const effectiveMaxWidth = fullWidthDialogue
-    ? Math.min(style.maxWidth, 92)
+    ? 92
     : width > height
       ? Math.min(style.maxWidth, 68)
       : style.maxWidth;
@@ -1101,10 +1101,6 @@ export function paintStudioCaptions(
       margin +
       boundWidth / 2 +
       ((width - margin * 2 - boundWidth) * style.x) / 100;
-    const y = Math.min(
-      height - margin - boundHeight / 2,
-      Math.max(margin + boundHeight / 2, (height * style.y) / 100),
-    );
     const movingAngle = angle + motion.rotation;
     const movingWidth =
       Math.abs(boxWidth * Math.cos(movingAngle)) +
@@ -1119,6 +1115,19 @@ export function paintStudioCaptions(
     );
     const halfWidth = (movingWidth * scale) / 2,
       halfHeight = (movingHeight * scale) / 2;
+    // Default bottom captions on landscape video sit like normal
+    // subtitles: the caption box bottom is anchored just above the
+    // player timeline with a small gap, whether the dialogue wraps to
+    // one line or two. Dragging or the vertical slider switches the
+    // style to custom position, so manual placement is untouched.
+    const desiredY =
+      style.position === "bottom" && width > height
+        ? height * 0.915 - halfHeight
+        : (height * style.y) / 100;
+    const y = Math.min(
+      height - margin - halfHeight,
+      Math.max(margin + halfHeight, desiredY),
+    );
     const safeX = Math.min(
       width - margin - halfWidth,
       Math.max(margin + halfWidth, x + motion.x * size),
