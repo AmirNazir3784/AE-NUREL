@@ -4,7 +4,6 @@ import {
   Subtitles,
   Film,
   Layers,
-  PanelBottom,
   Upload,
   Keyboard,
 } from "lucide-react";
@@ -27,20 +26,21 @@ export function Rail({
   manual,
   burn,
   onShortcuts,
+  shortcutsOpen,
 }: {
   go: Go;
   manual: () => void;
   burn: boolean;
   onShortcuts?: () => void;
+  shortcutsOpen?: boolean;
 }) {
   void manual;
   const store = useStudioStore();
   const tabs = store.activeToolTab;
-  const [dock, setDock] = useDomain(store.timelineState.dock);
   const [section] = useDomain(tabs.section),
     [tool] = useDomain(tabs.tool),
     [closed] = useDomain(tabs.collapsed);
-  const active = closed
+  const active = closed || shortcutsOpen
     ? ""
     : tool === "cleanup"
         ? "audio"
@@ -72,18 +72,8 @@ export function Rail({
           </button>
         ),
       )}
-      <button
-        type="button"
-        data-rail-toggle="timeline"
-        aria-pressed={dock}
-        title={dock ? "Hide timeline" : "Show timeline"}
-        onClick={() => setDock(!dock)}
-      >
-        <PanelBottom />
-        Timeline
-      </button>
       {!burn && onShortcuts && (
-        <button data-rail-action="shortcuts" onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
+        <button data-rail-action="shortcuts" aria-pressed={!!shortcutsOpen} onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
           <Keyboard />
           Shortcuts
         </button>

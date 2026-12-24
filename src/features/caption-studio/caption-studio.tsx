@@ -3183,6 +3183,7 @@ function EditorWorkspace({
             manual={manualMode}
             burn={workflow === "burn"}
             onShortcuts={openSearch}
+            shortcutsOpen={searchOpen}
           />
         )}
         <section

@@ -26,23 +26,15 @@
 .rail.rail a svg{width:20px;height:20px;stroke-width:1.7}
 .rail.rail button:last-child{margin-top:0}
 
-/* Rail states 2026-12-24: opened panel is black with white icon/text;
-   hovering any rail button (opened or not) flips it to white background
-   with black icon/text, same as the sitewide black buttons. Timeline is
-   a separate toggle (ring + dot), never a second panel. */
+/* Rail states 2026-12-24: the opened panel (Captions/Video/Audio/
+   Overlays, or Shortcuts while search is open) is black with white
+   icon/text; hovering any rail button flips it to white background
+   with black icon/text, same as the sitewide black buttons. There is
+   no Timeline rail button; the timeline opens from the Transcript
+   panel's Timeline button. */
 .rail.rail.rail button{position:relative;transition:background-color .18s ease,color .18s ease,box-shadow .18s ease}
-.rail.rail.rail button[data-rail-panel][aria-pressed="true"]{background:#0a1020;color:#fff}
-.rail.rail.rail button[data-rail-panel]:hover,
-.rail.rail.rail button[data-rail-action]:hover,
-.rail.rail.rail button[data-rail-toggle]:hover{background:#fff;color:#0a1020;box-shadow:inset 0 0 0 1.5px #0a1020}
-.rail.rail.rail button[data-rail-toggle][aria-pressed="true"]{background:transparent;color:#0a1020;box-shadow:inset 0 0 0 1.5px #0a1020}
-.rail.rail.rail button[data-rail-toggle][aria-pressed="true"]:hover{background:#fff;color:#0a1020;box-shadow:inset 0 0 0 1.5px #0a1020}
-.rail.rail.rail button[data-rail-toggle][aria-pressed="true"]::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#0a1020}
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-panel][aria-pressed="true"]{background:#fff;color:#0a1020}
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-panel]:hover,
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-action]:hover,
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle]:hover{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"]{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"]:hover{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
-:global([data-mode="dark"]) .rail.rail.rail button[data-rail-toggle][aria-pressed="true"]::after{background:#fff}
+.rail.rail.rail button:is([data-rail-panel],[data-rail-action])[aria-pressed="true"]{background:#0a1020;color:#fff}
+.rail.rail.rail button:is([data-rail-panel],[data-rail-action]):hover{background:#fff;color:#0a1020;box-shadow:inset 0 0 0 1.5px #0a1020}
+:global([data-mode="dark"]) .rail.rail.rail button:is([data-rail-panel],[data-rail-action])[aria-pressed="true"]{background:#fff;color:#0a1020}
+:global([data-mode="dark"]) .rail.rail.rail button:is([data-rail-panel],[data-rail-action]):hover{background:#000;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
 @media (prefers-reduced-motion:reduce){.rail.rail.rail button{transition:none}}
