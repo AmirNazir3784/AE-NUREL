@@ -76,15 +76,15 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
     onChange(overlays.filter(item => item.id !== id));
     if (id === activeId) reset();
   }
-  return <ToolDisclosure className={styles.panel} summary={ <><span>Image B-roll &amp; emoji</span><small>{captionOverlays.length ? `${captionOverlays.length} added` : "Synced to captions"}</small></> }>
+  return <ToolDisclosure className={styles.panel} summary={ <><span>Caption popups — emoji &amp; B-roll</span><small>{captionOverlays.length ? `${captionOverlays.length} added` : "Synced to a caption"}</small></> }>
     <div className={styles.body}>
-      {timed.length>0 && <p>Or sync to a caption</p>}
+      {timed.length>0 && <p>Each popup appears with the caption you choose. For a picture at a set time instead, use Timeline image above.</p>}
       {!timed.length ? null :
         <fieldset className={styles.form} disabled={busy}>
-          <legend>{editing ? "Edit popup" : "Add a visual"}</legend>
+          <legend>{editing ? "Edit popup" : "Add a caption popup"}</legend>
           {!editing && <div className={styles.switcher} role="group" aria-label="Visual type">
             <button type="button" aria-pressed={kind==="emoji"} onClick={() => {setKind("emoji");setError("");}}>Emoji</button>
-            <button type="button" aria-pressed={kind==="image"} onClick={() => {setKind("image");setError("");}}>Image B-roll</button>
+            <button type="button" aria-pressed={kind==="image"} onClick={() => {setKind("image");setError("");}}>B-roll image</button>
           </div>}
           <label>Show with caption
             <select aria-label="Overlay caption" value={cueId} onChange={event => setAnchor(event.target.value)}>

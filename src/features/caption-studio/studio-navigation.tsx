@@ -1,5 +1,4 @@
 "use client";
-import { useRef, type ReactNode } from "react";
 import {
   ScanLine,
   AudioLines,
@@ -7,10 +6,7 @@ import {
   Film,
   Layers,
   PanelLeft,
-  ChevronDown,
   Download,
-  Smartphone,
-  Video,
 } from "lucide-react";
 import {
   useStudioStore,
@@ -102,17 +98,23 @@ export function DrawerTabs({ go, burn }: { go: Go; burn: boolean }) {
         <>
           <button
             aria-pressed={tool === "visuals"}
+            title="Images and emoji popups"
             onClick={() => go("video", "visuals")}
           >
             Images
           </button>
           <button
             aria-pressed={section === "layers"}
+            title="Face and object blur"
             onClick={() => go("layers")}
           >
             Blur
           </button>
-          <button aria-pressed={section === "cuts"} onClick={() => go("cuts")}>
+          <button
+            aria-pressed={section === "cuts"}
+            title="Transitions and replace picture"
+            onClick={() => go("cuts")}
+          >
             Transitions
           </button>
         </>
@@ -146,63 +148,17 @@ export function DrawerTabs({ go, burn }: { go: Go; burn: boolean }) {
     </div>
   );
 }
-export function ExportMenu({
-  files,
-  open,
-  social,
-  disabled,
-  burn,
-}: {
-  files: ReactNode;
-  open: () => void;
-  social: () => void;
-  disabled: boolean;
-  burn: boolean;
-}) {
-  const panel = useRef<HTMLDivElement>(null);
-  function close() {
-    panel.current?.hidePopover();
-  }
+export function ExportButton({ open }: { open: () => void }) {
   return (
     <div className={css.export}>
       <button
         type="button"
         className="button button-primary"
-        popoverTarget="studio-downloads"
         aria-label="Export"
+        onClick={open}
       >
-        Export <ChevronDown size={14} />
+        <Download size={15} /> Export
       </button>
-      <div
-        ref={panel}
-        popover="auto"
-        id="studio-downloads"
-        className={css.pop}
-        aria-label="Export options"
-      >
-        <button
-          onClick={() => {
-            close();
-            open();
-          }}
-        >
-          <Video size={18} />
-          Video <small>MP4 or WebM</small>
-        </button>
-        {!burn && (
-          <button
-            disabled={disabled}
-            onClick={() => {
-              close();
-              social();
-            }}
-          >
-            <Smartphone size={18} />
-            Reels & Shorts <small>9:16 · 1080p60</small>
-          </button>
-        )}
-        {files || <p>Add captions to download SRT, VTT or TXT.</p>}
-      </div>
     </div>
   );
 }

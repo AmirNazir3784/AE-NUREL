@@ -97,3 +97,21 @@
 /* Part B (2026-12-24): monitor is a column so the player fills it and the
    controls sit flush at the bottom (overrides the display:block above). */
 .shell.shell[data-studio-ready] .grid.grid.grid [data-monitor]{display:flex!important;flex-direction:column}
+
+/* Pass B: panel group heads + narrow layout (rail/drawer/preview) */
+.groupHead{margin:14px 0 2px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7d93b2}
+.shell.shell [data-inspector] :is(input,select,textarea){max-width:100%;min-width:0}
+@media(max-width:800px){
+.shell.shell .rail{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
+.shell.shell .rail button{flex:1 0 56px}
+.shell.shell[data-studio-ready] .grid.grid.grid [data-inspector]{max-height:62dvh!important;padding:10px 12px}
+.shell.shell[data-studio-ready] .grid.grid.grid [data-transcript]{max-height:50dvh!important}
+.shell.shell [data-workspace-header]{row-gap:4px}
+.shell.shell .search{top:-10px}
+}
+@media(max-width:480px){
+.shell.shell .title{max-width:36vw}
+.shell.shell [data-inspector] :is(input:not([type=range]):not([type=checkbox]),select,textarea){font-size:16px}
+.shell.shell .rail button{min-width:52px;padding-inline:1px}
+.shell.shell [data-workspace-actions] select{max-width:84px}
+}

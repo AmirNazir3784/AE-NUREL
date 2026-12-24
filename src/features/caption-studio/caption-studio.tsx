@@ -8,7 +8,8 @@ import {
   type InspectorGroup,
   type InspectorTool,
 } from "./studio-store";
-import { Rail, DrawerTabs, ExportMenu } from "./studio-navigation";
+import { Rail, DrawerTabs, ExportButton } from "./studio-navigation";
+import { TrackHead } from "./timeline-controls";
 import { SmartGuide } from "./smart-guide";
 import { SelectionHeader } from "./inspector-ui";
 import { useUploadAnalysis } from "./use-upload-analysis";
@@ -2256,7 +2257,7 @@ function EditorWorkspace({
       "Export video or subtitles",
       () => {
         setSearch("");
-        window.document.getElementById("studio-downloads")?.showPopover();
+        go("export");
       },
       "download MP4 WebM SRT VTT TXT",
     ],
@@ -2604,7 +2605,9 @@ function EditorWorkspace({
       />
     );
 
-  const downloads = source && !!document.cues.length && (
+  const downloads = source && (!document.cues.length ? (
+    <p className={styles.note}>Add captions to download SRT, VTT or TXT.</p>
+  ) : (
     <div className={skin.downloads}>
       <strong>Caption files</strong>
       {captionDownload("srt")}
@@ -2624,7 +2627,7 @@ function EditorWorkspace({
         onError={setError}
       />
     </div>
-  );
+  ));
   const quickStyles = (
     <div className={skin.presets}>
       {[1, 3, 0].map((i, n) => (
@@ -2822,20 +2825,7 @@ function EditorWorkspace({
                 </button>
               </>
             )}
-            <ExportMenu
-              files={downloads}
-              burn={workflow === "burn"}
-              disabled={locked}
-              open={() => go("export")}
-              social={() => {
-                setFraming({ ...framing, ratio: "9:16", fit: "cover" });
-                setSocial(true);
-                setGuides(true);
-                setFormat("mp4");
-                invalidate();
-                go("export");
-              }}
-            />
+            <ExportButton open={() => go("export")} />
           </div>
           {(!!error || !!session.error) && (
             <p className={styles.workbenchError} role="alert">
@@ -3002,6 +2992,8 @@ function EditorWorkspace({
                 <span className={ui.fileName} title={source.file.name}>
                   <Icon name="file" size={16} />
                   <span>
+                    <strong>{source.file.name}</strong>
+                    {" · "}
                     {frameSize.width} × {frameSize.height} &nbsp; / &nbsp;{" "}
                     {(outputDuration / 1000).toFixed(1)} s
                   </span>
@@ -4070,6 +4062,12 @@ function EditorWorkspace({
                         onCancel={cancel}
                       />
                     )}
+                    {!document.cues.length && (
+                      <p className={styles.note}>
+                        Or start another way — detected captions, a subtitle
+                        file, or one caption by hand:
+                      </p>
+                    )}
                     {draft && !document.cues.length && (
                       <button disabled={locked} onClick={addDraft}>
                         Use detected captions
@@ -4084,7 +4082,7 @@ function EditorWorkspace({
                           Import SRT / VTT
                         </button>{" "}
                         <button disabled={locked} onClick={addCaption}>
-                          Add caption
+                          Add one caption by hand
                         </button>
                       </div>
                     )}
@@ -4261,11 +4259,12 @@ function EditorWorkspace({
                     <>
                       <div hidden={tool !== "visuals"}>
                         <InspectorDetail
-                          title="Images"
-                          description=""
+                          title="Images & emoji"
+                          description="Timeline images sit at a set time. Caption popups below follow a caption."
                           label="Overlays"
                           onBack={() => go("layers")}
                         >
+                          <h4 className={g.groupHead}>Timeline image</h4>
                           <button
                             data-cta
                             disabled={locked || tracks.V2Lock}
@@ -4396,22 +4395,36 @@ function EditorWorkspace({
                     </div>
                     <div hidden={tool === "speakers" || tool === "cleanup"}>
                       {!tool && (
-                        <div className={skin.tabs}>
-                          <button onClick={() => go("audio", "cleanup")}>
-                            Silences
-                          </button>
-                          <button
-                            onClick={() => go("audio", "cleanup", "filler")}
-                          >
-                            Fillers
-                          </button>
-                          <button onClick={() => go("audio", "music")}>
-                            Music
-                          </button>
+                        <div className={ui.toolList}>
+                          <ToolHeading
+                            title="Audio"
+                            description="Cut speech, add music, or clean the voice below."
+                          />
+                          <ToolRow
+                            title="Clean up speech"
+                            description="Silences, filler words and manual cuts"
+                            icon="scissors"
+                            onClick={() => go("audio", "cleanup")}
+                          />
+                          <ToolRow
+                            title="Music & replace audio"
+                            description="Background music, ducking and fades"
+                            icon="audio"
+                            onClick={() => go("audio", "music")}
+                          />
+                          <ToolRow
+                            title="Speaker labels"
+                            description="Name and color each voice"
+                            icon="user"
+                            onClick={() => openTool("speakers")}
+                          />
                         </div>
                       )}
                       {audioId !== undefined && picked && (
                         <fieldset disabled={locked} className={skin.levels}>
+                          <legend className={g.groupHead}>
+                            Selected clip — original audio
+                          </legend>
                           <label>
                             Clip volume {picked.gainDb} dB
                             <input
@@ -4433,7 +4446,7 @@ function EditorWorkspace({
                           </label>
                           {(["fadeIn", "fadeOut"] as const).map((key, i) => (
                             <label key={key}>
-                              Source fade {i ? "out" : "in"}{" "}
+                              Original audio fade {i ? "out" : "in"}{" "}
                               {audioSettings[key] ?? 0} s
                               <input
                                 type="range"
@@ -4451,23 +4464,7 @@ function EditorWorkspace({
                               />
                             </label>
                           ))}
-                          <label>
-                            <input
-                              type="checkbox"
-                              checked={!!audioSettings.duck}
-                              disabled={
-                                !audioSettings.music || audioSettings.replace
-                              }
-                              onChange={(e) => {
-                                setAudioSettings({
-                                  ...audioSettings,
-                                  duck: e.target.checked,
-                                });
-                                invalidate();
-                              }}
-                            />{" "}
-                            Lower music during speech
-                          </label>
+                          {/* Ducking lives only in Music & replace audio. */}
                         </fieldset>
                       )}
                       {tool === "music" && (
@@ -4500,16 +4497,6 @@ function EditorWorkspace({
                           duration={source.media.duration}
                           disabled={locked}
                         />
-                      )}
-                      {!tool && (
-                        <div className={ui.toolList}>
-                          <ToolRow
-                            title="Speaker labels"
-                            description="Name and color each voice"
-                            icon="user"
-                            onClick={() => openTool("speakers")}
-                          />
-                        </div>
                       )}
                     </div>
                     <div hidden={tool !== "speakers"}>
@@ -4604,11 +4591,16 @@ function EditorWorkspace({
                 ))}
               {group.id === "export" && (
                 <>
-                  <ToolHeading title="Export video" description="" />
-                  <div className={ui.fieldPair} role="group" aria-label="Aspect ratio presets">
-                    {([["9:16", "9:16\nVertical"], ["1:1", "1:1\nSquare"], ["16:9", "16:9\nWide"]] as const).map(([ratio, label]) => (
-                      <button key={ratio} type="button" className="button button-secondary" aria-pressed={framing.ratio === ratio} disabled={locked}
-                        onClick={() => { setFraming({ ...framing, ratio, fit: "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); invalidate(); }}>{label}</button>
+                  <ToolHeading title="Export" description="Finished video (MP4 or WebM) and caption files (SRT, VTT, TXT) are all here." />
+                  <div className={ui.aspectGrid} role="group" aria-label="Aspect ratio presets">
+                    {([["source", "Original"], ["9:16", "Vertical"], ["1:1", "Square"], ["16:9", "Wide"]] as const).map(([ratio, label]) => (
+                      <button key={ratio} type="button" aria-pressed={framing.ratio === ratio} disabled={locked}
+                        title={ratio === "9:16" ? "Reels & Shorts · 9:16 · MP4" : undefined}
+                        onClick={() => { setFraming({ ...framing, ratio, fit: "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); if (ratio === "9:16") setFormat("mp4"); invalidate(); }}>
+                        <i data-ratio={ratio} aria-hidden="true" />
+                        {ratio === "source" ? "Original" : ratio}
+                        <small>{ratio === "9:16" ? "Reels & Shorts" : label}</small>
+                      </button>
                     ))}
                   </div>
                   {framing.ratio === "9:16" && <p className={styles.note}>Safe-zone guides for TikTok, Reels and Shorts are shown on the preview. Keep captions inside the guide.</p>}
@@ -4733,6 +4725,7 @@ function EditorWorkspace({
                       </div>
                     )}
                   </div>
+                  {downloads}
                   {source && !!document.cues.length && (
                     <>
                       {accessEnabled && (
@@ -4819,7 +4812,6 @@ function EditorWorkspace({
                   <CaptionTimeline
                     tools={dockTools}
                     collapsed={!dock}
-                    addLayer={() => go("video", "visuals")}
                     pickTrack={(lane, id) => {
                       video.current?.pause();
                       go(lane);
@@ -4850,28 +4842,6 @@ function EditorWorkspace({
                       } else setTracks({ ...tracks, [key]: !tracks[key] });
                     }}
                     file={source.file}
-                    effects={[
-                      ...overlays.filter(isTimelineImage).map((o) => ({
-                        ...o.timeline,
-                        label: o.name,
-                        open: () => {
-                          setSelectedImage(o.id);
-                          go("video", "visuals");
-                        },
-                      })),
-                      ...(fx.mask
-                        ? [{ ...fx.mask, label: fx.mask.mode, open: maskPanel }]
-                        : []),
-                      ...(fx.insert
-                        ? [
-                            {
-                              ...fx.insert,
-                              label: fx.insert.name,
-                              open: () => go("cuts"),
-                            },
-                          ]
-                        : []),
-                    ]}
                     music={audioSettings.music}
                     openMusic={() => go("audio", "music")}
                     highlights={[...remainingPauses, ...remainingFillers]}
@@ -4911,6 +4881,32 @@ function EditorWorkspace({
                   />
                   <ImageOverlayTrack
                     key={source.url}
+                    addLayer={() => go("video", "visuals")}
+                    extrasDisabled={!!busy}
+                    trackHead={
+                      <TrackHead
+                        id="V2"
+                        tracks={tracks}
+                        busy={!!busy}
+                        toggleTrack={(key) =>
+                          setTracks({ ...tracks, [key]: !tracks[key] })
+                        }
+                      />
+                    }
+                    extras={[
+                      ...(fx.mask
+                        ? [{ ...fx.mask, label: fx.mask.mode, open: maskPanel }]
+                        : []),
+                      ...(fx.insert
+                        ? [
+                            {
+                              ...fx.insert,
+                              label: fx.insert.name,
+                              open: () => go("cuts"),
+                            },
+                          ]
+                        : []),
+                    ]}
                     overlays={overlays}
                     selectedId={selectedImage}
                     durationMs={outputDuration}

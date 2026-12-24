@@ -50,12 +50,10 @@ type Drag = Timing & {
 type Props = {
   tools: React.ReactNode;
   collapsed: boolean;
-  addLayer: () => void;
   pickTrack: (lane: "video" | "audio", piece: number) => void;
   tracks: Record<string, boolean>;
   toggleTrack: (key: string) => void;
   file?: File;
-  effects?: { start: number; end: number; label: string; open: () => void }[];
   music?: StudioMusic | null;
   openMusic?: () => void;
   highlights?: readonly { start: number; end: number; kind: string }[];
@@ -100,12 +98,10 @@ const steps = [
 export function CaptionTimeline({
   tools,
   collapsed,
-  addLayer,
   pickTrack,
   tracks,
   toggleTrack,
   file,
-  effects = [],
   music,
   openMusic,
   highlights = [],
@@ -898,12 +894,6 @@ export function CaptionTimeline({
         <div className={ui.trackLabels}>
           <div className={ui.trackLabelSpacer} />
           <div style={{ height: cueHeight }}>{head("CC")}</div>
-          <div
-            className={skin.trackName}
-            style={{ height: Math.max(30, effects.length * 25) }}
-          >
-            {head("V2")}
-          </div>
           <div className={ui.trackLabelVideo}>{head("V1")}</div>
           <div className={ui.trackLabelAudio}>{head("A1")}</div>
           {music && <div className={skin.trackName}>{head("A2")}</div>}
@@ -1082,42 +1072,6 @@ export function CaptionTimeline({
                   </div>
                 );
               })}
-            </div>
-            <div
-              className={skin.fxLane}
-              style={{ height: Math.max(30, effects.length * 25) }}
-            >
-              {!effects.length ? (
-                <button
-                  style={{ width: "100%" }}
-                  disabled={tracks.V2Lock}
-                  onClick={addLayer}
-                >
-                  + Add overlay
-                </button>
-              ) : (
-                effects.map((f, i) => (
-                  <button
-                    type="button"
-                    key={i}
-                    disabled={busy}
-                    onClick={() => {
-                      onSeek(f.start / 1000);
-                      f.open();
-                    }}
-                    style={{
-                      top: (100 * i) / effects.length + "%",
-                      height: 100 / effects.length + "%",
-                      left: percent(Math.min(f.start, ms)) + "%",
-                      width:
-                        percent(Math.max(0, Math.min(ms, f.end) - f.start)) +
-                        "%",
-                    }}
-                  >
-                    {f.label}
-                  </button>
-                ))
-              )}
             </div>
             <div
               className={ui.videoTrack}

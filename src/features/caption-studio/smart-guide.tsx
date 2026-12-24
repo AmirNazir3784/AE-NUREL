@@ -251,19 +251,20 @@ export function SmartGuide({
                     )
                   }
                 >
-                  Remove all
+                  Remove all pauses &amp; fillers
                 </button>
               </div>
             </div>
           )}
           {!hasAudio && <p>No audio track. Import captions or add music.</p>}
+          <p className={css.groupLabel}>Start here</p>
           {row(
             "caption",
             captions
               ? "Edit captions"
               : ready
-                ? "Use captions"
-                : "Add captions",
+                ? "Use detected captions"
+                : "Generate captions",
             <Subtitles />,
             ready ? addDraft : () => go("style"),
             info || undefined,
@@ -276,25 +277,56 @@ export function SmartGuide({
               () => apply(["vertical"]),
               insights.isHorizontal ? "9:16 · Center crop" : "Crop to 9:16",
             )}
-          {row("audio", "Change audio", <AudioLines />, () =>
-            go("audio", "music"),
+          <p className={css.groupLabel}>Shortcuts — each opens its own panel</p>
+          {row(
+            "audio",
+            "Music & replace audio",
+            <AudioLines />,
+            () => go("audio", "music"),
+            "Opens Audio",
           )}
-          {row("blur", "Blur a face or object", <ScanFace />, () =>
-            go("layers"),
+          {row(
+            "blur",
+            "Blur a face or object",
+            <ScanFace />,
+            () => go("layers"),
+            "Opens Overlays · Blur",
           )}
           {more && (
             <>
-              {row("images", "Add an image", <ImagePlus />, () =>
-                go("video", "visuals"),
+              {row(
+                "images",
+                "Add an image or emoji",
+                <ImagePlus />,
+                () => go("video", "visuals"),
+                "Opens Overlays · Images",
               )}
-              {row("cuts", "Add transitions", <Blend />, () => go("cuts"))}
-              {row("translate", "Translate captions", <Languages />, () =>
-                captions ? go("publish", "translate") : go("style"),
+              {row(
+                "cuts",
+                "Add transitions",
+                <Blend />,
+                () => go("cuts"),
+                "Opens Overlays · Transitions",
               )}
-              {row("framing", "Adjust framing", <RectangleVertical />, () =>
-                go("video"),
+              {row(
+                "translate",
+                "Translate captions",
+                <Languages />,
+                () => (captions ? go("publish", "translate") : go("style")),
+                captions ? "Opens Captions · Translate" : "Add captions first",
               )}
+              {!vertical &&
+                row(
+                  "framing",
+                  "Adjust framing",
+                  <RectangleVertical />,
+                  () => go("video"),
+                  "Opens Video",
+                )}
+              {/* Pause/filler shortcuts only when the findings card above
+                  is not already offering Review / Remove all for them. */}
               {hasAudio &&
+                !candidates.length &&
                 row(
                   "pause",
                   "Remove pauses",
@@ -303,6 +335,7 @@ export function SmartGuide({
                   insights.silencesCount === 0 ? "No pauses found" : undefined,
                 )}
               {hasAudio &&
+                !candidates.length &&
                 row(
                   "filler",
                   "Remove filler words",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import {
   isTimelineImage, MAX_STUDIO_OVERLAYS, readStudioOverlayImage, timelineImageRect, timelineImageVisible,
   type TimelineImageOverlay, type StudioOverlay, type TimelineImageRange,
@@ -14,10 +14,18 @@ type OverlayProps = {
   disabled?: boolean;
   onChange: (next: StudioOverlay[]) => void;
 };
+export type OverlayExtra = { start: number; end: number; label: string; open: () => void };
 type TrackProps = OverlayProps & {
   durationMs: number;
   onSelect: (id: string) => void;
   onSeek: (seconds: number) => void;
+  /** Non-image overlay items (privacy mask, inserted clip) shown on this same track. */
+  extras?: readonly OverlayExtra[];
+  /** Opens the overlays panel (the old V2 lane's "+ Add overlay"). */
+  addLayer?: () => void;
+  /** V2 hide/lock controls, kept with the one overlay track. */
+  trackHead?: ReactNode;
+  extrasDisabled?: boolean;
 };
 type TrimMode = "move" | "start" | "end";
 type TimingDrag = { item: TimelineImageOverlay; pointer: number; x: number; width: number; mode: TrimMode; moved: boolean };
@@ -40,7 +48,7 @@ function adjustImageTime(range: TimelineImageRange, mode: TrimMode, delta: numbe
   return {...range,start,end:start+span};
 }
 
-export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, disabled, onChange, onSelect, onSeek }: TrackProps) {
+export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, disabled, onChange, onSelect, onSeek, extras = [], addLayer, trackHead, extrasDisabled }: TrackProps) {
   const input=useRef<HTMLInputElement>(null), rail=useRef<HTMLDivElement>(null), drag=useRef<TimingDrag|null>(null);
   const [draft,setDraft]=useState<{id:string;range:TimelineImageRange}|null>(null);
   const [message,setMessage]=useState("");
@@ -52,16 +60,18 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
   useEffect(() => { alive.current=true; return () => { alive.current=false; }; },[]);
   useEffect(() => { if(disabled) { drag.current=null; setDraft(null); } },[disabled]);
 
-  const { rows, count }=useMemo(() => {
+  const { rows, extraRows, count }=useMemo(() => {
     const ends:number[]=[];
-    const rows=overlays.filter(isTimelineImage).sort((a,b)=>a.timeline.start-b.timeline.start).map(item=>{
-      let row=ends.findIndex(end=>end<=item.timeline.start);
+    const place=(start:number,end:number)=>{
+      let row=ends.findIndex(value=>value<=start);
       if(row===-1)row=ends.length;
-      ends[row]=item.timeline.end;
-      return {item,row};
-    });
-    return { rows, count:Math.max(1,ends.length) };
-  },[overlays]);
+      ends[row]=end;
+      return row;
+    };
+    const rows=overlays.filter(isTimelineImage).sort((a,b)=>a.timeline.start-b.timeline.start).map(item=>({item,row:place(item.timeline.start,item.timeline.end)}));
+    const extraRows=extras.map(extra=>({extra,row:place(extra.start,extra.end)}));
+    return { rows, extraRows, count:Math.max(1,ends.length) };
+  },[overlays,extras]);
   const selected=overlays.find((item):item is TimelineImageOverlay => item.id===selectedId && isTimelineImage(item));
   const playable=Number.isFinite(durationMs) && durationMs > 0;
   const percent=(ms:number)=>playable ? cap(ms/durationMs*100,0,100):0;
@@ -144,9 +154,11 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
     onSelect(item.id); commit(item,range);
     if (!(range.start <= timeMs && timeMs < range.end)) onSeek(range.start/1000);
   }
-  return <section className={styles.track} aria-label="Timeline images">
+  return <section className={styles.track} aria-label="Overlay track">
     <div className={styles.toolbar}>
-      <span><strong>Images</strong><small>{rows.length ? `${rows.length} on timeline` : "Place pictures over the video"}</small></span>
+      {trackHead}
+      <span><strong>Overlays</strong><small>{rows.length + extraRows.length ? `${rows.length + extraRows.length} on timeline` : "Place pictures over the video"}</small></span>
+      {addLayer&&<button type="button" className={styles.button} disabled={disabled} onClick={addLayer}>+ Add overlay</button>}
       <button type="button" className={styles.button} disabled={disabled||loading||!playable||overlays.length>=MAX_STUDIO_OVERLAYS} onClick={()=>input.current?.click()}>{loading?"Preparing image…":"+ Add image"}</button>
       <input type="file" ref={input} className={styles.srOnly} tabIndex={-1} aria-label="Upload timeline image" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
         onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value="";if(file)void add(file);}} />
@@ -160,7 +172,7 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
         const file=event.dataTransfer.files[0], rect=event.currentTarget.getBoundingClientRect();
         if(file&&rect.width)void add(file,cap((event.clientX-rect.left)/rect.width,0,1)*durationMs);
       }}>
-      {!rows.length&&<small className={styles.empty}>Add at the playhead, or drop a PNG, JPEG or WebP here.</small>}
+      {!rows.length&&!extraRows.length&&<small className={styles.empty}>Add an image at the playhead, drop a PNG, JPEG or WebP here, or add an overlay.</small>}
       {rows.map(({item,row})=>{
         const range=draft?.id===item.id?draft.range:item.timeline;
         if(range.start>=durationMs||range.end<=0)return null;
@@ -175,6 +187,15 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
             {mode==="move"?<span>{item.name}</span>:<i aria-hidden="true"/>}
           </button>)}
         </div>;
+      })}
+      {extraRows.map(({extra,row},index)=>{
+        if(extra.start>=durationMs||extra.end<=0)return null;
+        return <button key={`extra-${index}`} type="button" className={styles.extra} disabled={extrasDisabled}
+          style={{left:`${percent(extra.start)}%`,width:`${Math.max(0,percent(extra.end)-percent(extra.start))}%`,top:3+row*35}}
+          title={`${extra.label} · ${stamp(extra.start)} – ${stamp(extra.end)}`}
+          onClick={()=>{onSeek(extra.start/1000);extra.open();}}>
+          <span>{extra.label}</span>
+        </button>;
       })}
       {playable&&<div className={styles.head} style={{left:`${percent(timeMs)}%`}} aria-hidden="true"/>}
     </div>

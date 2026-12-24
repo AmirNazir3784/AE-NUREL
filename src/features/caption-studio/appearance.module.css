@@ -403,7 +403,10 @@
   color: var(--ink);
 }
 .root[data-mode] [data-monitor] [data-stage] video {
-  background: black;
+  background: transparent;
+}
+.root[data-mode="dark"] [data-monitor] [data-stage] video {
+  background: #0d1526;
 }
 .root.root.root [data-workspace-header],
 .root.root.root [data-workspace-header] [data-identity] {
@@ -1246,4 +1249,14 @@
 .root.root.root.root.root[data-mode] [data-inspector] button[data-cta]:enabled {
   background: #174fbb !important;
   color: #fff !important;
+}
+
+/* Pass B: narrow drawer tabs / levels */
+@media(max-width:800px){
+.root.root.root.root .tabs button{min-height:44px;min-width:0;white-space:normal;line-height:1.25}
+.root .levels{padding:10px 4px}
+.root .assist .task button{min-height:48px}
+}
+@media(max-width:420px){
+.root.root.root.root .tabs button{font-size:12px;padding-inline:2px}
 }

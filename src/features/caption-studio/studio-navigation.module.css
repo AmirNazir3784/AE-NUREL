@@ -4,59 +4,6 @@
 .export {
   position: relative;
 }
-.pop {
-  position: fixed;
-  inset: 56px 14px auto auto;
-  width: min(330px, calc(100vw - 28px));
-  max-height: 75dvh;
-  overflow: auto;
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-  box-shadow: 0 12px 36px #11182724;
-  padding: 10px;
-}
-.pop:popover-open {
-  display: grid;
-  gap: 6px;
-}
-.pop.pop.pop > button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100% !important;
-  padding: 12px !important;
-  text-align: left;
-  font-weight: 600;
-  border: 0 !important;
-  border-radius: 6px;
-  color: var(--ink);
-  background: var(--paper);
-  cursor: pointer;
-}
-.pop > button small {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--soft);
-}
-.pop.pop.pop > button:hover {
-  background: var(--tint) !important;
-}
-.pop p {
-  font-size: 13px;
-  color: var(--soft);
-  padding: 8px;
-}
-@media (max-width: 800px) {
-  .pop {
-    top: 108px;
-  }
-  .rail.rail button:last-child {
-    margin-top: 0;
-  }
-}
 .scan {
   font-size: 13px;
   display: flex;
@@ -68,3 +15,7 @@
   padding: 5px 8px;
   font-size: 12px;
 }
+
+/* Pass B: Guide group labels + narrow drawer tabs */
+.groupLabel{margin:10px 2px 2px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--soft,#5b7290)}
+@media(max-width:480px){.scan{gap:8px;flex-wrap:wrap}}

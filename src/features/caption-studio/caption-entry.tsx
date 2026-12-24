@@ -107,7 +107,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           <span className={css.uploadIcon}><Icon name="upload" size={21} /></span>
           <div className={css.dropText}>
             <h2>{captions ? "Upload a video or audio" : "Upload a video to add subtitles"}</h2>
-            <p id={`${uid}-hint`}>Drop a clip here or choose a file.</p>
+            <p id={`${uid}-hint`}>Drop a clip here, or choose a file from your device.</p>
           </div>
           <ul className={css.formats} aria-label="Accepted formats">
             {["MP4", "MKV", "MOV", "WEBM", "AVI", "WMV", "FLV", "MPEG", "TS", "MP3"].map(format => <li key={format}>{format}</li>)}
@@ -118,7 +118,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>
 
-        {captions && !projectId && (freeFeatures || !accessEnabled) && <label className={css.scan}><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide. First use downloads a model.</label>}
+        {captions && !projectId && (freeFeatures || !accessEnabled) && <label className={css.scan}><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide (first use downloads a model). Turn off to skip the scan.</label>}
         <ul className={css.features} aria-label={captions ? "Caption Studio features" : "Subtitle tools"}>
           {(captions ? features : [["Burn Subtitles", "Export a video with subtitles visible"], ["Editable subtitles", "Import an SRT or VTT file"]]).map(([label, detail]) =>
             <li key={label}><strong>{label}</strong><span>{detail}</span></li>)}

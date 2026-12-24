@@ -660,3 +660,12 @@
   .timeline .audioTools>button[data-primary=true]{margin-inline-start:0}
   .timeline .timeNavigation .goToTime{margin-inline-start:0}
 }
+
+/* Export panel aspect presets + preview file name (2026-12-24 structural pass). */
+.aspectGrid button i[data-ratio="source"],.aspectGrid button i[data-ratio="16:9"]{width:23px;height:15px}
+.aspectGrid button i[data-ratio="1:1"]{width:15px;height:15px}
+.aspectGrid button i[data-ratio="9:16"]{width:10px;height:18px}
+.fileName{flex:1 1 auto}
+.fileName strong{color:inherit}
+[data-mode="dark"] .fileName{color:#eef4ff}
+[data-mode="dark"] .fileName svg{color:#aebdd4}

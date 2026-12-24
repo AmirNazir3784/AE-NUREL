@@ -75,3 +75,9 @@
 .flat .info{color:#64748b}
 .stopBtn{grid-column:1/-1;min-height:36px;border:1px solid #d7e0ee;border-radius:9px;background:#fff;color:#102747;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .status{margin:0;font-size:12.5px;color:#5b7290}
+
+/* Pass B: audio groups */
+.subhead{margin:6px 0 0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#7d93b2}
+.flat section[aria-label="Voice cleanup"]{border-top:1px solid #e6eef8;margin-top:18px;padding-top:18px}
+.flat select{min-height:40px;max-width:100%}
+@media(max-width:420px){.hearRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hearBtn{padding:10px 6px;font-size:13px;white-space:normal}}

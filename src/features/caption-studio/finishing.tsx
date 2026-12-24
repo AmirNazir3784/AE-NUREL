@@ -117,45 +117,7 @@ export function Finishing({
     <fieldset className={css.form} disabled={disabled || loading}>
       {mode === "cuts" ? (
         <>
-          <details>
-            <summary data-setting="replace">Replace picture</summary>
-            <p>
-              {slot
-                ? "Clip " +
-                  (slot.output / 1000).toFixed(2) +
-                  " – " +
-                  ((slot.output + slot.end - slot.start) / 1000).toFixed(2) +
-                  " s"
-                : "Move into a clip first."}{" "}
-              Split at both ends to replace a shorter section. Original sound
-              stays.
-            </p>
-            <input
-              aria-label="Replace clip"
-              type="file"
-              accept="video/*,image/png,image/jpeg,image/webp"
-              disabled={!slot}
-              onChange={(e) => {
-                void replace(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            {loading && <p role="status">Opening clip…</p>}
-            {message && <p role="alert">{message}</p>}
-            {fx.insert && (
-              <>
-                <p>
-                  {fx.insert.name} from {(fx.insert.start / 1000).toFixed(2)} to{" "}
-                  {(fx.insert.end / 1000).toFixed(2)} s. A short clip holds its
-                  last frame.
-                </p>
-                <button onClick={() => change({ ...fx, insert: undefined })}>
-                  Restore picture
-                </button>
-              </>
-            )}
-          </details>
-          <h3>Transitions</h3>
+          <h3>Transitions between clips</h3>
           <p>
             {view.slots.length < 2
               ? "Split a clip first."
@@ -193,6 +155,46 @@ export function Finishing({
               />
             </label>
           )}
+          <h4 className={css.groupHead}>Replace picture</h4>
+          <p>Swap the picture for the current clip. This is separate from transitions; original sound stays.</p>
+          <details>
+            <summary data-setting="replace">Choose replacement clip or image</summary>
+            <p>
+              {slot
+                ? "Clip " +
+                  (slot.output / 1000).toFixed(2) +
+                  " – " +
+                  ((slot.output + slot.end - slot.start) / 1000).toFixed(2) +
+                  " s"
+                : "Move into a clip first."}{" "}
+              Split at both ends to replace a shorter section. Original sound
+              stays.
+            </p>
+            <input
+              aria-label="Replace clip"
+              type="file"
+              accept="video/*,image/png,image/jpeg,image/webp"
+              disabled={!slot}
+              onChange={(e) => {
+                void replace(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {loading && <p role="status">Opening clip…</p>}
+            {message && <p role="alert">{message}</p>}
+            {fx.insert && (
+              <>
+                <p>
+                  {fx.insert.name} from {(fx.insert.start / 1000).toFixed(2)} to{" "}
+                  {(fx.insert.end / 1000).toFixed(2)} s. A short clip holds its
+                  last frame.
+                </p>
+                <button onClick={() => change({ ...fx, insert: undefined })}>
+                  Restore picture
+                </button>
+              </>
+            )}
+          </details>
         </>
       ) : (
         <>
@@ -227,6 +229,7 @@ export function Finishing({
             </>
           ) : (
             <>
+              <h4 className={css.groupHead}>Effect</h4>
               <div className={skin.zones}>
                 {(["Blur", "Pixelate", "Cover"] as const).map((mode) => (
                   <button
@@ -266,6 +269,7 @@ export function Finishing({
                   Reset tracking
                 </button>
               )}
+              <h4 className={css.groupHead}>Tracking</h4>
               {tracking === null ? (
                 <button data-cta disabled={time >= view.duration} onClick={run}>
                   {m.path ? "Track again" : "Track face or object"}
@@ -279,6 +283,7 @@ export function Finishing({
                 </>
               )}
               {message && <p role="alert">{message}</p>}
+              <h4 className={css.groupHead}>Appearance</h4>
               <label>
                 Shape
                 <select
@@ -304,6 +309,7 @@ export function Finishing({
                   />
                 </label>
               )}
+              <h4 className={css.groupHead}>Timing</h4>
               <div className={skin.bar}>
                 <button
                   disabled={time >= m.end}

@@ -28,3 +28,8 @@
 .box button[data-mode=resize]{width:22px;height:22px;right:0;bottom:0;transform:translate(25%,25%);border:1px solid #2455b3;border-radius:5px;background:#e5f0ff;cursor:nwse-resize}
 .box button[data-mode=resize]::after{content:"";position:absolute;right:5px;bottom:5px;width:7px;height:7px;border:solid #2455b3;border-width:0 2px 2px 0}
 .box button:focus-visible{outline:2px solid #eaf4ff;outline-offset:1px}
+.extra{position:absolute;display:block;box-sizing:border-box;min-width:0;height:32px;border-radius:6px;border:1px solid #e3c58f;background:#fdf3df;color:#7a5510;overflow:hidden;cursor:pointer;text-align:left;padding:0 6px;font:650 11px/1.1 system-ui,sans-serif}
+.extra span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.extra:disabled{opacity:.55;cursor:default}
+.extra:focus-visible{outline:2px solid #1554ba;outline-offset:-2px}
+.toolbar>:first-child{flex:none}

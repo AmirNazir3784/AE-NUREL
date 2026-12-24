@@ -201,3 +201,20 @@
 .formats li{white-space:nowrap}
 .uploadIcon,.clipIcon{color:#0a1020;background:#e8edf5}
 @container (max-width:650px){.scan{grid-row:5}}
+
+/* Pass B: entry narrow polish — formats wrap instead of clipping,
+   scan choice sits right after the drop box on mobile. */
+.formats{flex-wrap:wrap;overflow:visible}
+@container (max-width:650px){
+.scan{grid-row:2}
+.actions{grid-row:3}
+.demo{grid-row:4}
+.features{grid-row:5}
+.choose{width:100%;min-width:0}
+.dropText h2{font-size:18px}
+}
+@container (max-width:380px){
+.features{grid-template-columns:minmax(0,1fr)}
+.card{padding:12px}
+.trust{justify-content:flex-start}
+}

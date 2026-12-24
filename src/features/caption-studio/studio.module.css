@@ -944,3 +944,18 @@
     width: min(100%, calc((var(--editor-h, 62dvh) - 158px) * var(--video-ratio))) !important;
   }
 }
+
+/* Preview stage (2026-12-24 structural pass): no black void in light mode.
+   The stage and the area around it use a light gradient; the video element
+   itself is transparent (appearance.module.css) so letterbox bars show the
+   gradient, and the poster/file-info placeholder sits on the same gradient
+   with dark readable text. Dark mode keeps a deep navy stage. */
+.player:not(:fullscreen) { background: linear-gradient(180deg, #f7faff, #e8effc); }
+.stage { background: linear-gradient(180deg, #f7faff, #e8effc); color: #17233b; }
+.previewPlaceholder { background: linear-gradient(180deg, #f7faff, #e8effc); color: #17233b; }
+.previewPlaceholder strong, .previewPlaceholder span { background: rgba(255,255,255,.9); color: #17233b; }
+.sourceBar .fileName { max-width: none; flex: 1 1 auto; }
+[data-mode="dark"] .player:not(:fullscreen) { background: linear-gradient(180deg, #16233d, #101a2e); }
+[data-mode="dark"] .stage { background: linear-gradient(180deg, #16233d, #101a2e); color: #eef4ff; }
+[data-mode="dark"] .previewPlaceholder { background: linear-gradient(180deg, #16233d, #101a2e); color: #eef4ff; }
+[data-mode="dark"] .previewPlaceholder strong, [data-mode="dark"] .previewPlaceholder span { background: rgba(10,16,32,.85); color: #eef4ff; }
