@@ -1216,3 +1216,49 @@
   .studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity]{flex-wrap:wrap}
   .studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{white-space:normal}
 }
+
+/* Header scale up 2026-12-24: Auto-detect and Generate Captions
+   bigger, with every other header control, button and icon on the
+   same increased scale. Repeated .studioSkin outranks the older
+   compact header rules that held Generate at 12px. Steps down at
+   1400/900px so nothing overflows at 125%/150% zoom. */
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-workspace-header]{min-height:64px;padding:10px 14px!important;column-gap:14px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity]{gap:12px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandMark{width:42px;height:42px;border-radius:10px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandMark svg{width:24px;height:24px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{font-size:15px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack{min-height:42px;padding:0 10px 0 12px;border-radius:10px;gap:8px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack select{font-size:14px;max-width:128px;padding:9px 0}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack svg{width:18px;height:18px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionTools{gap:10px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionPill{min-height:42px;padding:0 10px 0 12px;border-radius:10px;gap:8px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionPill svg{width:18px;height:18px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionPill select{font-size:14px;max-width:128px;padding:9px 0}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .languageButton{font-size:14.5px;max-width:164px;padding:9px 0;gap:8px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionGenerate{padding:12px 24px;font-size:16px;border-radius:11px;gap:9px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionGenerate svg{width:20px;height:20px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionProgress{font-size:14px;gap:10px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions]{gap:8px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions] :is(button,select){min-height:42px!important;padding:9px 14px!important;font-size:14px!important;border-radius:10px!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions] svg{width:18px;height:18px}
+@media(max-width:1400px){
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{font-size:14px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionPill{min-height:40px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .languageButton{font-size:14px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionGenerate{padding:11px 20px;font-size:15px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions] :is(button,select){min-height:40px!important;padding:8px 12px!important;font-size:13.5px!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack{min-height:40px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack select{max-width:104px}
+}
+@media(max-width:900px){
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin[data-studio-ready]:not([data-generating]) [data-workspace-header]{min-height:0;padding:9px 12px!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandMark{width:38px;height:38px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandMark svg{width:22px;height:22px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .brandName{font-size:13.5px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionPill{min-height:38px;padding:0 8px 0 10px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .languageButton{font-size:13.5px;max-width:140px;padding:8px 0}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-header-captions] .captionGenerate{padding:10px 18px;font-size:14.5px}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions]{flex-wrap:wrap!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-actions] :is(button,select){min-height:38px!important;padding:8px 11px!important;font-size:13px!important}
+.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] .identityAudioTrack{min-height:38px}
+}
