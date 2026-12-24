@@ -1173,3 +1173,32 @@
 }
 .faqTabs button:focus-visible,.faqQ:focus-visible{outline:2px solid #2456d6;outline-offset:2px}
 @media(prefers-color-scheme:dark){.faqTabs button:focus-visible,.faqQ:focus-visible{outline-color:#7db8ff}}
+
+/* Demo captions cycle caption presets (Faisal idea, 2026-12-24): seven
+   representative presets take turns on the What-does video, each labelled,
+   so visitors see there is more than one style. Blue word highlight and
+   normal word gap stay consistent. */
+.animCaption{height:64px}
+.capLine{animation:animCapCycle21 21s linear infinite}
+.capLine2{animation-delay:3s}.capLine3{animation-delay:6s}.capLine4{animation-delay:9s}.capLine5{animation-delay:12s}.capLine6{animation-delay:15s}.capLine7{animation-delay:18s}
+.capLine4{--cap-start:9s}.capLine5{--cap-start:12s}.capLine6{--cap-start:15s}.capLine7{--cap-start:18s}
+.capLine i{animation:animWord21 21s linear infinite}
+@keyframes animCapCycle21{0%{opacity:0;transform:translate(-50%,8px)}1.8%,12.4%{opacity:1;transform:translate(-50%,0)}14.3%,100%{opacity:0;transform:translate(-50%,-6px)}}
+@keyframes animWord21{0%,.4%{background:transparent}1%,3.6%{background:var(--cap-hl)}4.2%,100%{background:transparent}}
+.capLine::before{position:absolute;left:0;top:-19px;background:#1e9be0;color:#fff;font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.presetBeast{font-family:"Arial Black",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;background:rgba(0,0,0,.88)}
+.presetBeast::before{content:"Beast Punch"}
+.presetWarm{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;background:#3b2314;color:#fdf3e3;border-radius:6px}
+.presetWarm::before{content:"Warm Editorial"}
+.presetBold{background:#fff;color:#0f172a;font-weight:800;border-radius:7px}
+.presetBold::before{content:"Bold Focus"}
+.presetPodcast{text-transform:uppercase;font-size:13px;letter-spacing:.06em;border-radius:999px;padding:9px 18px;background:rgba(10,16,32,.92)}
+.presetPodcast::before{content:"Podcast Punch"}
+.presetMarker{background:#facc15;color:#111827;border-radius:3px;font-weight:800}
+.presetMarker::before{content:"Marker Notes"}
+.presetTypewriter{font-family:"Courier New",monospace;letter-spacing:.03em;background:rgba(0,0,0,.9);border-radius:2px}
+.presetTypewriter::before{content:"Typewriter"}
+.presetPop{font-family:"Arial Black",Arial,sans-serif;text-transform:uppercase;font-size:18px;background:transparent;text-shadow:0 2px 0 #000,0 0 14px rgba(0,0,0,.65);padding:6px 10px}
+.presetPop::before{content:"Word Pop"}
+@media(max-width:640px){.presetPop{font-size:15px}.presetPodcast{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.capLine{animation:none!important}.capLine1{opacity:1}.capLine:not(.capLine1){opacity:0}}

@@ -83,9 +83,13 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           <video ref={demoVideo} src="/home/caption-studio-demo.mp4" poster={demo}
             autoPlay muted loop playsInline preload="metadata" tabIndex={-1} />
           <div className={css.demoCaption}>
-            <span className={`${css.demoLine} ${css.demoLine1}`}><i>Create</i> <i>effortless</i> <i>captions</i> <i>in</i> <i>seconds</i></span>
-            <span className={`${css.demoLine} ${css.demoLine2}`}><i>Style</i> <i>every</i> <i>word</i> <i>your</i> <i>way</i></span>
-            <span className={`${css.demoLine} ${css.demoLine3}`}><i>Export</i> <i>SRT,</i> <i>VTT</i> <i>or</i> <i>video</i> <i>instantly</i></span>
+            <span className={`${css.demoLine} ${css.demoLine1} ${css.presetBeast}`}><i>Create</i> <i>effortless</i> <i>captions</i> <i>in</i> <i>seconds</i></span>
+            <span className={`${css.demoLine} ${css.demoLine2} ${css.presetWarm}`}><i>Style</i> <i>every</i> <i>word</i> <i>your</i> <i>way</i></span>
+            <span className={`${css.demoLine} ${css.demoLine3} ${css.presetBold}`}><i>Export</i> <i>SRT,</i> <i>VTT</i> <i>or</i> <i>video</i> <i>instantly</i></span>
+            <span className={`${css.demoLine} ${css.demoLine4} ${css.presetPodcast}`}><i>Create</i> <i>effortless</i> <i>captions</i> <i>in</i> <i>seconds</i></span>
+            <span className={`${css.demoLine} ${css.demoLine5} ${css.presetMarker}`}><i>Style</i> <i>every</i> <i>word</i> <i>your</i> <i>way</i></span>
+            <span className={`${css.demoLine} ${css.demoLine6} ${css.presetTypewriter}`}><i>Export</i> <i>SRT,</i> <i>VTT</i> <i>or</i> <i>video</i> <i>instantly</i></span>
+            <span className={`${css.demoLine} ${css.demoLine7} ${css.presetPop}`}><i>Create</i> <i>effortless</i> <i>captions</i> <i>in</i> <i>seconds</i></span>
           </div>
         </figure>
 
