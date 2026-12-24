@@ -95,7 +95,7 @@ export function useUploadAnalysis(
                 p.stage === "download"
                   ? "Downloading speech model" + progress
                   : p.stage === "transcribing"
-                    ? "Checking speech…"
+                    ? "Checking speech…" + (p.completed != null ? " " + Math.min(100, p.completed) + "%" : "")
                     : p.stage === "detecting"
                       ? "Listening for speech…"
                       : "Preparing speech…",

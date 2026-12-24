@@ -91,8 +91,11 @@ export function normalizeWordAlignment(words: readonly TimedText[], duration: nu
     // no supporting audio; never include them in an original-media subtitle.
     if (start !== null && Number.isFinite(start) && start >= duration) { clipped++; continue; }
     if (end !== null && Number.isFinite(end) && end > duration) {
-      if (end > duration + 1.5) throw new Error("Word alignment extends too far beyond this audio section. Retry this section.");
-      bounded.push({ ...word, timestamp: [start, duration] }); clipped++;
+      // Whisper word alignment can overshoot a short context edge by several
+      // seconds. The word starts inside real audio, so bound it to the
+      // section end instead of failing the whole scan for one word.
+      if (start !== null && Number.isFinite(start) && start < duration) { bounded.push({ ...word, timestamp: [start, duration] }); clipped++; }
+      else clipped++;
     } else bounded.push(word);
   }
   const output: TimedText[] = [];
