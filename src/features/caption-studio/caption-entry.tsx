@@ -118,7 +118,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>
 
-        {captions && !projectId && (freeFeatures || !accessEnabled) && <label><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide. First use downloads a model.</label>}
+        {captions && !projectId && (freeFeatures || !accessEnabled) && <label className={css.scan}><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide. First use downloads a model.</label>}
         <ul className={css.features} aria-label={captions ? "Caption Studio features" : "Subtitle tools"}>
           {(captions ? features : [["Burn Subtitles", "Export a video with subtitles visible"], ["Editable subtitles", "Import an SRT or VTT file"]]).map(([label, detail]) =>
             <li key={label}><strong>{label}</strong><span>{detail}</span></li>)}
@@ -129,11 +129,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
             {(freeFeatures || !accessEnabled ? ["Free", "No sign-up", "No watermark"] : ["Free to start", "Runs in your browser"]).map(label =>
               <li key={label}><Icon name="check" size={15} />{label}</li>)}
           </ul>
-          {showClipMaker && <div className={css.ready}>
-            <span className={css.clipIcon}><Icon name="spark" size={17} /></span>
-            <strong>Get Your Video Ready For Posting</strong>
-          </div>}
-          {showClipMaker && <div className={css.clip}>
+                    {showClipMaker && <div className={css.clip}>
             <button className={css.clipToggle} type="button" aria-expanded={clipOpen} aria-controls={`${uid}-clip`}
               onClick={() => setClipOpen(value => !value)}>
               <span className={css.clipIcon}><Icon name="scissors" size={17} /></span>

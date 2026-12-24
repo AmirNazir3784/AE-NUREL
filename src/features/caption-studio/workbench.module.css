@@ -16,7 +16,7 @@
 }
 .studioSkin :global(.button-primary), .entrySkin :global(.button-primary) { color:#ffffff; background:#2563eb; border-color:#2563eb; }
 .studioSkin :global(.button-primary):hover:not(:disabled), .entrySkin :global(.button-primary):hover:not(:disabled) { background:#1d4ed8; border-color:#1d4ed8; color:#ffffff; }
-.studioSkin :global(.button-secondary):hover:not(:disabled), .entrySkin :global(.button-secondary):hover:not(:disabled) { background:#ffffff; color:#fff; border-color:#c8d6ec; }
+.studioSkin :global(.button-secondary):hover:not(:disabled), .entrySkin :global(.button-secondary):hover:not(:disabled) { background:#ecf3ff; color:#174ecb; border-color:#9dbaf3; }
 .studioSkin :global(.text-button), .entrySkin :global(.text-button) { color:var(--accent); }
 .studioSkin :global(.destructive-action) { color:#ffaeab; }
 .studioSkin :is(input[type=range], input[type=checkbox], progress), .entrySkin input[type=range] { accent-color:var(--accent); }

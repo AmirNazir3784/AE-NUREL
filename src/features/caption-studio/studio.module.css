@@ -781,8 +781,8 @@
 .transportTools button, .studio .transportTools .previewSpeed select {
   background: #ffffff; color: #102747; border-color: #ffffff;
 }
-.transportTools > button:first-child { background: #ffffff; color: #fff; border-color: #5b7290; }
-.transportTools button:hover, .studio .transportTools .previewSpeed select:hover { color: #fff; border-color: #c8d6ec; }
+.transportTools > button:first-child { background: #ffffff; color: #174ecb; border-color: #5b7290; }
+.transportTools button:hover, .studio .transportTools .previewSpeed select:hover { color: #174ecb; background:#ecf3ff; border-color: #c8d6ec; }
 .transportTools :focus-visible { outline-color: #9fc5ff; }
 .inspectorHint { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .reviewJump { display: inline-block; margin: 6px 0 1px; padding: 8px 0; color: var(--accent); font-size: 13px; font-weight: 650; }
@@ -815,10 +815,10 @@
     .transcriptBody, .inspectorGroup { overflow: visible !important; max-height: none !important; }
   }
 }
-.captionSide,.styleSide,.previewPanel{scrollbar-width:thin;scrollbar-color:#ffffff transparent}
+.captionSide,.styleSide,.previewPanel{scrollbar-width:thin;scrollbar-color:#b6c4d6 transparent}
 .captionSide::-webkit-scrollbar,.styleSide::-webkit-scrollbar,.previewPanel::-webkit-scrollbar{width:8px}
 .captionSide::-webkit-scrollbar-track,.styleSide::-webkit-scrollbar-track,.previewPanel::-webkit-scrollbar-track{background:transparent}
-.captionSide::-webkit-scrollbar-thumb,.styleSide::-webkit-scrollbar-thumb,.previewPanel::-webkit-scrollbar-thumb{background:#ffffff;border:1px solid #e2e8f0;border-radius:99px}
+.captionSide::-webkit-scrollbar-thumb,.styleSide::-webkit-scrollbar-thumb,.previewPanel::-webkit-scrollbar-thumb{background:#b6c4d6;border:2px solid #ffffff;border-radius:99px}
 
 /* Exact-match right panel padding (Faisal reference, 13 Dec) */
 .styleSide{border-radius:14px}

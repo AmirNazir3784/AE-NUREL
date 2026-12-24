@@ -3577,36 +3577,6 @@ function EditorWorkspace({
             className={styles.transcriptBody}
             aria-label="Caption text and timing"
           >
-            {(pendingCaptionTranslation || (busy === "transcribing" && transcriptionStage.startsWith("Translating"))) && (
-              <div className={styles.note} role="status">
-                <p>
-                  {busy === "transcribing"
-                    ? transcriptionStage
-                    : `Gemini stopped at ${pendingCaptionTranslation?.percent ?? 0}%. Switch to on-device translation to finish? ${pendingCaptionTranslation?.message ?? ""} Completed captions are kept — only the remaining captions will be translated.`}
-                </p>
-                {pendingCaptionTranslation && !busy && (
-                  <p>
-                    <button
-                      type="button"
-                      className="button button-primary"
-                      onClick={() => void retryPendingCaptionTranslation("device")}
-                    >
-                      Switch to on-device
-                    </button>{" "}
-                    <button
-                      type="button"
-                      className="button"
-                      onClick={() => void retryPendingCaptionTranslation("gemini")}
-                    >
-                      Retry Gemini
-                    </button>{" "}
-                    <button type="button" className="button" onClick={keepOriginalCaptions}>
-                      Keep original captions
-                    </button>
-                  </p>
-                )}
-              </div>
-            )}
             {style.wordHighlight &&
               alignment.length > 0 &&
               usableAlignment.length < document.cues.length && (
@@ -4091,36 +4061,6 @@ function EditorWorkspace({
                         }
                         onCancel={cancel}
                       />
-                    )}
-                    {(pendingCaptionTranslation || (busy === "transcribing" && transcriptionStage.startsWith("Translating"))) && (
-                      <div className={g.banner} role="status">
-                        <p>
-                          {busy === "transcribing"
-                            ? transcriptionStage
-                            : `Gemini stopped at ${pendingCaptionTranslation?.percent ?? 0}%. Switch to on-device translation to finish? ${pendingCaptionTranslation?.message ?? ""} Completed captions are kept — only the remaining captions will be translated.`}
-                        </p>
-                        {pendingCaptionTranslation && !busy && (
-                          <p>
-                            <button
-                              type="button"
-                              className="button button-primary"
-                              onClick={() => void retryPendingCaptionTranslation("device")}
-                            >
-                              Switch to on-device
-                            </button>{" "}
-                            <button
-                              type="button"
-                              className="button"
-                              onClick={() => void retryPendingCaptionTranslation("gemini")}
-                            >
-                              Retry Gemini
-                            </button>{" "}
-                            <button type="button" className="button" onClick={keepOriginalCaptions}>
-                              Keep original captions
-                            </button>
-                          </p>
-                        )}
-                      </div>
                     )}
                     {draft && !document.cues.length && (
                       <button disabled={locked} onClick={addDraft}>
@@ -4654,7 +4594,7 @@ function EditorWorkspace({
                 <>
                   <ToolHeading title="Export video" description="" />
                   <div className={ui.fieldPair} role="group" aria-label="Aspect ratio presets">
-                    {([["9:16", "9:16 Vertical · Reels, TikTok, Shorts"], ["1:1", "1:1 Square · Instagram"], ["16:9", "16:9 Widescreen · YouTube"]] as const).map(([ratio, label]) => (
+                    {([["9:16", "9:16\nVertical"], ["1:1", "1:1\nSquare"], ["16:9", "16:9\nWide"]] as const).map(([ratio, label]) => (
                       <button key={ratio} type="button" className="button button-secondary" aria-pressed={framing.ratio === ratio} disabled={locked}
                         onClick={() => { setFraming({ ...framing, ratio, fit: "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); invalidate(); }}>{label}</button>
                     ))}

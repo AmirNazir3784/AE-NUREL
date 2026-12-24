@@ -191,3 +191,13 @@
 .choose:hover:not(:disabled), .choose:focus-visible:not(:disabled) { background: #fff; border-color: #0a1020; color: #000; transform: translateY(-1px); }
 .uploadIcon svg *, .clipIcon svg * { stroke-width: 1.4; }
 @media (prefers-reduced-motion: reduce) { .choose { transition: none; } }
+
+/* UI organization pass 2026-12-24: one accent, aligned columns, scan row */
+.scan{grid-column:1/-1;display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#53657c;cursor:pointer}
+.scan input{margin-top:2px;accent-color:#0a1020;width:16px;height:16px;flex:none}
+.card{align-items:stretch}
+.features{align-content:start}
+.formats{flex-wrap:nowrap;overflow:hidden;max-width:100%}
+.formats li{white-space:nowrap}
+.uploadIcon,.clipIcon{color:#0a1020;background:#e8edf5}
+@container (max-width:650px){.scan{grid-row:5}}
