@@ -1,298 +1,821 @@
-import { DEFAULT_FRAMING, drawFramedVideo, framingSize } from "./studio-framing";
+import {
+  rampSource,
+  clipLook,
+  drawSource,
+  drawInsert,
+  finishFrame,
+} from "./social-effects";
+import {
+  DEFAULT_FRAMING,
+  drawFramedVideo,
+  framingSize,
+} from "./studio-framing";
 import { paintStudioScene, type StudioVisualOptions } from "./studio-visual";
-import { createStudioAudioProcessor, DEFAULT_STUDIO_AUDIO, type StudioAudioSettings } from "./studio-audio-mix";
-import { STUDIO_LIMITS, validateStudioFile, validateStudioMedia, validateStudioStyle, studioIssues, studioFont, loadStudioFonts, paintStudioCaptions, type StudioMedia, type StudioStyle } from "./studio-core";
+import {
+  createStudioAudioProcessor,
+  DEFAULT_STUDIO_AUDIO,
+  type StudioAudioSettings,
+} from "./studio-audio-mix";
+import {
+  STUDIO_LIMITS,
+  validateStudioFile,
+  validateStudioMedia,
+  validateStudioStyle,
+  studioIssues,
+  studioFont,
+  loadStudioFonts,
+  paintStudioCaptions,
+  type StudioMedia,
+  type StudioStyle,
+} from "./studio-core";
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import type { StudioAlignment } from "./studio-alignment";
 import { sourceAudioMask, type AudioGap } from "./timeline-audio";
 import { paintStudioWatermark } from "./studio-watermark";
 
-export async function inspectStudioVideo(file: File, signal: AbortSignal): Promise<StudioMedia> {
-  validateStudioFile(file); signal.throwIfAborted();
+export async function inspectStudioVideo(
+  file: File,
+  signal: AbortSignal,
+): Promise<StudioMedia> {
+  validateStudioFile(file);
+  signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS } = await import("mediabunny");
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const cancel = () => input.dispose(); signal.addEventListener("abort", cancel, { once: true });
+  const input = new Input({
+    source: new BlobSource(file),
+    formats: ALL_FORMATS,
+  });
+  const cancel = () => input.dispose();
+  signal.addEventListener("abort", cancel, { once: true });
   try {
-    const videos = await input.getVideoTracks(), audio = await input.getAudioTracks();
-    if (videos.length !== 1) throw new Error("Choose a file containing one video track.");
+    const videos = await input.getVideoTracks(),
+      audio = await input.getAudioTracks();
+    if (videos.length !== 1)
+      throw new Error("Choose a file containing one video track.");
     const video = videos[0];
-    const media = { width: video.displayWidth, height: video.displayHeight, duration: await input.computeDuration(), audioTracks: audio.length, videoCodec: video.codec ?? "unknown", audioCodec: audio[0]?.codec ?? null };
+    const media = {
+      width: video.displayWidth,
+      height: video.displayHeight,
+      duration: await input.computeDuration(),
+      audioTracks: audio.length,
+      videoCodec: video.codec ?? "unknown",
+      audioCodec: audio[0]?.codec ?? null,
+    };
     validateStudioMedia(media);
-    if (!await video.canDecode() || audio.some(track => !track.codec)) throw new Error("This video's codec is not supported by your browser.");
-    for (const track of audio) if (!await track.canDecode()) throw new Error("Your browser cannot decode this video's audio. Choose a different encoding.");
-    signal.throwIfAborted(); return media;
-  } finally { signal.removeEventListener("abort", cancel); input.dispose(); }
+    if (!(await video.canDecode()) || audio.some((track) => !track.codec))
+      throw new Error("This video's codec is not supported by your browser.");
+    for (const track of audio)
+      if (!(await track.canDecode()))
+        throw new Error(
+          "Your browser cannot decode this video's audio. Choose a different encoding.",
+        );
+    signal.throwIfAborted();
+    return media;
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    input.dispose();
+  }
 }
 
-export async function exportStudioVideo(file: File, media: StudioMedia, captions: EditorDocument, style: StudioStyle, format: "mp4" | "webm", signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false): Promise<Blob> {
-  const issues = studioIssues(captions, media.duration); if (issues.length) throw new Error(issues[0]);
-  validateStudioFile(file); validateStudioMedia(media); validateStudioStyle(style); signal.throwIfAborted();
-  const { Input, BlobSource, BufferSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat, Conversion, Quality, canEncodeVideo } = await import("mediabunny");
-  const width = media.width, height = media.height, codec = format === "mp4" ? "avc" : "vp9", quality = new Quality({ bitrate: 5_000_000 });
-  if (!await canEncodeVideo(codec, { width, height, quality })) throw new Error(`Your browser cannot encode ${format.toUpperCase()} at this size. Try the other video format, or download SRT/VTT.`);
+export async function exportStudioVideo(
+  file: File,
+  media: StudioMedia,
+  captions: EditorDocument,
+  style: StudioStyle,
+  format: "mp4" | "webm",
+  signal: AbortSignal,
+  onProgress: (value: number) => void,
+  alignment: StudioAlignment = [],
+  watermark = false,
+): Promise<Blob> {
+  const issues = studioIssues(captions, media.duration);
+  if (issues.length) throw new Error(issues[0]);
+  validateStudioFile(file);
+  validateStudioMedia(media);
+  validateStudioStyle(style);
+  signal.throwIfAborted();
+  const {
+    Input,
+    BlobSource,
+    BufferSource,
+    ALL_FORMATS,
+    Output,
+    BufferTarget,
+    Mp4OutputFormat,
+    WebMOutputFormat,
+    Conversion,
+    Quality,
+    canEncodeVideo,
+  } = await import("mediabunny");
+  const width = media.width,
+    height = media.height,
+    codec = format === "mp4" ? "avc" : "vp9",
+    quality = new Quality({ bitrate: 5_000_000 });
+  if (!(await canEncodeVideo(codec, { width, height, quality })))
+    throw new Error(
+      `Your browser cannot encode ${format.toUpperCase()} at this size. Try the other video format, or download SRT/VTT.`,
+    );
   await loadStudioFonts(style, captions.cues);
-  await document.fonts.ready; signal.throwIfAborted();
-  const font = studioFont(style), reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height;
+  await document.fonts.ready;
+  signal.throwIfAborted();
+  const font = studioFont(style),
+    reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
   const ctx = canvas.getContext("2d", { alpha: false });
-  if (!ctx) { canvas.width = 0; canvas.height = 0; throw new Error("A video drawing surface could not be created."); }
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS }), target = new BufferTarget();
-  const output = new Output({ target, format: format === "mp4" ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat() });
+  if (!ctx) {
+    canvas.width = 0;
+    canvas.height = 0;
+    throw new Error("A video drawing surface could not be created.");
+  }
+  const input = new Input({
+      source: new BlobSource(file),
+      formats: ALL_FORMATS,
+    }),
+    target = new BufferTarget();
+  const output = new Output({
+    target,
+    format:
+      format === "mp4"
+        ? new Mp4OutputFormat({ fastStart: "in-memory" })
+        : new WebMOutputFormat(),
+  });
   let conversion: Awaited<ReturnType<typeof Conversion.init>> | undefined;
   async function stop() {
-    if (conversion) { if (!["canceled", "done"].includes(conversion.state)) await conversion.cancel(); }
-    else await output.cancel();
+    if (conversion) {
+      if (!["canceled", "done"].includes(conversion.state))
+        await conversion.cancel();
+    } else await output.cancel();
   }
-  const cancel = () => { void stop().catch(() => {}); input.dispose(); };
+  const cancel = () => {
+    void stop().catch(() => {});
+    input.dispose();
+  };
   signal.addEventListener("abort", cancel, { once: true });
   try {
     // Fail before allocating encoders when any speech interval cannot fit safely.
-    for (let index = 0; index < captions.cues.length; index++) { const cue = captions.cues[index]; signal.throwIfAborted(); paintStudioCaptions(ctx, width, height, captions, cue.start! + Math.min(1, (cue.end! - cue.start!) / 2), style, font, reducedMotion, alignment); if (index % 16 === 15) await new Promise<void>(resolve => setTimeout(resolve, 0)); }
-    target.on("write", ({ end }) => { if (end > STUDIO_LIMITS.outputBytes) throw new Error("Output exceeded the 256 MiB safety limit. Choose a shorter video."); });
-    conversion = await Conversion.init({ input, output, tracks: "primary", trim: { start: 0 }, copy: { shiftTolerance: 0 }, showWarnings: false,
-      video: { codec, quality, allowTransformationMetadata: false, forceTranscode: true, process: sample => {
-        signal.throwIfAborted(); ctx.fillStyle = "#000"; ctx.fillRect(0, 0, width, height); sample.draw(ctx, 0, 0, width, height);
-        paintStudioCaptions(ctx, width, height, captions, sample.timestamp * 1000, style, font, reducedMotion, alignment); paintStudioWatermark(ctx,width,height,watermark); return canvas;
-      } },
+    for (let index = 0; index < captions.cues.length; index++) {
+      const cue = captions.cues[index];
+      signal.throwIfAborted();
+      paintStudioCaptions(
+        ctx,
+        width,
+        height,
+        captions,
+        cue.start! + Math.min(1, (cue.end! - cue.start!) / 2),
+        style,
+        font,
+        reducedMotion,
+        alignment,
+      );
+      if (index % 16 === 15)
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+    target.on("write", ({ end }) => {
+      if (end > STUDIO_LIMITS.outputBytes)
+        throw new Error(
+          "Output exceeded the 256 MiB safety limit. Choose a shorter video.",
+        );
+    });
+    conversion = await Conversion.init({
+      input,
+      output,
+      tracks: "primary",
+      trim: { start: 0 },
+      copy: { shiftTolerance: 0 },
+      showWarnings: false,
+      video: {
+        codec,
+        quality,
+        allowTransformationMetadata: false,
+        forceTranscode: true,
+        process: (sample) => {
+          signal.throwIfAborted();
+          ctx.fillStyle = "#000";
+          ctx.fillRect(0, 0, width, height);
+          sample.draw(ctx, 0, 0, width, height);
+          paintStudioCaptions(
+            ctx,
+            width,
+            height,
+            captions,
+            sample.timestamp * 1000,
+            style,
+            font,
+            reducedMotion,
+            alignment,
+          );
+          paintStudioWatermark(ctx, width, height, watermark);
+          return canvas;
+        },
+      },
       // Preserve the original packets when compatible; otherwise transcode audio,
       // never silently discard it. Conversion performs runtime encoder checks.
-      audio: track => ({ codec: output.format.getSupportedAudioCodecs().includes(track.codec!) ? track.codec! : format === "mp4" ? "aac" : "opus" }),
+      audio: (track) => ({
+        codec: output.format.getSupportedAudioCodecs().includes(track.codec!)
+          ? track.codec!
+          : format === "mp4"
+            ? "aac"
+            : "opus",
+      }),
     });
     signal.throwIfAborted();
-    if (!conversion.isValid || conversion.discardedTracks.length || conversion.utilizedTracks.length !== 1 + media.audioTracks) throw new Error("This browser cannot preserve all video/audio tracks in that format. Try the other format.");
-    conversion.onProgress = value => onProgress(Math.min(99, Math.floor(value * 100)));
-    await conversion.execute(); signal.throwIfAborted();
-    if (!target.buffer?.byteLength) throw new Error("The encoder returned an empty video.");
-    const check = new Input({ source: new BufferSource(target.buffer), formats: ALL_FORMATS });
+    if (
+      !conversion.isValid ||
+      conversion.discardedTracks.length ||
+      conversion.utilizedTracks.length !== 1 + media.audioTracks
+    )
+      throw new Error(
+        "This browser cannot preserve all video/audio tracks in that format. Try the other format.",
+      );
+    conversion.onProgress = (value) =>
+      onProgress(Math.min(99, Math.floor(value * 100)));
+    await conversion.execute();
+    signal.throwIfAborted();
+    if (!target.buffer?.byteLength)
+      throw new Error("The encoder returned an empty video.");
+    const check = new Input({
+      source: new BufferSource(target.buffer),
+      formats: ALL_FORMATS,
+    });
     try {
-      const video = await check.getPrimaryVideoTrack(), audio = await check.getAudioTracks();
-      if (!video || video.displayWidth !== width || video.displayHeight !== height || audio.length !== media.audioTracks || Math.abs(await check.computeDuration() - media.duration) > .15) throw new Error("The exported video failed its dimension, audio or duration check. No successful export was reported.");
-    } finally { check.dispose(); }
-    onProgress(100); return new Blob([target.buffer], { type: format === "mp4" ? "video/mp4" : "video/webm" });
-  } catch (error) { await stop().catch(() => {}); signal.throwIfAborted(); throw error; }
-  finally { signal.removeEventListener("abort", cancel); input.dispose(); canvas.width = 0; canvas.height = 0; }
+      const video = await check.getPrimaryVideoTrack(),
+        audio = await check.getAudioTracks();
+      if (
+        !video ||
+        video.displayWidth !== width ||
+        video.displayHeight !== height ||
+        audio.length !== media.audioTracks ||
+        Math.abs((await check.computeDuration()) - media.duration) > 0.15
+      )
+        throw new Error(
+          "The exported video failed its dimension, audio or duration check. No successful export was reported.",
+        );
+    } finally {
+      check.dispose();
+    }
+    onProgress(100);
+    return new Blob([target.buffer], {
+      type: format === "mp4" ? "video/mp4" : "video/webm",
+    });
+  } catch (error) {
+    await stop().catch(() => {});
+    signal.throwIfAborted();
+    throw error;
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    input.dispose();
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
-type VideoGap = {start:number;end:number};
+type VideoGap = { start: number; end: number };
 
 /** Edit decision list export. Source-ordered cuts use a single decode pass.
  * Reordered clips use bounded source passes in output order, without caching media. */
 export async function exportEditedStudioVideo(
-  file: File, media: StudioMedia, captions: EditorDocument, style: StudioStyle,
-  format: "mp4" | "webm", kept: readonly import("./studio-cleanup").KeptRange[],
-  signal: AbortSignal, onProgress: (value: number) => void, alignment: StudioAlignment = [], watermark = false, options: StudioVisualOptions & { audio?: StudioAudioSettings; audioGaps?: readonly AudioGap[]; videoGaps?: readonly VideoGap[] } = {},
+  file: File,
+  media: StudioMedia,
+  captions: EditorDocument,
+  style: StudioStyle,
+  format: "mp4" | "webm",
+  kept: readonly import("./studio-cleanup").KeptRange[],
+  signal: AbortSignal,
+  onProgress: (value: number) => void,
+  alignment: StudioAlignment = [],
+  watermark = false,
+  options: StudioVisualOptions & {
+    audio?: StudioAudioSettings;
+    audioGaps?: readonly AudioGap[];
+    videoGaps?: readonly VideoGap[];
+  } = {},
 ): Promise<Blob> {
-  const last=kept.at(-1), total=last ? last.output+last.end-last.start : 0;
-  const reordered=kept.some((range,index)=>index>0&&range.start<kept[index-1].end);
-  const videoGaps=(options.videoGaps??[]).filter(gap=>Number.isFinite(gap.start)&&Number.isFinite(gap.end)&&gap.end>gap.start).slice().sort((a,b)=>a.start-b.start).reduce<VideoGap[]>((merged,gap)=>{
-    const previous=merged.at(-1);
-    if(previous&&gap.start<=previous.end) previous.end=Math.max(previous.end,gap.end);
-    else merged.push({...gap});
-    return merged;
-  },[]);
-  if (total < 100) throw new Error("Keep at least 0.1 seconds of the source before exporting.");
-  const issues=studioIssues(captions,total/1000,true);
+  const last = kept.at(-1),
+    total = last ? last.output + last.end - last.start : 0;
+  const reordered = kept.some(
+    (range, index) => index > 0 && range.start < kept[index - 1].end,
+  );
+  const videoGaps = (options.videoGaps ?? [])
+    .filter(
+      (gap) =>
+        Number.isFinite(gap.start) &&
+        Number.isFinite(gap.end) &&
+        gap.end > gap.start,
+    )
+    .slice()
+    .sort((a, b) => a.start - b.start)
+    .reduce<VideoGap[]>((merged, gap) => {
+      const previous = merged.at(-1);
+      if (previous && gap.start <= previous.end)
+        previous.end = Math.max(previous.end, gap.end);
+      else merged.push({ ...gap });
+      return merged;
+    }, []);
+  if (total < 100)
+    throw new Error(
+      "Keep at least 0.1 seconds of the source before exporting.",
+    );
+  const issues = studioIssues(captions, total / 1000, true);
   if (issues.length) throw new Error(issues[0]);
-  validateStudioFile(file); validateStudioMedia(media); validateStudioStyle(style); signal.throwIfAborted();
+  validateStudioFile(file);
+  validateStudioMedia(media);
+  validateStudioStyle(style);
+  signal.throwIfAborted();
   const {
-    Input, BlobSource, BufferSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, WebMOutputFormat,
-    CanvasSource, VideoSampleSink, AudioBufferSink, AudioBufferSource, Quality, canEncodeVideo, canEncodeAudio,
+    Input,
+    BlobSource,
+    BufferSource,
+    ALL_FORMATS,
+    Output,
+    BufferTarget,
+    Mp4OutputFormat,
+    WebMOutputFormat,
+    CanvasSource,
+    VideoSampleSink,
+    AudioBufferSink,
+    AudioBufferSource,
+    Quality,
+    canEncodeVideo,
+    canEncodeAudio,
   } = await import("mediabunny");
-  const framing=options.framing??DEFAULT_FRAMING;
-  const {width,height}=framingSize(media.width,media.height,framing), videoCodec=format==="mp4"?"avc":"vp9", audioCodec=format==="mp4"?"aac":"opus";
-  const quality=new Quality({bitrate:5_000_000});
-  if (!await canEncodeVideo(videoCodec,{width,height,quality})) throw new Error(`Your browser cannot encode ${format.toUpperCase()} at this size. Try the other format.`);
+  const framing = options.framing ?? DEFAULT_FRAMING;
+  const { width, height } = options.social60
+      ? { width: 1080, height: 1920 }
+      : framingSize(media.width, media.height, framing),
+    videoCodec = format === "mp4" ? "avc" : "vp9",
+    audioCodec = format === "mp4" ? "aac" : "opus";
+  const quality = new Quality({ bitrate: 5_000_000 });
+  if (!(await canEncodeVideo(videoCodec, { width, height, quality })))
+    throw new Error(
+      `Your browser cannot encode ${format.toUpperCase()} at this size. Try the other format.`,
+    );
   await loadStudioFonts(style, captions.cues);
-  await document.fonts.ready; signal.throwIfAborted();
-  const canvas=document.createElement("canvas"); canvas.width=width; canvas.height=height;
-  const ctx=canvas.getContext("2d",{alpha:false});
+  await document.fonts.ready;
+  signal.throwIfAborted();
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw new Error("A video drawing surface could not be created.");
-  const font=studioFont(style), reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const input=new Input({source:new BlobSource(file),formats:ALL_FORMATS}), target=new BufferTarget();
-  const output=new Output({target,format:format==="mp4"?new Mp4OutputFormat({fastStart:"in-memory"}):new WebMOutputFormat()});
-  let stopping=false;
-  const stop=()=>{ stopping=true; input.dispose(); void output.cancel().catch(()=>{}); };
-  const check=()=>{ signal.throwIfAborted(); if (stopping) throw new Error("The encoder stopped."); };
-  signal.addEventListener("abort",stop,{once:true});
-  let jobs: Promise<void>[]=[];
+  const font = studioFont(style),
+    reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const input = new Input({
+      source: new BlobSource(file),
+      formats: ALL_FORMATS,
+    }),
+    target = new BufferTarget();
+  const output = new Output({
+    target,
+    format:
+      format === "mp4"
+        ? new Mp4OutputFormat({ fastStart: "in-memory" })
+        : new WebMOutputFormat(),
+  });
+  let stopping = false;
+  const stop = () => {
+    stopping = true;
+    input.dispose();
+    void output.cancel().catch(() => {});
+  };
+  const check = () => {
+    signal.throwIfAborted();
+    if (stopping) throw new Error("The encoder stopped.");
+  };
+  signal.addEventListener("abort", stop, { once: true });
+  let jobs: Promise<void>[] = [];
   try {
-    target.on("write",({end})=>{if(end>STUDIO_LIMITS.outputBytes)throw new Error("Output exceeded the 256 MiB safety limit. Choose a shorter video.");});
-    const videoTrack=await input.getPrimaryVideoTrack(), audioTracks=await input.getAudioTracks();
-    if (!videoTrack || audioTracks.length!==media.audioTracks) throw new Error("The source tracks changed during export.");
-    const videoSource=new CanvasSource(canvas,{codec:videoCodec,quality});
+    target.on("write", ({ end }) => {
+      if (end > STUDIO_LIMITS.outputBytes)
+        throw new Error(
+          "Output exceeded the 256 MiB safety limit. Choose a shorter video.",
+        );
+    });
+    const videoTrack = await input.getPrimaryVideoTrack(),
+      audioTracks = await input.getAudioTracks();
+    if (!videoTrack || audioTracks.length !== media.audioTracks)
+      throw new Error("The source tracks changed during export.");
+    const videoSource = new CanvasSource(canvas, {
+      codec: videoCodec,
+      quality,
+    });
     output.addVideoTrack(videoSource);
     // Chromium variants can decode AAC but not encode it. Load the packaged
     // software encoder only if MP4 needs it, keeping WebM and native AAC lean.
-    const tracks: {track:typeof audioTracks[number]|null;sampleRate:number;numberOfChannels:number}[]=audioTracks.map(track=>({track,sampleRate:track.sampleRate,numberOfChannels:track.numberOfChannels}));
-    if(!tracks.length&&options.audio?.music&&options.audio.musicVolume>0)tracks.push({track:null,sampleRate:48000,numberOfChannels:2});
-    const audioConfigs=tracks.map(({sampleRate,numberOfChannels})=>({sampleRate:audioCodec==="opus"?48000:sampleRate,numberOfChannels,bitrate:numberOfChannels>2?256_000:160_000}));
-    if (audioCodec==="aac" && (await Promise.all(audioConfigs.map(config=>canEncodeAudio("aac",config)))).some(supported=>!supported)) {
-      const {registerAacEncoder}=await import("@mediabunny/aac-encoder");
-      registerAacEncoder(); check();
-    }
-    const audioSources=await Promise.all(audioConfigs.map(async config=>{
-      if (!await canEncodeAudio(audioCodec,config)) throw new Error(`Your browser cannot encode all audio tracks in ${format.toUpperCase()}. Try the other format.`);
-      return new AudioBufferSource({codec:audioCodec,bitrate:config.bitrate,transform:audioCodec==="opus"?{sampleRate:config.sampleRate}:undefined});
+    const tracks: {
+      track: (typeof audioTracks)[number] | null;
+      sampleRate: number;
+      numberOfChannels: number;
+    }[] = audioTracks.map((track) => ({
+      track,
+      sampleRate: track.sampleRate,
+      numberOfChannels: track.numberOfChannels,
     }));
+    if (!tracks.length && options.audio?.music && options.audio.musicVolume > 0)
+      tracks.push({ track: null, sampleRate: 48000, numberOfChannels: 2 });
+    const audioConfigs = tracks.map(({ sampleRate, numberOfChannels }) => ({
+      sampleRate: audioCodec === "opus" ? 48000 : sampleRate,
+      numberOfChannels,
+      bitrate: numberOfChannels > 2 ? 256_000 : 160_000,
+    }));
+    if (
+      audioCodec === "aac" &&
+      (
+        await Promise.all(
+          audioConfigs.map((config) => canEncodeAudio("aac", config)),
+        )
+      ).some((supported) => !supported)
+    ) {
+      const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
+      registerAacEncoder();
+      check();
+    }
+    const audioSources = await Promise.all(
+      audioConfigs.map(async (config) => {
+        if (!(await canEncodeAudio(audioCodec, config)))
+          throw new Error(
+            `Your browser cannot encode all audio tracks in ${format.toUpperCase()}. Try the other format.`,
+          );
+        return new AudioBufferSource({
+          codec: audioCodec,
+          bitrate: config.bitrate,
+          transform:
+            audioCodec === "opus"
+              ? { sampleRate: config.sampleRate }
+              : undefined,
+        });
+      }),
+    );
     for (const source of audioSources) output.addAudioTrack(source);
-    check(); await output.start();
-    const progress=Array(tracks.length+1).fill(0) as number[];
-    const report=(index:number,ms:number)=>{
-      progress[index]=Math.max(progress[index],Math.min(ms,total));
-      const value=progress.reduce((a,b)=>a+b,0)/progress.length/total;
-      onProgress(Math.min(99,Math.floor(value*100)));
+    check();
+    await output.start();
+    const progress = Array(tracks.length + 1).fill(0) as number[];
+    const report = (index: number, ms: number) => {
+      progress[index] = Math.max(progress[index], Math.min(ms, total));
+      const value =
+        progress.reduce((a, b) => a + b, 0) / progress.length / total;
+      onProgress(Math.min(99, Math.floor(value * 100)));
     };
-    const renderVideo=async()=>{
-      const sink=new VideoSampleSink(videoTrack);
-      type Frame=NonNullable<Awaited<ReturnType<typeof sink.getSample>>>;
-      type Range=(typeof kept)[number];
-      let emitted=0, decoded=0;
-      async function emit(frame:Frame|null, range:Range, start:number, end:number) {
-        if (end-start < .001) return;
-        const time=range.output+start-range.start;
-        ctx!.fillStyle="#000"; ctx!.fillRect(0,0,width,height);
-        if(frame)drawFramedVideo(ctx!,media.width,media.height,width,height,framing,(x,y,w,h)=>frame.draw(ctx!,x,y,w,h));
-        paintStudioScene(ctx!,width,height,captions,time,style,font,reducedMotion,alignment,options);
-        paintStudioWatermark(ctx!,width,height,watermark);
-        await videoSource.add(time/1000,(end-start)/1000);
-        emitted++; report(0,time+end-start); check();
+    const renderVideo = async () => {
+      const sink = new VideoSampleSink(videoTrack),
+        retimed = new VideoSampleSink(videoTrack);
+      type Frame = NonNullable<Awaited<ReturnType<typeof sink.getSample>>>;
+      type Range = (typeof kept)[number];
+      let emitted = 0,
+        decoded = 0,
+        nextFrame = 0;
+      async function emit(
+        frame: Frame | null,
+        range: Range,
+        start: number,
+        end: number,
+      ) {
+        if (end - start < 0.001) return;
+        const firstTime = range.output + start - range.start,
+          limit = firstTime + end - start;
+        do {
+          const time = options.social60 ? (nextFrame * 1000) / 60 : firstTime;
+          if (time >= limit - 0.00001) break;
+          const span = options.social60
+            ? Math.min(total - time, 1000 / 60)
+            : end - start;
+          const local = clipLook(options.finish, options.slots, time, total);
+          ctx!.fillStyle = "#000";
+          ctx!.fillRect(0, 0, width, height);
+          if (frame) {
+            const ramp = rampSource(options.finish, options.slots, time);
+            const sample =
+              ramp == null ? null : await retimed.getSample(ramp / 1000);
+            try {
+              if (ramp != null && !sample)
+                throw Error(
+                  "A speed ramp frame could not be read. Reset the ramp and try again.",
+                );
+              drawSource(
+                ctx!,
+                width,
+                height,
+                media.width,
+                media.height,
+                framing,
+                local.fx,
+                local.t,
+                local.duration,
+                (x, y, w, h) => (sample ?? frame).draw(ctx!, x, y, w, h),
+              );
+            } finally {
+              sample?.close();
+            }
+          }
+          const insert = options.finish?.insert;
+          if (insert && time >= insert.start && time < insert.end)
+            drawInsert(ctx!, await insert.frame(time));
+          if (options.finish && options.slots)
+            finishFrame(ctx!, time, options.finish, options.slots, framing);
+          paintStudioScene(
+            ctx!,
+            width,
+            height,
+            captions,
+            time,
+            style,
+            font,
+            reducedMotion,
+            alignment,
+            options,
+          );
+          paintStudioWatermark(ctx!, width, height, watermark);
+          await videoSource.add(time / 1000, span / 1000);
+          nextFrame++;
+          emitted++;
+          report(0, time + span);
+          check();
+        } while (options.social60);
       }
-      async function push(frame:Frame|null,range:Range,begin:number,finish:number) {
-        let start=Math.max(range.start,begin);
-        const end=Math.min(range.end,finish);
-        if(end-start<.001)return;
+      async function push(
+        frame: Frame | null,
+        range: Range,
+        begin: number,
+        finish: number,
+      ) {
+        let start = Math.max(range.start, begin);
+        const end = Math.min(range.end, finish);
+        if (end - start < 0.001) return;
         // Split frames at picture lift edges; none of the underlying source
         // picture can leak into a black range after a video-only edit.
-        let lo=0,hi=videoGaps.length;
-        while(lo<hi){const mid=(lo+hi)>>>1;if(videoGaps[mid].end<=start)lo=mid+1;else hi=mid;}
-        for(let i=lo;i<videoGaps.length&&videoGaps[i].start<end;i++) {
-          const gap=videoGaps[i];
-          if(gap.start>start)await emit(frame,range,start,gap.start);
-          const until=Math.min(gap.end,end);
-          await emit(null,range,Math.max(gap.start,start),until);
-          start=until;
+        let lo = 0,
+          hi = videoGaps.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >>> 1;
+          if (videoGaps[mid].end <= start) lo = mid + 1;
+          else hi = mid;
         }
-        await emit(frame,range,start,end);
+        for (
+          let i = lo;
+          i < videoGaps.length && videoGaps[i].start < end;
+          i++
+        ) {
+          const gap = videoGaps[i];
+          if (gap.start > start) await emit(frame, range, start, gap.start);
+          const until = Math.min(gap.end, end);
+          await emit(null, range, Math.max(gap.start, start), until);
+          start = until;
+        }
+        await emit(frame, range, start, end);
       }
 
-      if(reordered) {
-        for(const range of kept) {
-          let previous:Frame|null=null, cursor=range.start;
+      if (reordered) {
+        for (const range of kept) {
+          let previous: Frame | null = null,
+            cursor = range.start;
           try {
             check();
-            previous=await sink.getSample(range.start/1000);
-            if(previous) decoded++;
-            for await(const frame of sink.samples(range.start/1000,range.end/1000)) {
+            previous = await sink.getSample(range.start / 1000);
+            if (previous) decoded++;
+            for await (const frame of sink.samples(
+              range.start / 1000,
+              range.end / 1000,
+            )) {
               try {
-                check(); decoded++;
-                const next=frame.timestamp*1000;
-                if(next>cursor)await push(previous,range,cursor,next);
-                cursor=Math.max(cursor,next);
-                previous?.close(); previous=frame;
-              } catch(error) { frame.close(); throw error; }
+                check();
+                decoded++;
+                const next = frame.timestamp * 1000;
+                if (next > cursor) await push(previous, range, cursor, next);
+                cursor = Math.max(cursor, next);
+                previous?.close();
+                previous = frame;
+              } catch (error) {
+                frame.close();
+                throw error;
+              }
             }
-            await push(previous,range,cursor,range.end);
-          } finally { previous?.close(); }
+            await push(previous, range, cursor, range.end);
+          } finally {
+            previous?.close();
+          }
         }
       } else {
-        let previous:Frame|null=null, rangeIndex=0;
-        const endOfSource=kept.at(-1)!.end;
-        async function pushSorted(frame:Frame|null,begin:number,finish:number) {
-          while(rangeIndex<kept.length&&kept[rangeIndex].end<=begin)rangeIndex++;
-          for(let i=rangeIndex;i<kept.length&&kept[i].start<finish;i++)await push(frame,kept[i],begin,finish);
+        let previous: Frame | null = null,
+          rangeIndex = 0;
+        const endOfSource = kept.at(-1)!.end;
+        async function pushSorted(
+          frame: Frame | null,
+          begin: number,
+          finish: number,
+        ) {
+          while (rangeIndex < kept.length && kept[rangeIndex].end <= begin)
+            rangeIndex++;
+          for (
+            let i = rangeIndex;
+            i < kept.length && kept[i].start < finish;
+            i++
+          )
+            await push(frame, kept[i], begin, finish);
         }
         try {
-          for await(const frame of sink.samples(0,endOfSource/1000)) {
+          for await (const frame of sink.samples(0, endOfSource / 1000)) {
             try {
-              check(); decoded++;
-              const timestamp=frame.timestamp*1000;
-              if(previous)await pushSorted(previous,previous.timestamp*1000,timestamp);
-              else if(timestamp>0)await pushSorted(null,0,timestamp);
-              previous?.close(); previous=frame;
-            } catch(error) { frame.close(); throw error; }
+              check();
+              decoded++;
+              const timestamp = frame.timestamp * 1000;
+              if (previous)
+                await pushSorted(
+                  previous,
+                  previous.timestamp * 1000,
+                  timestamp,
+                );
+              else if (timestamp > 0) await pushSorted(null, 0, timestamp);
+              previous?.close();
+              previous = frame;
+            } catch (error) {
+              frame.close();
+              throw error;
+            }
           }
-          if(previous)await pushSorted(previous,previous.timestamp*1000,endOfSource);
-        } finally { previous?.close(); }
+          if (previous)
+            await pushSorted(previous, previous.timestamp * 1000, endOfSource);
+        } finally {
+          previous?.close();
+        }
       }
       if (!decoded) throw new Error("No decoded video frames were found.");
       if (!emitted) throw new Error("The selected cuts leave no video frames.");
       videoSource.close();
     };
-    const renderAudio=async({track,sampleRate:rate,numberOfChannels:channels}:typeof tracks[number],index:number)=>{
-      const audioSource=audioSources[index];
-      const mixer=(options.audio || options.audioGaps?.length) ? createStudioAudioProcessor(options.audio ?? DEFAULT_STUDIO_AUDIO,{rate,channels,primary:index===0}) : null;
-      const intervals=kept.map(r=>({start:Math.round(r.start*rate/1000),end:Math.round(r.end*rate/1000),output:Math.round(r.output*rate/1000),finish:Math.round((r.output+r.end-r.start)*rate/1000)}));
-      const endOfOutput=Math.round(total*rate/1000);
-      let cursor=0, rangeIndex=0;
-      const empty=(length:number)=>new AudioBuffer({length,numberOfChannels:channels,sampleRate:rate});
-      async function fill(until:number) {
-        while (cursor<until) {
-          check(); const length=Math.min(32768,until-cursor);
-          await audioSource.add(mixer?mixer.empty(length,cursor):empty(length)); cursor+=length;
+    const renderAudio = async (
+      {
+        track,
+        sampleRate: rate,
+        numberOfChannels: channels,
+      }: (typeof tracks)[number],
+      index: number,
+    ) => {
+      const audioSource = audioSources[index];
+      const mixer =
+        options.audio || options.audioGaps?.length
+          ? createStudioAudioProcessor(options.audio ?? DEFAULT_STUDIO_AUDIO, {
+              rate,
+              channels,
+              primary: index === 0,
+            })
+          : null;
+      const intervals = kept.map((r) => ({
+        start: Math.round((r.start * rate) / 1000),
+        end: Math.round((r.end * rate) / 1000),
+        output: Math.round((r.output * rate) / 1000),
+        finish: Math.round(((r.output + r.end - r.start) * rate) / 1000),
+      }));
+      const endOfOutput = Math.round((total * rate) / 1000);
+      let cursor = 0,
+        rangeIndex = 0;
+      const empty = (length: number) =>
+        new AudioBuffer({
+          length,
+          numberOfChannels: channels,
+          sampleRate: rate,
+        });
+      async function fill(until: number) {
+        while (cursor < until) {
+          check();
+          const length = Math.min(32768, until - cursor);
+          await audioSource.add(
+            mixer ? mixer.empty(length, cursor) : empty(length),
+          );
+          cursor += length;
         }
       }
-      if(track) {
-        const sink=new AudioBufferSink(track);
-        type Item=NonNullable<Awaited<ReturnType<typeof sink.getBuffer>>>;
-        async function push(item:Item,r:(typeof intervals)[number]) {
+      if (track) {
+        const sink = new AudioBufferSink(track);
+        type Item = NonNullable<Awaited<ReturnType<typeof sink.getBuffer>>>;
+        async function push(item: Item, r: (typeof intervals)[number]) {
           check();
-          if(item.buffer.sampleRate!==rate||item.buffer.numberOfChannels!==channels)throw new Error("The audio track changes format mid-video.");
-          const head=Math.round(item.timestamp*rate),tail=head+item.buffer.length;
-          const from=Math.max(head,r.start),until=Math.min(tail,r.end);
-          if(from>=until)return;
-          const out=r.output+from-r.start;
-          await fill(Math.min(r.finish,out));
-          const skip=Math.max(0,cursor-out),length=Math.min(until-from-skip,r.finish-cursor);
-          if(length<=0)return;
-          const buf=empty(length);
-          const fade=Math.min(Math.round(rate*.003),Math.floor((r.end-r.start)/2));
-          for(let ch=0;ch<channels;ch++) {
-            const samples=buf.getChannelData(ch);
-            samples.set(item.buffer.getChannelData(ch).subarray(from-head+skip,from-head+skip+length));
-            for(let k=0;k<length&&fade>0;k++) {
-              const pos=from+skip+k;
-              samples[k]*=Math.min(1,(pos-r.start)/fade,(r.end-1-pos)/fade);
+          if (
+            item.buffer.sampleRate !== rate ||
+            item.buffer.numberOfChannels !== channels
+          )
+            throw new Error("The audio track changes format mid-video.");
+          const head = Math.round(item.timestamp * rate),
+            tail = head + item.buffer.length;
+          const from = Math.max(head, r.start),
+            until = Math.min(tail, r.end);
+          if (from >= until) return;
+          const out = r.output + from - r.start;
+          await fill(Math.min(r.finish, out));
+          const skip = Math.max(0, cursor - out),
+            length = Math.min(until - from - skip, r.finish - cursor);
+          if (length <= 0) return;
+          const buf = empty(length);
+          const fade = Math.min(
+            Math.round(rate * 0.003),
+            Math.floor((r.end - r.start) / 2),
+          );
+          for (let ch = 0; ch < channels; ch++) {
+            const samples = buf.getChannelData(ch);
+            samples.set(
+              item.buffer
+                .getChannelData(ch)
+                .subarray(from - head + skip, from - head + skip + length),
+            );
+            for (let k = 0; k < length && fade > 0; k++) {
+              const pos = from + skip + k;
+              samples[k] *= Math.min(
+                1,
+                (pos - r.start) / fade,
+                (r.end - 1 - pos) / fade,
+              );
             }
           }
-          const mask=options.audioGaps?.length ? sourceAudioMask(options.audioGaps,from+skip,length,rate) : undefined;
-          mixer?.process(buf,cursor,mask);
-          await audioSource.add(buf); cursor+=length; report(index+1,cursor/rate*1000);
+          const mask = options.audioGaps?.length
+            ? sourceAudioMask(options.audioGaps, from + skip, length, rate)
+            : undefined;
+          mixer?.process(buf, cursor, mask);
+          await audioSource.add(buf);
+          cursor += length;
+          report(index + 1, (cursor / rate) * 1000);
         }
-        if(reordered) {
-          for(const r of intervals) {
-            check(); await fill(r.output);
-            const leading=await sink.getBuffer(r.start/rate);
-            if(leading&&Math.round(leading.timestamp*rate)<r.start)await push(leading,r);
-            for await(const item of sink.buffers(r.start/rate,r.end/rate))await push(item,r);
+        if (reordered) {
+          for (const r of intervals) {
+            check();
+            await fill(r.output);
+            const leading = await sink.getBuffer(r.start / rate);
+            if (leading && Math.round(leading.timestamp * rate) < r.start)
+              await push(leading, r);
+            for await (const item of sink.buffers(r.start / rate, r.end / rate))
+              await push(item, r);
             await fill(r.finish);
           }
         } else {
-          for await(const item of sink.buffers()) {
+          for await (const item of sink.buffers()) {
             check();
-            const head=Math.round(item.timestamp*rate),tail=head+item.buffer.length;
-            while(rangeIndex<intervals.length&&intervals[rangeIndex].end<=head)rangeIndex++;
-            if(rangeIndex===intervals.length)break;
-            for(let j=rangeIndex;j<intervals.length&&intervals[j].start<tail;j++)await push(item,intervals[j]);
+            const head = Math.round(item.timestamp * rate),
+              tail = head + item.buffer.length;
+            while (
+              rangeIndex < intervals.length &&
+              intervals[rangeIndex].end <= head
+            )
+              rangeIndex++;
+            if (rangeIndex === intervals.length) break;
+            for (
+              let j = rangeIndex;
+              j < intervals.length && intervals[j].start < tail;
+              j++
+            )
+              await push(item, intervals[j]);
           }
         }
       }
-      await fill(endOfOutput); report(index+1,total); audioSource.close();
+      await fill(endOfOutput);
+      report(index + 1, total);
+      audioSource.close();
     };
-    jobs=[renderVideo(),...tracks.map(renderAudio)];
-    await Promise.all(jobs); check(); await output.finalize(); check();
-    if (!target.buffer?.byteLength) throw new Error("The encoder returned an empty video.");
-    const verified=new Input({source:new BufferSource(target.buffer),formats:ALL_FORMATS});
+    jobs = [renderVideo(), ...tracks.map(renderAudio)];
+    await Promise.all(jobs);
+    check();
+    await output.finalize();
+    check();
+    if (!target.buffer?.byteLength)
+      throw new Error("The encoder returned an empty video.");
+    const verified = new Input({
+      source: new BufferSource(target.buffer),
+      formats: ALL_FORMATS,
+    });
     try {
-      const video=await verified.getPrimaryVideoTrack(), audio=await verified.getAudioTracks();
-      const duration=await verified.computeDuration();
-      if(!video || video.displayWidth!==width || video.displayHeight!==height || audio.length!==tracks.length || Math.abs(duration-total/1000)>.15) throw new Error("The edited export did not pass its dimension, audio track and duration checks.");
-      for(const track of [video,...audio]) if(Math.abs(await track.getFirstTimestamp())>.15 || Math.abs(await track.computeDuration()-total/1000)>.15)throw new Error("An edited track did not match the output timeline.");
-    } finally { verified.dispose(); }
-    check(); onProgress(100);
-    return new Blob([target.buffer],{type:format==="mp4"?"video/mp4":"video/webm"});
-  } catch(error) {
-    stop(); await Promise.allSettled(jobs); signal.throwIfAborted(); throw error;
+      const video = await verified.getPrimaryVideoTrack(),
+        audio = await verified.getAudioTracks();
+      const duration = await verified.computeDuration();
+      if (
+        !video ||
+        video.displayWidth !== width ||
+        video.displayHeight !== height ||
+        audio.length !== tracks.length ||
+        Math.abs(duration - total / 1000) > 0.15
+      )
+        throw new Error(
+          "The edited export did not pass its dimension, audio track and duration checks.",
+        );
+      for (const track of [video, ...audio])
+        if (
+          Math.abs(await track.getFirstTimestamp()) > 0.15 ||
+          Math.abs((await track.computeDuration()) - total / 1000) > 0.15
+        )
+          throw new Error("An edited track did not match the output timeline.");
+    } finally {
+      verified.dispose();
+    }
+    check();
+    onProgress(100);
+    return new Blob([target.buffer], {
+      type: format === "mp4" ? "video/mp4" : "video/webm",
+    });
+  } catch (error) {
+    stop();
+    await Promise.allSettled(jobs);
+    signal.throwIfAborted();
+    throw error;
   } finally {
-    signal.removeEventListener("abort",stop); input.dispose(); canvas.width=0; canvas.height=0;
+    signal.removeEventListener("abort", stop);
+    input.dispose();
+    canvas.width = 0;
+    canvas.height = 0;
   }
 }

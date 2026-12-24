@@ -10,7 +10,7 @@ import { IMG_caec6ca6 as demo } from "@/components/home/home-v4-images";
 import css from "./caption-entry.module.css";
 
 type Workflow = "captions" | "burn";
-type EditorProps = { transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
+type EditorProps = { autoSpeech?: boolean; transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?: boolean; freeFeatures?: boolean; initialProjectId?: string; initialFraming?: VideoFraming; workflow?: Workflow };
 const accept = ".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm";
 const features = [
   ["AI Captions", "Fast, editable, word timing"],
@@ -27,6 +27,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
   const [clipOpen, setClipOpen] = useState(false);
+  const [autoSpeech, setAutoSpeech] = useState(true);
   const input = useRef<HTMLInputElement>(null);
   const opening = useRef(false);
   const depth = useRef(0);
@@ -62,7 +63,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
 
   if (editor) {
     const { View, file, framing } = editor;
-    return <View embedded transcriptionAvailable={transcriptionAvailable} initialFile={file} initialFraming={framing}
+    return <View autoSpeech={autoSpeech} embedded transcriptionAvailable={transcriptionAvailable} initialFile={file} initialFraming={framing}
       accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled ? projectId : undefined} workflow={workflow} />;
   }
 
@@ -118,6 +119,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>
 
+        {captions && !projectId && (freeFeatures || !accessEnabled) && <label><input type="checkbox" checked={autoSpeech} onChange={e=>setAutoSpeech(e.target.checked)} /> Scan speech on this device for the Guide. First use downloads a model.</label>}
         <ul className={css.features} aria-label={captions ? "Caption Studio features" : "Subtitle tools"}>
           {(captions ? features : [["Burn Subtitles", "Export a video with subtitles visible"], ["Editable subtitles", "Import an SRT or VTT file"]]).map(([label, detail]) =>
             <li key={label}><strong>{label}</strong><span>{detail}</span></li>)}

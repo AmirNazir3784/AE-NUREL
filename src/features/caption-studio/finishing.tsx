@@ -1,0 +1,364 @@
+import type { VideoFraming } from "./studio-framing";
+import { trackRegion } from "./object-track";
+import skin from "./appearance.module.css";
+import { useEffect, useRef, useState } from "react";
+import { replacement, type Finish, type Mask } from "./social-effects";
+import type { SequenceView } from "./studio-sequence";
+import css from "./guide.module.css";
+export function Finishing({
+  file,
+  shape,
+  framing,
+  pause,
+  fx,
+  view,
+  time,
+  change,
+  mode,
+  disabled,
+  seek,
+}: {
+  file: File;
+  shape: number;
+  framing: VideoFraming;
+  pause: () => void;
+  fx: Finish;
+  view: SequenceView;
+  time: number;
+  change: (fx: Finish) => void;
+  mode: "layers" | "cuts";
+  disabled: boolean;
+  seek: (s: number) => void;
+}) {
+  const [message, report] = useState(""),
+    [loading, setLoading] = useState(false);
+  const live = useRef({ view, fx, disabled });
+  live.current = { view, fx, disabled };
+  const m = fx.mask,
+    slot = view.slots.find(
+      (s) => time >= s.output && time < s.output + s.end - s.start,
+    );
+  const [tracking, progress] = useState<number | null>(null);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), [fx, view, framing]);
+  function update(patch: Partial<Mask>) {
+    if (!m) return;
+    const next = { ...m, ...patch };
+    if (
+      Object.keys(patch).some((k) => !["strength", "mode", "shape"].includes(k))
+    ) {
+      next.path = undefined;
+      next.signature = undefined;
+      next.lost = undefined;
+    }
+    next.x = Math.min(next.x, 100 - next.w);
+    next.y = Math.min(next.y, 100 - next.h);
+    change({ ...fx, mask: next });
+  }
+  async function run() {
+    if (!m) return;
+    pause();
+    seek(m.start / 1000);
+    report("");
+    progress(0);
+    const job = new AbortController();
+    controller.current = job;
+    try {
+      const result = await trackRegion(
+        file,
+        view,
+        fx,
+        framing,
+        shape,
+        job.signal,
+        progress,
+      );
+      if (!job.signal.aborted && !live.current.disabled)
+        change({ ...fx, mask: { ...m, ...result } });
+    } catch (e) {
+      if (!job.signal.aborted)
+        report(
+          e instanceof Error &&
+            /^(Select|Try|Choose|Track |Could not follow)/.test(e.message)
+            ? e.message
+            : "Tracking stopped. Review the mask or choose a shorter section.",
+        );
+    } finally {
+      progress(null);
+    }
+  }
+  async function replace(file?: File) {
+    if (!file || !slot) return;
+    report("");
+    setLoading(true);
+    try {
+      const insert = await replacement(
+        file,
+        slot.output,
+        slot.output + slot.end - slot.start,
+      );
+      if (
+        live.current.view !== view ||
+        live.current.fx !== fx ||
+        live.current.disabled
+      ) {
+        insert.dispose();
+        report("The edit changed. Choose your clip again.");
+        return;
+      }
+      change({ ...fx, insert });
+    } catch {
+      report("Choose a playable video or a PNG, JPEG or WebP image.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <fieldset className={css.form} disabled={disabled || loading}>
+      {mode === "cuts" ? (
+        <>
+          <details>
+            <summary data-setting="replace">Replace picture</summary>
+            <p>
+              {slot
+                ? "Clip " +
+                  (slot.output / 1000).toFixed(2) +
+                  " – " +
+                  ((slot.output + slot.end - slot.start) / 1000).toFixed(2) +
+                  " s"
+                : "Move into a clip first."}{" "}
+              Split at both ends to replace a shorter section. Original sound
+              stays.
+            </p>
+            <input
+              aria-label="Replace clip"
+              type="file"
+              accept="video/*,image/png,image/jpeg,image/webp"
+              disabled={!slot}
+              onChange={(e) => {
+                void replace(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {loading && <p role="status">Opening clip…</p>}
+            {message && <p role="alert">{message}</p>}
+            {fx.insert && (
+              <>
+                <p>
+                  {fx.insert.name} from {(fx.insert.start / 1000).toFixed(2)} to{" "}
+                  {(fx.insert.end / 1000).toFixed(2)} s. A short clip holds its
+                  last frame.
+                </p>
+                <button onClick={() => change({ ...fx, insert: undefined })}>
+                  Restore picture
+                </button>
+              </>
+            )}
+          </details>
+          <h3>Transitions</h3>
+          <p>
+            {view.slots.length < 2
+              ? "Split a clip first."
+              : view.slots.length -
+                1 +
+                (view.slots.length === 2 ? " cut" : " cuts")}
+          </p>
+          <label>
+            Apply to all cuts
+            <select
+              value={fx.fade ? fx.tone : "None"}
+              onChange={(e) =>
+                change({
+                  ...fx,
+                  fade: e.target.value === "None" ? 0 : fx.fade || 400,
+                  tone: e.target.value === "White" ? "White" : "Black",
+                })
+              }
+            >
+              <option>None</option>
+              <option value="Black">Dip to black</option>
+              <option value="White">Dip to white</option>
+            </select>
+          </label>
+          {!!fx.fade && (
+            <label>
+              Duration {(fx.fade / 1000).toFixed(1)} s
+              <input
+                type="range"
+                min="200"
+                max="2000"
+                step="100"
+                value={fx.fade}
+                onChange={(e) => change({ ...fx, fade: +e.target.value })}
+              />
+            </label>
+          )}
+        </>
+      ) : (
+        <>
+          <h3>Face &amp; object blur</h3>
+          {!m ? (
+            <>
+              <p>Pause where the blur should start.</p>
+              <button
+                data-cta
+                disabled={time >= view.duration}
+                onClick={() => {
+                  pause();
+                  change({
+                    ...fx,
+                    mask: {
+                      start: Math.floor(time),
+                      end: view.duration,
+                      x: 35,
+                      y: 30,
+                      w: 30,
+                      h: 30,
+                      toX: 35,
+                      toY: 30,
+                      mode: "Blur",
+                      strength: 65,
+                    },
+                  });
+                }}
+              >
+                Add blur here
+              </button>
+            </>
+          ) : (
+            <>
+              <div className={skin.zones}>
+                {(["Blur", "Pixelate", "Cover"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    aria-pressed={m.mode === mode}
+                    onClick={() => update({ mode })}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
+              {!m.path && (
+                <p>
+                  Drag the box over your subject. Use the corner to resize it.
+                </p>
+              )}
+              {m.path && (
+                <p role="status">
+                  {m.lost != null
+                    ? "Lost at " +
+                      (m.lost / 1000).toFixed(2) +
+                      " s. The remaining masked interval has a solid full-frame cover."
+                    : "Motion applied. Review the whole path before sharing."}
+                </p>
+              )}
+              {m.path && (
+                <button
+                  onClick={() => {
+                    update({
+                      path: undefined,
+                      lost: undefined,
+                      signature: undefined,
+                    });
+                    seek(m.start / 1000);
+                  }}
+                >
+                  Reset tracking
+                </button>
+              )}
+              {tracking === null ? (
+                <button data-cta disabled={time >= view.duration} onClick={run}>
+                  {m.path ? "Track again" : "Track face or object"}
+                </button>
+              ) : (
+                <>
+                  <progress value={tracking} max="100" />
+                  <button onClick={() => controller.current?.abort()}>
+                    Cancel tracking ({tracking}%)
+                  </button>
+                </>
+              )}
+              {message && <p role="alert">{message}</p>}
+              <label>
+                Shape
+                <select
+                  aria-label="Shape"
+                  value={m.shape ?? "Rectangle"}
+                  onChange={(e) =>
+                    update({ shape: e.target.value as Mask["shape"] })
+                  }
+                >
+                  <option>Rectangle</option>
+                  <option>Oval</option>
+                </select>
+              </label>
+              {m.mode !== "Cover" && (
+                <label>
+                  Strength {m.strength ?? 65}%
+                  <input
+                    type="range"
+                    min="10"
+                    max="100"
+                    value={m.strength ?? 65}
+                    onChange={(e) => update({ strength: +e.target.value })}
+                  />
+                </label>
+              )}
+              <div className={skin.bar}>
+                <button
+                  disabled={time >= m.end}
+                  onClick={() => update({ start: Math.floor(time) })}
+                >
+                  Start here
+                </button>
+                <button
+                  disabled={time <= m.start}
+                  onClick={() => update({ end: Math.ceil(time) })}
+                >
+                  End here
+                </button>
+              </div>
+              <button onClick={() => seek(m.start / 1000)}>
+                Review {(m.start / 1000).toFixed(2)} –{" "}
+                {(m.end / 1000).toFixed(2)} s
+              </button>
+              <details>
+                <summary>Size and manual motion</summary>
+                {(["w", "h", "x", "y", "toX", "toY"] as const).map((k, i) => (
+                  <label key={k}>
+                    {
+                      [
+                        "Width",
+                        "Height",
+                        "Start left",
+                        "Start top",
+                        "End left",
+                        "End top",
+                      ][i]
+                    }{" "}
+                    {m[k]}%
+                    <input
+                      type="range"
+                      min={i < 2 ? 4 : 0}
+                      max={i < 2 ? 100 : 100 - (i % 2 ? m.h : m.w)}
+                      value={m[k]}
+                      onChange={(e) => update({ [k]: +e.target.value })}
+                    />
+                  </label>
+                ))}
+              </details>
+              <p>
+                Tracking follows the selected pixels. Check fast movement and
+                obstructions. Use Cover for sensitive details.
+              </p>
+              <button onClick={() => change({ ...fx, mask: undefined })}>
+                Remove mask
+              </button>
+            </>
+          )}
+        </>
+      )}
+      {(m || fx.insert) && <p>Check blur and replacement timing after cuts.</p>}
+    </fieldset>
+  );
+}

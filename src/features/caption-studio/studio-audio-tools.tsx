@@ -85,12 +85,16 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
       </section>}
       <section aria-label="Background music" hidden={view === "mix"}>
         <h3>Background music</h3>
-        <p>Music plays from the start.</p>
+        
         <label className={css.file}>Music file<input type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac" disabled={disabled||loading} onChange={e=>{const file=e.target.files?.[0];e.target.value="";void pickMusic(file);}}/></label>
         <p className={css.info}>Up to 20 MiB · 3 min</p>
         {loading&&<p role="status">Opening music…</p>}
         {settings.music&&<>
-          <div className={css.inline}><span title={settings.music.name}>{settings.music.name}</span><button type="button" disabled={disabled} onClick={()=>change({music:null})}>Remove music</button></div>
+          <div className={css.inline}><span title={settings.music.name}>{settings.music.name}</span><button type="button" disabled={disabled} onClick={()=>change({music:null,replace:false})}>Remove music</button></div>
+          <label className={css.check}><input type="checkbox" disabled={disabled} checked={!!settings.replace} onChange={e=>change({replace:e.target.checked,musicVolume:e.target.checked?1:.18})}/>Replace original audio</label>
+          {!settings.replace&&<label className={css.check}><input type="checkbox" disabled={disabled} checked={!!settings.duck} onChange={e=>change({duck:e.target.checked})}/>Lower music under loud speech</label>}
+          <label>Track fade (seconds)<select disabled={disabled} value={settings.fade||0} onChange={e=>change({fade:+e.target.value})}>{[0,.25,.5,1,2].map(n=><option key={n}>{n}</option>)}</select></label>
+          <p>Use Hear mix to check audio. The video player monitors the original track.</p>
           <label className={css.slider} >Music volume <span aria-hidden="true">{Math.round(settings.musicVolume*100)}%</span><input aria-valuetext={`${Math.round(settings.musicVolume*100)} percent`} style={{"--fill":`${settings.musicVolume*100}%`} as CSSProperties} type="range" min="0" max="1" step=".01" value={settings.musicVolume} disabled={disabled} onChange={e=>change({musicVolume:Number(e.target.value)})}/></label>
           <label className={css.check}><input type="checkbox" checked={settings.loopMusic} disabled={disabled} onChange={e=>change({loopMusic:e.target.checked})}/>Loop music if shorter than the video</label>
         </>}
@@ -99,7 +103,7 @@ export function StudioAudioTools({settings,onChange,disabled,sourceFile,sourceDu
         <h3>Audio cleanup</h3>
         {!sourceHasAudio ? <p>No audio track. Music still works.</p> : <>
           <label className={css.slider}><span className={css.sliderLabel}>Noise reduction</span><span className={css.pill} aria-hidden="true">{Math.round(settings.noiseReduction*100)}%</span><input aria-valuetext={`${Math.round(settings.noiseReduction*100)} percent`} style={{"--fill":`${settings.noiseReduction*100}%`} as CSSProperties} type="range" min="0" max="1" step=".01" value={settings.noiseReduction} disabled={disabled} onChange={e=>change({noiseReduction:Number(e.target.value)})}/></label>
-          <p className={css.info}>Less noise and rumble.</p>
+          
           <label className={css.check}><input type="checkbox" checked={settings.levelLoudness} disabled={disabled} onChange={e=>change({levelLoudness:e.target.checked})}/>Level loud and quiet passages</label>
         </>}
       </section>

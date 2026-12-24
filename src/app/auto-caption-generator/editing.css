@@ -1,0 +1,4 @@
+.cap-page .cap-tool-hero:has([data-studio-ready]){max-width:100%;width:100%;padding:0}
+.cap-page:has([data-studio-ready]) :is(.cap-website-intro,.cap-content,.cap-website-trust),.cap-page .cap-website-trust[hidden]{display:none}
+.cap-page .cap-workbench:has([data-studio-ready]){max-width:100%;margin:0;padding:0}
+.cap-page details.cap-content>summary{cursor:pointer;padding:24px 0;color:#173556;font-weight:600}

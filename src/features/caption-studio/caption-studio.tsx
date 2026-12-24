@@ -1,39 +1,178 @@
 "use client";
+import {
+  StudioProvider,
+  useStudioStore,
+  useDomain,
+  Clock,
+  Interval,
+  type InspectorGroup,
+  type InspectorTool,
+} from "./studio-store";
+import { Rail, DrawerTabs, ExportMenu } from "./studio-navigation";
+import { SmartGuide } from "./smart-guide";
+import { SelectionHeader } from "./inspector-ui";
+import { useUploadAnalysis } from "./use-upload-analysis";
+import { signature } from "./object-track";
+import { useAppearance } from "./appearance";
+import skin from "./appearance.module.css";
+import {
+  Heart,
+  MessageCircle,
+  Share2,
+  Clapperboard,
+  Subtitles as CC,
+  Languages as Translate,
+  AudioLines as AudioIcon,
+  ScanFace,
+  RectangleVertical,
+  Scissors as CutIcon,
+  ChevronsUpDown,
+  ArrowRight,
+  X,
+  Play as Listen,
+  Check,
+  SkipBack,
+  SkipForward,
+  Replace,
+  Blend,
+  Keyboard,
+} from "lucide-react";
+import { frameIndex, projectFrames } from "./frame-index";
+import { Grade, SourceTools } from "./scene-tools";
+import {
+  rampSource,
+  replacement as openRamp,
+  clipLook,
+  clean,
+  drawSource,
+  finishFrame,
+  maskPoint,
+  drawInsert,
+  type Finish,
+} from "./social-effects";
+import { Finishing } from "./finishing";
+import {
+  Subtitles,
+  Film,
+  AudioLines,
+  Layers,
+  Scissors,
+  Languages,
+  ListChecks,
+  PanelLeft,
+} from "lucide-react";
+import g from "./guide.module.css";
 import { pricingAvailable } from "@/lib/pricing-visibility";
-import { useEffect, useEffectEvent, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Link from "@/components/site/page-link";
 import { Icon } from "@/components/ui/icon";
 import { plainCaption } from "@/lib/subtitle-conversion";
 import { FileUpload } from "@/components/tools/file-upload";
 import { DownloadButton } from "@/components/tools/download-button";
 import { UnsavedNavigation } from "@/features/srt-editor/unsaved-navigation";
-import { editorSessionReducer, initialEditorSession, editorIsDirty } from "@/features/srt-editor/editor-session";
-import { emptyEditor, openSubtitle, validateSubtitleFile, formatEditorTime, editorExportErrors, exportEditor, addEditorCue, deleteEditorCue, shiftEditorCues, type EditorDocument } from "@/lib/subtitle-editor";
-import { STUDIO_PRESETS, STUDIO_LIMITS, studioIssues, studioFilename, studioFont, loadStudioFonts, studioPlacement, activeStudioCues, splitStudioCue, mergeStudioCue, validateStudioFile, type StudioMedia, type StudioStyle } from "./studio-core";
-import { inspectStudioVideo, exportStudioVideo, exportEditedStudioVideo } from "./studio-media";
+import {
+  editorSessionReducer,
+  initialEditorSession,
+  editorIsDirty,
+} from "@/features/srt-editor/editor-session";
+import {
+  emptyEditor,
+  openSubtitle,
+  validateSubtitleFile,
+  formatEditorTime,
+  editorExportErrors,
+  exportEditor,
+  addEditorCue,
+  deleteEditorCue,
+  shiftEditorCues,
+  type EditorDocument,
+} from "@/lib/subtitle-editor";
+import {
+  STUDIO_PRESETS,
+  STUDIO_LIMITS,
+  studioIssues,
+  studioFilename,
+  studioFont,
+  loadStudioFonts,
+  studioPlacement,
+  activeStudioCues,
+  splitStudioCue,
+  mergeStudioCue,
+  validateStudioFile,
+  type StudioMedia,
+  type StudioStyle,
+} from "./studio-core";
+import {
+  inspectStudioVideo,
+  exportStudioVideo,
+  exportEditedStudioVideo,
+} from "./studio-media";
 import styles from "./studio.module.css";
 import ui from "./workbench.module.css";
-import { FocusedToolContent, InspectorDetail, ToolBack, ToolHeading, ToolRow } from "./inspector-ui";
+import {
+  FocusedToolContent,
+  InspectorDetail,
+  ToolBack,
+  ToolHeading,
+  ToolRow,
+} from "./inspector-ui";
 import { StyleControls } from "./style-controls";
-import { captionDocument, type AsrProgress, type TimedText } from "../local-asr/asr-core";
+import {
+  captionDocument,
+  type AsrProgress,
+  type TimedText,
+} from "../local-asr/asr-core";
 import { requestHybridTranscript } from "../hybrid-processing/client";
 import { extractStudioAudio, scanStudioEnvelope } from "./studio-audio";
-import { GenerationControls, type StudioGenerationSettings } from "./generation-controls";
+import {
+  GenerationControls,
+  type StudioGenerationSettings,
+} from "./generation-controls";
 import type { AsrClient } from "../local-asr/asr-client";
 import { MediaPlayerControls } from "./media-player-controls";
-import { buildStudioAlignment, currentStudioAlignment, studioWordSpans, type StudioAlignment } from "./studio-alignment";
+import {
+  buildStudioAlignment,
+  currentStudioAlignment,
+  studioWordSpans,
+  type StudioAlignment,
+} from "./studio-alignment";
 import { clearStudioTextRangeCache } from "./studio-text-ranges";
 import { ReplaceWorkDialog } from "./replace-work-dialog";
-import { freeCaptionAccess, captionAccess, type CaptionAccess } from "../membership/caption-policy";
+import {
+  freeCaptionAccess,
+  captionAccess,
+  type CaptionAccess,
+} from "../membership/caption-policy";
 import { memberRequest, type MemberStatus } from "../membership/member-client";
-import { accessibleStyle, type CaptionProjectData } from "../membership/project-validation";
+import {
+  accessibleStyle,
+  type CaptionProjectData,
+} from "../membership/project-validation";
 import { paintStudioWatermark } from "./studio-watermark";
 import { ProductivityControls } from "./productivity-controls";
 import { CaptionTimeline } from "./caption-timeline";
 import { sourceAudioGain, type AudioGap } from "./timeline-audio";
 import { CleanupControls, type SilenceOptions } from "./cleanup-controls";
-import { detectPauses, detectFillers, mergeCuts, type Cut } from "./studio-cleanup";
-import { DEFAULT_FRAMING, framingSize, type VideoFraming } from "./studio-framing";
+import {
+  FILLERS,
+  detectPauses,
+  detectFillers,
+  mergeCuts,
+  type Cut,
+} from "./studio-cleanup";
+import {
+  DEFAULT_FRAMING,
+  framingSize,
+  type VideoFraming,
+} from "./studio-framing";
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
@@ -41,106 +180,239 @@ import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
 import { emptySpeakerState, prefixSpeakerNames } from "./studio-speakers";
 import { OverlayControls } from "./overlay-controls";
-import { isTimelineImage, studioTimelineOverlayFrameKey, type StudioOverlay } from "./studio-overlays";
+import {
+  isTimelineImage,
+  studioTimelineOverlayFrameKey,
+  type StudioOverlay,
+} from "./studio-overlays";
 import { ImageOverlayHandles, ImageOverlayTrack } from "./image-overlay-editor";
-import { captionSourceId, retimeSequenceCaptions } from "./studio-sequence-captions";
-import { emptySequence, projectSequence, projectToSource, sourceToProject, sourceOrderChanged, type SequenceEdit } from "./studio-sequence";
+import {
+  captionSourceId,
+  retimeSequenceCaptions,
+} from "./studio-sequence-captions";
+import {
+  splitSequence,
+  emptySequence,
+  projectSequence,
+  projectToSource,
+  sourceToProject,
+  sourceOrderChanged,
+  type SequenceEdit,
+} from "./studio-sequence";
 import type { TimeRange } from "./studio-cleanup";
 import { DEFAULT_STUDIO_AUDIO, hasStudioAudioEdits } from "./studio-audio-mix";
 import { StudioAudioTools } from "./studio-audio-tools";
 import { paintStudioScene } from "./studio-visual";
 
 const INSPECTOR_GROUPS = [
-  { id: "style", label: "Style", title: "Caption style" },
+  { id: "style", label: "Captions", title: "Caption style" },
   { id: "video", label: "Video", title: "Framing, cuts and visuals" },
   { id: "audio", label: "Audio", title: "Audio and speakers" },
-  { id: "publish", label: "Share", title: "Translation and chapters" },
+  { id: "layers", label: "Overlays", title: "Overlays and privacy" },
+  { id: "cuts", label: "Transitions", title: "Transitions and replacement" },
+  { id: "publish", label: "Translate", title: "Translation and chapters" },
   { id: "export", label: "Export", title: "Export video and files" },
 ] as const;
-type InspectorGroup = (typeof INSPECTOR_GROUPS)[number]["id"];
-type InspectorTool = "" | "cleanup" | "visuals" | "clip" | "music" | "speakers" | "translate" | "chapters";
-
 type Source = { file: File; url: string; media: StudioMedia };
-function initialSession() { const document = emptyEditor(); return { ...initialEditorSession, document, saved: document }; }
-async function sourceFingerprint(file:File){
+function initialSession() {
+  const document = emptyEditor();
+  return { ...initialEditorSession, document, saved: document };
+}
+async function sourceFingerprint(file: File) {
   // A bounded fingerprint for reattachment; no video is read into one large
   // allocation or uploaded. It is a matching aid, not a whole-file checksum.
-  const bytes=await new Blob([String(file.size),file.slice(0,65536),file.slice(Math.max(0,file.size-65536))]).arrayBuffer();
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(value=>value.toString(16).padStart(2,'0')).join('');
+  const bytes = await new Blob([
+    String(file.size),
+    file.slice(0, 65536),
+    file.slice(Math.max(0, file.size - 65536)),
+  ]).arrayBuffer();
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
 }
 
-export function CaptionStudio({ transcriptionAvailable = false, embedded = false, initialFile, accessEnabled = false, freeFeatures = false, initialProjectId, initialFraming, workflow = "captions" }: { transcriptionAvailable?: boolean; embedded?: boolean; initialFile?: File; accessEnabled?:boolean;freeFeatures?:boolean;initialProjectId?:string; initialFraming?:VideoFraming; workflow?: "captions" | "burn" }) {
+export function CaptionStudio(props: Parameters<typeof EditorWorkspace>[0]) {
+  return (
+    <StudioProvider>
+      <EditorWorkspace {...props} />
+    </StudioProvider>
+  );
+}
+function EditorWorkspace({
+  autoSpeech = false,
+  transcriptionAvailable = false,
+  embedded = false,
+  initialFile,
+  accessEnabled = false,
+  freeFeatures = false,
+  initialProjectId,
+  initialFraming,
+  workflow = "captions",
+}: {
+  autoSpeech?: boolean;
+  transcriptionAvailable?: boolean;
+  embedded?: boolean;
+  initialFile?: File;
+  accessEnabled?: boolean;
+  freeFeatures?: boolean;
+  initialProjectId?: string;
+  initialFraming?: VideoFraming;
+  workflow?: "captions" | "burn";
+}) {
+  const { timelineState, selectionState, smartInsightsState, activeToolTab } =
+    useStudioStore();
+  const setTime = timelineState.seconds.set;
+  const { theme, toggle } = useAppearance();
   const membershipGated = accessEnabled && !freeFeatures;
-  const [source, setSource] = useState<Source | null>(null), [chosenStyle, setStyle] = useState<StudioStyle>(STUDIO_PRESETS[0]);
-  const [access,setAccess]=useState<CaptionAccess>(()=>(freeFeatures?freeCaptionAccess():{...captionAccess(!accessEnabled,!accessEnabled),enabled:accessEnabled}));
-  const [accessLoading,setAccessLoading]=useState(accessEnabled),[accessError,setAccessError]=useState('');
-  const style=useMemo(()=>accessEnabled?accessibleStyle(chosenStyle,access.premium):chosenStyle,[chosenStyle,accessEnabled,access.premium]);
-  const videoIdentity=useRef(''),projectRestored=useRef(false);
-  const [project,setProject]=useState<{id:string;revision:number;title:string}|null>(null),[projectBusy,setProjectBusy]=useState(false),[projectNotice,setProjectNotice]=useState('');
-  const [cloudSaved,setCloudSaved]=useState<{document:EditorDocument;styleSignature:string}|null>(null);
-  const [session, dispatch] = useReducer(editorSessionReducer, undefined, initialSession);
-  const [shift, setShift] = useState("0"), [query, setQuery] = useState("");
+  const [source, setSource] = useState<Source | null>(null),
+    [chosenStyle, setStyle] = useState<StudioStyle>(STUDIO_PRESETS[0]);
+  const [access, setAccess] = useState<CaptionAccess>(() =>
+    freeFeatures
+      ? freeCaptionAccess()
+      : {
+          ...captionAccess(!accessEnabled, !accessEnabled),
+          enabled: accessEnabled,
+        },
+  );
+  const [accessLoading, setAccessLoading] = useState(accessEnabled),
+    [accessError, setAccessError] = useState("");
+  const style = useMemo(
+    () =>
+      accessEnabled
+        ? accessibleStyle(chosenStyle, access.premium)
+        : chosenStyle,
+    [chosenStyle, accessEnabled, access.premium],
+  );
+  const videoIdentity = useRef(""),
+    projectRestored = useRef(false);
+  const [project, setProject] = useState<{
+      id: string;
+      revision: number;
+      title: string;
+    } | null>(null),
+    [projectBusy, setProjectBusy] = useState(false),
+    [projectNotice, setProjectNotice] = useState("");
+  const [cloudSaved, setCloudSaved] = useState<{
+    document: EditorDocument;
+    styleSignature: string;
+  } | null>(null);
+  const [session, dispatch] = useReducer(
+    editorSessionReducer,
+    undefined,
+    initialSession,
+  );
+  const [shift, setShift] = useState("0"),
+    [query, setQuery] = useState("");
   const textSelection = useRef<HTMLTextAreaElement>(null);
   const [editTarget, setEditTarget] = useState("");
   const selectedRow = useRef<HTMLDivElement>(null);
-  const [selected, setSelected] = useState(""), [time, setTime] = useState(0), [playing, setPlaying] = useState(false);
-  const [busy, setBusy] = useState<"loading" | "exporting" | "transcribing" | "scanning" | null>(null), [error, setError] = useState(""), [layoutHint, setLayoutHint] = useState("");
-  const [transcriptionStage, setTranscriptionStage] = useState(""), [transcriptionProgress, setTranscriptionProgress] = useState<AsrProgress | null>(null);
+  const [selected, setSelected] = useDomain(selectionState.caption),
+    [playing, setPlaying] = useState(false);
+  const [busy, setBusy] = useState<
+      "loading" | "exporting" | "transcribing" | "scanning" | null
+    >(null),
+    [error, setError] = useState(""),
+    [layoutHint, setLayoutHint] = useState("");
+  const [transcriptionStage, setTranscriptionStage] = useState(""),
+    [transcriptionProgress, setTranscriptionProgress] =
+      useState<AsrProgress | null>(null);
   const asr = useRef<AsrClient | null>(null);
   const [alignment, setAlignment] = useState<StudioAlignment>([]);
-  const [sourceWords, setSourceWords] = useState<readonly TimedText[]>([]);
-  const [pauses,setPauses]=useState<Cut[]|null>(null), [fillers,setFillers]=useState<Cut[]|null>(null);
-  const [manual,setManual]=useState<Cut[]>([]);
-  const [framing,setFraming]=useState<VideoFraming>(DEFAULT_FRAMING);
-  const [speakerState,setSpeakerState]=useState(emptySpeakerState);
-  const [overlays,setOverlays]=useState<StudioOverlay[]>([]);
-  const [audioSettings,setAudioSettings]=useState(DEFAULT_STUDIO_AUDIO);
-  const [mediaSequence,setMediaSequence]=useState<SequenceEdit|null>(null);
-  const [selectedImage,setSelectedImage]=useState("");
-  const videoEditsRef=useRef<readonly TimeRange[]>([]);
-  const previewRange=useRef(0);
-  const audioEditsRef=useRef<readonly AudioGap[]>([]);
-  const [previewLevel,setPreviewLevel]=useState({ volume:1, muted:false });
-  const previewLevelRef=useRef(previewLevel);
+  const [pauses, setPauses] = useDomain(smartInsightsState.pauses),
+    [fillers, setFillers] = useDomain(smartInsightsState.fillers);
+  const [manual, setManual] = useState<Cut[]>([]);
+  const [framing, setFraming] = useState<VideoFraming>(DEFAULT_FRAMING);
+  const [speakerState, setSpeakerState] = useState(emptySpeakerState);
+  const [overlays, setOverlays] = useState<StudioOverlay[]>([]);
+  const [audioSettings, setAudioSettings] = useState(DEFAULT_STUDIO_AUDIO);
+  const [mediaSequence, setMediaSequence] = useDomain(timelineState.sequence);
+  const [selectedImage, setSelectedImage] = useDomain(selectionState.image);
+  const videoEditsRef = useRef<readonly TimeRange[]>([]);
+  const previewRange = useRef(0);
+  const audioEditsRef = useRef<readonly AudioGap[]>([]);
+  const [previewLevel, setPreviewLevel] = useState({ volume: 1, muted: false });
+  const previewLevelRef = useRef(previewLevel);
   function monitorAudio(element: HTMLVideoElement) {
-    const user=previewLevelRef.current;
-    const gain=sourceAudioGain(audioEditsRef.current,element.currentTime*1000);
-    const volume=user.volume*gain, muted=user.muted || volume===0;
-    if(element.volume!==volume) element.volume=volume;
-    if(element.muted!==muted) element.muted=muted;
-    const hide=videoEditsRef.current.some(gap=>element.currentTime*1000>=gap.start && element.currentTime*1000<gap.end);
-    const visibility=hide ? "hidden" : "";
-    if(element.style.visibility!==visibility) {
-      element.style.visibility=visibility;
-      element.parentElement?.toggleAttribute("data-picture-gap",hide);
+    const user = previewLevelRef.current;
+    const gain = sourceAudioGain(
+      audioEditsRef.current,
+      element.currentTime * 1000,
+    );
+    const pos = sourceToProject(shownView, element.currentTime * 1000) / 1000;
+    const fade = Math.max(
+      0,
+      Math.min(
+        1,
+        audioSettings.fadeIn ? pos / audioSettings.fadeIn : 1,
+        audioSettings.fadeOut
+          ? (shownView.duration / 1000 - pos) / audioSettings.fadeOut
+          : 1,
+      ),
+    );
+    const volume = Math.min(1, user.volume * gain * fade),
+      muted = user.muted || audioSettings.silent || volume === 0;
+    if (element.volume !== volume) element.volume = volume;
+    if (element.muted !== muted) element.muted = muted;
+    const hide =
+      tracks.V1 ||
+      videoEditsRef.current.some(
+        (gap) =>
+          element.currentTime * 1000 >= gap.start &&
+          element.currentTime * 1000 < gap.end,
+      );
+    const visibility = hide ? "hidden" : "";
+    if (element.style.visibility !== visibility) {
+      element.style.visibility = visibility;
+      element.parentElement?.toggleAttribute("data-picture-gap", hide);
     }
   }
-  function updateMonitorLevel(next:{volume:number;muted:boolean}) {
-    previewLevelRef.current=next;setPreviewLevel(next);
-    if(video.current) monitorAudio(video.current);
+  function updateMonitorLevel(next: { volume: number; muted: boolean }) {
+    previewLevelRef.current = next;
+    setPreviewLevel(next);
+    if (video.current) monitorAudio(video.current);
   }
-  const locked=!!busy;
-  const [inspector, setInspector] = useState<InspectorGroup>("style");
-  const [tool, setTool] = useState<InspectorTool>("");
-  const inspectorSections = useRef<Partial<Record<InspectorGroup, HTMLElement>>>({});
-  const inspectorGroups = workflow === "burn" ? INSPECTOR_GROUPS.filter(group => group.id === "style" || group.id === "export") : INSPECTOR_GROUPS;
-  const [selectedCuts,setSelectedCuts]=useState<ReadonlySet<string>>(()=>new Set());
-  const [skipPreview,setSkipPreview]=useState(true), [scanProgress,setScanProgress]=useState<number|null>(null);
-  const audioEnvelope=useRef<Float32Array|null>(null);
-  const [waveform, setWaveform] = useState<Float32Array | null>(null);
-  const [waveformProgress, setWaveformProgress] = useState<number | null>(null);
-  const waveformJob = useRef<AbortController | null>(null);
+  const locked = !!busy;
+  const [inspector, setInspector] = useDomain(activeToolTab.section);
+  const [tool, setTool] = useDomain(activeToolTab.tool);
+  const inspectorSections = useRef<
+    Partial<Record<InspectorGroup, HTMLElement>>
+  >({});
+  const inspectorGroups =
+    workflow === "burn"
+      ? INSPECTOR_GROUPS.filter(
+          (group) => group.id === "style" || group.id === "export",
+        )
+      : INSPECTOR_GROUPS;
+  const [selectedCuts, setSelectedCuts] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [skipPreview, setSkipPreview] = useState(true),
+    [scanProgress, setScanProgress] = useState<number | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [guides,setGuides]=useState(false);
-  const [replacement, setReplacement] = useState<{ message: string; action: () => void } | null>(null);
-  const [format, setFormat] = useState<"mp4" | "webm">("mp4"), [progress, setProgress] = useState(0);
-  const [output, setOutput] = useState<{ url: string; name: string } | null>(null);
+  const [guides, setGuides] = useState(false);
+  const [replacement, setReplacement] = useState<{
+    message: string;
+    action: () => void;
+  } | null>(null);
+  const [format, setFormat] = useState<"mp4" | "webm">("mp4"),
+    [progress, setProgress] = useState(0);
+  const [output, setOutput] = useState<{ url: string; name: string } | null>(
+    null,
+  );
   const [needsRender, setNeedsRender] = useState(false);
   const exportedVideo = useRef<HTMLVideoElement>(null);
-  const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement>(null), player = useRef<HTMLDivElement>(null), subtitleInput = useRef<HTMLInputElement>(null), videoInput = useRef<HTMLInputElement>(null);
-  const job = useRef<AbortController | null>(null), generation = useRef(0), cueId = useRef(0), importId = useRef(0), revision = useRef(0);
-  const document = session.document!, cue = document.cues.find(item => item.id === selected);
-  const activeCueIds = new Set(activeStudioCues(document, time * 1000).map(item => item.id));
+  const video = useRef<HTMLVideoElement>(null),
+    canvas = useRef<HTMLCanvasElement>(null),
+    player = useRef<HTMLDivElement>(null),
+    subtitleInput = useRef<HTMLInputElement>(null),
+    videoInput = useRef<HTMLInputElement>(null);
+  const job = useRef<AbortController | null>(null),
+    generation = useRef(0),
+    cueId = useRef(0),
+    importId = useRef(0),
+    revision = useRef(0);
+  const document = session.document!,
+    cue = document.cues.find((item) => item.id === selected);
   useEffect(() => {
     if (editTarget && editTarget === selected && textSelection.current) {
       textSelection.current.focus({ preventScroll: true });
@@ -148,333 +420,1530 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
     }
   }, [selected, editTarget]);
   useEffect(() => {
-    if (selected) selectedRow.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    if (selected && selectedRow.current) {
+      const panel =
+        selectedRow.current.closest<HTMLElement>("[data-transcript]");
+      if (panel) {
+        const rect = selectedRow.current.getBoundingClientRect(),
+          box = panel.getBoundingClientRect();
+        if (rect.top < box.top || rect.top > box.bottom - 80)
+          panel.scrollTop += rect.top - box.top - 110;
+      }
+    }
   }, [selected]);
-  const usableAlignment = useMemo(() => currentStudioAlignment(document, alignment), [document, alignment]);
-  const issues = useMemo(() => studioIssues(document, source?.media.duration ?? 0), [document, source]);
-  const durationMs=Math.round((source?.media.duration??0)*1000);
-  const selectedPauses=useMemo(()=>(pauses??[]).filter(c=>selectedCuts.has(c.id)),[pauses,selectedCuts]);
-  const selectedFillers=useMemo(()=>(fillers??[]).filter(c=>selectedCuts.has(c.id)),[fillers,selectedCuts]);
-  const cuts=useMemo(()=>mergeCuts([...selectedPauses,...selectedFillers,...manual.filter(c=>selectedCuts.has(c.id))],durationMs),[selectedPauses,selectedFillers,manual,selectedCuts,durationMs]);
-  const sequence=useMemo(()=>mediaSequence ?? emptySequence(durationMs),[mediaSequence,durationMs]);
-  const sequenceView=useMemo(()=>projectSequence(sequence,cuts),[sequence,cuts]);
-  const sourceView=useMemo(()=>projectSequence(sequence),[sequence]);
-  const shownView=skipPreview ? sequenceView : sourceView;
-  const kept=sequenceView.kept;
-  const audioGaps=sequenceView.audioGaps, videoGaps=sequenceView.pictureGaps;
-  const outputDuration=sequenceView.duration;
-  const mappedOutput=sourceOrderChanged(sequenceView,durationMs);
-  const mappedPreview=sourceOrderChanged(shownView,durationMs);
-  const edited=useMemo(()=>mappedOutput ? retimeSequenceCaptions(document,usableAlignment,kept,selectedFillers)
-    : {document,alignment:usableAlignment},[mappedOutput,document,usableAlignment,kept,selectedFillers]);
-  const previewCaptions=useMemo(()=>shownView===sequenceView ? edited : mappedPreview
-    ? retimeSequenceCaptions(document,usableAlignment,shownView.kept,[])
-    : {document,alignment:usableAlignment},[shownView,sequenceView,edited,mappedPreview,document,usableAlignment]);
-  const projectTime=sourceToProject(shownView,time*1000);
-  const overlayTime=sourceToProject(sequenceView,time*1000);
-  const hasEnhancements=mappedOutput||videoGaps.length>0||framing.ratio!=="source"||!!overlays.length||!!(speakerState.showLabels&&Object.keys(speakerState.assignments).length)||hasStudioAudioEdits(audioSettings)||audioGaps.length>0;
-  useEffect(()=>{
-    audioEditsRef.current=audioGaps; videoEditsRef.current=videoGaps;
-    const el=video.current; if(el) monitorAudio(el);
-  },[audioGaps,videoGaps,source]);
-  const outputIssues=useMemo(()=>hasEnhancements?studioIssues(edited.document,outputDuration/1000,true):issues,[hasEnhancements,edited,outputDuration,issues]);
-  function sequenceVisuals(doc:EditorDocument) {
-    const byOriginal=new Map<string,string[]>();
-    for(const item of doc.cues){
-      const id=captionSourceId(item.id), list=byOriginal.get(id)??[];
-      list.push(item.id);byOriginal.set(id,list);
+  const usableAlignment = useMemo(
+    () => currentStudioAlignment(document, alignment),
+    [document, alignment],
+  );
+  const issues = useMemo(
+    () => studioIssues(document, source?.media.duration ?? 0),
+    [document, source],
+  );
+  const durationMs = Math.round((source?.media.duration ?? 0) * 1000);
+  const selectedPauses = useMemo(
+    () => (pauses ?? []).filter((c) => selectedCuts.has(c.id)),
+    [pauses, selectedCuts],
+  );
+  const selectedFillers = useMemo(
+    () => (fillers ?? []).filter((c) => selectedCuts.has(c.id)),
+    [fillers, selectedCuts],
+  );
+  const cuts = useMemo(
+    () =>
+      mergeCuts(
+        [
+          ...selectedPauses,
+          ...selectedFillers,
+          ...manual.filter((c) => selectedCuts.has(c.id)),
+        ],
+        durationMs,
+      ),
+    [selectedPauses, selectedFillers, manual, selectedCuts, durationMs],
+  );
+  const sequence = useMemo(
+    () => mediaSequence ?? emptySequence(durationMs),
+    [mediaSequence, durationMs],
+  );
+  const sequenceView = useMemo(
+    () => projectSequence(sequence, cuts),
+    [sequence, cuts],
+  );
+  const sourceView = useMemo(() => projectSequence(sequence), [sequence]);
+  const shownView = skipPreview ? sequenceView : sourceView;
+  const kept = sequenceView.kept;
+  const audioGaps = sequenceView.audioGaps,
+    videoGaps = sequenceView.pictureGaps;
+  const outputDuration = sequenceView.duration;
+  const mappedOutput = sourceOrderChanged(sequenceView, durationMs);
+  const mappedPreview = sourceOrderChanged(shownView, durationMs);
+  const edited = useMemo(
+    () =>
+      mappedOutput
+        ? retimeSequenceCaptions(
+            document,
+            usableAlignment,
+            kept,
+            selectedFillers,
+          )
+        : { document, alignment: usableAlignment },
+    [mappedOutput, document, usableAlignment, kept, selectedFillers],
+  );
+  const previewCaptions = useMemo(
+    () =>
+      shownView === sequenceView
+        ? edited
+        : mappedPreview
+          ? retimeSequenceCaptions(
+              document,
+              usableAlignment,
+              shownView.kept,
+              [],
+            )
+          : { document, alignment: usableAlignment },
+    [shownView, sequenceView, edited, mappedPreview, document, usableAlignment],
+  );
+
+  const grab = useRef({ x: 0, y: 0 });
+
+  const [fx, setFx] = useState<Finish>(clean);
+  const [guide, setGuide] = useDomain(activeToolTab.guide),
+    [collapsed, collapse] = useDomain(activeToolTab.collapsed),
+    [search, setSearch] = useState("");
+  const [zone, setZone] = useState("Shorts");
+  const [review, setReview] = useState<"silence" | "filler" | "manual">(
+    "silence",
+  );
+  const [draft, setDraft] = useDomain(smartInsightsState.draft),
+    [speech, status] = useDomain(smartInsightsState.speech);
+  const {
+    sourceWords,
+    setSourceWords,
+    scanNote,
+    setScanNote,
+    waveform,
+    setWaveform,
+    waveformProgress,
+    setWaveformProgress,
+    waveformJob,
+    audioEnvelope,
+    showWaveform,
+    cancelWaveform,
+    speechJob,
+    stopSpeech,
+    results,
+  } = useUploadAnalysis(
+    source,
+    autoSpeech && !membershipGated && !initialProjectId,
+    workflow,
+    busy !== null,
+  );
+  const searchBox = useRef<HTMLInputElement>(null);
+  const [notice, tell] = useState("");
+  const musicLevel = useRef(0.18);
+  const [title, setTitle] = useState(""),
+    [savedTitle, markTitle] = useState(false);
+  const [tracks, setTracks] = useDomain(timelineState.tracks),
+    [context, inspect] = useDomain(selectionState.selectedElement),
+    [styleTab, stylesOpen] = useDomain(activeToolTab.styles),
+    [social, setSocial] = useState(false);
+  const picked = sequence.pieces.find((p) => p.id === context?.id);
+  const videoId = context?.type === "video" ? picked?.v : undefined;
+  const audioId = context?.type === "audio" ? picked?.a : undefined;
+  const titleKey = source
+    ? "aenural.title." +
+      source.file.name +
+      "-" +
+      source.file.size +
+      "-" +
+      source.file.lastModified
+    : "";
+  const outputTitle = (title.trim() || "Untitled").replace(
+    /[^\p{L}\p{N} _.-]/gu,
+    "_",
+  );
+  function rename(value: string) {
+    setTitle(value);
+    markTitle(false);
+    try {
+      localStorage.setItem(titleKey, value);
+      markTitle(true);
+    } catch {}
+  }
+  const [dock, dockOpen] = useDomain(timelineState.dock);
+  const resources = useRef(new Set<NonNullable<Finish["insert"]>>());
+  useEffect(() => {
+    if (fx.insert) resources.current.add(fx.insert);
+  }, [fx.insert]);
+  useEffect(
+    () => () => {
+      for (const item of resources.current) item.dispose();
+      resources.current.clear();
+    },
+    [source],
+  );
+  function changeFx(next: Finish) {
+    setFx(next);
+    invalidate();
+  }
+  const staleMask =
+    !!fx.mask?.signature &&
+    fx.mask.signature !== signature(sequenceView, framing, fx);
+  const hasEnhancements =
+    social ||
+    !!fx.clips ||
+    !!fx.look ||
+    !!fx.mask ||
+    !!fx.insert ||
+    !!fx.fade ||
+    mappedOutput ||
+    videoGaps.length > 0 ||
+    framing.ratio !== "source" ||
+    !!overlays.length ||
+    !!(
+      speakerState.showLabels && Object.keys(speakerState.assignments).length
+    ) ||
+    hasStudioAudioEdits(audioSettings) ||
+    audioGaps.length > 0;
+  useEffect(() => {
+    audioEditsRef.current = audioGaps;
+    videoEditsRef.current = videoGaps;
+    const el = video.current;
+    if (el) monitorAudio(el);
+  }, [audioGaps, videoGaps, source, tracks, audioSettings]);
+  const outputIssues = useMemo(
+    () =>
+      hasEnhancements
+        ? studioIssues(edited.document, outputDuration / 1000, true)
+        : issues,
+    [hasEnhancements, edited, outputDuration, issues],
+  );
+  function sequenceVisuals(doc: EditorDocument) {
+    const byOriginal = new Map<string, string[]>();
+    for (const item of doc.cues) {
+      const id = captionSourceId(item.id),
+        list = byOriginal.get(id) ?? [];
+      list.push(item.id);
+      byOriginal.set(id, list);
     }
     return {
-      overlays:overlays.flatMap<StudioOverlay>(item=>isTimelineImage(item) ? [item] : (byOriginal.get(item.cueId)??[]).map(cueId=>({ ...item, cueId }))),
-      speakerState:{...speakerState,assignments:Object.fromEntries(doc.cues.flatMap(item=>{
-        const assigned=speakerState.assignments[captionSourceId(item.id)];
-        return assigned ? [[item.id,assigned]] : [];
-      }))},
+      overlays: overlays.flatMap<StudioOverlay>((item) =>
+        isTimelineImage(item)
+          ? [item]
+          : (byOriginal.get(item.cueId) ?? []).map((cueId) => ({
+              ...item,
+              cueId,
+            })),
+      ),
+      speakerState: {
+        ...speakerState,
+        assignments: Object.fromEntries(
+          doc.cues.flatMap((item) => {
+            const assigned = speakerState.assignments[captionSourceId(item.id)];
+            return assigned ? [[item.id, assigned]] : [];
+          }),
+        ),
+      },
     };
   }
-  const exportVisuals=useMemo(()=>sequenceVisuals(edited.document),[edited.document,overlays,speakerState]);
-  const monitorVisuals=useMemo(()=>sequenceVisuals(previewCaptions.document),[previewCaptions.document,overlays,speakerState]);
-  const labeledDocument=useMemo(()=>prefixSpeakerNames(edited.document,exportVisuals.speakerState),[edited,exportVisuals]);
-  const frameSize=source?framingSize(source.media.width,source.media.height,framing):{width:16,height:9};
-  const captionsDirty = cloudSaved ? cloudSaved.document!==document || cloudSaved.styleSignature!==JSON.stringify(style) : editorIsDirty(session);
-  const dirty=hasEnhancements||captionsDirty;
+  const exportVisuals = useMemo(
+    () => sequenceVisuals(edited.document),
+    [edited.document, overlays, speakerState],
+  );
+  const monitorVisuals = useMemo(
+    () => sequenceVisuals(previewCaptions.document),
+    [previewCaptions.document, overlays, speakerState],
+  );
+  const labeledDocument = useMemo(
+    () => prefixSpeakerNames(edited.document, exportVisuals.speakerState),
+    [edited, exportVisuals],
+  );
+  const frameSize = source
+    ? framingSize(source.media.width, source.media.height, framing)
+    : { width: 16, height: 9 };
+  const captionsDirty = cloudSaved
+    ? cloudSaved.document !== document ||
+      cloudSaved.styleSignature !== JSON.stringify(style)
+    : editorIsDirty(session);
+  const dirty = hasEnhancements || captionsDirty;
   const canExport = Boolean(document.cues.length || hasEnhancements);
-  async function refreshAccess(signal?:AbortSignal){
-    try{const status=await memberRequest<MemberStatus>('access',{signal});setAccess(freeFeatures?freeCaptionAccess(status.access.signedIn):status.access);setAccessError('');}
-    catch(failure){if(!signal?.aborted)setAccessError(failure instanceof Error?failure.message:'Your account could not be checked.');}
-    finally{if(!signal?.aborted)setAccessLoading(false);}
+  async function refreshAccess(signal?: AbortSignal) {
+    try {
+      const status = await memberRequest<MemberStatus>("access", { signal });
+      setAccess(
+        freeFeatures
+          ? freeCaptionAccess(status.access.signedIn)
+          : status.access,
+      );
+      setAccessError("");
+    } catch (failure) {
+      if (!signal?.aborted)
+        setAccessError(
+          failure instanceof Error
+            ? failure.message
+            : "Your account could not be checked.",
+        );
+    } finally {
+      if (!signal?.aborted) setAccessLoading(false);
+    }
   }
-  const refreshMember = useEffectEvent((signal?:AbortSignal)=>{void refreshAccess(signal);});
-  useEffect(()=>{if(!accessEnabled)return;const abort=new AbortController();queueMicrotask(()=>{if(!abort.signal.aborted)refreshMember(abort.signal);});const focus=()=>refreshMember(abort.signal);window.addEventListener('focus',focus);return()=>{abort.abort();window.removeEventListener('focus',focus);};},[accessEnabled]);
-  const openInitial = useEffectEvent((file: File) => { void loadVideo(file,false,initialFraming); });
-  useEffect(() => { if (!initialFile) return; const timer = setTimeout(() => openInitial(initialFile), 0); return () => clearTimeout(timer); }, [initialFile]);
-  useEffect(() => () => { ++generation.current; job.current?.abort(); waveformJob.current?.abort(); asr.current?.cancel(); }, []);
-  useEffect(() => { const update = () => setFullscreen(window.document.fullscreenElement === player.current); window.document.addEventListener("fullscreenchange", update); return () => window.document.removeEventListener("fullscreenchange", update); }, []);
-  useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
+  const refreshMember = useEffectEvent((signal?: AbortSignal) => {
+    void refreshAccess(signal);
+  });
+  useEffect(() => {
+    if (!accessEnabled) return;
+    const abort = new AbortController();
+    queueMicrotask(() => {
+      if (!abort.signal.aborted) refreshMember(abort.signal);
+    });
+    const focus = () => refreshMember(abort.signal);
+    window.addEventListener("focus", focus);
+    return () => {
+      abort.abort();
+      window.removeEventListener("focus", focus);
+    };
+  }, [accessEnabled]);
+  const openInitial = useEffectEvent((file: File) => {
+    void loadVideo(file, false, initialFraming);
+  });
+  useEffect(() => {
+    if (!initialFile) return;
+    const timer = setTimeout(() => openInitial(initialFile), 0);
+    return () => clearTimeout(timer);
+  }, [initialFile]);
+  useEffect(
+    () => () => {
+      ++generation.current;
+      job.current?.abort();
+      waveformJob.current?.abort();
+      asr.current?.cancel();
+    },
+    [],
+  );
+  useEffect(() => {
+    const update = () =>
+      setFullscreen(window.document.fullscreenElement === player.current);
+    window.document.addEventListener("fullscreenchange", update);
+    return () =>
+      window.document.removeEventListener("fullscreenchange", update);
+  }, []);
+  useEffect(
+    () => () => {
+      if (source) URL.revokeObjectURL(source.url);
+    },
+    [source],
+  );
   useEffect(() => () => clearStudioTextRangeCache(), [source?.url]);
-  useEffect(() => { const element = exportedVideo.current; return () => { element?.pause(); if (output) URL.revokeObjectURL(output.url); }; }, [output]);
+  useEffect(() => {
+    const element = exportedVideo.current;
+    return () => {
+      element?.pause();
+      if (output) URL.revokeObjectURL(output.url);
+    };
+  }, [output]);
 
   useEffect(() => {
-    const element = video.current, overlay = canvas.current;
+    const element = video.current,
+      overlay = canvas.current;
     if (!element || !overlay || !source) return;
-    let frame = 0, stopped = false, lastKey = "";
-    const ctx = overlay.getContext("2d"); if (!ctx) return;
+    let frame = 0,
+      stopped = false,
+      lastKey = "";
+    const ctx = overlay.getContext("2d");
+    if (!ctx) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const slots=shownView.kept;
-    const rangeAt=(raw:number)=>slots.findIndex(k=>raw>=k.start-.03&&raw<k.end-.03);
-    const current=rangeAt(element.currentTime*1000);
-    previewRange.current=current >= 0 ? current : 0;
+    const slots = shownView.kept;
+    const rangeAt = (raw: number) =>
+      slots.findIndex((k) => raw >= k.start - 0.03 && raw < k.end - 0.03);
+    const current = rangeAt(element.currentTime * 1000);
+    previewRange.current = current >= 0 ? current : 0;
     if (mappedPreview && current < 0 && slots.length && !element.seeking) {
-      element.currentTime=slots[0].start/1000+.000002;
+      element.currentTime = slots[0].start / 1000 + 0.000002;
       setTime(element.currentTime);
     }
+    let pending = false,
+      latest: HTMLCanvasElement | OffscreenCanvas | undefined,
+      lastInsert = -1;
+    let decoder: Finish["insert"],
+      pendingRamp = false,
+      lastRamp = -1,
+      warped: HTMLCanvasElement | OffscreenCanvas | undefined;
+    if (Object.values(fx.clips ?? {}).some((c) => c.ramp))
+      void openRamp(source.file, 0, durationMs)
+        .then((d) => {
+          if (stopped) d.dispose();
+          else {
+            decoder = d;
+            draw();
+          }
+        })
+        .catch(() => {
+          if (!stopped)
+            setError(
+              "Unable to preview the speed ramp. Reset the ramp and try again.",
+            );
+        });
     function draw() {
       if (stopped) return;
-      const raw=element!.currentTime*1000;
-      const shownTime=sourceToProject(shownView,raw), imageTime=sourceToProject(sequenceView,raw);
-      const active = activeStudioCues(previewCaptions.document,shownTime);
-      const animated = !preference.matches && active.length>0 && (style.animation !== "none" || monitorVisuals.overlays.some(o=>!isTimelineImage(o) && o.motion!=="none" && active.some(c=>c.id===o.cueId)));
-      const wordKey = style.wordHighlight ? JSON.stringify(studioWordSpans(active,previewCaptions.alignment,shownTime)) : "";
-      const key = active.map(c=>c.id).join("|")+preference.matches+wordKey+studioTimelineOverlayFrameKey(overlays,imageTime,preference.matches)+(animated ? Math.floor(shownTime*.06) : "");
-      if (key===lastKey) return; lastKey=key;
-      ctx!.clearRect(0,0,overlay!.width,overlay!.height);
+      const raw = element!.currentTime * 1000;
+      const shownTime = sourceToProject(shownView, raw),
+        imageTime = sourceToProject(sequenceView, raw);
+      const active = activeStudioCues(previewCaptions.document, shownTime);
+      const animated =
+        !preference.matches &&
+        active.length > 0 &&
+        (style.animation !== "none" ||
+          monitorVisuals.overlays.some(
+            (o) =>
+              !isTimelineImage(o) &&
+              o.motion !== "none" &&
+              active.some((c) => c.id === o.cueId),
+          ));
+      const wordKey = style.wordHighlight
+        ? JSON.stringify(
+            studioWordSpans(active, previewCaptions.alignment, shownTime),
+          )
+        : "";
+      const key =
+        String(element!.paused) +
+        active.map((c) => c.id).join("|") +
+        preference.matches +
+        wordKey +
+        studioTimelineOverlayFrameKey(overlays, imageTime, preference.matches) +
+        (animated ? Math.floor(shownTime * 0.06) : "");
+      if (
+        !fx.clips &&
+        !fx.look &&
+        !fx.mask &&
+        !fx.fade &&
+        !fx.insert &&
+        key === lastKey
+      )
+        return;
+      lastKey = key;
+      ctx!.clearRect(0, 0, overlay!.width, overlay!.height);
       try {
-        paintStudioScene(ctx!,overlay!.width,overlay!.height,previewCaptions.document,shownTime,style,studioFont(style),preference.matches,previewCaptions.alignment,{framing,...monitorVisuals,timelineTime:imageTime});
-        paintStudioWatermark(ctx!,overlay!.width,overlay!.height,accessEnabled&&access.watermark);
-        setLayoutHint(previous=>previous ? "" : previous);
-      } catch (failure) { setLayoutHint(failure instanceof Error ? failure.message : "Review this caption's layout."); }
+        const local = clipLook(
+          fx,
+          sequenceView.slots,
+          imageTime,
+          sequenceView.duration,
+        );
+        const ramp = rampSource(fx, sequenceView.slots, imageTime);
+        if (ramp != null && decoder && !pendingRamp && lastRamp !== ramp) {
+          pendingRamp = true;
+          lastRamp = ramp;
+          decoder
+            .frame(ramp)
+            .then((f) => {
+              if (!stopped) {
+                pendingRamp = false;
+                warped = f;
+                draw();
+              }
+            })
+            .catch(() => {
+              if (!stopped) setError("Unable to read a speed ramp frame.");
+            });
+        }
+        if (
+          (fx.clips || fx.look) &&
+          element!.readyState >= 2 &&
+          element!.style.visibility !== "hidden"
+        )
+          drawSource(
+            ctx!,
+            overlay!.width,
+            overlay!.height,
+            element!.videoWidth,
+            element!.videoHeight,
+            framing,
+            local.fx,
+            local.t,
+            local.duration,
+            (x, y, w, h) =>
+              ctx!.drawImage(
+                ramp != null && warped ? warped : element!,
+                x,
+                y,
+                w,
+                h,
+              ),
+          );
+        const insert = tracks.V2 ? undefined : fx.insert,
+          inside =
+            insert && imageTime >= insert.start && imageTime < insert.end;
+        if (inside && insert) {
+          if (!pending && lastInsert !== imageTime) {
+            pending = true;
+            lastInsert = imageTime;
+            insert
+              .frame(imageTime)
+              .then((frame) => {
+                if (!stopped) {
+                  latest = frame;
+                  pending = false;
+                  draw();
+                }
+              })
+              .catch(() => {
+                pending = false;
+                if (!stopped) setError("Choose a different replacement clip.");
+              });
+          }
+          if (latest) drawInsert(ctx!, latest);
+        }
+        finishFrame(
+          ctx!,
+          imageTime,
+          tracks.V2 ? { ...fx, mask: undefined } : fx,
+          sequenceView.slots,
+          framing,
+          inside || element!.style.visibility === "hidden"
+            ? undefined
+            : element!,
+        );
+        paintStudioScene(
+          ctx!,
+          overlay!.width,
+          overlay!.height,
+          previewCaptions.document,
+          shownTime,
+          style,
+          studioFont(style),
+          preference.matches || element!.paused,
+          previewCaptions.alignment,
+          {
+            framing,
+            ...monitorVisuals,
+            hideText: tracks.CC,
+            overlays: tracks.V2 ? [] : monitorVisuals.overlays,
+            timelineTime: imageTime,
+          },
+        );
+        paintStudioWatermark(
+          ctx!,
+          overlay!.width,
+          overlay!.height,
+          accessEnabled && access.watermark,
+        );
+        setLayoutHint((previous) => (previous ? "" : previous));
+      } catch (failure) {
+        setLayoutHint(
+          failure instanceof Error
+            ? failure.message
+            : "Review this caption's layout.",
+        );
+      }
     }
-    function advance(ended=false) {
-      if (!mappedPreview || !slots.length || element!.seeking || (!ended && element!.paused)) return;
-      const index=previewRange.current, range=slots[index];
-      if(!range || (!ended && element!.currentTime*1000 < range.end-.05)) return;
-      const next=slots[index+1];
-      if (!next) {element!.pause();return;}
-      previewRange.current=index+1; element!.currentTime=next.start/1000+.000002;
+    function advance(ended = false) {
+      if (
+        !mappedPreview ||
+        !slots.length ||
+        element!.seeking ||
+        (!ended && element!.paused)
+      )
+        return;
+      const index = previewRange.current,
+        range = slots[index];
+      if (!range || (!ended && element!.currentTime * 1000 < range.end - 0.05))
+        return;
+      const next = slots[index + 1];
+      if (!next) {
+        element!.pause();
+        return;
+      }
+      previewRange.current = index + 1;
+      element!.currentTime = next.start / 1000 + 0.000002;
       setTime(element!.currentTime);
-      if (ended) void element!.play().catch(()=>setError("Playback could not continue after a cut."));
+      if (ended)
+        void element!
+          .play()
+          .catch(() => setError("Playback could not continue after a cut."));
     }
-    function tick() { advance();monitorAudio(element!);draw();if (!element!.paused && !element!.ended) frame=requestAnimationFrame(tick); }
-    function start() {cancelAnimationFrame(frame);tick();}
-    function stop() {cancelAnimationFrame(frame);monitorAudio(element!);draw();}
-    const update=()=>{advance();monitorAudio(element!);draw();};
-    const ended=()=>advance(true);
-    const sync=()=>{const at=rangeAt(element!.currentTime*1000);if(at>=0)previewRange.current=at;monitorAudio(element!);draw();};
-    element.addEventListener("loadeddata",sync);element.addEventListener("seeked",sync);element.addEventListener("seeking",sync);
-    element.addEventListener("timeupdate",update);element.addEventListener("ended",ended);
-    element.addEventListener("play",start);element.addEventListener("pause",stop);preference.addEventListener("change",draw);
-    void loadStudioFonts(style,document.cues).then(()=>{if(!stopped){lastKey="";start();}}).catch(()=>{if(!stopped){lastKey="";draw();}});
-    draw();
-    return ()=>{
-      stopped=true;cancelAnimationFrame(frame);
-      element.removeEventListener("loadeddata",sync);element.removeEventListener("seeked",sync);element.removeEventListener("seeking",sync);
-      element.removeEventListener("timeupdate",update);element.removeEventListener("ended",ended);
-      element.removeEventListener("play",start);element.removeEventListener("pause",stop);preference.removeEventListener("change",draw);
+    function tick() {
+      advance();
+      monitorAudio(element!);
+      draw();
+      if (!element!.paused && !element!.ended)
+        frame = requestAnimationFrame(tick);
+    }
+    function start() {
+      cancelAnimationFrame(frame);
+      tick();
+    }
+    function stop() {
+      cancelAnimationFrame(frame);
+      monitorAudio(element!);
+      draw();
+    }
+    const update = () => {
+      advance();
+      monitorAudio(element!);
+      draw();
     };
-  }, [source, document, style, accessEnabled, access.watermark, sequenceView, shownView, previewCaptions, mappedPreview, framing, overlays, monitorVisuals]);
+    const ended = () => advance(true);
+    const sync = () => {
+      const at = rangeAt(element!.currentTime * 1000);
+      if (at >= 0) previewRange.current = at;
+      monitorAudio(element!);
+      draw();
+    };
+    element.addEventListener("loadeddata", sync);
+    element.addEventListener("seeked", sync);
+    element.addEventListener("seeking", sync);
+    element.addEventListener("timeupdate", update);
+    element.addEventListener("ended", ended);
+    element.addEventListener("play", start);
+    element.addEventListener("pause", stop);
+    preference.addEventListener("change", draw);
+    void loadStudioFonts(style, document.cues)
+      .then(() => {
+        if (!stopped) {
+          lastKey = "";
+          start();
+        }
+      })
+      .catch(() => {
+        if (!stopped) {
+          lastKey = "";
+          draw();
+        }
+      });
+    draw();
+    return () => {
+      stopped = true;
+      decoder?.dispose();
+      cancelAnimationFrame(frame);
+      element.removeEventListener("loadeddata", sync);
+      element.removeEventListener("seeked", sync);
+      element.removeEventListener("seeking", sync);
+      element.removeEventListener("timeupdate", update);
+      element.removeEventListener("ended", ended);
+      element.removeEventListener("play", start);
+      element.removeEventListener("pause", stop);
+      preference.removeEventListener("change", draw);
+    };
+  }, [
+    source,
+    document,
+    style,
+    accessEnabled,
+    access.watermark,
+    sequenceView,
+    shownView,
+    previewCaptions,
+    mappedPreview,
+    framing,
+    overlays,
+    monitorVisuals,
+    fx,
+    tracks,
+    audioSettings,
+  ]);
 
-  function invalidate() { ++revision.current; if (output) setNeedsRender(true); exportedVideo.current?.pause(); setOutput(null); setError(""); }
+  function invalidate() {
+    ++revision.current;
+    if (output) setNeedsRender(true);
+    exportedVideo.current?.pause();
+    setOutput(null);
+    setError("");
+  }
   async function toggleFullscreen() {
     setError("");
-    try { if (!player.current?.requestFullscreen || !window.document.exitFullscreen) throw new Error("Fullscreen is unavailable in this browser."); if (window.document.fullscreenElement === player.current) await window.document.exitFullscreen(); else await player.current.requestFullscreen(); }
-    catch { setError("Fullscreen is unavailable in this browser."); }
+    try {
+      if (!player.current?.requestFullscreen || !window.document.exitFullscreen)
+        throw new Error("Fullscreen is unavailable in this browser.");
+      if (window.document.fullscreenElement === player.current)
+        await window.document.exitFullscreen();
+      else await player.current.requestFullscreen();
+    } catch {
+      setError("Fullscreen is unavailable in this browser.");
+    }
   }
   function seek(value: number) {
     // Chromium may quantize a requested seek one microsecond early. Nudge the
     // preview two microseconds forward; subtitle/export timestamps never change.
-    if (video.current && source) { video.current.currentTime = Math.min(source.media.duration, Math.max(0, value) + .000002); setTime(video.current.currentTime); monitorAudio(video.current); }
+    if (video.current && source) {
+      video.current.currentTime = Math.min(
+        source.media.duration,
+        Math.max(0, value) + 0.000002,
+      );
+      setTime(video.current.currentTime);
+      monitorAudio(video.current);
+    }
   }
-  function seekProject(value:number) { seek(projectToSource(shownView,value*1000)/1000); }
-  function updateSequence(edit:SequenceEdit) {
-    if(projectSequence(edit,cuts).duration<100){setError("Keep at least 0.1 seconds. Undo a cleanup cut or select a smaller clip.");return false;}
-    video.current?.pause();setMediaSequence(edit);invalidate();return true;
+  function seekProject(value: number) {
+    seek(projectToSource(shownView, value * 1000) / 1000);
   }
-  function changeOverlays(next:StudioOverlay[]) { setOverlays(next);invalidate(); }
+  function updateSequence(edit: SequenceEdit) {
+    if (tracks.V1Lock && tracks.A1Lock) return false;
+    if (projectSequence(edit, cuts).duration < 100) {
+      setError(
+        "Keep at least 0.1 seconds. Undo a cleanup cut or select a smaller clip.",
+      );
+      return false;
+    }
+    video.current?.pause();
+    setMediaSequence(edit);
+    invalidate();
+    return true;
+  }
+  function changeOverlays(next: StudioOverlay[]) {
+    if (tracks.V2Lock) return;
+    setOverlays(next);
+    invalidate();
+  }
   function playFromHere() {
-    const element=video.current;
+    const element = video.current;
     if (!element || busy || !shownView.kept.length) return;
-    if (element.ended || projectTime >= shownView.duration-1) seekProject(0);
+    if (
+      element.ended ||
+      sourceToProject(shownView, element.currentTime * 1000) >=
+        shownView.duration - 1
+    )
+      seekProject(0);
     monitorAudio(element);
     void element.play().catch(() => setError("Playback could not start."));
   }
-  async function loadVideo(file: File, confirmed = false, nextFraming=DEFAULT_FRAMING) {
+  async function loadVideo(
+    file: File,
+    confirmed = false,
+    nextFraming = DEFAULT_FRAMING,
+  ) {
     if (busy) return;
-    if (dirty && !confirmed) { setReplacement({ message: "This replaces the video, captions and video edits. Download your edits first.", action: () => { void loadVideo(file, true,nextFraming); } }); return; }
+    if (dirty && !confirmed) {
+      setReplacement({
+        message:
+          "This replaces the video, captions and video edits. Download your edits first.",
+        action: () => {
+          void loadVideo(file, true, nextFraming);
+        },
+      });
+      return;
+    }
     video.current?.pause();
-    job.current?.abort(); const abort = new AbortController(), run = ++generation.current; job.current = abort;
-    setBusy("loading"); setError("");
-    try { const media = await inspectStudioVideo(file, abort.signal); abort.signal.throwIfAborted(); if (run !== generation.current) return;
-      let restored:(CaptionProjectData&{id:string;revision:number})|null=null;
-      if(initialProjectId&&!projectRestored.current){
-        restored=await memberRequest<CaptionProjectData&{id:string;revision:number}>('projects/'+initialProjectId,{signal:abort.signal});
-        if(restored.source.filename!==file.name||Math.abs(restored.source.durationSeconds-media.duration)>.05||restored.source.width!==media.width||restored.source.height!==media.height||restored.source.fingerprint&&restored.source.fingerprint!==await sourceFingerprint(file))throw new Error('Choose the original video used in this project. Its name, size fingerprint and video details must match.');
-        projectRestored.current=true;
+    job.current?.abort();
+    const abort = new AbortController(),
+      run = ++generation.current;
+    job.current = abort;
+    setBusy("loading");
+    setError("");
+    try {
+      const media = await inspectStudioVideo(file, abort.signal);
+      abort.signal.throwIfAborted();
+      if (run !== generation.current) return;
+      let restored:
+        (CaptionProjectData & { id: string; revision: number }) | null = null;
+      if (initialProjectId && !projectRestored.current) {
+        restored = await memberRequest<
+          CaptionProjectData & { id: string; revision: number }
+        >("projects/" + initialProjectId, { signal: abort.signal });
+        if (
+          restored.source.filename !== file.name ||
+          Math.abs(restored.source.durationSeconds - media.duration) > 0.05 ||
+          restored.source.width !== media.width ||
+          restored.source.height !== media.height ||
+          (restored.source.fingerprint &&
+            restored.source.fingerprint !== (await sourceFingerprint(file)))
+        )
+          throw new Error(
+            "Choose the original video used in this project. Its name, size fingerprint and video details must match.",
+          );
+        projectRestored.current = true;
       }
-      abort.signal.throwIfAborted();if(run!==generation.current)return;
-      videoIdentity.current=crypto.randomUUID();setProject(restored?{id:restored.id,revision:restored.revision,title:restored.title}:null);setCloudSaved(restored?{document:restored.captions,styleSignature:JSON.stringify(restored.style)}:null);setProjectNotice('');
-      waveformJob.current?.abort(); waveformJob.current=null; audioEnvelope.current=null; setWaveform(null); setWaveformProgress(null); setFraming(nextFraming); setOverlays([]); setSpeakerState(emptySpeakerState()); setAudioSettings(DEFAULT_STUDIO_AUDIO); audioEditsRef.current=[];videoEditsRef.current=[];setMediaSequence(null);setSelectedImage("");updateMonitorLevel({volume:1,muted:false}); setPauses(null); setFillers(null); setManual([]); setSelectedCuts(new Set()); setSourceWords([]); setSkipPreview(true); setSource({ file, media, url: URL.createObjectURL(file) }); dispatch({ type: "scratch", id: ++importId.current }); setSelected(""); setEditTarget(""); setTime(0); setPlaying(false); setAlignment([]); setLayoutHint(""); setTranscriptionStage(""); setTranscriptionProgress(null); setQuery(""); setShift("0"); if (source) setStyle(STUDIO_PRESETS[0]); invalidate(); setNeedsRender(false); setInspector("style"); setTool("");
-      if(restored){dispatch({type:'apply',document:restored.captions,notice:'Your saved caption project is open.'});setStyle(restored.style);setAlignment(restored.alignment);setSelected(restored.captions.cues[0]?.id||'');}
-    } catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "This video could not be opened."); }
-    finally { if (job.current === abort) { job.current = null; setBusy(null); } }
+      abort.signal.throwIfAborted();
+      if (run !== generation.current) return;
+      videoIdentity.current = crypto.randomUUID();
+      setProject(
+        restored
+          ? {
+              id: restored.id,
+              revision: restored.revision,
+              title: restored.title,
+            }
+          : null,
+      );
+      setCloudSaved(
+        restored
+          ? {
+              document: restored.captions,
+              styleSignature: JSON.stringify(restored.style),
+            }
+          : null,
+      );
+      setProjectNotice("");
+      let name =
+        restored?.title ||
+        file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      markTitle(false);
+      try {
+        const prior = localStorage.getItem(
+          "aenural.title." +
+            file.name +
+            "-" +
+            file.size +
+            "-" +
+            file.lastModified,
+        );
+        if (prior) {
+          name = prior;
+          markTitle(true);
+        }
+      } catch {}
+      setTitle(name.slice(0, 100));
+      inspect(null);
+      stylesOpen(false);
+      setTracks({});
+      setSocial(false);
+      timelineState.zoom.set(1);
+      rewind(false);
+      setIndex([]);
+      stopSpeech();
+      setScanNote("");
+      setDraft(null);
+      setFx(clean);
+      setGuide(workflow === "captions" && !restored);
+      collapse(false);
+
+      tell("");
+      back([]);
+      forward([]);
+      setSearch("");
+      setGuides(false);
+      dockOpen(true);
+      waveformJob.current?.abort();
+      waveformJob.current = null;
+      audioEnvelope.current = null;
+      setWaveform(null);
+      setWaveformProgress(null);
+      setFraming(nextFraming);
+      setOverlays([]);
+      setSpeakerState(emptySpeakerState());
+      setAudioSettings(DEFAULT_STUDIO_AUDIO);
+      audioEditsRef.current = [];
+      videoEditsRef.current = [];
+      setMediaSequence(null);
+      setSelectedImage("");
+      updateMonitorLevel({ volume: 1, muted: false });
+      setPauses(null);
+      setFillers(null);
+      setManual([]);
+      setSelectedCuts(new Set());
+      setSourceWords([]);
+      setSkipPreview(true);
+      setSource({ file, media, url: URL.createObjectURL(file) });
+      dispatch({ type: "scratch", id: ++importId.current });
+      setSelected("");
+      setEditTarget("");
+      setTime(0);
+      setPlaying(false);
+      setAlignment([]);
+      setLayoutHint("");
+      setTranscriptionStage("");
+      setTranscriptionProgress(null);
+      setQuery("");
+      setShift("0");
+      if (source) setStyle(STUDIO_PRESETS[0]);
+      invalidate();
+      setNeedsRender(false);
+      setInspector("style");
+      setTool("");
+      if (restored) {
+        dispatch({
+          type: "apply",
+          document: restored.captions,
+          notice: "Your saved caption project is open.",
+        });
+        setStyle(restored.style);
+        setAlignment(restored.alignment);
+        setSelected(restored.captions.cues[0]?.id || "");
+      }
+    } catch (failure) {
+      if (!abort.signal.aborted)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "This video could not be opened.",
+        );
+    } finally {
+      if (job.current === abort) {
+        job.current = null;
+        setBusy(null);
+      }
+    }
   }
   async function importCaptions(file?: File, confirmed = false) {
     if (!file || busy || !source) return;
-    if ((captionsDirty||overlays.length||speakerState.speakers.length) && document.cues.length && !confirmed) { setReplacement({ message: "This replaces your captions and clears any captions’ speaker labels and visual overlays. Download your edits first.", action: () => { void importCaptions(file, true); } }); return; }
-    const run = ++generation.current; setBusy("loading"); setError("");
-    try { validateSubtitleFile(file); const bytes = await file.arrayBuffer(); if (run !== generation.current) return;
-      const loaded = openSubtitle(file, bytes); if (loaded.cues.length > STUDIO_LIMITS.cues) throw new Error("Import up to 500 captions.");
-      dispatch({ type: "apply", document: loaded }); setAlignment([]); setSpeakerState(emptySpeakerState()); setOverlays(previous=>previous.filter(isTimelineImage)); setSelected(loaded.cues[0]?.id ?? ""); invalidate();
-    } catch (failure) { if (run === generation.current) setError(failure instanceof Error ? failure.message : "These captions could not be read."); }
-    finally { if (run === generation.current) setBusy(null); }
+    if (
+      (captionsDirty || overlays.length || speakerState.speakers.length) &&
+      document.cues.length &&
+      !confirmed
+    ) {
+      setReplacement({
+        message:
+          "This replaces your captions and clears any captions’ speaker labels and visual overlays. Download your edits first.",
+        action: () => {
+          void importCaptions(file, true);
+        },
+      });
+      return;
+    }
+    const run = ++generation.current;
+    setBusy("loading");
+    setError("");
+    try {
+      validateSubtitleFile(file);
+      const bytes = await file.arrayBuffer();
+      if (run !== generation.current) return;
+      const loaded = openSubtitle(file, bytes);
+      if (loaded.cues.length > STUDIO_LIMITS.cues)
+        throw new Error("Import up to 5000 captions.");
+      dispatch({ type: "apply", document: loaded });
+      setAlignment([]);
+      setSpeakerState(emptySpeakerState());
+      setOverlays((previous) => previous.filter(isTimelineImage));
+      setSelected(loaded.cues[0]?.id ?? "");
+      if (loaded.cues[0]?.start != null) seek(loaded.cues[0].start / 1000);
+      go("style");
+      invalidate();
+    } catch (failure) {
+      if (run === generation.current)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "These captions could not be read.",
+        );
+    } finally {
+      if (run === generation.current) setBusy(null);
+    }
   }
-  function applyEdit(operation: () => EditorDocument) { try { dispatch({ type: "apply", document: operation() }); invalidate(); } catch (failure) { setError(failure instanceof Error ? failure.message : "This edit could not be applied."); } }
+  function applyEdit(operation: () => EditorDocument) {
+    try {
+      dispatch({ type: "apply", document: operation() });
+      invalidate();
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "This edit could not be applied.",
+      );
+    }
+  }
   function addCaption() {
     if (!source || busy) return;
-    if (document.cues.length >= STUDIO_LIMITS.cues) { setError("Use 500 captions or fewer."); return; }
+    if (document.cues.length >= STUDIO_LIMITS.cues) {
+      setError("Use 500 captions or fewer.");
+      return;
+    }
     try {
-      const id = `studio-${++cueId.current}`, added = addEditorCue(document, id).cues.find(item => item.id === id)!;
-      const start = Math.min(Math.round(time * 1000), Math.max(0, Math.floor(source.media.duration * 1000) - 1));
-      const next = { ...added, start, end: Math.min(start + 2000, Math.floor(source.media.duration * 1000)) };
-      const index = document.cues.findIndex(item => item.start !== null && item.start > start), cues = [...document.cues]; cues.splice(index < 0 ? cues.length : index, 0, next);
-      video.current?.pause(); setQuery(""); dispatch({ type: "apply", document: { ...document, cues } }); setSelected(id); setEditTarget(id); invalidate();
-    } catch (failure) { setError(failure instanceof Error ? failure.message : "A caption could not be added."); }
+      const id = `studio-${++cueId.current}`,
+        added = addEditorCue(document, id).cues.find((item) => item.id === id)!;
+      const start = Math.min(
+        Math.round(timelineState.seconds.get() * 1000),
+        Math.max(0, Math.floor(source.media.duration * 1000) - 1),
+      );
+      const next = {
+        ...added,
+        start,
+        end: Math.min(start + 2000, Math.floor(source.media.duration * 1000)),
+      };
+      const index = document.cues.findIndex(
+          (item) => item.start !== null && item.start > start,
+        ),
+        cues = [...document.cues];
+      cues.splice(index < 0 ? cues.length : index, 0, next);
+      video.current?.pause();
+      setQuery("");
+      dispatch({ type: "apply", document: { ...document, cues } });
+      setSelected(id);
+      setEditTarget(id);
+      invalidate();
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "A caption could not be added.",
+      );
+    }
   }
   function changeStyle(value: Partial<StudioStyle>) {
-    setStyle(previous => {
+    if (tracks.CCLock) return;
+    setStyle((previous) => {
       const next = { ...previous, preset: "Custom", ...value };
-      if (value.position && value.position !== "custom") return studioPlacement(next, value.position);
+      if (value.position && value.position !== "custom")
+        return studioPlacement(next, value.position);
       return value.y !== undefined ? { ...next, position: "custom" } : next;
     });
     invalidate();
   }
   function toggleCuts(candidates: Cut[], enabled: boolean) {
+    if (tracks.V1Lock || tracks.A1Lock || tracks.CCLock) {
+      setError("Unlock the linked tracks before cutting.");
+      return false;
+    }
     if (busy) return;
-    const next=new Set(selectedCuts);
-    for (const cut of candidates) { if(enabled)next.add(cut.id);else next.delete(cut.id); }
-    const nextKept=projectSequence(sequence,mergeCuts([...(pauses??[]),...(fillers??[]),...manual].filter(c=>next.has(c.id)),durationMs));
-    if(enabled&&nextKept.duration<100){setError("Keep at least 0.1 seconds. Unselect another cut first.");return;}
-    setSelectedCuts(next); invalidate();
+    const next = new Set(selectedCuts);
+    for (const cut of candidates) {
+      if (enabled) next.add(cut.id);
+      else next.delete(cut.id);
+    }
+    const nextKept = projectSequence(
+      sequence,
+      mergeCuts(
+        [...(pauses ?? []), ...(fillers ?? []), ...manual].filter((c) =>
+          next.has(c.id),
+        ),
+        durationMs,
+      ),
+    );
+    if (enabled && nextKept.duration < 100) {
+      setError("Keep at least 0.1 seconds. Unselect another cut first.");
+      return;
+    }
+    setSelectedCuts(next);
+    invalidate();
+    return true;
   }
-  function addManualCut(start:number,end:number) {
-    if (busy)return;
-    start=Math.round(start);end=Math.round(end);
-    if (!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>durationMs||end-start<30) { setError("Enter a cut within the source video, at least 0.03 seconds long.");return; }
-    if(manual.length>=100){setError("Use up to 100 manual cuts per video.");return;}
-    const cut:Cut={id:`manual-${start}-${end}`,start,end,kind:"manual",label:"Manual cut"};
-    if(manual.some(c=>c.id===cut.id)){setError("That cut is already in your list.");return;}
-    if(projectSequence(sequence,mergeCuts([...cuts,cut],durationMs)).duration<100){setError("Keep at least 0.1 seconds. Shorten or unselect a cut first.");return;}
-    setManual([...manual,cut]);setSelectedCuts(new Set([...selectedCuts,cut.id]));invalidate();
+  function addManualCut(start: number, end: number) {
+    if (tracks.A1Lock || tracks.V1Lock || tracks.CCLock) {
+      setError("Unlock the linked tracks to remove a section.");
+      return;
+    }
+    if (busy) return;
+    start = Math.round(start);
+    end = Math.round(end);
+    if (
+      !Number.isFinite(start) ||
+      !Number.isFinite(end) ||
+      start < 0 ||
+      end > durationMs ||
+      end - start < 30
+    ) {
+      setError(
+        "Enter a cut within the source video, at least 0.03 seconds long.",
+      );
+      return;
+    }
+    if (manual.length >= 100) {
+      setError("Use up to 100 manual cuts per video.");
+      return;
+    }
+    const cut: Cut = {
+      id: `manual-${start}-${end}`,
+      start,
+      end,
+      kind: "manual",
+      label: "Manual cut",
+    };
+    if (manual.some((c) => c.id === cut.id)) {
+      setError("That cut is already in your list.");
+      return;
+    }
+    if (
+      projectSequence(sequence, mergeCuts([...cuts, cut], durationMs))
+        .duration < 100
+    ) {
+      setError("Keep at least 0.1 seconds. Shorten or unselect a cut first.");
+      return;
+    }
+    setManual([...manual, cut]);
+    setSelectedCuts(new Set([...selectedCuts, cut.id]));
+    invalidate();
   }
-  function deleteManualCut(cut:Cut) {
-    setManual(previous=>previous.filter(c=>c.id!==cut.id));
-    setSelectedCuts(previous=>new Set([...previous].filter(id=>id!==cut.id)));invalidate();
+  function deleteManualCut(cut: Cut) {
+    setManual((previous) => previous.filter((c) => c.id !== cut.id));
+    setSelectedCuts(
+      (previous) => new Set([...previous].filter((id) => id !== cut.id)),
+    );
+    invalidate();
   }
-  async function scanPauses(options:SilenceOptions) {
-    if(!source || busy || !source.media.audioTracks)return;
-    const abort=new AbortController(); job.current=abort; setBusy("scanning"); setScanProgress(0); setError(""); video.current?.pause();
-    try{
-      const envelope=audioEnvelope.current??await scanStudioEnvelope(source.file,source.media.duration,abort.signal,setScanProgress);
-      abort.signal.throwIfAborted(); audioEnvelope.current=envelope; setWaveform(envelope);
-      const next=detectPauses(envelope,10,durationMs,options.threshold,options.minimum,options.pad);
-      const valid=new Set([...(fillers??[]),...manual,...next].map(c=>c.id));
-      setSelectedCuts(previous=>new Set([...previous].filter(id=>valid.has(id))));
-      setPauses(next); invalidate();
-    }catch(failure){if(!abort.signal.aborted)setError(failure instanceof Error?failure.message:"Could not analyze the audio.");}
-    finally{if(job.current===abort){job.current=null;setScanProgress(null);setBusy(null);}}
-  }
-  function cancelWaveform() {
-    waveformJob.current?.abort();
-    waveformJob.current = null;
-    setWaveformProgress(null);
-  }
-  async function showWaveform() {
-    if (!source || busy || waveformJob.current || !source.media.audioTracks) return;
-    if (audioEnvelope.current) { setWaveform(audioEnvelope.current); return; }
+  async function scanPauses(options: SilenceOptions) {
+    if (!source || busy || !source.media.audioTracks) return;
+    cancelWaveform();
     const abort = new AbortController();
-    waveformJob.current = abort;
-    setWaveformProgress(0);
+    job.current = abort;
+    setBusy("scanning");
+    setScanProgress(0);
+    setError("");
+    video.current?.pause();
     try {
-      const envelope = await scanStudioEnvelope(source.file, source.media.duration, abort.signal, value => {
-        if (waveformJob.current === abort) setWaveformProgress(value);
-      });
+      const envelope =
+        audioEnvelope.current ??
+        (await scanStudioEnvelope(
+          source.file,
+          source.media.duration,
+          abort.signal,
+          setScanProgress,
+        ));
       abort.signal.throwIfAborted();
-      audioEnvelope.current = envelope; setWaveform(envelope);
-    } catch {
-      // The waveform is optional. The timeline's Retry control remains available.
+      audioEnvelope.current = envelope;
+      setWaveform(envelope);
+      const next = detectPauses(
+        envelope,
+        10,
+        durationMs,
+        options.threshold,
+        options.minimum,
+        options.pad,
+      );
+      const valid = new Set(
+        [...(fillers ?? []), ...manual, ...next].map((c) => c.id),
+      );
+      setSelectedCuts(
+        (previous) => new Set([...previous].filter((id) => valid.has(id))),
+      );
+      setScanNote("");
+      setPauses(next);
+      invalidate();
+    } catch (failure) {
+      if (!abort.signal.aborted)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Could not analyze the audio.",
+        );
     } finally {
-      if (waveformJob.current === abort) { waveformJob.current = null; setWaveformProgress(null); }
+      if (job.current === abort) {
+        job.current = null;
+        setScanProgress(null);
+        setBusy(null);
+      }
     }
   }
-  function findFillers(query:string){
-    if(busy || !sourceWords.length)return;
-    try{
-      const next=detectFillers(sourceWords,query,durationMs);
-      const valid=new Set([...(pauses??[]),...manual,...next].map(c=>c.id));
-      setSelectedCuts(previous=>new Set([...previous].filter(id=>valid.has(id))));
-      setFillers(next); invalidate();
-    }catch(failure){setError(failure instanceof Error?failure.message:"Could not find filler words.");}
+  function findFillers(query: string) {
+    if (busy || !sourceWords.length) return;
+    try {
+      const next = detectFillers(sourceWords, query, durationMs);
+      const valid = new Set(
+        [...(pauses ?? []), ...manual, ...next].map((c) => c.id),
+      );
+      setSelectedCuts(
+        (previous) => new Set([...previous].filter((id) => valid.has(id))),
+      );
+      setFillers(next);
+      invalidate();
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : "Could not find filler words.",
+      );
+    }
   }
   async function render() {
     if (!source || locked) return;
-    const abort = new AbortController(); job.current = abort; setBusy("exporting"); setProgress(0); invalidate(); const version = revision.current; video.current?.pause();
-    try { const policy=membershipGated?(await memberRequest<{access:CaptionAccess}>('exports',{method:'POST',body:'{}',signal:abort.signal})).access:access;setAccess(policy);if(membershipGated&&source.media.duration>policy.maxSeconds)throw new Error(`Your plan supports videos up to ${policy.maxSeconds} seconds.`);const exportStyle=accessEnabled?accessibleStyle(style,policy.premium):style;const blob = hasEnhancements ? await exportEditedStudioVideo(source.file, source.media, edited.document, exportStyle, format, kept, abort.signal, setProgress, edited.alignment, accessEnabled&&policy.watermark,{framing,...exportVisuals,audio:audioSettings,audioGaps,videoGaps}) : await exportStudioVideo(source.file, source.media, document, exportStyle, format, abort.signal, setProgress, usableAlignment, accessEnabled&&policy.watermark); abort.signal.throwIfAborted(); if (version !== revision.current) throw new Error("The project changed during export. Export again to include your changes."); setNeedsRender(false); setOutput({ url: URL.createObjectURL(blob), name: edited.document.cues.length ? studioFilename(source.file.name,format) : source.file.name.replace(/\.[^.]+$/,"")+`-edited.${format}` }); }
-    catch (failure) { if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "Video export failed. Try another format."); }
-    finally { if (job.current === abort) { job.current = null; setBusy(null); } }
-  }
-  async function generateCaptions(settings: StudioGenerationSettings, confirmed = false) {
-    if (!source || busy || !source.media.audioTracks) return;
-    if (settings.mode === "server" && (!transcriptionAvailable || !settings.consent || settings.token.length < 32)) return;
-    if (document.cues.length && !confirmed) { setReplacement({ message: "Generating again replaces the captions and clears any speaker labels and caption-linked visuals. Download your edits first.", action: () => { void generateCaptions(settings, true); } }); return; }
-    const abort = new AbortController(); job.current = abort; setBusy("transcribing"); setError(""); dispatch({ type: "apply", document }); setTranscriptionProgress(null); video.current?.pause();
+    if (staleMask) {
+      setError(
+        "Framing or cuts changed. Track the mask again before exporting.",
+      );
+      return;
+    }
+    if (speechJob.current) stopSpeech();
+    const abort = new AbortController();
+    job.current = abort;
+    setBusy("exporting");
+    setProgress(0);
+    invalidate();
+    const version = revision.current;
+    video.current?.pause();
     try {
-      let jobId:string|undefined;
-      if(membershipGated){const permission=await memberRequest<{jobId:string;access:CaptionAccess}>('jobs',{method:'POST',body:JSON.stringify({videoId:videoIdentity.current,duration:source.media.duration,quality:settings.quality}),signal:abort.signal});jobId=permission.jobId;setAccess(permission.access);}
+      const policy = membershipGated
+        ? (
+            await memberRequest<{ access: CaptionAccess }>("exports", {
+              method: "POST",
+              body: "{}",
+              signal: abort.signal,
+            })
+          ).access
+        : access;
+      setAccess(policy);
+      if (membershipGated && source.media.duration > policy.maxSeconds)
+        throw new Error(
+          `Your plan supports videos up to ${policy.maxSeconds} seconds.`,
+        );
+      const exportStyle = accessEnabled
+        ? accessibleStyle(style, policy.premium)
+        : style;
+      const blob = hasEnhancements
+        ? await exportEditedStudioVideo(
+            source.file,
+            source.media,
+            edited.document,
+            exportStyle,
+            format,
+            kept,
+            abort.signal,
+            setProgress,
+            edited.alignment,
+            accessEnabled && policy.watermark,
+            {
+              finish: fx,
+              slots: sequenceView.slots,
+              framing,
+              ...exportVisuals,
+              social60: social && framing.ratio === "9:16",
+              audio: { ...audioSettings, seconds: outputDuration / 1000 },
+              audioGaps,
+              videoGaps,
+            },
+          )
+        : await exportStudioVideo(
+            source.file,
+            source.media,
+            document,
+            exportStyle,
+            format,
+            abort.signal,
+            setProgress,
+            usableAlignment,
+            accessEnabled && policy.watermark,
+          );
+      abort.signal.throwIfAborted();
+      if (version !== revision.current)
+        throw new Error(
+          "The project changed during export. Export again to include your changes.",
+        );
+      setNeedsRender(false);
+      setOutput({
+        url: URL.createObjectURL(blob),
+        name: edited.document.cues.length
+          ? studioFilename(outputTitle + ".mp4", format)
+          : outputTitle + `-edited.${format}`,
+      });
+    } catch (failure) {
+      if (!abort.signal.aborted)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Video export failed. Try another format.",
+        );
+    } finally {
+      if (job.current === abort) {
+        job.current = null;
+        setBusy(null);
+      }
+    }
+  }
+  async function generateCaptions(
+    settings: StudioGenerationSettings,
+    confirmed = false,
+  ) {
+    if (!source || busy || !source.media.audioTracks) return;
+    if (
+      settings.mode === "server" &&
+      (!transcriptionAvailable ||
+        !settings.consent ||
+        settings.token.length < 32)
+    )
+      return;
+    if (document.cues.length && !confirmed) {
+      setReplacement({
+        message:
+          "Generating again replaces the captions and clears any speaker labels and caption-linked visuals. Download your edits first.",
+        action: () => {
+          void generateCaptions(settings, true);
+        },
+      });
+      return;
+    }
+    stopSpeech();
+    const abort = new AbortController();
+    job.current = abort;
+    setBusy("transcribing");
+    setError("");
+    dispatch({ type: "apply", document });
+    setTranscriptionProgress(null);
+    video.current?.pause();
+    try {
+      let jobId: string | undefined;
+      if (membershipGated) {
+        const permission = await memberRequest<{
+          jobId: string;
+          access: CaptionAccess;
+        }>("jobs", {
+          method: "POST",
+          body: JSON.stringify({
+            videoId: videoIdentity.current,
+            duration: source.media.duration,
+            quality: settings.quality,
+          }),
+          signal: abort.signal,
+        });
+        jobId = permission.jobId;
+        setAccess(permission.access);
+      }
       setTranscriptionStage("Preparing audio");
       let captions: EditorDocument, words: TimedText[];
       if (settings.mode === "gemini") {
         try {
           const { transcribeWithGemini } = await import("./gemini-captions");
-          const result = await transcribeWithGemini(source.file, source.media.duration, settings.language, abort.signal, setTranscriptionStage);
-          captions = captionDocument(result.words, source.media.duration, source.file.name, true);
+          const result = await transcribeWithGemini(
+            source.file,
+            source.media.duration,
+            settings.language,
+            abort.signal,
+            setTranscriptionStage,
+          );
+          captions = captionDocument(
+            result.words,
+            source.media.duration,
+            source.file.name,
+            true,
+          );
           words = result.words;
         } catch (geminiFailure) {
           if (abort.signal.aborted) throw geminiFailure;
           setTranscriptionStage("Gemini unavailable — using Whisper on-device…");
-          const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all([import("../local-asr/asr-client"), import("./studio-transcription")]);
+          const [{ AsrClient }, { transcribeStudioOnDevice }] =
+            await Promise.all([
+              import("../local-asr/asr-client"),
+              import("./studio-transcription"),
+            ]);
           asr.current ??= new AsrClient();
-          const result = await transcribeStudioOnDevice(source.file, source.media.duration, { ...settings, mode: "device" }, asr.current, abort.signal, value => setTranscriptionProgress(previous => ({ ...value, warning: value.warning ?? previous?.warning })), (navigator as Navigator & { deviceMemory?: number }).deviceMemory);
-          captions = result.document; words = result.words;
+          const result = await transcribeStudioOnDevice(
+            source.file,
+            source.media.duration,
+            { ...settings, mode: "device" },
+            asr.current,
+            abort.signal,
+            (value) =>
+              setTranscriptionProgress((previous) => ({
+                ...value,
+                warning: value.warning ?? previous?.warning,
+              })),
+            (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+          );
+          smartInsightsState.language.set(result.detectedLanguage);
+          smartInsightsState.speechSeconds.set(result.speechSeconds);
+          captions = result.document;
+          words = result.words;
         }
       } else if (settings.mode === "server") {
-        const audio = await extractStudioAudio(source.file, source.media.duration, abort.signal);
-        const result = await requestHybridTranscript(audio, source.media.duration, settings.token, abort.signal, setTranscriptionStage);
-        captions = captionDocument(result.words, result.duration, source.file.name, true);
+        const audio = await extractStudioAudio(
+          source.file,
+          source.media.duration,
+          abort.signal,
+        );
+        const result = await requestHybridTranscript(
+          audio,
+          source.media.duration,
+          settings.token,
+          abort.signal,
+          setTranscriptionStage,
+        );
+        captions = captionDocument(
+          result.words,
+          result.duration,
+          source.file.name,
+          true,
+        );
         words = result.words;
       } else {
-        const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all([import("../local-asr/asr-client"), import("./studio-transcription")]);
-        abort.signal.throwIfAborted(); asr.current ??= new AsrClient();
-        const labels: Record<AsrProgress["stage"], string> = { preparing: "Preparing audio", loading: "Loading speech model", download: "Downloading speech model", detecting: "Checking for speech", transcribing: "Transcribing, please wait…", translating: "Translating", building: "Preparing captions" };
-        const result = await transcribeStudioOnDevice(source.file, source.media.duration, settings, asr.current, abort.signal, value => { setTranscriptionStage(labels[value.stage]); setTranscriptionProgress(previous => ({ ...value, warning: value.warning ?? previous?.warning })); }, (navigator as Navigator & { deviceMemory?: number }).deviceMemory);
-        captions = result.document; words = result.words;
+        const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all(
+          [import("../local-asr/asr-client"), import("./studio-transcription")],
+        );
+        abort.signal.throwIfAborted();
+        asr.current ??= new AsrClient();
+        const labels: Record<AsrProgress["stage"], string> = {
+          preparing: "Preparing audio",
+          loading: "Loading speech model",
+          download: "Downloading speech model",
+          detecting: "Checking for speech",
+          transcribing: "Transcribing, please wait…",
+          translating: "Translating",
+          building: "Preparing captions",
+        };
+        const result = await transcribeStudioOnDevice(
+          source.file,
+          source.media.duration,
+          settings,
+          asr.current,
+          abort.signal,
+          (value) => {
+            setTranscriptionStage(labels[value.stage]);
+            setTranscriptionProgress((previous) => ({
+              ...value,
+              warning: value.warning ?? previous?.warning,
+            }));
+          },
+          (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+        );
+        smartInsightsState.language.set(result.detectedLanguage);
+        smartInsightsState.speechSeconds.set(result.speechSeconds);
+        captions = result.document;
+        words = result.words;
       }
       abort.signal.throwIfAborted();
-      dispatch({ type: "apply", document: captions, notice: "Your captions are ready to edit." });
-      setAlignment(buildStudioAlignment(captions, words)); setSpeakerState(emptySpeakerState()); setOverlays(previous=>previous.filter(isTimelineImage));
-      setSourceWords(words); setFillers(null);
-      setSelectedCuts(previous=>new Set([...previous].filter(id=>!id.startsWith("filler-"))));
-      if(jobId)void memberRequest('jobs/'+jobId+'/complete',{method:'POST',body:'{}'}).catch(()=>{});
-      setSelected(captions.cues[0]?.id ?? ""); setTranscriptionStage(previous => previous.startsWith("Server cleanup") ? previous : "Captions ready"); invalidate();
-    } catch (failure) { setTranscriptionStage(previous => previous.startsWith("Server cleanup") ? previous : abort.signal.aborted ? "Transcription stopped" : "Transcription failed"); if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "Transcription failed. Try again."); }
-    finally { if (job.current === abort) { job.current = null; setBusy(null); } }
+      dispatch({
+        type: "apply",
+        document: captions,
+        notice: "Your captions are ready to edit.",
+      });
+      setAlignment(buildStudioAlignment(captions, words));
+      setSpeakerState(emptySpeakerState());
+      setOverlays((previous) => previous.filter(isTimelineImage));
+      results(words, durationMs);
+      setDraft(null);
+      if (captions.cues[0]?.start != null) seek(captions.cues[0].start / 1000);
+      setSelectedCuts(
+        (previous) =>
+          new Set([...previous].filter((id) => !id.startsWith("filler-"))),
+      );
+      if (jobId)
+        void memberRequest("jobs/" + jobId + "/complete", {
+          method: "POST",
+          body: "{}",
+        }).catch(() => {});
+      setSelected(captions.cues[0]?.id ?? "");
+      setTranscriptionStage((previous) =>
+        previous.startsWith("Server cleanup") ? previous : "Captions ready",
+      );
+      invalidate();
+    } catch (failure) {
+      setTranscriptionStage((previous) =>
+        previous.startsWith("Server cleanup")
+          ? previous
+          : abort.signal.aborted
+            ? "Transcription stopped"
+            : "Transcription failed",
+      );
+      if (!abort.signal.aborted)
+        setError(
+          failure instanceof Error
+            ? failure.message
+            : "Transcription failed. Try again.",
+        );
+    } finally {
+      if (job.current === abort) {
+        job.current = null;
+        setBusy(null);
+      }
+    }
   }
-  function cancel() { ++generation.current; if (job.current) job.current.abort(); else setBusy(null); asr.current?.cancel(); setError(""); dispatch({ type: "apply", document, notice: busy === "exporting" ? "Video export cancelled." : busy === "transcribing" ? "Transcription cancellation requested." : busy === "scanning" ? "Audio scan cancelled." : "File check cancelled." }); }
-  async function saveProject(){
-    if(!source||busy||projectBusy)return;setProjectBusy(true);setProjectNotice('');
-    try{const saved=await memberRequest<{id:string;revision:number;title:string}>(project?'projects/'+project.id:'projects',{method:project?'PUT':'POST',body:JSON.stringify({schemaVersion:1,...freeFeatures?{tool:'auto-caption-generator'}:{},title:project?.title||source.file.name.slice(0,100),revision:project?.revision,source:{filename:source.file.name,durationSeconds:source.media.duration,width:source.media.width,height:source.media.height,fingerprint:await sourceFingerprint(source.file)},captions:document,style,alignment:usableAlignment})});setProject(saved);setCloudSaved({document,styleSignature:JSON.stringify(style)});setProjectNotice('Project saved. Keep the original video to reopen it later.');}
-    catch(failure){setProjectNotice(failure instanceof Error?failure.message:'Your project could not be saved.');}
-    finally{setProjectBusy(false);}
+  function cancel() {
+    ++generation.current;
+    if (job.current) job.current.abort();
+    else setBusy(null);
+    asr.current?.cancel();
+    setError("");
+    dispatch({
+      type: "apply",
+      document,
+      notice:
+        busy === "exporting"
+          ? "Video export cancelled."
+          : busy === "transcribing"
+            ? "Transcription cancellation requested."
+            : busy === "scanning"
+              ? "Audio scan cancelled."
+              : "File check cancelled.",
+    });
   }
-  const membershipStatus = membershipGated&&<div className={styles.membershipStatus} aria-live="polite">{accessLoading?<p>Checking your account…</p>:accessError?<p>{accessError} <button type="button" className="text-button" onClick={()=>void refreshAccess()}>Try again</button></p>:<><strong>{access.premium?'Source Window package · premium captions':'Free · 3 caption videos per day'}</strong><p>{access.guest?`${access.remaining} of 3 videos available today; up to 60 seconds; AENural watermark on video exports.`:access.signedIn?access.premium?(workflow === 'burn' ? 'All caption styles and watermark-free video export are unlocked.' : 'All caption styles, Accurate processing and watermark-free video export are unlocked.'):`${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`:'Sign in with a verified email to use your daily allowance and save projects.'}</p>{!access.premium&&<p>Resets at {new Date(access.resetsAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}. Retries for the same video in this session use the same daily slot.</p>}{(workflow !== 'burn' || !access.premium) && (!access.signedIn || pricingAvailable()) && <a href={access.signedIn?'/pricing#plans':'/sign-in'} className="text-button">{access.guest?'Owner sign in':access.signedIn?'Unlock with the $20 package':'Sign in or create a free account'}</a>}</>}</div>;
+  async function saveProject() {
+    if (!source || busy || projectBusy) return;
+    setProjectBusy(true);
+    setProjectNotice("");
+    try {
+      const saved = await memberRequest<{
+        id: string;
+        revision: number;
+        title: string;
+      }>(project ? "projects/" + project.id : "projects", {
+        method: project ? "PUT" : "POST",
+        body: JSON.stringify({
+          schemaVersion: 1,
+          ...(freeFeatures ? { tool: "auto-caption-generator" } : {}),
+          title: title.trim() || "Untitled",
+          revision: project?.revision,
+          source: {
+            filename: source.file.name,
+            durationSeconds: source.media.duration,
+            width: source.media.width,
+            height: source.media.height,
+            fingerprint: await sourceFingerprint(source.file),
+          },
+          captions: document,
+          style,
+          alignment: usableAlignment,
+        }),
+      });
+      setProject(saved);
+      setCloudSaved({ document, styleSignature: JSON.stringify(style) });
+      setProjectNotice(
+        "Project saved. Keep the original video to reopen it later.",
+      );
+    } catch (failure) {
+      setProjectNotice(
+        failure instanceof Error
+          ? failure.message
+          : "Your project could not be saved.",
+      );
+    } finally {
+      setProjectBusy(false);
+    }
+  }
+  const membershipStatus = membershipGated && (
+    <div className={styles.membershipStatus} aria-live="polite">
+      {accessLoading ? (
+        <p>Checking your account…</p>
+      ) : accessError ? (
+        <p>
+          {accessError}{" "}
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => void refreshAccess()}
+          >
+            Try again
+          </button>
+        </p>
+      ) : (
+        <>
+          <strong>
+            {access.premium
+              ? "Source Window package · premium captions"
+              : "Free · 3 caption videos per day"}
+          </strong>
+          <p>
+            {access.guest
+              ? `${access.remaining} of 3 videos available today; up to 60 seconds; AENural watermark on video exports.`
+              : access.signedIn
+                ? access.premium
+                  ? workflow === "burn"
+                    ? "All caption styles and watermark-free video export are unlocked."
+                    : "All caption styles, Accurate processing and watermark-free video export are unlocked."
+                  : `${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`
+                : "Sign in with a verified email to use your daily allowance and save projects."}
+          </p>
+          {!access.premium && (
+            <p>
+              Resets at{" "}
+              {new Date(access.resetsAt).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZoneName: "short",
+              })}
+              . Retries for the same video in this session use the same daily
+              slot.
+            </p>
+          )}
+          {(workflow !== "burn" || !access.premium) &&
+            (!access.signedIn || pricingAvailable()) && (
+              <a
+                href={access.signedIn ? "/pricing#plans" : "/sign-in"}
+                className="text-button"
+              >
+                {access.guest
+                  ? "Owner sign in"
+                  : access.signedIn
+                    ? "Unlock with the $20 package"
+                    : "Sign in or create a free account"}
+              </a>
+            )}
+        </>
+      )}
+    </div>
+  );
   const openInspector = (group: InspectorGroup) => {
     setInspector(group);
     setTool("");
@@ -484,210 +1953,2750 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
     setTool(next);
     requestAnimationFrame(() => {
       const element = inspectorSections.current[inspector];
-      if (element) { element.scrollTop = 0; element.focus({ preventScroll: true }); }
+      if (element) {
+        element.scrollTop = 0;
+        element.focus({ preventScroll: true });
+      }
     });
   };
   const selectCue = (id: string, edit = false) => {
-    const item = document.cues.find(c => c.id === id);
+    const item = document.cues.find((c) => c.id === id);
     if (!item) return;
     video.current?.pause();
     setSelected(id);
-    if (edit || !item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) setQuery("");
+    if (
+      edit ||
+      !item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+    )
+      setQuery("");
     if (edit) setEditTarget(id);
     if (item.start !== null) seek(item.start / 1000);
   };
+  function go(
+    group: InspectorGroup,
+    next: InspectorTool = "",
+    mode: "silence" | "filler" | "manual" = "silence",
+  ) {
+    inspect(null);
+    stylesOpen(false);
+    setGuide(false);
+    collapse(false);
+    setSearch("");
+    setReview(mode);
+    openInspector(group);
+    setTool(next);
+    requestAnimationFrame(() => {
+      const panel = inspectorSections.current[group];
+      if (panel) {
+        panel.scrollTop = 0;
+        panel.focus({ preventScroll: true });
+        panel.closest("aside")?.scrollTo(0, 0);
+      }
+    });
+  }
+  function manualMode() {
+    inspect(null);
+    setGuide(false);
+    collapse(true);
+    setSearch("");
+    dockOpen(true);
+  }
+  function jump(group: InspectorGroup, target: string) {
+    go(group);
+    requestAnimationFrame(() => {
+      const item = inspectorSections.current[group]?.querySelector<HTMLElement>(
+        '[data-setting="' + target + '"]',
+      );
+      if (!item) return;
+      if (
+        target === "Motion" ||
+        target === "Color" ||
+        (target === "replace" && !item.closest("details")?.open)
+      )
+        item.click();
+      item.focus();
+      item.scrollIntoView({ block: "center" });
+    });
+  }
+  const actions: [string, () => void, string?][] = [
+    ["Generate captions", () => go("style"), "auto subtitles transcript text"],
+    [
+      "Caption styles",
+      () => {
+        go("style");
+        stylesOpen(true);
+      },
+      "font size type animation text karaoke",
+    ],
+    [
+      "Translate subtitles",
+      () => go("publish", "translate"),
+      "captions language",
+    ],
+    [
+      "Remove silences",
+      () => go("audio", "cleanup"),
+      "pauses removal silence gaps dead air trim",
+    ],
+    [
+      "Remove filler words",
+      () => go("audio", "cleanup", "filler"),
+      "um uh like",
+    ],
+    ["Manual cuts", () => go("audio", "cleanup", "manual"), "trim delete"],
+    [
+      "Crop and resize",
+      () => go("video"),
+      "9:16 aspect ratio vertical canvas framing",
+    ],
+    [
+      "Replace audio or add music",
+      () => go("audio", "music"),
+      "change sound song",
+    ],
+    ["Noise reduction and volume", () => go("audio"), "enhance voice levels"],
+    ["Extract WAV audio", () => jump("audio", "extract"), "download sound"],
+    ["Find scene changes", () => jump("video", "scenes"), "auto split cut"],
+    [
+      "Motion and zoom",
+      () => jump("video", "Motion"),
+      "flip opacity position scale focus",
+    ],
+    [
+      "Video color",
+      () => jump("video", "Color"),
+      "brightness contrast saturation filter",
+    ],
+    ["Speaker labels", () => go("audio", "speakers")],
+    ["Blur a face or object", () => go("layers"), "mask privacy track hide"],
+    [
+      "Add an image",
+      () => go("video", "visuals"),
+      "emoji picture overlay b-roll logo",
+    ],
+    ["Transitions", () => go("cuts"), "fade"],
+    ["Replace clip", () => jump("cuts", "replace"), "swap picture"],
+    [
+      "Export video or subtitles",
+      () => {
+        setSearch("");
+        window.document.getElementById("studio-downloads")?.showPopover();
+      },
+      "download MP4 WebM SRT VTT TXT",
+    ],
+  ];
+  const matches = actions.filter(([name, , aliases = ""]) =>
+    search
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .every((term) => (name + " " + aliases).toLowerCase().includes(term)),
+  );
+  const snapshot = {
+    source,
+    document,
+    selected,
+    chosenStyle,
+    alignment,
+    overlays,
+    speakerState,
+    mediaSequence,
+    audioSettings,
+    fx,
+    selectedCuts,
+    framing,
+    manual,
+    pauses,
+    fillers,
+    guides,
+    skipPreview,
+    social,
+  };
+  const [before, back] = useState<(typeof snapshot)[]>([]),
+    [after, forward] = useState<(typeof snapshot)[]>([]);
+  const gesture = useRef(0);
+  useEffect(() => {
+    const end = () => {
+      gesture.current = 0;
+    };
+    window.addEventListener("pointerup", end, true);
+    window.addEventListener("pointercancel", end, true);
+    return () => {
+      window.removeEventListener("pointerup", end, true);
+      window.removeEventListener("pointercancel", end, true);
+    };
+  }, []);
+  const previous = useRef(snapshot),
+    restoring = useRef(false),
+    lastEdit = useRef({ key: "", at: 0 });
+  useEffect(() => {
+    const prior = previous.current;
+    previous.current = snapshot;
+    if (restoring.current || !source || prior.source !== source) {
+      restoring.current = false;
+      lastEdit.current = { key: "", at: 0 };
+      return;
+    }
+    const key = (
+      [
+        "document",
+        "chosenStyle",
+        "overlays",
+        "speakerState",
+        "mediaSequence",
+        "audioSettings",
+        "fx",
+        "selectedCuts",
+        "framing",
+        "manual",
+        "social",
+      ] as const
+    )
+      .filter((k) => prior[k] !== snapshot[k])
+      .join();
+    if (!key) return;
+    const now = Date.now(),
+      input = window.document.activeElement;
+    const tag = gesture.current
+      ? "gesture" + gesture.current + key
+      : input instanceof HTMLTextAreaElement ||
+          (input instanceof HTMLInputElement && input.type === "range")
+        ? key + input.outerHTML.slice(0, 52) + selected
+        : "";
+    if (
+      !tag ||
+      lastEdit.current.key !== tag ||
+      (!gesture.current && now - lastEdit.current.at > 650)
+    )
+      back((hist) => [...hist.slice(-39), prior]);
+    lastEdit.current = { key: tag, at: now };
+    forward([]);
+  });
+  function restore(redo = false) {
+    const list = redo ? after : before,
+      old = list.at(-1);
+    if (!old || locked) return;
+    restoring.current = true;
+    video.current?.pause();
+    inspect(null);
+    (redo ? forward : back)(list.slice(0, -1));
+    (redo ? back : forward)((v) => [...v, snapshot]);
+    setSelectedCuts(old.selectedCuts);
+    setFraming(old.framing);
+    setGuides(old.guides);
+    setSkipPreview(old.skipPreview);
+    setManual(old.manual);
+    setPauses(old.pauses ?? pauses);
+    setFillers(old.fillers ?? fillers);
+    setStyle(old.chosenStyle);
+    setSelected(old.selected);
+    setAlignment(old.alignment);
+    setOverlays(old.overlays);
+    setSpeakerState(old.speakerState);
+    setMediaSequence(old.mediaSequence);
+    setAudioSettings(old.audioSettings);
+    setFx(old.fx);
+    setSocial(old.social);
+    if (document !== old.document)
+      dispatch({ type: "apply", document: old.document });
+    invalidate();
+    tell("");
+  }
+  function applyQuick(ids: string[]) {
+    if (locked) return;
+    const batch = [
+      ...(ids.includes("pause") ? remainingPauses : []),
+      ...(ids.includes("filler") ? remainingFillers : []),
+    ];
+    if (batch.length) {
+      if (!toggleCuts(batch, true)) return;
+      setSkipPreview(true);
+    }
+    if (ids.includes("vertical")) {
+      setFraming({ ratio: "9:16", fit: "cover" });
+      setGuides(true);
+    }
+    invalidate();
+    if (ids.includes("caption")) addDraft();
+    tell("Applied to preview");
+  }
+  function addDraft() {
+    if (!draft || document.cues.length || busy) return;
+    dispatch({ type: "apply", document: draft });
+    setAlignment(buildStudioAlignment(draft, sourceWords));
+    setSelected(draft.cues[0]?.id || "");
+    if (draft.cues[0]?.start != null) seek(draft.cues[0].start / 1000);
+    invalidate();
+    go("style");
+  }
+  const [remainingPauses, remainingFillers] = useMemo(
+    () =>
+      [pauses, fillers].map((list) =>
+        (list ?? []).filter(
+          (c) =>
+            !selectedCuts.has(c.id) &&
+            sequenceView.kept.some((r) => r.end > c.start && r.start < c.end),
+        ),
+      ),
+    [pauses, fillers, selectedCuts, sequenceView],
+  );
+  const savings = useMemo(
+    () =>
+      remainingPauses.length
+        ? outputDuration -
+          projectSequence(
+            sequence,
+            mergeCuts([...cuts, ...remainingPauses], durationMs),
+          ).duration
+        : 0,
+    [remainingPauses, outputDuration, sequence, cuts, durationMs],
+  );
+  const vertical =
+    source &&
+    source.media.width / source.media.height > 0.59 &&
+    framing.ratio !== "9:16";
+  const assistant = source && guide && !search && (
+    <SmartGuide
+      key={source.url}
+      go={go}
+      pauses={remainingPauses}
+      fillers={remainingFillers}
+      savings={savings}
+      vertical={!!vertical}
+      locked={locked}
+      captions={!!document.cues.length}
+      close={manualMode}
+      seek={(t) => {
+        video.current?.pause();
+        seek(t);
+      }}
+      apply={applyQuick}
+      cut={(items) => {
+        if (!toggleCuts(items, true)) return false;
+        setSkipPreview(true);
+        tell("Applied to preview");
+        return true;
+      }}
+      addDraft={addDraft}
+      progress={waveformProgress}
+      cancel={cancelWaveform}
+      note={scanNote}
+      cancelSpeech={stopSpeech}
+      scanning={!!speechJob.current}
+      hasAudio={!!source.media.audioTracks}
+    />
+  );
+  const [index, setIndex] = useState<number[]>([]);
+  const [reverse, rewind] = useState(false);
+  useEffect(() => {
+    if (!source) return;
+    const c = new AbortController();
+    frameIndex(source.file, c.signal)
+      .then((values) => {
+        if (!c.signal.aborted) setIndex(values);
+      })
+      .catch(() => {});
+    return () => c.abort();
+  }, [source]);
+  const frameTimes = useMemo(
+    () => projectFrames(index, shownView),
+    [index, shownView],
+  );
+  function step(direction: number) {
+    if (!index.length || !video.current) return;
+    video.current.pause();
+    rewind(false);
+    const current = sourceToProject(
+      shownView,
+      video.current.currentTime * 1000,
+    );
+    const at =
+      direction > 0
+        ? frameTimes.find((t) => t > current + 0.02)
+        : frameTimes.findLast((t) => t < current - 0.02);
+    if (at !== undefined) seekProject(at / 1000);
+  }
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !reverse || locked) return;
+    let previous = performance.now(),
+      position = sourceToProject(shownView, el.currentTime * 1000);
+    const timer = setInterval(() => {
+      if (!el.paused || window.document.hidden) {
+        rewind(false);
+        return;
+      }
+      const now = performance.now();
+      position = Math.max(0, position - (now - previous));
+      previous = now;
+      if (!el.seeking || position === 0) seekProject(position / 1000);
+      if (position === 0) rewind(false);
+    }, 50);
+    const stop = () => rewind(false);
+    window.addEventListener("pointerdown", stop, true);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pointerdown", stop, true);
+    };
+  }, [reverse, shownView, locked]);
+  const handleKey = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      !source ||
+      e.defaultPrevented ||
+      e.altKey ||
+      (e.target instanceof HTMLElement &&
+        e.target.closest("input,textarea,select,[contenteditable=true]"))
+    )
+      return;
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey) {
+      if (k === "k" && workflow === "captions") {
+        e.preventDefault();
+        inspect(null);
+        setGuide(true);
+        collapse(false);
+        requestAnimationFrame(() => searchBox.current?.focus());
+      }
+      if (k === "z" || k === "y") {
+        e.preventDefault();
+        restore(k === "y" || e.shiftKey);
+      }
+      return;
+    }
+    if (locked || !video.current) return;
+    const el = video.current;
+    if (
+      k === " " &&
+      !(e.target instanceof HTMLElement && e.target.closest("button,a,summary"))
+    ) {
+      e.preventDefault();
+      if (el.paused) playFromHere();
+      else el.pause();
+    }
+    if (k === "k") {
+      rewind(false);
+      el.pause();
+      el.playbackRate = 1;
+    }
+    if (k === "l") {
+      rewind(false);
+      el.playbackRate = el.paused ? 1 : Math.min(4, el.playbackRate * 2);
+      playFromHere();
+    }
+    if (k === "j") {
+      el.pause();
+      rewind(true);
+    }
+    if (k === "ArrowLeft" || k === "ArrowRight") {
+      if (index.length) {
+        e.preventDefault();
+        step(k === "ArrowLeft" ? -1 : 1);
+      }
+    }
+  });
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => handleKey(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
   const subtitleFormatError = editorExportErrors(labeledDocument, "srt")[0];
-  const captionDownload = (extension: "srt" | "vtt") => source && <DownloadButton key={extension} label={`Download ${extension.toUpperCase()}`} filename={studioFilename(source.file.name, extension)} content={() => exportEditor(labeledDocument, extension)} mimeType={extension === "vtt" ? "text/vtt;charset=utf-8" : "application/x-subrip;charset=utf-8"} variant="secondary" disabled={!!busy || !edited.document.cues.length || !!editorExportErrors(labeledDocument, extension).length} onDownloaded={() => dispatch({ type: "exported", filename: studioFilename(source.file.name, extension) })} onError={setError} />;
+  const captionDownload = (extension: "srt" | "vtt") =>
+    source && (
+      <DownloadButton
+        key={extension}
+        label={extension.toUpperCase()}
+        filename={studioFilename(outputTitle + ".mp4", extension)}
+        content={() => exportEditor(labeledDocument, extension)}
+        mimeType={
+          extension === "vtt"
+            ? "text/vtt;charset=utf-8"
+            : "application/x-subrip;charset=utf-8"
+        }
+        variant="secondary"
+        disabled={
+          !!busy ||
+          !edited.document.cues.length ||
+          !!editorExportErrors(labeledDocument, extension).length
+        }
+        onDownloaded={() =>
+          dispatch({
+            type: "exported",
+            filename: studioFilename(outputTitle + ".mp4", extension),
+          })
+        }
+        onError={setError}
+      />
+    );
 
-  return <section className={`${styles.studio} ${ui.studioSkin}`} aria-label={workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"} data-empty={!source || undefined} onKeyDown={event => { if (!busy && !(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]")) && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); dispatch({ type: event.shiftKey ? "redo" : "undo" }); invalidate(); } }}>
-    <UnsavedNavigation dirty={dirty} />
-    {replacement && <ReplaceWorkDialog message={replacement.message} onCancel={() => setReplacement(null)} onConfirm={() => { const action = replacement.action; setReplacement(null); action(); }} />}
-    {!embedded && <header className={styles.heading}><div><Link href="/tools" className={styles.back}>Free tools <span aria-hidden="true">/</span> Video captions</Link><h1>Auto Caption Generator</h1><p>Create and style captions.</p></div></header>}
-      {source && <header className={styles.workbenchBar} data-workspace-header>
-        <div className={ui.topIdentity} data-identity><span className={ui.brandMark}><Icon name="subtitle" size={19} /></span><strong className={ui.brandName}>AENural</strong><nav className={ui.crumbs} aria-label="Breadcrumb"><Link href="/tools">Tools</Link><span aria-hidden="true">/</span><Link href="/auto-caption-generator">Auto Caption Generator</Link><span aria-hidden="true">/</span><span aria-current="page">Workspace</span></nav></div>
-        <div className={styles.workbenchActions} data-workspace-actions>
-          {document.cues.length > 0 && captionDownload("srt")}
-          <button type="button" className="button button-primary" aria-pressed={inspector === "export"} aria-controls="studio-export" onClick={() => {
-            openInspector("export");
-            window.requestAnimationFrame(() => {
-              const target = inspectorSections.current.export;
-              target?.focus({ preventScroll: true });
-              target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  const downloads = source && !!document.cues.length && (
+    <div className={skin.downloads}>
+      <strong>Caption files</strong>
+      {captionDownload("srt")}
+      {captionDownload("vtt")}
+      <DownloadButton
+        label="TXT"
+        filename={outputTitle + "-transcript.txt"}
+        content={() =>
+          labeledDocument.cues
+            .map((cue) => plainCaption(cue.text).trim())
+            .filter(Boolean)
+            .join("\n") + "\n"
+        }
+        variant="secondary"
+        disabled={!!busy || !edited.document.cues.length}
+        onDownloaded={() => {}}
+        onError={setError}
+      />
+    </div>
+  );
+  const quickStyles = (
+    <div className={skin.presets}>
+      {[1, 3, 0].map((i, n) => (
+        <button
+          disabled={locked}
+          key={i}
+          aria-pressed={style.preset === STUDIO_PRESETS[i].preset}
+          onClick={() => {
+            changeStyle({
+              ...STUDIO_PRESETS[i],
+              wordHighlight:
+                n === 0 && usableAlignment.some((c) => c.words.length > 0),
             });
-          }}>Export Video</button>
+          }}
+        >
+          {["Bold", "Boxed", "Shadow"][n]}
+        </button>
+      ))}
+      <label>
+        Text size
+        <input
+          type="range"
+          min="2.5"
+          max="12"
+          step=".1"
+          value={style.size}
+          onChange={(e) => changeStyle({ size: +e.target.value })}
+        />
+      </label>
+    </div>
+  );
+  const dragging = useRef({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    size: 0,
+    resize: false,
+  });
+
+  const maskPanel = () => {
+    go("layers");
+    inspect({ type: "mask", id: 0 });
+  };
+  const dockTools = (
+    <div className={skin.tools}>
+      {" "}
+      <button aria-expanded={dock} onClick={() => dockOpen(!dock)}>
+        <ChevronsUpDown />
+        {dock ? "Timeline" : "Show timeline"}
+      </button>{" "}
+      {workflow === "captions" && (
+        <>
+          {" "}
+          {!!index.length && (
+            <>
+              <button
+                aria-label="Previous frame"
+                title="Previous frame"
+                disabled={locked}
+                onClick={() => step(-1)}
+              >
+                <SkipBack />
+              </button>
+              <button
+                aria-label="Next frame"
+                title="Next frame"
+                disabled={locked}
+                onClick={() => step(1)}
+              >
+                <SkipForward />
+              </button>
+            </>
+          )}{" "}
+          <details>
+            <summary>
+              <Keyboard /> Shortcuts
+            </summary>
+            <p>
+              Space play or pause / J reverse / K stop / L forward / arrows step
+              / C razor / V select / S snap / M marker / Ctrl B split / Q W
+              ripple trim / Ctrl K search
+            </p>
+          </details>
+        </>
+      )}
+    </div>
+  );
+  return (
+    <section
+      onPointerDownCapture={(e) => {
+        if ((e.target as HTMLElement).closest("[data-stage],input[type=range]"))
+          gesture.current = performance.now();
+      }}
+      data-mode={theme}
+      data-studio-ready={!!source || undefined}
+      className={`${skin.root} ${g.shell} ${styles.studio} ${ui.studioSkin}`}
+      aria-label={
+        workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"
+      }
+      data-empty={!source || undefined}
+    >
+      <UnsavedNavigation dirty={dirty} />
+      {replacement && (
+        <ReplaceWorkDialog
+          message={replacement.message}
+          onCancel={() => setReplacement(null)}
+          onConfirm={() => {
+            const action = replacement.action;
+            setReplacement(null);
+            action();
+          }}
+        />
+      )}
+      {!embedded && (
+        <header className={styles.heading}>
+          <div>
+            <Link href="/tools" className={styles.back}>
+              Free tools <span aria-hidden="true">/</span> Video captions
+            </Link>
+            <h1>Auto Caption Generator</h1>
+            <p>Create and style captions.</p>
+          </div>
+        </header>
+      )}
+      {source && (
+        <header className={styles.workbenchBar} data-workspace-header>
+          <div className={ui.topIdentity} data-identity>
+            <span className={ui.brandMark}>
+              <Clapperboard size={19} />
+            </span>
+            <strong className={ui.brandName}>AENural</strong>
+            <input
+              className={skin.project}
+              aria-label="Project title"
+              placeholder="Untitled"
+              maxLength={100}
+              value={title}
+              onChange={(e) => rename(e.target.value)}
+              onBlur={() => {
+                if (!title.trim()) rename("Untitled");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+            {savedTitle && (
+              <span
+                title="Title saved on this device"
+                aria-label="Title saved on this device"
+              >
+                <Check size={16} />
+              </span>
+            )}
+            {toggle}
+          </div>
+          <div className={styles.workbenchActions} data-workspace-actions>
+            {workflow === "captions" && (
+              <>
+                <select
+                  aria-label="Canvas ratio"
+                  disabled={locked}
+                  value={framing.ratio}
+                  onChange={(e) => {
+                    setSocial(false);
+                    setFraming({
+                      ...framing,
+                      ratio: e.target.value as VideoFraming["ratio"],
+                    });
+                    setGuides(e.target.value === "9:16");
+                    invalidate();
+                  }}
+                >
+                  {["source", "9:16", "16:9", "4:5", "1:1"].map((k) => (
+                    <option key={k} value={k}>
+                      {k === "source" ? "Original" : k}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  disabled={locked || !before.length}
+                  title="Undo"
+                  aria-label="Undo"
+                  onClick={() => restore()}
+                >
+                  Undo
+                </button>
+                <button
+                  disabled={locked || !after.length}
+                  title="Redo"
+                  aria-label="Redo"
+                  onClick={() => restore(true)}
+                >
+                  Redo
+                </button>
+              </>
+            )}
+            <ExportMenu
+              files={downloads}
+              burn={workflow === "burn"}
+              disabled={locked}
+              open={() => go("export")}
+              social={() => {
+                setFraming({ ...framing, ratio: "9:16", fit: "cover" });
+                setSocial(true);
+                setGuides(true);
+                setFormat("mp4");
+                invalidate();
+                go("export");
+              }}
+            />
+          </div>
+          {(!!error || !!session.error) && (
+            <p className={styles.workbenchError} role="alert">
+              {error || session.error}
+            </p>
+          )}
+          {session.notice && (
+            <p className={styles.workbenchNote} role="status">
+              {session.notice}
+            </p>
+          )}
+          {document.cues.length > 0 &&
+            (!edited.document.cues.length || subtitleFormatError) && (
+              <p className={styles.workbenchNote}>
+                {!edited.document.cues.length
+                  ? "No captions remain after cuts."
+                  : "Fix invalid caption text or timing before downloading SRT."}
+              </p>
+            )}
+        </header>
+      )}
+      {staleMask && (
+        <div role="alert" className={g.banner}>
+          Your edits changed the tracking path. Track again before export.{" "}
+          <button onClick={() => go("layers")}>Review mask</button>
         </div>
-        {(!!error || !!session.error) && <p className={styles.workbenchError} role="alert">{error || session.error}</p>}
-        {session.notice && <p className={styles.workbenchNote} role="status">{session.notice}</p>}
-        {document.cues.length > 0 && (!edited.document.cues.length || subtitleFormatError) && <p className={styles.workbenchNote}>{!edited.document.cues.length ? "No captions remain after cuts." : "Fix invalid caption text or timing before downloading SRT."}</p>}
-      </header>}
-      <div className={`${styles.workspace} ${ui.workspaceGrid}`}>
-        <section data-monitor className={styles.previewPanel} aria-label={source ? "Video preview" : "Upload video"}>
-          {source ? <>
-          <div data-monitor-head className={`${styles.sourceBar} ${ui.fileBar}`}><span className={ui.fileName} title={source.file.name}><Icon name="file" size={16} /><span>{source.file.name}</span></span><button type="button" className={ui.changeBtn} disabled={!!busy} onClick={() => videoInput.current?.click()}><Icon name="upload" size={14} />Change video</button></div>
-          <input ref={videoInput} type="file" className="sr-only" tabIndex={-1} aria-label="Change video file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) { try { validateStudioFile(file); void loadVideo(file); } catch (failure) { setError(failure instanceof Error ? failure.message : "Choose a supported video."); } } }} />
-          <div ref={player} className={`${styles.player} ${ui.playerCard}`} style={{ "--video-ratio": frameSize.width / frameSize.height } as CSSProperties}>
-          <div className={styles.stage} style={{ aspectRatio: `${frameSize.width}/${frameSize.height}`, width: `min(100%, ${frameSize.width / frameSize.height * 52}vh)` }}>
-            <video ref={video} src={source.url} style={framing.ratio!=="source"?{objectFit:framing.fit}:undefined} playsInline preload="metadata" onPlay={event => { monitorAudio(event.currentTarget); exportedVideo.current?.pause(); setPlaying(true); }} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} onError={() => setError("The browser could not play this video. Choose a different encoding.")} />
-            <canvas ref={canvas} width={frameSize.width} height={frameSize.height} aria-hidden="true" />
-            {guides && <div className={styles.safeFrameGuide} data-portrait={frameSize.height>frameSize.width || undefined} aria-hidden="true"><span>Safe area guide</span></div>}
-            <ImageOverlayHandles key={source.url} overlays={overlays} selectedId={selectedImage} timeMs={overlayTime} width={frameSize.width} height={frameSize.height} disabled={locked||playing} onChange={changeOverlays} />
+      )}
+      {!guide && speech && (
+        <div className={g.banner} role="status">
+          {speech}{" "}
+          {speechJob.current ? (
+            <button onClick={stopSpeech}>Stop speech scan</button>
+          ) : (
+            <button onClick={() => status("")}>Dismiss</button>
+          )}
+        </div>
+      )}
+      {notice && (
+        <div className={g.banner} role="status">
+          {notice} / {(outputDuration / 1000).toFixed(1)} s{" "}
+          {notice === "Applied to preview" && (
+            <button disabled={locked} onClick={() => restore()}>
+              Undo changes
+            </button>
+          )}{" "}
+          <button onClick={() => tell("")}>Dismiss</button>
+        </div>
+      )}
+      {busy === "transcribing" &&
+        (guide || collapsed || inspector !== "style") && (
+          <div className={g.banner} role="status">
+            {transcriptionStage}
+            <button onClick={cancel}>Cancel</button>
           </div>
-          <MediaPlayerControls key={source.url} time={projectTime/1000} duration={shownView.duration/1000} playing={playing}
-            disabled={!!busy} onSeek={seekProject} onTogglePlay={()=>{const el=video.current;if(el?.paused)playFromHere();else el?.pause();}}
-            videoRef={video} audio={previewLevel} onAudioChange={updateMonitorLevel} hasAudio={!!source.media.audioTracks}
-            fullscreen={fullscreen} onToggleFullscreen={()=>void toggleFullscreen()} guides={guides} onToggleGuides={()=>setGuides(value=>!value)}
-            status={videoGaps.length || audioGaps.length || mappedOutput ? "Sequence edits active" : undefined} />
+        )}
+      {busy === "exporting" &&
+        (guide || collapsed || inspector !== "export") && (
+          <div className={g.banner} role="status">
+            Exporting {progress}% <button onClick={cancel}>Cancel</button>
           </div>
-          {workflow === "captions" && <GenerationControls key={source.url}
-            available={transcriptionAvailable}
-            busy={!!busy || membershipGated && (accessLoading || !!accessError || !access.signedIn && !access.guest)}
-            transcribing={busy === "transcribing"} duration={source.media.duration}
-            hasAudio={!!source.media.audioTracks} stage={transcriptionStage} progress={transcriptionProgress}
-            access={accessEnabled ? access : undefined} freeFeatures={freeFeatures} hasCaptions={document.cues.length > 0}
-            accountNotice={membershipStatus} onGenerate={settings => void generateCaptions(settings)} onCancel={cancel} />}
-          {source && document.cues.length > 0 && <a className={styles.reviewJump} href="#studio-captions">Review captions ↓</a>}
-          {layoutHint && <p className={styles.note} role="status">{layoutHint}</p>}
-          </> : <div className={styles.emptyPreview}>
-            <div className={styles.emptyPreviewHeader}><span>VIDEO</span><span>Ready for your footage</span></div>
-            <div className={styles.upload}><FileUpload accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" title="Start with your video" description="MP4, MOV or WebM with a codec your browser can decode." buttonLabel="Choose video" hint="Up to 2 minutes · 200 MiB · 4K" busy={!!busy} validateFile={validateStudioFile} onFile={file => void loadVideo(file)} onError={setError} /></div>
-            <div className={styles.localSetupNote}><Icon name="volume" size={16} /><p>Generate, then edit.</p></div>
-          </div>}
-        </section>
-        <aside data-transcript className={`${styles.controls} ${styles.captionSide}`} aria-label="Caption controls">
-          <div className={styles.transcriptHeader}>
-          <div className={styles.transcriptTitle}><span className={styles.transcriptIcon} aria-hidden="true"><Icon name="subtitle" size={17} /></span><h2>Transcript</h2><span className={styles.transcriptCount}>{document.cues.length} {document.cues.length===1 ? "cue" : "cues"}</span></div>
-          {source && workflow === "burn" && <><p className={styles.note}>Up to 500 cues.</p>{membershipStatus}</>}
-          {source && !document.cues.length && <div className={styles.captionIntake}><button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}><Icon name="upload" size={16} />Import SRT / VTT</button><button type="button" className="button button-secondary" disabled={!!busy} onClick={addCaption}><Icon name="plus" size={15} />Add caption</button></div>}
-
-
-          </div>
-          {source && <input ref={subtitleInput} className="sr-only" tabIndex={-1} type="file" accept=".srt,.vtt" aria-label="Import captions" disabled={!!busy} onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; void importCaptions(file); }} />}
-          <section id="studio-captions" tabIndex={-1} className={styles.transcriptBody} aria-label="Caption text and timing">
-          {style.wordHighlight && alignment.length > 0 && usableAlignment.length < document.cues.length && <p className={styles.note} role="status">Highlighting paused for edited captions.</p>}
-            {document.cues.length ? <>
-            <div className={styles.captionWorkspace}>
-              <div className={styles.captionToolbar}>
-                <button type="button" className={styles.captionAdd} disabled={!!busy} onClick={() => { setQuery(""); addCaption(); }} aria-label="Add caption"><Icon name="plus" size={16} /> Add</button>
-                <div className={styles.history}><button type="button" disabled={!!busy || !session.past.length && !session.pendingBase} onClick={() => { dispatch({ type: "undo" }); invalidate(); }}>Undo</button><button type="button" disabled={!!busy || !session.future.length} onClick={() => { dispatch({ type: "redo" }); invalidate(); }}>Redo</button></div>
-              </div>
-              <label className={styles.captionSearch}><span className="sr-only">Search caption text</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Find a caption…" /></label>
-              <div className={styles.cueList} aria-label="Caption cues">
-                {document.cues.map((item, index) => {
-                  if (!item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) return null;
-                  const isSelected = cue?.id === item.id;
-                  const isActive = activeCueIds.has(item.id);
-                  return <div key={item.id} ref={isSelected ? selectedRow : undefined} className={styles.cueRow} data-selected={isSelected || undefined} data-active={isActive || undefined}>
-                    <button type="button" className={styles.cueSelect} title={item.text} aria-current={isSelected ? "true" : undefined} aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`} disabled={!!busy} onClick={() => selectCue(item.id, true)}>
-                      <span className={styles.cueNumber}>{index + 1}</span>
-                      <div><small>{item.start===null || item.end===null ? "Check timing" : `${formatEditorTime(item.start,"vtt")} – ${formatEditorTime(item.end,"vtt")}`}</small>{!isSelected && <p dir="auto">{item.text || "Empty caption"}</p>}</div>
-                      {isActive && <span className={styles.playheadMarker} aria-hidden="true" title="At playhead" />}
-                    </button>
-                    {isSelected && cue && <fieldset className={styles.cueEditor} disabled={!!busy}><legend className="sr-only">Edit caption {index + 1}</legend><label><span className="sr-only">Caption {index + 1} text</span><textarea ref={textSelection} rows={2} dir="auto" value={cue.text} maxLength={2000} onChange={event => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} /></label><details key={item.id + "-timing"} className={styles.details} open={isSelected ? true : undefined}><summary>Timing &amp; cue tools</summary><div className={styles.times}>{(["start", "end"] as const).map(field => <label key={field}>{field === "start" ? "Start" : "End"}<input value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))} onChange={event => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }} onBlur={() => dispatch({ type: "commit" })} aria-invalid={cue[field] === null || cue.start !== null && cue.end !== null && cue.end <= cue.start} /></label>)}</div><div className={styles.actions}><button type="button" className="button button-secondary" onClick={() => applyEdit(() => splitStudioCue(document, cue.id, Math.round(time * 1000), textSelection.current?.selectionStart ?? 0, `studio-${++cueId.current}`))}>Split at playhead</button><button type="button" className="button button-secondary" onClick={() => applyEdit(() => mergeStudioCue(document, cue.id))}>Merge with next</button></div><p className={styles.note}>Split at the playhead and text cursor.</p><button type="button" className="text-button destructive-action" onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); setEditTarget(""); invalidate(); }}>Delete caption</button></details></fieldset>}
-                  </div>;
-                })}
-              </div>
-              {query && !document.cues.some(item => item.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())) && <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>}
-              <details className={styles.toolDrawer}><summary>Transcript tools</summary>
-                <div className={styles.drawerBody}>
-                <button type="button" className="button button-secondary" disabled={!!busy} onClick={() => subtitleInput.current?.click()}>Replace with SRT / VTT</button>
-                <button type="button" className="button button-secondary" disabled={!!busy} onClick={() => applyEdit(() => ({ ...document, cues: [...document.cues].sort((a,b) => (a.start ?? Infinity) - (b.start ?? Infinity)) }))}>Sort by time</button>
-                <fieldset disabled={!!busy} className={styles.shiftTools}><label>Shift all (seconds)<input type="text" inputMode="decimal" value={shift} onChange={event => setShift(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={() => applyEdit(() => shiftEditorCues(document, shift).document)}>Apply shift</button></fieldset>
-                <ProductivityControls key={source?.url} document={document} alignment={alignment} busy={!!busy} makeId={()=>`studio-group-${++cueId.current}`} onApply={(next,addedAlignment)=>{applyEdit(()=>next);if(addedAlignment)setAlignment(previous=>[...previous,...addedAlignment]);}} onSelect={id=>{setQuery("");selectCue(id);}} />
+        )}
+      <div
+        data-layout
+        data-right={
+          !!context ||
+          (tool === "visuals" && !!selectedImage) ||
+          inspector === "export" ||
+          undefined
+        }
+        data-selected-clip={videoId !== undefined || undefined}
+        data-closed={collapsed || undefined}
+        data-guide={guide || undefined}
+        data-cues={
+          (!collapsed &&
+            !guide &&
+            inspector === "style" &&
+            (!!document.cues.length || workflow === "burn")) ||
+          undefined
+        }
+        className={`${g.grid} ${styles.workspace} ${ui.workspaceGrid}`}
+      >
+        {source && (
+          <Rail
+            go={go}
+            manual={manualMode}
+            burn={workflow === "burn"}
+            showGuide={() => {
+              inspect(null);
+              setGuide(true);
+              collapse(false);
+              setSearch("");
+              inspectorSections.current[inspector]
+                ?.closest("aside")
+                ?.scrollTo(0, 0);
+            }}
+          />
+        )}
+        <section
+          data-monitor
+          className={styles.previewPanel}
+          aria-label={source ? "Video preview" : "Upload video"}
+        >
+          {source ? (
+            <>
+              {videoId !== undefined && !playing && (
+                <div className={skin.floatTools}>
+                  <button
+                    disabled={locked || tracks.V1Lock || tracks.V2Lock}
+                    onClick={() => {
+                      go("cuts");
+                      const input =
+                        inspectorSections.current.cuts?.querySelector<HTMLInputElement>(
+                          'input[aria-label="Replace clip"]',
+                        );
+                      const details = input?.closest("details");
+                      if (details) details.open = true;
+                      input?.click();
+                    }}
+                  >
+                    <Replace size={15} />
+                    Replace
+                  </button>
+                  <button onClick={maskPanel}>
+                    <ScanFace size={15} />
+                    Blur
+                  </button>
+                  <button onClick={() => go("cuts")}>
+                    <Blend size={15} />
+                    Transitions
+                  </button>
                 </div>
-              </details>
+              )}
+              <div
+                data-monitor-head
+                className={`${styles.sourceBar} ${ui.fileBar}`}
+              >
+                <span className={ui.fileName} title={source.file.name}>
+                  <Icon name="file" size={16} />
+                  <span>
+                    {frameSize.width} × {frameSize.height} &nbsp; / &nbsp;{" "}
+                    {(outputDuration / 1000).toFixed(1)} s
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className={ui.changeBtn}
+                  disabled={!!busy}
+                  onClick={() => videoInput.current?.click()}
+                >
+                  <Icon name="upload" size={14} />
+                  Change video
+                </button>
+              </div>
+              <input
+                ref={videoInput}
+                type="file"
+                className="sr-only"
+                tabIndex={-1}
+                aria-label="Change video file"
+                accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+                disabled={!!busy}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) {
+                    try {
+                      validateStudioFile(file);
+                      void loadVideo(file);
+                    } catch (failure) {
+                      setError(
+                        failure instanceof Error
+                          ? failure.message
+                          : "Choose a supported video.",
+                      );
+                    }
+                  }
+                }}
+              />
+              <Clock>
+                {(time) => {
+                  const overlayTime = sourceToProject(
+                      sequenceView,
+                      time * 1000,
+                    ),
+                    projectTime = sourceToProject(shownView, time * 1000),
+                    liveCue = activeStudioCues(
+                      previewCaptions.document,
+                      projectTime,
+                    )[0];
+                  return (
+                    <div
+                      ref={player}
+                      className={`${styles.player} ${ui.playerCard}`}
+                      style={
+                        {
+                          "--video-ratio": frameSize.width / frameSize.height,
+                        } as CSSProperties
+                      }
+                    >
+                      <div
+                        data-stage
+                        className={styles.stage}
+                        style={{
+                          aspectRatio: `${frameSize.width}/${frameSize.height}`,
+                          width: `min(100%, ${(frameSize.width / frameSize.height) * 41}vh)`,
+                        }}
+                      >
+                        <video
+                          ref={video}
+                          src={source.url}
+                          style={
+                            framing.ratio !== "source"
+                              ? { objectFit: framing.fit }
+                              : undefined
+                          }
+                          playsInline
+                          preload="metadata"
+                          onPlay={(event) => {
+                            monitorAudio(event.currentTarget);
+                            exportedVideo.current?.pause();
+                            setPlaying(true);
+                          }}
+                          onPause={() => setPlaying(false)}
+                          onEnded={() => setPlaying(false)}
+                          onTimeUpdate={(event) =>
+                            setTime(event.currentTarget.currentTime)
+                          }
+                          onError={() =>
+                            setError(
+                              "The browser could not play this video. Choose a different encoding.",
+                            )
+                          }
+                        />
+                        <canvas
+                          ref={canvas}
+                          width={frameSize.width}
+                          height={frameSize.height}
+                          aria-hidden="true"
+                        />
+                        {guides && frameSize.height > frameSize.width && (
+                          <div aria-hidden="true" className={skin.platform}>
+                            <Heart />
+                            <MessageCircle />
+                            <Share2 />
+                          </div>
+                        )}
+                        {guides && (
+                          <div
+                            style={
+                              frameSize.height > frameSize.width
+                                ? {
+                                    inset:
+                                      zone === "Reels"
+                                        ? "12% 16% 24% 7%"
+                                        : zone === "TikTok"
+                                          ? "10% 21% 23% 7%"
+                                          : "10% 17% 20% 8%",
+                                  }
+                                : undefined
+                            }
+                            className={styles.safeFrameGuide}
+                            data-portrait={
+                              frameSize.height > frameSize.width || undefined
+                            }
+                            aria-hidden="true"
+                          >
+                            <span>{zone} guide</span>
+                          </div>
+                        )}
+                        {fx.mask &&
+                          !tracks.V2 &&
+                          !tracks.V2Lock &&
+                          !playing &&
+                          !fx.mask.path &&
+                          inspector === "layers" &&
+                          !guide &&
+                          !collapsed &&
+                          !locked &&
+                          overlayTime >= fx.mask.start &&
+                          overlayTime < fx.mask.end && (
+                            <button
+                              className={g.handle}
+                              aria-label="Drag privacy mask"
+                              onClick={() => inspect({ type: "mask", id: 0 })}
+                              style={{
+                                borderRadius:
+                                  fx.mask.shape === "Oval" ? "50%" : 0,
+                                left: maskPoint(fx.mask, overlayTime)[0] + "%",
+                                top: maskPoint(fx.mask, overlayTime)[1] + "%",
+                                width: fx.mask.w + "%",
+                                height: fx.mask.h + "%",
+                              }}
+                              onPointerDown={(e) => {
+                                const box =
+                                  e.currentTarget.getBoundingClientRect();
+                                grab.current = {
+                                  x: e.clientX - box.left,
+                                  y: e.clientY - box.top,
+                                };
+                                video.current?.pause();
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                              }}
+                              onPointerMove={(e) => {
+                                const m = fx.mask;
+                                if (
+                                  !m ||
+                                  !e.currentTarget.hasPointerCapture(
+                                    e.pointerId,
+                                  )
+                                )
+                                  return;
+                                const r =
+                                    e.currentTarget.parentElement!.getBoundingClientRect(),
+                                  x = Math.round(
+                                    Math.max(
+                                      0,
+                                      Math.min(
+                                        100 - m.w,
+                                        ((e.clientX - r.left - grab.current.x) *
+                                          100) /
+                                          r.width,
+                                      ),
+                                    ),
+                                  ),
+                                  y = Math.round(
+                                    Math.max(
+                                      0,
+                                      Math.min(
+                                        100 - m.h,
+                                        ((e.clientY - r.top - grab.current.y) *
+                                          100) /
+                                          r.height,
+                                      ),
+                                    ),
+                                  );
+                                changeFx({
+                                  ...fx,
+                                  mask: {
+                                    ...m,
+                                    x,
+                                    y,
+                                    toX: x,
+                                    toY: y,
+                                    path: undefined,
+                                    lost: undefined,
+                                    signature: undefined,
+                                  },
+                                });
+                              }}
+                            />
+                          )}
+                        {fx.mask &&
+                          !tracks.V2 &&
+                          !tracks.V2Lock &&
+                          !playing &&
+                          !fx.mask.path &&
+                          inspector === "layers" &&
+                          !guide &&
+                          !collapsed &&
+                          !locked &&
+                          overlayTime >= fx.mask.start &&
+                          overlayTime < fx.mask.end && (
+                            <button
+                              aria-label="Resize privacy mask"
+                              className={skin.resize}
+                              style={{
+                                left:
+                                  maskPoint(fx.mask, overlayTime)[0] +
+                                  fx.mask.w +
+                                  "%",
+                                top:
+                                  maskPoint(fx.mask, overlayTime)[1] +
+                                  fx.mask.h +
+                                  "%",
+                              }}
+                              onPointerDown={(e) => {
+                                video.current?.pause();
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                              }}
+                              onPointerMove={(e) => {
+                                const m = fx.mask;
+                                if (
+                                  !m ||
+                                  !e.currentTarget.hasPointerCapture(
+                                    e.pointerId,
+                                  )
+                                )
+                                  return;
+                                const r =
+                                    e.currentTarget.parentElement!.getBoundingClientRect(),
+                                  w = Math.round(
+                                    Math.max(
+                                      4,
+                                      Math.min(
+                                        100 - m.x,
+                                        ((e.clientX - r.left) * 100) / r.width -
+                                          m.x,
+                                      ),
+                                    ),
+                                  ),
+                                  h = Math.round(
+                                    Math.max(
+                                      4,
+                                      Math.min(
+                                        100 - m.y,
+                                        ((e.clientY - r.top) * 100) / r.height -
+                                          m.y,
+                                      ),
+                                    ),
+                                  );
+                                changeFx({
+                                  ...fx,
+                                  mask: {
+                                    ...m,
+                                    w,
+                                    h,
+                                    path: undefined,
+                                    lost: undefined,
+                                    signature: undefined,
+                                  },
+                                });
+                              }}
+                            />
+                          )}
+                        {liveCue &&
+                          !playing &&
+                          !tracks.CC &&
+                          !tracks.CCLock &&
+                          !locked &&
+                          (inspector === "style" || guide || collapsed) && (
+                            <div
+                              className={skin.captionHandle}
+                              onClick={(e) => {
+                                if (e.target === e.currentTarget) {
+                                  go("style");
+                                  setSelected(captionSourceId(liveCue.id));
+                                  if (dragging.current.resize) stylesOpen(true);
+                                }
+                              }}
+                              onPointerDown={(e) => {
+                                dragging.current = {
+                                  x: e.clientX,
+                                  y: e.clientY,
+                                  left: style.x,
+                                  top: style.y,
+                                  size: style.size,
+                                  resize: (
+                                    e.target as HTMLElement
+                                  ).hasAttribute("data-scale"),
+                                };
+                                e.currentTarget.setPointerCapture(e.pointerId);
+                              }}
+                              onPointerMove={(e) => {
+                                if (
+                                  !e.currentTarget.hasPointerCapture(
+                                    e.pointerId,
+                                  )
+                                )
+                                  return;
+                                const d = dragging.current,
+                                  stage = e.currentTarget.parentElement!,
+                                  rect = stage.getBoundingClientRect(),
+                                  dx = e.clientX - d.x,
+                                  dy = e.clientY - d.y;
+                                if (d.resize)
+                                  changeStyle({
+                                    size: Math.max(
+                                      2.5,
+                                      Math.min(
+                                        12,
+                                        Math.round((d.size + dx / 20) * 10) /
+                                          10,
+                                      ),
+                                    ),
+                                  });
+                                else
+                                  changeStyle({
+                                    x: Math.max(
+                                      0,
+                                      Math.min(
+                                        100,
+                                        d.left +
+                                          (dx * 100) /
+                                            rect.width /
+                                            (+stage.style.getPropertyValue(
+                                              "--travel",
+                                            ) || 1),
+                                      ),
+                                    ),
+                                    y: Math.max(
+                                      0,
+                                      Math.min(
+                                        100,
+                                        d.top +
+                                          (dy * 100) /
+                                            rect.height /
+                                            (+stage.style.getPropertyValue(
+                                              "--area",
+                                            ) || 1),
+                                      ),
+                                    ),
+                                  });
+                              }}
+                            >
+                              <button
+                                aria-label="Edit visible caption"
+                                onClick={() => {
+                                  go("style");
+                                  setSelected(captionSourceId(liveCue.id));
+                                }}
+                              />
+                              <button
+                                data-scale
+                                aria-label="Resize caption"
+                                onClick={() => {
+                                  go("style");
+                                  stylesOpen(true);
+                                }}
+                              />
+                            </div>
+                          )}
+                        <ImageOverlayHandles
+                          key={source.url}
+                          overlays={overlays}
+                          selectedId={selectedImage}
+                          timeMs={overlayTime}
+                          width={frameSize.width}
+                          height={frameSize.height}
+                          disabled={
+                            locked || playing || tracks.V2Lock || tracks.V2
+                          }
+                          onChange={changeOverlays}
+                        />
+                      </div>
+                      {guides && frameSize.height > frameSize.width && (
+                        <div
+                          className={skin.zones}
+                          aria-label="Approximate safe areas"
+                        >
+                          {["Shorts", "Reels", "TikTok"].map((n) => (
+                            <button
+                              key={n}
+                              aria-pressed={zone === n}
+                              onClick={() => setZone(n)}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <MediaPlayerControls
+                        key={source.url}
+                        time={projectTime / 1000}
+                        duration={shownView.duration / 1000}
+                        playing={playing}
+                        disabled={!!busy}
+                        onSeek={seekProject}
+                        onTogglePlay={() => {
+                          const el = video.current;
+                          if (el?.paused) playFromHere();
+                          else el?.pause();
+                        }}
+                        videoRef={video}
+                        audio={previewLevel}
+                        onAudioChange={updateMonitorLevel}
+                        hasAudio={!!source.media.audioTracks}
+                        fullscreen={fullscreen}
+                        onToggleFullscreen={() => void toggleFullscreen()}
+                        guides={guides}
+                        onToggleGuides={() => setGuides((value) => !value)}
+                        status={
+                          videoGaps.length || audioGaps.length || mappedOutput
+                            ? "Sequence edits active"
+                            : undefined
+                        }
+                      />
+                    </div>
+                  );
+                }}
+              </Clock>
+              {layoutHint && (
+                <p className={styles.note} role="status">
+                  {layoutHint}
+                </p>
+              )}
+            </>
+          ) : (
+            <div className={styles.emptyPreview}>
+              <div className={styles.emptyPreviewHeader}>
+                <span>VIDEO</span>
+                <span>Ready for your footage</span>
+              </div>
+              <div className={styles.upload}>
+                <FileUpload
+                  accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm"
+                  title="Start with your video"
+                  description="MP4, MOV or WebM with a codec your browser can decode."
+                  buttonLabel="Choose video"
+                  hint="MP4, MOV or WebM"
+                  busy={!!busy}
+                  validateFile={validateStudioFile}
+                  onFile={(file) => void loadVideo(file)}
+                  onError={setError}
+                />
+              </div>
+              <div className={styles.localSetupNote}>
+                <Icon name="volume" size={16} />
+                <p>Generate, then edit.</p>
+              </div>
             </div>
-            </> : <div className={`${styles.emptyTranscript} ${ui.emptyState}`}><span className={ui.emptyIcon} aria-hidden="true"><Icon name="doc" size={26} /></span><h3>Your words start here</h3><p>{workflow === "burn" ? "Import an SRT or VTT here, then select a cue to check its text and timing." : "Generate captions under the preview, import an SRT or VTT here, or add one yourself."}</p><div className={ui.emptyChips}><span>Text</span><span>·</span><span>Timing</span><span>·</span><span>Search</span><span>·</span><span>Undo</span></div></div>}
+          )}
+        </section>
+        <aside
+          hidden={!source}
+          data-transcript
+          inert={tracks.CCLock}
+          className={`${styles.controls} ${styles.captionSide}`}
+          aria-label="Caption controls"
+        >
+          <div data-transcript-head className={styles.transcriptHeader}>
+            <div className={skin.tabs}>
+              <button
+                aria-pressed={!styleTab}
+                onClick={() => stylesOpen(false)}
+              >
+                Transcript
+              </button>
+              <button aria-pressed={styleTab} onClick={() => stylesOpen(true)}>
+                Quick styles
+              </button>
+            </div>
+            {styleTab && quickStyles}
+            <div hidden={styleTab} className={styles.transcriptTitle}>
+              <span className={styles.transcriptIcon} aria-hidden="true">
+                <Icon name="subtitle" size={17} />
+              </span>
+              <h2 className="sr-only">Transcript</h2>
+              <span className={styles.transcriptCount}>
+                {document.cues.length}{" "}
+                {document.cues.length === 1 ? "cue" : "cues"}
+              </span>
+            </div>
+            {source && workflow === "burn" && (
+              <>
+                <p className={styles.note}>Up to 5000 cues.</p>
+                {membershipStatus}
+              </>
+            )}
+            {source && !document.cues.length && (
+              <div className={styles.captionIntake}>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  disabled={!!busy}
+                  onClick={() => subtitleInput.current?.click()}
+                >
+                  <Icon name="upload" size={16} />
+                  Import SRT / VTT
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  disabled={!!busy}
+                  onClick={addCaption}
+                >
+                  <Icon name="plus" size={15} />
+                  Add caption
+                </button>
+              </div>
+            )}
+          </div>
+          {source && (
+            <input
+              ref={subtitleInput}
+              className="sr-only"
+              tabIndex={-1}
+              type="file"
+              accept=".srt,.vtt"
+              aria-label="Import captions"
+              disabled={!!busy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                void importCaptions(file);
+              }}
+            />
+          )}
+          <section
+            hidden={styleTab}
+            id="studio-captions"
+            tabIndex={-1}
+            className={styles.transcriptBody}
+            aria-label="Caption text and timing"
+          >
+            {style.wordHighlight &&
+              alignment.length > 0 &&
+              usableAlignment.length < document.cues.length && (
+                <p className={styles.note} role="status">
+                  Highlighting paused for edited captions.
+                </p>
+              )}
+            {document.cues.length ? (
+              <>
+                <div className={styles.captionWorkspace}>
+                  <div className={styles.captionToolbar}>
+                    <button
+                      type="button"
+                      className={styles.captionAdd}
+                      disabled={!!busy}
+                      onClick={() => {
+                        setQuery("");
+                        addCaption();
+                      }}
+                      aria-label="Add caption"
+                    >
+                      <Icon name="plus" size={16} /> Add
+                    </button>
+                  </div>
+                  <label className={styles.captionSearch}>
+                    <span className="sr-only">Search caption text</span>
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Find a caption…"
+                    />
+                  </label>
+                  {workflow === "captions" && !!usableAlignment.length && (
+                    <details className={styles.toolDrawer}>
+                      <summary>Cut video by selecting words</summary>
+                      <p>
+                        Highlight words below and press Backspace to cut picture
+                        and sound. Use Undo to restore.
+                      </p>
+                      {usableAlignment.map((line) => (
+                        <textarea
+                          key={line.id}
+                          rows={2}
+                          readOnly
+                          aria-label={"Cut from " + line.text.slice(0, 30)}
+                          style={{ display: "block", width: "100%" }}
+                          value={line.text}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Backspace" || locked) return;
+                            e.preventDefault();
+                            const { selectionStart: a, selectionEnd: b } =
+                              e.currentTarget;
+                            if (a === b) return;
+                            const words = line.words.filter(
+                              (w) => w.to > a && w.from < b,
+                            );
+                            if (words.length)
+                              addManualCut(words[0].start, words.at(-1)!.end);
+                          }}
+                        />
+                      ))}
+                    </details>
+                  )}
+                  <div className={styles.cueList} aria-label="Caption cues">
+                    {document.cues.map((item, index) => {
+                      if (
+                        !item.text
+                          .toLocaleLowerCase()
+                          .includes(query.toLocaleLowerCase())
+                      )
+                        return null;
+                      const isSelected = cue?.id === item.id;
+                      return (
+                        <Interval
+                          key={item.id}
+                          start={item.start}
+                          end={item.end}
+                        >
+                          {(isActive) => (
+                            <div
+                              key={item.id}
+                              ref={isSelected ? selectedRow : undefined}
+                              className={styles.cueRow}
+                              data-selected={isSelected || undefined}
+                              data-active={isActive || undefined}
+                            >
+                              <button
+                                type="button"
+                                className={styles.cueSelect}
+                                title={item.text}
+                                aria-current={isSelected ? "true" : undefined}
+                                aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`}
+                                disabled={!!busy}
+                                onClick={() => selectCue(item.id, true)}
+                              >
+                                <span className={styles.cueNumber}>
+                                  {index + 1}
+                                </span>
+                                <div>
+                                  <small>
+                                    {item.start === null || item.end === null
+                                      ? "Check timing"
+                                      : `${formatEditorTime(item.start, "vtt")} – ${formatEditorTime(item.end, "vtt")}`}
+                                  </small>
+                                  {!isSelected && (
+                                    <p dir="auto">
+                                      {item.text || "Empty caption"}
+                                    </p>
+                                  )}
+                                </div>
+                                {isActive && (
+                                  <span
+                                    className={styles.playheadMarker}
+                                    aria-hidden="true"
+                                    title="At playhead"
+                                  />
+                                )}
+                              </button>
+                              {isSelected && cue && (
+                                <fieldset
+                                  className={styles.cueEditor}
+                                  disabled={!!busy}
+                                >
+                                  <legend className="sr-only">
+                                    Edit caption {index + 1}
+                                  </legend>
+                                  <label>
+                                    <span className="sr-only">
+                                      Caption {index + 1} text
+                                    </span>
+                                    <textarea
+                                      ref={textSelection}
+                                      rows={2}
+                                      dir="auto"
+                                      value={cue.text}
+                                      maxLength={2000}
+                                      onChange={(event) => {
+                                        dispatch({
+                                          type: "draft",
+                                          id: cue.id,
+                                          field: "text",
+                                          value: event.target.value,
+                                        });
+                                        invalidate();
+                                      }}
+                                      onBlur={() =>
+                                        dispatch({ type: "commit" })
+                                      }
+                                    />
+                                  </label>
+                                  {workflow === "captions" &&
+                                    cue.start != null &&
+                                    cue.end != null && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          addManualCut(cue.start!, cue.end!)
+                                        }
+                                      >
+                                        Cut this line from video
+                                      </button>
+                                    )}
+                                  <details
+                                    key={item.id + "-timing"}
+                                    className={styles.details}
+                                    open={isSelected ? true : undefined}
+                                  >
+                                    <summary>Timing &amp; cue tools</summary>
+                                    <div className={styles.times}>
+                                      {(["start", "end"] as const).map(
+                                        (field) => (
+                                          <label key={field}>
+                                            {field === "start"
+                                              ? "Start"
+                                              : "End"}
+                                            <input
+                                              value={
+                                                cue[`${field}Draft`] ??
+                                                (cue[field] === null
+                                                  ? ""
+                                                  : formatEditorTime(
+                                                      cue[field],
+                                                      document.format,
+                                                    ))
+                                              }
+                                              onChange={(event) => {
+                                                dispatch({
+                                                  type: "draft",
+                                                  id: cue.id,
+                                                  field,
+                                                  value: event.target.value,
+                                                });
+                                                invalidate();
+                                              }}
+                                              onBlur={() =>
+                                                dispatch({ type: "commit" })
+                                              }
+                                              aria-invalid={
+                                                cue[field] === null ||
+                                                (cue.start !== null &&
+                                                  cue.end !== null &&
+                                                  cue.end <= cue.start)
+                                              }
+                                            />
+                                          </label>
+                                        ),
+                                      )}
+                                    </div>
+                                    <div className={styles.actions}>
+                                      <button
+                                        type="button"
+                                        className="button button-secondary"
+                                        onClick={() =>
+                                          applyEdit(() =>
+                                            splitStudioCue(
+                                              document,
+                                              cue.id,
+                                              Math.round(
+                                                timelineState.seconds.get() *
+                                                  1000,
+                                              ),
+                                              textSelection.current
+                                                ?.selectionStart ?? 0,
+                                              `studio-${++cueId.current}`,
+                                            ),
+                                          )
+                                        }
+                                      >
+                                        Split at playhead
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="button button-secondary"
+                                        onClick={() =>
+                                          applyEdit(() =>
+                                            mergeStudioCue(document, cue.id),
+                                          )
+                                        }
+                                      >
+                                        Merge with next
+                                      </button>
+                                    </div>
+
+                                    <button
+                                      type="button"
+                                      data-delete
+                                      className="text-button destructive-action"
+                                      onClick={() => {
+                                        dispatch({
+                                          type: "apply",
+                                          document: deleteEditorCue(
+                                            document,
+                                            cue.id,
+                                          ),
+                                        });
+                                        setSelected("");
+                                        setEditTarget("");
+                                        invalidate();
+                                      }}
+                                    >
+                                      Delete caption
+                                    </button>
+                                  </details>
+                                </fieldset>
+                              )}
+                            </div>
+                          )}
+                        </Interval>
+                      );
+                    })}
+                  </div>
+                  {query &&
+                    !document.cues.some((item) =>
+                      item.text
+                        .toLocaleLowerCase()
+                        .includes(query.toLocaleLowerCase()),
+                    ) && (
+                      <p className={styles.emptySearch}>
+                        No captions match. Try a shorter search.
+                      </p>
+                    )}
+                  <details className={styles.toolDrawer}>
+                    <summary>Transcript tools</summary>
+                    <div className={styles.drawerBody}>
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        disabled={!!busy}
+                        onClick={() => subtitleInput.current?.click()}
+                      >
+                        Replace with SRT / VTT
+                      </button>
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        disabled={!!busy}
+                        onClick={() =>
+                          applyEdit(() => ({
+                            ...document,
+                            cues: [...document.cues].sort(
+                              (a, b) =>
+                                (a.start ?? Infinity) - (b.start ?? Infinity),
+                            ),
+                          }))
+                        }
+                      >
+                        Sort by time
+                      </button>
+                      <fieldset disabled={!!busy} className={styles.shiftTools}>
+                        <label>
+                          Shift all (seconds)
+                          <input
+                            type="text"
+                            inputMode="decimal"
+                            value={shift}
+                            onChange={(event) => setShift(event.target.value)}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          className="button button-secondary"
+                          onClick={() =>
+                            applyEdit(
+                              () => shiftEditorCues(document, shift).document,
+                            )
+                          }
+                        >
+                          Apply shift
+                        </button>
+                      </fieldset>
+                      <ProductivityControls
+                        key={source?.url}
+                        document={document}
+                        alignment={alignment}
+                        busy={!!busy}
+                        makeId={() => `studio-group-${++cueId.current}`}
+                        onApply={(next, addedAlignment) => {
+                          applyEdit(() => next);
+                          if (addedAlignment)
+                            setAlignment((previous) => [
+                              ...previous,
+                              ...addedAlignment,
+                            ]);
+                        }}
+                        onSelect={(id) => {
+                          setQuery("");
+                          selectCue(id);
+                        }}
+                      />
+                    </div>
+                  </details>
+                </div>
+              </>
+            ) : (
+              <div className={`${styles.emptyTranscript} ${ui.emptyState}`}>
+                <span className={ui.emptyIcon} aria-hidden="true">
+                  <Icon name="doc" size={26} />
+                </span>
+                <h3>Your words start here</h3>
+                <p>
+                  {workflow === "burn"
+                    ? "Import an SRT or VTT here, then select a cue to check its text and timing."
+                    : "Use the Captions panel, import an SRT or VTT here, or add one yourself."}
+                </p>
+                <div className={ui.emptyChips}>
+                  <span>Text</span>
+                  <span>·</span>
+                  <span>Timing</span>
+                  <span>·</span>
+                  <span>Search</span>
+                  <span>·</span>
+                  <span>Undo</span>
+                </div>
+              </div>
+            )}
           </section>
         </aside>
-        <aside data-inspector className={`${styles.controls} ${styles.styleSide}`} aria-label="Editing tools">
-          <div className={styles.inspectorHeader}>
-            <div className={ui.panelHead}><span className={ui.panelKicker}>EDITOR</span><h2 className={ui.panelTitle}>Editing tools</h2></div>
-            <div data-inspector-nav className={styles.inspectorNav} role="group" aria-label="Editing tool groups">
-              {inspectorGroups.filter(group => group.id !== "export" || !source).map(group => <button key={group.id} type="button" aria-pressed={inspector === group.id} aria-controls={`studio-${group.id}`} onClick={() => openInspector(group.id)}>{group.label}</button>)}
+        <aside
+          hidden={!source}
+          data-inspector
+          className={`${styles.controls} ${styles.styleSide}`}
+          aria-label="Editing tools"
+        >
+          {source && workflow === "captions" && (
+            <div className={g.search}>
+              <input
+                type="search"
+                ref={searchBox}
+                placeholder="Search tools     Ctrl K"
+                aria-label="Search tools"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearch("");
+                  if (e.key === "Enter") matches[0]?.[1]();
+                }}
+              />
+              {search &&
+                (matches.length ? (
+                  matches.map(([name, fn]) => (
+                    <button key={name} onClick={fn}>
+                      {name}
+                    </button>
+                  ))
+                ) : (
+                  <p>No match. Try blur, music or crop.</p>
+                ))}
             </div>
-          </div>
-          {inspectorGroups.map(group => (
-            <section key={group.id} id={`studio-${group.id}`} aria-label={group.title} ref={element => { if (element) inspectorSections.current[group.id] = element; else delete inspectorSections.current[group.id]; }} tabIndex={-1} className={styles.inspectorGroup} hidden={inspector !== group.id}>
+          )}
+          {guide && !search && assistant}
+          {!guide && !search && (
+            <>
+              <DrawerTabs go={go} burn={workflow === "burn"} />
+              <SelectionHeader close={manualMode} />
+            </>
+          )}
+          {!guide &&
+            !search &&
+            ((inspector === "style" && tracks.CCLock) ||
+              (inspector === "video" && tool !== "visuals" && tracks.V1Lock) ||
+              (inspector === "audio" && tracks.A1Lock) ||
+              ((inspector === "layers" || tool === "visuals") &&
+                tracks.V2Lock)) && (
+              <p>Unlock this track in the timeline to edit it.</p>
+            )}
+          {inspectorGroups.map((group) => (
+            <section
+              key={group.id}
+              id={`studio-${group.id}`}
+              aria-label={group.title}
+              ref={(element) => {
+                if (element) inspectorSections.current[group.id] = element;
+                else delete inspectorSections.current[group.id];
+              }}
+              tabIndex={-1}
+              className={styles.inspectorGroup}
+              hidden={!source || guide || !!search || inspector !== group.id}
+              inert={
+                (group.id === "cuts" && (tracks.V2Lock || tracks.V1Lock)) ||
+                (group.id === "style" && tracks.CCLock) ||
+                (group.id === "video" && tool !== "visuals" && tracks.V1Lock) ||
+                (group.id === "audio" && tracks.A1Lock) ||
+                ((group.id === "layers" || tool === "visuals") && tracks.V2Lock)
+              }
+            >
               <h3 className="sr-only">{group.title}</h3>
-              {group.id === "video" && <>
-                <div className={ui.toolList} hidden={!!tool}>
-                  <ToolHeading title="Video" description="Cuts, framing, visuals" />
-                  {source ? <>
-                    <ToolRow title="Clean up video" description="Silence, filler words and manual cuts" icon="wand" onClick={() => openTool("cleanup")} />
-                    <div className={ui.toolCard}><div className={ui.toolCardHead}><span className={ui.toolIcon}><Icon name="crop" size={16} /></span><strong>Framing</strong></div><FramingControls value={framing} onChange={value=>{setFraming(value);invalidate();}} disabled={locked}/></div>
-                    <ToolRow title="Clip maker" description="Start from a longer video" icon="scissors" onClick={() => openTool("clip")} />
-                    <ToolRow title="Image B-roll & emoji" description="Synced to captions" icon="image" onClick={() => openTool("visuals")} />
-                  </> : <>
-                    <p className={styles.toolPlaceholder}>Upload a video to edit framing, cuts or visuals.</p>
-                    <ToolRow title="Clip maker" description="Start from a longer video" icon="scissors" onClick={() => openTool("clip")} />
-                  </>}
-                </div>
-                {source && <>
-                  <div hidden={tool !== "cleanup"}><InspectorDetail title="Clean up video" description="Find moments to cut, then choose what to remove." label="Video" onBack={() => openTool("")}><CleanupControls key={source.url} duration={durationMs} hasAudio={!!source.media.audioTracks} hasWords={!!sourceWords.length} busy={!!busy} scanProgress={scanProgress} pauses={pauses} fillers={fillers} manual={manual} sourceTime={time*1000} onManual={addManualCut} onDelete={deleteManualCut} selected={selectedCuts} preview={skipPreview} onScan={options=>void scanPauses(options)} onFind={findFillers} onToggle={toggleCuts} onReset={()=>{setSelectedCuts(new Set());invalidate();}} onPreview={setSkipPreview} onSeek={ms=>{video.current?.pause();seek(ms/1000);}} onCancel={cancel} captionWarning={!!selectedFillers.length&&document.cues.some(cue=>cue.start!==null&&cue.end!==null&&selectedFillers.some(cut=>cue.start!<cut.end&&cue.end!>cut.start)&&!usableAlignment.some(entry=>entry.id===cue.id))}/></InspectorDetail></div>
-                  <div hidden={tool !== "visuals"}><InspectorDetail title="Image B-roll & emoji" description="Attach a visual to a timed caption." label="Video" onBack={() => openTool("")}><OverlayControls key={`overlays-${source.url}`} cues={document.cues} selectedCueId={selected} overlays={overlays} onChange={value=>{setOverlays(value);invalidate();}} disabled={locked}/></InspectorDetail></div>
-                </>}
-                <div hidden={tool !== "clip"}><InspectorDetail title="Clip maker" description="Select a short range from a longer video." label="Video" onBack={() => openTool("")}><LongVideoClipMaker disabled={locked} onClip={(file,value)=>loadVideo(file,false,value)}/></InspectorDetail></div>
-              </>}
-              {group.id === "style" && (source ? <StyleControls style={style} access={accessEnabled?access:undefined} disabled={!!busy||membershipGated&&accessLoading} wordTimingAvailable={usableAlignment.some(cue=>cue.words.length>0)} onChange={changeStyle} onPreset={value => { setStyle(accessEnabled?accessibleStyle(value,access.premium):value); invalidate(); }} onError={setError} /> : <p className={styles.toolPlaceholder}>Upload a video first.</p>)}
-              {group.id === "audio" && (source ? <>
-                <div hidden={tool === "speakers"}>
-                  {tool === "music" && <ToolBack label="Audio" onClick={() => openTool("")} />}
-                  <ToolHeading title={tool === "music" ? "Background music" : "Audio mix"} description={tool === "music" ? "Set the music level and compare it to your source." : "Listen before exporting."} />
-                  <FocusedToolContent><StudioAudioTools settings={audioSettings} onChange={value=>{setAudioSettings(value);invalidate();}} disabled={locked} sourceFile={source.file} sourceDuration={source.media.duration} sourceHasAudio={!!source.media.audioTracks} onPreviewStart={()=>{video.current?.pause();exportedVideo.current?.pause();}} view={tool === "music" ? "music" : "mix"} visible={inspector === "audio" && tool !== "speakers"}/></FocusedToolContent>
-                  {!tool && <div className={ui.toolList}>
-                    <ToolRow title="Background music" description="Add a track and set its level" icon="music" onClick={() => openTool("music")} />
-                    <ToolRow title="Speaker labels" description="Name and color each voice" icon="user" onClick={() => openTool("speakers")} />
-                  </div>}
-                </div>
-                <div hidden={tool !== "speakers"}><InspectorDetail title="Speaker labels" description="Name and color caption speakers." label="Audio" onBack={() => openTool("")}><SpeakerControls key={`speakers-${source.url}`} file={source.file} duration={source.media.duration} document={document} selectedCueId={selected} state={speakerState} onChange={value=>{setSpeakerState(value);invalidate();}} disabled={locked}/></InspectorDetail></div>
-              </> : <p className={styles.toolPlaceholder}>Upload a video first.</p>)}
-              {group.id === "publish" && (source ? <>
-                <div className={ui.toolList} hidden={!!tool}>
-                  <ToolHeading title="More tools" description="Optional steps after reviewing captions." />
-                  <ToolRow title="Translate captions" description="Keep the timing, choose another language" icon="subtitle" onClick={() => openTool("translate")} />
-                  <ToolRow title="YouTube chapters" description="Create timestamps and titles" icon="clock" onClick={() => openTool("chapters")} />
-                </div>
-                <div hidden={tool !== "translate"}><InspectorDetail title="Translate captions" description="Download separate subtitles in another language." label="Share" onBack={() => openTool("")}><TranslationTools key={`translation-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked} onStart={()=>asr.current?.cancel()}/></InspectorDetail></div>
-                <div hidden={tool !== "chapters"}><InspectorDetail title="YouTube chapters" description="Make a list of timestamps to copy to YouTube." label="Share" onBack={() => openTool("")}><ChapterTools key={`chapters-${source.url}`} document={edited.document} durationMs={outputDuration} busy={locked}/></InspectorDetail></div>
-              </> : <p className={styles.toolPlaceholder}>Upload a video first.</p>)}
-              {group.id === "export" && <>
-                <ToolHeading title="Export" description="Choose a finished video or editable subtitles." />
-                <div className={ui.exportCard}>
-                <div className={ui.exportLabel}><span className={ui.toolIcon}><Icon name="video" size={16} /></span><div><strong>Finished video</strong><small>Captions are visible in the video itself.</small></div><span className={ui.sourceBadge}>{format.toUpperCase()}</span></div>
-                {!canExport && <p className={styles.toolPlaceholder}>Generate, import or add captions to export. An edited video can also be exported without captions.</p>}
-                {canExport && <div className={styles.exportBar}><div className={ui.fieldPair}><label>Video format<select value={format} disabled={!!busy} onChange={event => { setFormat(event.target.value as "mp4" | "webm"); invalidate(); }}><option value="mp4">MP4</option><option value="webm">WebM</option></select></label><div className={ui.resolution}><span>Resolution</span><strong>{frameSize.width} × {frameSize.height}</strong></div></div><button type="button" className="button button-primary" disabled={locked || !!outputIssues.length} onClick={() => void render()}><Icon name="download" size={17} />{output ? "Render again" : "Create finished video"}</button>{needsRender && !output && busy !== "exporting" && <p className={styles.note} role="status">Your edits changed after the last export. Create a new video to include them.</p>}{!!outputIssues.length && <p className={styles.note} role="status">{outputIssues[0]}</p>}</div>}
-                {busy === "exporting" && <div className={styles.progress} role="status"><progress max={100} value={progress} /><span>Exporting · {progress}%</span><button type="button" className="text-button" onClick={cancel}>Cancel export</button></div>}
-                {output && <div className={styles.result}><video ref={exportedVideo} src={output.url} controls playsInline preload="metadata" aria-label="Exported captioned video" onPlay={() => video.current?.pause()} /><a className="button button-primary" href={output.url} download={output.name}>{edited.document.cues.length?"Download captioned video":"Download edited video"}</a></div>}
-                </div>
-                {source && !!document.cues.length && <>
-                  <div className={ui.exportCard}><div className={ui.exportLabel}><span className={ui.toolIcon}><Icon name="subtitle" size={16} /></span><div><strong>Editable subtitles</strong><small>For Premiere Pro or another editor.</small></div><span className={ui.sourceBadge}>SRT</span></div>{captionDownload("srt")}</div>
-                  <details className={styles.secondaryActions}><summary>More formats</summary><div className={styles.subtitleDownloads}>{captionDownload("vtt")}<DownloadButton label="Download transcript" filename={source.file.name.replace(/\.[^.]+$/,"")+"-transcript.txt"} content={()=>labeledDocument.cues.map(cue=>plainCaption(cue.text).trim()).filter(Boolean).join("\n")+"\n"} variant="secondary" disabled={!!busy||!edited.document.cues.length} onDownloaded={()=>{}} onError={setError}/></div></details>
-          {accessEnabled&&<details className={styles.secondaryActions}><summary>Save or reopen a project</summary><div className={styles.membershipStatus}><button type="button" className="button button-secondary" onClick={()=>void saveProject()} disabled={!!busy||projectBusy||!access.signedIn}>{projectBusy?'Saving project…':project?'Save project changes':'Save caption project'}</button><a href="/account/projects" className="text-button">Your saved projects</a>{freeFeatures&&!access.signedIn&&<p><a href="/sign-in">Sign in</a> only if you want to save projects to your account. Captioning and downloads are free without signing in.</p>}<p>Saved projects keep your captions and style. Video cuts, framing, overlays and audio changes stay in this session.</p>{projectNotice&&<p role="status">{projectNotice}</p>}</div></details>}
-          </>}
-                
-                {source && !!document.cues.length && <details className={styles.details}><summary>Video and export details</summary><p>{source.media.width} × {source.media.height} · {audioSettings.music ? "Music is mixed into the video export" : source.media.audioTracks ? "Source audio included in video export" : "This source has no audio track"}. Encoding support is checked on export. Video exports include your framing, overlays and audio settings; SRT/VTT contain only text and timing.</p><p>Download before leaving.</p></details>}
-              </>}
+              {source &&
+                group.id === "style" &&
+                (!styleTab || !document.cues.length) && (
+                  <>
+                    {source && workflow === "captions" && (
+                      <GenerationControls
+                        key={source.url}
+                        available={transcriptionAvailable}
+                        busy={
+                          !!busy ||
+                          (membershipGated &&
+                            (accessLoading ||
+                              !!accessError ||
+                              (!access.signedIn && !access.guest)))
+                        }
+                        transcribing={busy === "transcribing"}
+                        duration={source.media.duration}
+                        hasAudio={!!source.media.audioTracks}
+                        stage={transcriptionStage}
+                        progress={transcriptionProgress}
+                        access={accessEnabled ? access : undefined}
+                        freeFeatures={freeFeatures}
+                        hasCaptions={document.cues.length > 0}
+                        accountNotice={membershipStatus}
+                        onGenerate={(settings) =>
+                          void generateCaptions(settings)
+                        }
+                        onCancel={cancel}
+                      />
+                    )}
+                    {draft && !document.cues.length && (
+                      <button disabled={locked} onClick={addDraft}>
+                        Use detected captions
+                      </button>
+                    )}
+                    {!document.cues.length && (
+                      <div className={g.banner}>
+                        <button
+                          disabled={locked}
+                          onClick={() => subtitleInput.current?.click()}
+                        >
+                          Import SRT / VTT
+                        </button>{" "}
+                        <button disabled={locked} onClick={addCaption}>
+                          Add caption
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              {source && (group.id === "layers" || group.id === "cuts") && (
+                <>
+                  <Clock>
+                    {(time) => (
+                      <Finishing
+                        file={source.file}
+                        shape={frameSize.width / frameSize.height}
+                        framing={framing}
+                        pause={() => video.current?.pause()}
+                        key={source.url}
+                        fx={fx}
+                        view={sequenceView}
+                        time={sourceToProject(sequenceView, time * 1000)}
+                        change={changeFx}
+                        mode={group.id}
+                        disabled={locked}
+                        seek={seekProject}
+                      />
+                    )}
+                  </Clock>
+                </>
+              )}
+              {group.id === "video" && (
+                <>
+                  <div className={ui.toolList} hidden={!!tool}>
+                    {videoId === undefined ? null : (
+                      <>
+                        <div className={skin.levels}>
+                          <label>
+                            Speed ramp
+                            <select
+                              aria-label="Speed ramp"
+                              value={fx.clips?.[videoId]?.ramp ?? 0}
+                              disabled={locked}
+                              onChange={(e) => {
+                                const look = fx.clips?.[videoId] ??
+                                  fx.look ?? {
+                                    zoom: 100,
+                                    endZoom: 100,
+                                    x: 50,
+                                    y: 50,
+                                    flip: false,
+                                    brightness: 100,
+                                    contrast: 100,
+                                    saturate: 100,
+                                  };
+                                changeFx({
+                                  ...fx,
+                                  clips: {
+                                    ...fx.clips,
+                                    [videoId]: {
+                                      ...look,
+                                      ramp: +e.target.value,
+                                    },
+                                  },
+                                });
+                              }}
+                            >
+                              <option value="0">Normal</option>
+                              <option value="0.5">
+                                Slow to fast · 0.5× → 1.5×
+                              </option>
+                              <option value="-0.5">
+                                Fast to slow · 1.5× → 0.5×
+                              </option>
+                            </select>
+                          </label>
+                          <small>
+                            Picture only. Audio and caption timing stay fixed.
+                            Best for cutaways.
+                          </small>
+                        </div>
+                        <Grade
+                          key={videoId}
+                          disabled={locked}
+                          value={{
+                            ...fx,
+                            look: fx.clips?.[videoId] ?? fx.look,
+                          }}
+                          change={(next) => {
+                            const clips = { ...fx.clips };
+                            if (next.look) clips[videoId] = next.look;
+                            else delete clips[videoId];
+                            changeFx({
+                              ...fx,
+                              clips: Object.keys(clips).length
+                                ? clips
+                                : undefined,
+                            });
+                          }}
+                        />
+                      </>
+                    )}
+                    {source ? (
+                      <>
+                        <div className={ui.toolCard}>
+                          <div className={ui.toolCardHead}>
+                            <span data-detail className={ui.toolIcon}>
+                              <Icon name="crop" size={16} />
+                            </span>
+                            <strong>Framing</strong>
+                          </div>
+                          <FramingControls
+                            value={framing}
+                            onChange={(value) => {
+                              setFraming(value);
+                              invalidate();
+                            }}
+                            disabled={locked}
+                          />
+                        </div>
+                        <SourceTools
+                          key={source.url}
+                          file={source.file}
+                          duration={source.media.duration}
+                          disabled={locked}
+                          seek={(ms) => seek(ms / 1000)}
+                          split={(points) => {
+                            const next = points.reduce(
+                              (edit, ms) => splitSequence(edit, ms, "linked"),
+                              sequence,
+                            );
+                            if (next === sequence) {
+                              setError(
+                                "No new split points in the remaining clips.",
+                              );
+                              return;
+                            }
+                            updateSequence(next);
+                            tell("Scene cuts added");
+                          }}
+                        />
+                        {videoId === undefined && (
+                          <Grade
+                            value={fx}
+                            change={changeFx}
+                            disabled={locked}
+                          />
+                        )}
+                        <button onClick={() => go("audio", "cleanup")}>
+                          Remove pauses in Audio
+                        </button>
+                        <ToolRow
+                          title="Clip maker"
+                          description="Start from a longer video"
+                          icon="scissors"
+                          onClick={() => openTool("clip")}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <p className={styles.toolPlaceholder}>
+                          Upload a video to edit framing, cuts or visuals.
+                        </p>
+                        <ToolRow
+                          title="Clip maker"
+                          description="Start from a longer video"
+                          icon="scissors"
+                          onClick={() => openTool("clip")}
+                        />
+                      </>
+                    )}
+                  </div>
+                  {source && (
+                    <>
+                      <div hidden={tool !== "visuals"}>
+                        <InspectorDetail
+                          title="Images"
+                          description=""
+                          label="Overlays"
+                          onBack={() => go("layers")}
+                        >
+                          <button
+                            data-cta
+                            disabled={locked || tracks.V2Lock}
+                            onClick={(e) =>
+                              e.currentTarget
+                                .closest("[data-studio-ready]")
+                                ?.querySelector<HTMLInputElement>(
+                                  'input[aria-label="Upload timeline image"]',
+                                )
+                                ?.click()
+                            }
+                          >
+                            Add image at playhead
+                          </button>
+                          <OverlayControls
+                            key={`overlays-${source.url}`}
+                            cues={document.cues}
+                            selectedCueId={selected}
+                            overlays={overlays}
+                            onChange={(value) => {
+                              setOverlays(value);
+                              invalidate();
+                            }}
+                            disabled={locked}
+                          />
+                        </InspectorDetail>
+                      </div>
+                    </>
+                  )}
+                  <div hidden={tool !== "clip"}>
+                    <InspectorDetail
+                      title="Clip maker"
+                      description="Select a short range from a longer video."
+                      label="Video"
+                      onBack={() => openTool("")}
+                    >
+                      <LongVideoClipMaker
+                        disabled={locked}
+                        onClip={(file, value) => loadVideo(file, false, value)}
+                      />
+                    </InspectorDetail>
+                  </div>
+                </>
+              )}
+              {group.id === "style" &&
+                (styleTab || !document.cues.length) &&
+                (source ? (
+                  <StyleControls
+                    style={style}
+                    access={accessEnabled ? access : undefined}
+                    disabled={!!busy || (membershipGated && accessLoading)}
+                    wordTimingAvailable={usableAlignment.some(
+                      (cue) => cue.words.length > 0,
+                    )}
+                    onChange={changeStyle}
+                    onPreset={(value) => {
+                      setStyle(
+                        accessEnabled
+                          ? accessibleStyle(value, access.premium)
+                          : value,
+                      );
+                      invalidate();
+                    }}
+                    onError={setError}
+                  />
+                ) : (
+                  <p className={styles.toolPlaceholder}>
+                    Upload a video first.
+                  </p>
+                ))}
+              {group.id === "audio" &&
+                (source ? (
+                  <>
+                    <div hidden={tool !== "cleanup"}>
+                      <InspectorDetail
+                        title="Clean up speech"
+                        description=""
+                        label="Audio"
+                        onBack={() => openTool("")}
+                      >
+                        <CleanupControls
+                          initialMode={review}
+                          key={source.url + review}
+                          duration={durationMs}
+                          hasAudio={!!source.media.audioTracks}
+                          hasWords={!!sourceWords.length}
+                          busy={!!busy}
+                          scanProgress={scanProgress}
+                          pauses={pauses}
+                          fillers={fillers}
+                          manual={manual}
+                          sourceTime={() => timelineState.seconds.get() * 1000}
+                          onManual={addManualCut}
+                          onDelete={deleteManualCut}
+                          selected={selectedCuts}
+                          preview={skipPreview}
+                          onScan={(options) => void scanPauses(options)}
+                          onFind={findFillers}
+                          onToggle={toggleCuts}
+                          onReset={() => {
+                            setSelectedCuts(new Set());
+                            invalidate();
+                          }}
+                          onPreview={setSkipPreview}
+                          onSeek={(ms) => {
+                            video.current?.pause();
+                            seek(ms / 1000);
+                          }}
+                          onCancel={cancel}
+                          captionWarning={
+                            !!selectedFillers.length &&
+                            document.cues.some(
+                              (cue) =>
+                                cue.start !== null &&
+                                cue.end !== null &&
+                                selectedFillers.some(
+                                  (cut) =>
+                                    cue.start! < cut.end &&
+                                    cue.end! > cut.start,
+                                ) &&
+                                !usableAlignment.some(
+                                  (entry) => entry.id === cue.id,
+                                ),
+                            )
+                          }
+                        />
+                      </InspectorDetail>
+                    </div>
+                    <div hidden={tool === "speakers" || tool === "cleanup"}>
+                      {!tool && (
+                        <div className={skin.tabs}>
+                          <button onClick={() => go("audio", "cleanup")}>
+                            Silences
+                          </button>
+                          <button
+                            onClick={() => go("audio", "cleanup", "filler")}
+                          >
+                            Fillers
+                          </button>
+                          <button onClick={() => go("audio", "music")}>
+                            Music
+                          </button>
+                        </div>
+                      )}
+                      {audioId !== undefined && picked && (
+                        <fieldset disabled={locked} className={skin.levels}>
+                          <label>
+                            Clip volume {picked.gainDb} dB
+                            <input
+                              type="range"
+                              min="-24"
+                              max="0"
+                              value={picked.gainDb}
+                              onChange={(e) =>
+                                updateSequence({
+                                  ...sequence,
+                                  pieces: sequence.pieces.map((p) =>
+                                    p.a === audioId
+                                      ? { ...p, gainDb: +e.target.value }
+                                      : p,
+                                  ),
+                                })
+                              }
+                            />
+                          </label>
+                          {(["fadeIn", "fadeOut"] as const).map((key, i) => (
+                            <label key={key}>
+                              Source fade {i ? "out" : "in"}{" "}
+                              {audioSettings[key] ?? 0} s
+                              <input
+                                type="range"
+                                min="0"
+                                max="5"
+                                step=".1"
+                                value={audioSettings[key] ?? 0}
+                                onChange={(e) => {
+                                  setAudioSettings({
+                                    ...audioSettings,
+                                    [key]: +e.target.value,
+                                  });
+                                  invalidate();
+                                }}
+                              />
+                            </label>
+                          ))}
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={!!audioSettings.duck}
+                              disabled={
+                                !audioSettings.music || audioSettings.replace
+                              }
+                              onChange={(e) => {
+                                setAudioSettings({
+                                  ...audioSettings,
+                                  duck: e.target.checked,
+                                });
+                                invalidate();
+                              }}
+                            />{" "}
+                            Lower music during speech
+                          </label>
+                        </fieldset>
+                      )}
+                      {tool === "music" && (
+                        <ToolBack label="Audio" onClick={() => openTool("")} />
+                      )}
+                      <FocusedToolContent>
+                        <StudioAudioTools
+                          settings={audioSettings}
+                          onChange={(value) => {
+                            setAudioSettings(value);
+                            invalidate();
+                          }}
+                          disabled={locked || tracks.A2Lock}
+                          sourceFile={source.file}
+                          sourceDuration={source.media.duration}
+                          sourceHasAudio={!!source.media.audioTracks}
+                          onPreviewStart={() => {
+                            video.current?.pause();
+                            exportedVideo.current?.pause();
+                          }}
+                          view={tool === "music" ? "music" : "mix"}
+                          visible={inspector === "audio" && tool !== "speakers"}
+                        />
+                      </FocusedToolContent>
+                      {!tool && !!source.media.audioTracks && (
+                        <SourceTools
+                          key={source.url}
+                          audio
+                          file={source.file}
+                          duration={source.media.duration}
+                          disabled={locked}
+                        />
+                      )}
+                      {!tool && (
+                        <div className={ui.toolList}>
+                          <ToolRow
+                            title="Speaker labels"
+                            description="Name and color each voice"
+                            icon="user"
+                            onClick={() => openTool("speakers")}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    <div hidden={tool !== "speakers"}>
+                      <InspectorDetail
+                        title="Speaker labels"
+                        description="Name and color caption speakers."
+                        label="Audio"
+                        onBack={() => openTool("")}
+                      >
+                        <SpeakerControls
+                          key={`speakers-${source.url}`}
+                          file={source.file}
+                          duration={source.media.duration}
+                          document={document}
+                          selectedCueId={selected}
+                          state={speakerState}
+                          onChange={(value) => {
+                            setSpeakerState(value);
+                            invalidate();
+                          }}
+                          disabled={locked}
+                        />
+                      </InspectorDetail>
+                    </div>
+                  </>
+                ) : (
+                  <p className={styles.toolPlaceholder}>
+                    Upload a video first.
+                  </p>
+                ))}
+              {group.id === "publish" &&
+                (source ? (
+                  <>
+                    <div className={ui.toolList} hidden={!!tool}>
+                      <ToolHeading
+                        title="More tools"
+                        description="Optional steps after reviewing captions."
+                      />
+                      <ToolRow
+                        title="Translate captions"
+                        description="Keep the timing, choose another language"
+                        icon="subtitle"
+                        onClick={() => openTool("translate")}
+                      />
+                      <ToolRow
+                        title="YouTube chapters"
+                        description="Create timestamps and titles"
+                        icon="clock"
+                        onClick={() => openTool("chapters")}
+                      />
+                    </div>
+                    <div hidden={tool !== "translate"}>
+                      <InspectorDetail
+                        title="Translate captions"
+                        description="Download separate subtitles in another language."
+                        label="Share"
+                        onBack={() => openTool("")}
+                      >
+                        <TranslationTools
+                          key={`translation-${source.url}`}
+                          document={edited.document}
+                          durationMs={outputDuration}
+                          busy={locked}
+                          onStart={() => asr.current?.cancel()}
+                          onApply={(next) => applyEdit(() => next)}
+                        />
+                      </InspectorDetail>
+                    </div>
+                    <div hidden={tool !== "chapters"}>
+                      <InspectorDetail
+                        title="YouTube chapters"
+                        description="Make a list of timestamps to copy to YouTube."
+                        label="Share"
+                        onBack={() => openTool("")}
+                      >
+                        <ChapterTools
+                          key={`chapters-${source.url}`}
+                          document={edited.document}
+                          durationMs={outputDuration}
+                          busy={locked}
+                        />
+                      </InspectorDetail>
+                    </div>
+                  </>
+                ) : (
+                  <p className={styles.toolPlaceholder}>
+                    Upload a video first.
+                  </p>
+                ))}
+              {group.id === "export" && (
+                <>
+                  <ToolHeading title="Export video" description="" />
+                  <div className={ui.exportCard}>
+                    <div className={ui.exportLabel}>
+                      <span data-detail className={ui.toolIcon}>
+                        <Icon name="video" size={16} />
+                      </span>
+                      <div>
+                        <strong>Finished video</strong>
+                        <small>
+                          {edited.document.cues.length
+                            ? "Captions are burned into the picture."
+                            : "Video without captions."}
+                        </small>
+                      </div>
+                      <span data-detail className={ui.sourceBadge}>
+                        {format.toUpperCase()}
+                      </span>
+                    </div>
+                    {!canExport && (
+                      <p className={styles.toolPlaceholder}>
+                        Generate, import or add captions to export. An edited
+                        video can also be exported without captions.
+                      </p>
+                    )}
+                    {framing.ratio === "9:16" && (
+                      <label className={skin.social}>
+                        <input
+                          type="checkbox"
+                          disabled={locked}
+                          checked={social}
+                          onChange={(e) => {
+                            setSocial(e.target.checked);
+                            invalidate();
+                          }}
+                        />{" "}
+                        Reels & TikTok · 1080 × 1920 at 60 fps
+                      </label>
+                    )}
+                    {canExport && (
+                      <div className={styles.exportBar}>
+                        <div className={ui.fieldPair}>
+                          <label>
+                            Video format
+                            <select
+                              value={format}
+                              disabled={!!busy}
+                              onChange={(event) => {
+                                setFormat(event.target.value as "mp4" | "webm");
+                                invalidate();
+                              }}
+                            >
+                              <option value="mp4">MP4</option>
+                              <option value="webm">WebM</option>
+                            </select>
+                          </label>
+                          <div className={ui.resolution}>
+                            <span>Resolution</span>
+                            <strong data-detail>
+                              {social && framing.ratio === "9:16"
+                                ? "1080 × 1920"
+                                : frameSize.width + " × " + frameSize.height}
+                            </strong>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="button button-primary"
+                          disabled={locked || !!outputIssues.length}
+                          onClick={() => void render()}
+                        >
+                          <Icon name="download" size={17} />
+                          {output ? "Render again" : "Create finished video"}
+                        </button>
+                        {needsRender && !output && busy !== "exporting" && (
+                          <p className={styles.note} role="status">
+                            Your edits changed after the last export. Create a
+                            new video to include them.
+                          </p>
+                        )}
+                        {!!outputIssues.length && (
+                          <p className={styles.note} role="status">
+                            {outputIssues[0]}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {busy === "exporting" && (
+                      <div className={styles.progress} role="status">
+                        <progress max={100} value={progress} />
+                        <span>Exporting · {progress}%</span>
+                        <button
+                          type="button"
+                          className="text-button"
+                          onClick={cancel}
+                        >
+                          Cancel export
+                        </button>
+                      </div>
+                    )}
+                    {output && (
+                      <div className={styles.result}>
+                        <video
+                          ref={exportedVideo}
+                          src={output.url}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          aria-label="Exported captioned video"
+                          onPlay={() => video.current?.pause()}
+                        />
+                        <a
+                          className="button button-primary"
+                          href={output.url}
+                          download={outputTitle + "." + format}
+                        >
+                          {edited.document.cues.length
+                            ? "Download captioned video"
+                            : "Download edited video"}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                  {source && !!document.cues.length && (
+                    <>
+                      {accessEnabled && (
+                        <details className={styles.secondaryActions}>
+                          <summary>Save or reopen a project</summary>
+                          <div className={styles.membershipStatus}>
+                            <button
+                              type="button"
+                              className="button button-secondary"
+                              onClick={() => void saveProject()}
+                              disabled={
+                                !!busy || projectBusy || !access.signedIn
+                              }
+                            >
+                              {projectBusy
+                                ? "Saving project…"
+                                : project
+                                  ? "Save project changes"
+                                  : "Save caption project"}
+                            </button>
+                            <a href="/account/projects" className="text-button">
+                              Your saved projects
+                            </a>
+                            {freeFeatures && !access.signedIn && (
+                              <p>
+                                <a href="/sign-in">Sign in</a> only if you want
+                                to save projects to your account. Captioning and
+                                downloads are free without signing in.
+                              </p>
+                            )}
+                            <p>
+                              Saved projects keep your captions and style. Video
+                              cuts, framing, overlays and audio changes stay in
+                              this session.
+                            </p>
+                            {projectNotice && (
+                              <p role="status">{projectNotice}</p>
+                            )}
+                          </div>
+                        </details>
+                      )}
+                    </>
+                  )}
+
+                  {source && !!document.cues.length && (
+                    <details className={styles.details}>
+                      <summary>Video and export details</summary>
+                      <p>
+                        {source.media.width} × {source.media.height} ·{" "}
+                        {audioSettings.music
+                          ? "Music is mixed into the video export"
+                          : source.media.audioTracks
+                            ? "Source audio included in video export"
+                            : "This source has no audio track"}
+                        . Encoding support is checked on export. Video exports
+                        include your framing, overlays and audio settings;
+                        SRT/VTT contain only text and timing.
+                      </p>
+                      <p>Download before leaving.</p>
+                    </details>
+                  )}
+                </>
+              )}
             </section>
           ))}
         </aside>
       </div>
-      {source && <section className={ui.timelineSection} aria-label="Caption timeline section">
-        <CaptionTimeline key={source.url} document={previewCaptions.document} duration={shownView.duration/1000} time={projectTime/1000}
-          selected={previewCaptions.document.cues.find(item=>captionSourceId(item.id)===selected)?.id ?? ""} busy={!!busy}
-          onSeek={seekProject} onSelect={id=>{
-            selectCue(captionSourceId(id));
-            const item=previewCaptions.document.cues.find(cue=>cue.id===id);
-            if(mappedPreview && item?.start!=null)seekProject(item.start/1000);
+      {source && (
+        <section
+          id="aenural-timeline"
+          data-collapsed={!dock || undefined}
+          onClickCapture={() => {
+            if (guide) manualMode();
           }}
-          onApply={next=>applyEdit(()=>next)} envelope={waveform} hasAudio={!!source.media.audioTracks} waveformProgress={waveformProgress}
-          onWaveform={()=>void showWaveform()} onCancelWaveform={cancelWaveform} seekOnSelect={false} onPlayEditedAudio={playFromHere}
-          sequence={sequence} sequenceView={shownView} sourceDurationMs={durationMs} captionReadOnly={mappedPreview} onSequenceEdit={updateSequence} />
-        <ImageOverlayTrack key={source.url} overlays={overlays} selectedId={selectedImage} durationMs={outputDuration} timeMs={overlayTime}
-          disabled={locked} onSelect={id=>{video.current?.pause();setSelectedImage(id);}} onChange={changeOverlays}
-          onSeek={seconds=>seek(projectToSource(sequenceView,seconds*1000)/1000)} />
-      </section>}
-    {busy === "loading" && <div role="status" className={styles.note}>Checking your file… <button type="button" className="text-button" onClick={cancel}>Cancel</button></div>}
-    {!source && (error || session.error) && <p role="alert" className={styles.error}>{error || session.error}</p>}
-    {!source && session.notice && <p role="status" className={styles.note}>{session.notice}</p>}
-  </section>;
+          className={ui.timelineSection}
+          aria-label="Caption timeline section"
+        >
+          <Clock>
+            {(time) => {
+              const overlayTime = sourceToProject(sequenceView, time * 1000),
+                projectTime = sourceToProject(shownView, time * 1000);
+              return (
+                <>
+                  <CaptionTimeline
+                    tools={dockTools}
+                    collapsed={!dock}
+                    addLayer={() => go("video", "visuals")}
+                    pickTrack={(lane, id) => {
+                      video.current?.pause();
+                      go(lane);
+                      inspect({ type: lane, id });
+                    }}
+                    tracks={{
+                      ...tracks,
+                      A1: !!audioSettings.silent,
+                      A2: !!audioSettings.music && !audioSettings.musicVolume,
+                    }}
+                    toggleTrack={(key) => {
+                      if (key === "A1") {
+                        setAudioSettings({
+                          ...audioSettings,
+                          silent: !audioSettings.silent,
+                        });
+                        invalidate();
+                      } else if (key === "A2") {
+                        if (audioSettings.musicVolume)
+                          musicLevel.current = audioSettings.musicVolume;
+                        setAudioSettings({
+                          ...audioSettings,
+                          musicVolume: audioSettings.musicVolume
+                            ? 0
+                            : musicLevel.current,
+                        });
+                        invalidate();
+                      } else setTracks({ ...tracks, [key]: !tracks[key] });
+                    }}
+                    file={source.file}
+                    effects={[
+                      ...overlays.filter(isTimelineImage).map((o) => ({
+                        ...o.timeline,
+                        label: o.name,
+                        open: () => {
+                          setSelectedImage(o.id);
+                          go("video", "visuals");
+                        },
+                      })),
+                      ...(fx.mask
+                        ? [{ ...fx.mask, label: fx.mask.mode, open: maskPanel }]
+                        : []),
+                      ...(fx.insert
+                        ? [
+                            {
+                              ...fx.insert,
+                              label: fx.insert.name,
+                              open: () => go("cuts"),
+                            },
+                          ]
+                        : []),
+                    ]}
+                    music={audioSettings.music}
+                    openMusic={() => go("audio", "music")}
+                    highlights={[...remainingPauses, ...remainingFillers]}
+                    key={source.url}
+                    document={previewCaptions.document}
+                    duration={shownView.duration / 1000}
+                    time={projectTime / 1000}
+                    selected={
+                      previewCaptions.document.cues.find(
+                        (item) => captionSourceId(item.id) === selected,
+                      )?.id ?? ""
+                    }
+                    busy={!!busy}
+                    onSeek={seekProject}
+                    onSelect={(id) => {
+                      go("style");
+                      selectCue(captionSourceId(id));
+                      const item = previewCaptions.document.cues.find(
+                        (cue) => cue.id === id,
+                      );
+                      if (mappedPreview && item?.start != null)
+                        seekProject(item.start / 1000);
+                    }}
+                    onApply={(next) => applyEdit(() => next)}
+                    envelope={waveform}
+                    hasAudio={!!source.media.audioTracks}
+                    waveformProgress={waveformProgress}
+                    onWaveform={() => void showWaveform()}
+                    onCancelWaveform={cancelWaveform}
+                    seekOnSelect={false}
+                    onPlayEditedAudio={playFromHere}
+                    sequence={sequence}
+                    sequenceView={shownView}
+                    sourceDurationMs={durationMs}
+                    captionReadOnly={mappedPreview || tracks.CCLock}
+                    onSequenceEdit={updateSequence}
+                  />
+                  <ImageOverlayTrack
+                    key={source.url}
+                    overlays={overlays}
+                    selectedId={selectedImage}
+                    durationMs={outputDuration}
+                    timeMs={overlayTime}
+                    disabled={locked || tracks.V2Lock}
+                    onSelect={(id) => {
+                      video.current?.pause();
+                      setSelectedImage(id);
+                      if (id && workflow === "captions") go("video", "visuals");
+                    }}
+                    onChange={changeOverlays}
+                    onSeek={(seconds) =>
+                      seek(projectToSource(sequenceView, seconds * 1000) / 1000)
+                    }
+                  />
+                </>
+              );
+            }}
+          </Clock>
+        </section>
+      )}
+      {busy === "loading" && (
+        <div role="status" className={styles.note}>
+          Checking your file…{" "}
+          <button type="button" className="text-button" onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+      )}
+      {!source && (error || session.error) && (
+        <p role="alert" className={styles.error}>
+          {error || session.error}
+        </p>
+      )}
+      {!source && session.notice && (
+        <p role="status" className={styles.note}>
+          {session.notice}
+        </p>
+      )}
+    </section>
+  );
 }

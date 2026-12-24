@@ -1,11 +1,11 @@
 import type { StudioStyle } from "./studio-core.ts";
 import { STUDIO_LIMITS } from "./studio-limits.ts";
 
-export type VideoFraming = { ratio: "source" | "16:9" | "9:16" | "1:1"; fit: "cover" | "contain" };
+export type VideoFraming = { ratio: "source" | "16:9" | "9:16" | "1:1" | "4:5"; fit: "cover" | "contain" };
 export const DEFAULT_FRAMING: VideoFraming = { ratio: "source", fit: "cover" };
 export const CLIP_FRAMING: VideoFraming = { ratio: "9:16", fit: "cover" };
-export const FRAME_OPTIONS = [["source", "Original"], ["16:9", "16:9 · Landscape"], ["9:16", "9:16 · Vertical"], ["1:1", "1:1 · Square"]] as const;
-const dimensions = { "16:9": [16, 9], "9:16": [9, 16], "1:1": [1, 1] } as const;
+export const FRAME_OPTIONS = [["source", "Original"], ["16:9", "16:9 · Landscape"], ["9:16", "9:16 · Vertical"], ["1:1", "1:1 · Square"], ["4:5","4:5 · Feed"]] as const;
+const dimensions = { "16:9": [16, 9], "9:16": [9, 16], "1:1": [1, 1], "4:5":[4,5] } as const;
 
 export function framingSize(width: number, height: number, framing: VideoFraming) {
   if (!(width > 0 && height > 0)) throw new Error("The original video has invalid dimensions.");

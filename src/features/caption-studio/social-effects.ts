@@ -1,0 +1,329 @@
+import { drawFramedVideo, type VideoFraming } from "./studio-framing";
+import type { SequenceView } from "./studio-sequence";
+import { readStudioOverlayImage } from "./studio-overlays";
+export type Mask = {
+  shape?: "Oval" | "Rectangle";
+  path?: import("./object-track").MotionPoint[];
+  lost?: number;
+  signature?: string;
+  strength?: number;
+  start: number;
+  end: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  toX: number;
+  toY: number;
+  mode: "Cover" | "Pixelate" | "Blur";
+};
+export type Insert = {
+  start: number;
+  end: number;
+  name: string;
+  frame: (ms: number) => Promise<HTMLCanvasElement | OffscreenCanvas>;
+  dispose: () => void;
+};
+export type Finish = {
+  clips?: Record<number, NonNullable<Finish["look"]>>;
+  look?: {
+    opacity?: number;
+    ramp?: number;
+    zoom: number;
+    endZoom: number;
+    x: number;
+    y: number;
+    flip: boolean;
+    brightness: number;
+    contrast: number;
+    saturate: number;
+  };
+  mask?: Mask;
+  fade: number;
+  tone: "Black" | "White";
+  insert?: Insert;
+};
+export const clean: Finish = { fade: 0, tone: "Black" };
+export async function replacement(
+  file: File,
+  start: number,
+  end: number,
+): Promise<Insert> {
+  const name = file.name;
+  if (file.type.startsWith("image/")) {
+    const raster = await readStudioOverlayImage(file);
+    return { name, start, end, frame: async () => raster, dispose: () => {} };
+  }
+  const { Input, BlobSource, ALL_FORMATS, CanvasSink } =
+    await import("mediabunny");
+  const input = new Input({
+    source: new BlobSource(file),
+    formats: ALL_FORMATS,
+  });
+  try {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track || !(await track.canDecode())) throw Error();
+    const sink = new CanvasSink(track, { poolSize: 3 });
+    const first = await track.getFirstTimestamp();
+    const duration = await input.computeDuration();
+    return {
+      name,
+      start,
+      end,
+      dispose: () => input.dispose(),
+      async frame(ms) {
+        const sample = await sink.getCanvas(
+          Math.min(
+            first + (ms - start) / 1000,
+            Math.max(first, duration - 0.001),
+          ),
+        );
+        if (!sample)
+          throw Error(
+            "Could not read the replacement clip. Choose a different video.",
+          );
+        return sample.canvas;
+      },
+    };
+  } catch {
+    input.dispose();
+    throw Error("Choose a playable video or a PNG, JPEG or WebP image.");
+  }
+}
+export function drawInsert(
+  ctx: CanvasRenderingContext2D,
+  frame: HTMLCanvasElement | OffscreenCanvas,
+) {
+  const w = ctx.canvas.width,
+    h = ctx.canvas.height,
+    sw = Number(frame.width),
+    sh = Number(frame.height),
+    scale = Math.max(w / sw, h / sh);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(
+    frame,
+    (w - sw * scale) / 2,
+    (h - sh * scale) / 2,
+    sw * scale,
+    sh * scale,
+  );
+}
+export function maskPoint(m: Mask, t: number) {
+  if (m.path?.length) {
+    let l = 0,
+      r = m.path.length - 1;
+    while (l < r) {
+      const mid = (l + r) >> 1;
+      if (m.path[mid].t < t) l = mid + 1;
+      else r = mid;
+    }
+    const a = m.path[Math.max(0, l - 1)],
+      b = m.path[l],
+      u = Math.max(0, Math.min(1, (t - a.t) / Math.max(1, b.t - a.t)));
+    return [a.x + u * (b.x - a.x), a.y + u * (b.y - a.y)];
+  }
+  const f = Math.max(
+    0,
+    Math.min(1, (t - m.start) / Math.max(1, m.end - m.start)),
+  );
+  return [
+    Math.min(100 - m.w, m.x + (m.toX - m.x) * f),
+    Math.min(100 - m.h, m.y + (m.toY - m.y) * f),
+  ];
+}
+const buffers = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+export function finishFrame(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  fx: Finish,
+  slots: SequenceView["slots"],
+  framing: VideoFraming,
+  video?: HTMLVideoElement,
+) {
+  const { width: w, height: h } = ctx.canvas,
+    m = fx.mask;
+  ctx.save();
+  try {
+    if (m && time >= m.start && time < m.end) {
+      if (m.lost != null && time >= m.lost) {
+        ctx.fillStyle = "#101318";
+        ctx.fillRect(0, 0, w, h);
+        return;
+      }
+      const [left, top] = maskPoint(m, time),
+        x = Math.floor((w * left) / 100),
+        y = Math.floor((h * top) / 100),
+        width = Math.ceil((w * m.w) / 100),
+        height = Math.ceil((h * m.h) / 100);
+      ctx.save();
+      ctx.beginPath();
+      if (m.shape === "Oval")
+        ctx.ellipse(
+          x + width / 2,
+          y + height / 2,
+          width / 2,
+          height / 2,
+          0,
+          0,
+          Math.PI * 2,
+        );
+      else ctx.rect(x, y, width, height);
+      ctx.clip();
+      if (m.mode === "Cover") {
+        ctx.fillStyle = "#101318";
+        ctx.fillRect(x, y, width, height);
+      } else {
+        let buffer = buffers.get(ctx.canvas);
+        if (!buffer) {
+          buffer = document.createElement("canvas");
+          buffers.set(ctx.canvas, buffer);
+        }
+        const factor = Math.round(
+          (m.mode === "Blur" ? 110 : 82) * (1 - (m.strength ?? 65) / 120),
+        );
+        const bw = Math.max(1, Math.round((w / Math.max(w, h)) * factor)),
+          bh = Math.max(1, Math.round((h / Math.max(w, h)) * factor));
+        if (buffer.width !== bw || buffer.height !== bh) {
+          buffer.width = bw;
+          buffer.height = bh;
+        }
+        const b = buffer.getContext("2d")!;
+        if (video && video.readyState >= 2)
+          drawFramedVideo(
+            b,
+            video.videoWidth,
+            video.videoHeight,
+            bw,
+            bh,
+            framing,
+            (a, c, d, e) => b.drawImage(video, a, c, d, e),
+          );
+        else {
+          b.fillStyle = "black";
+          b.fillRect(0, 0, bw, bh);
+        }
+        b.drawImage(ctx.canvas, 0, 0, bw, bh);
+        ctx.imageSmoothingEnabled = m.mode === "Blur";
+        if (m.mode === "Blur" && "filter" in ctx)
+          ctx.filter =
+            "blur(" +
+            Math.max(3, Math.max(w, h) * (m.strength ?? 65) * 0.00032) +
+            "px)";
+        ctx.fillStyle = "black";
+        ctx.fillRect(x, y, width, height);
+        ctx.drawImage(buffer, 0, 0, w, h);
+      }
+      ctx.restore();
+    }
+    if (fx.fade) {
+      const i = slots.findIndex(
+        (s) => s.output <= time && time < s.output + s.end - s.start,
+      );
+      if (i >= 0) {
+        const s = slots[i],
+          length = s.end - s.start,
+          elapsed = time - s.output;
+        const distance = Math.min(
+          i ? elapsed : Infinity,
+          i < slots.length - 1 ? length - elapsed : Infinity,
+        );
+        const alpha = 1 - distance / Math.min(fx.fade / 2, length / 2);
+        if (alpha > 0) {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = fx.tone;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+    }
+  } finally {
+    ctx.restore();
+  }
+}
+
+export function drawSource(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  sw: number,
+  sh: number,
+  framing: VideoFraming,
+  fx: Finish | undefined,
+  t: number,
+  duration: number,
+  draw: (x: number, y: number, w: number, h: number) => void,
+) {
+  const look = fx?.look;
+  if (!look) return drawFramedVideo(ctx, sw, sh, w, h, framing, draw);
+  const zoom =
+    (look.zoom +
+      (look.endZoom - look.zoom) *
+        Math.min(1, Math.max(0, t / Math.max(1, duration)))) /
+    100;
+  ctx.save();
+  try {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalAlpha = (look.opacity ?? 100) / 100;
+    if (look.flip) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.filter =
+      "brightness(" +
+      look.brightness +
+      "%) contrast(" +
+      look.contrast +
+      "%) saturate(" +
+      look.saturate +
+      "%)";
+    drawFramedVideo(ctx, sw, sh, w, h, framing, (_, __, width, height) =>
+      draw(
+        ((w - width * zoom) * look.x) / 100,
+        ((h - height * zoom) * look.y) / 100,
+        width * zoom,
+        height * zoom,
+      ),
+    );
+  } finally {
+    ctx.restore();
+  }
+}
+
+export function clipLook(
+  fx: Finish | undefined,
+  slots: SequenceView["slots"] | undefined,
+  time: number,
+  duration: number,
+) {
+  const slot =
+    fx?.clips &&
+    slots?.find((s) => time >= s.output && time < s.output + s.end - s.start);
+  const look = slot && fx?.clips?.[slot.piece.v];
+  return slot && look
+    ? {
+        fx: { ...fx, look },
+        t: time - slot.output,
+        duration: slot.end - slot.start,
+      }
+    : { fx, t: time, duration };
+}
+
+// Integrate a linear playback rate. Opposite endpoint deviations keep the
+// original in/out frames and leave the linked audio and cue clock intact.
+export function rampSource(
+  fx: Finish | undefined,
+  slots: SequenceView["slots"] | undefined,
+  time: number,
+) {
+  if (!fx?.clips) return;
+  const slot = slots?.find(
+    (s) => time >= s.output && time < s.output + s.end - s.start,
+  );
+  if (!slot) return;
+  const a = fx.clips[slot.piece.v]?.ramp;
+  if (!a) return;
+  const d = slot.end - slot.start,
+    u = (time - slot.output) / d;
+  return slot.start + d * (u + a * (u * u - u));
+}

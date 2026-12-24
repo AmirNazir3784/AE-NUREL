@@ -1,7 +1,7 @@
 import { ASR_SAMPLE_RATE, mixIntoMono } from "../local-asr/asr-core.ts";
 
 export function pcmWave(samples: Float32Array): Blob {
-  if (!samples.length || samples.length > 60 * ASR_SAMPLE_RATE) throw new Error("Use audio up to 60 seconds.");
+  if (!samples.length || samples.length > 120 * ASR_SAMPLE_RATE) throw new Error("Use audio up to 120 seconds.");
   const buffer = new ArrayBuffer(44 + samples.length * 2), view = new DataView(buffer);
   function text(offset: number, value: string) { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); }
   text(0, "RIFF"); view.setUint32(4, buffer.byteLength - 8, true); text(8, "WAVE"); text(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, ASR_SAMPLE_RATE, true); view.setUint32(28, ASR_SAMPLE_RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, "data"); view.setUint32(40, samples.length * 2, true);
@@ -11,7 +11,7 @@ export function pcmWave(samples: Float32Array): Blob {
 
 /** Decode audio buffers, never video frames or the complete compressed file. */
 export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, maxSeconds = 120): Promise<Float32Array> {
-  if (!Number.isFinite(duration) || duration <= 0 || duration > maxSeconds) throw new Error(`Choose a video up to ${maxSeconds} seconds for this processing mode.`);
+  if (!Number.isFinite(duration) || duration <= 0 || duration > Math.min(120, maxSeconds)) throw new Error(`Choose a video up to ${Math.min(120, maxSeconds)} seconds for this processing mode.`);
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });

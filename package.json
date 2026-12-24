@@ -28,6 +28,7 @@
     "better-auth": "1.7.14",
     "fflate": "^0.8.3",
     "kysely": "0.28.18",
+    "lucide-react": "^1.94.0",
     "mediabunny": "1.61.3",
     "mysql2": "3.24.6",
     "next": "16.4.6",

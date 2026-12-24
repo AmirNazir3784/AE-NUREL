@@ -42,3 +42,12 @@ export function ToolDisclosure({ summary, children, className }: { summary: Reac
     {children}
   </details>;
 }
+
+import {useDomain,useStudioStore} from './studio-store'
+import skin from './appearance.module.css'
+import {X} from 'lucide-react'
+export function SelectionHeader({close}:{close:()=>void}){
+ const [element]=useDomain(useStudioStore().selectionState.selectedElement)
+ if(!element)return null
+ return <div className={skin.context}><strong>{{video:"Video clip",audio:"Audio clip",mask:"Privacy mask"}[element.type]}</strong><button aria-label="Close inspector" onClick={close}><X size={16}/></button></div>
+}

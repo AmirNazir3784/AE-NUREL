@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { MoreTools } from "@/components/tools/more-tools";
 import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { Icon } from "@/components/ui/icon";
+import "./editing.css";
 import { CaptionEntry } from "@/features/caption-studio/caption-entry";
 import { CaptionMotion } from "@/features/caption-page/caption-motion";
 import { configuration } from "../../../server/hybrid/config.mjs";

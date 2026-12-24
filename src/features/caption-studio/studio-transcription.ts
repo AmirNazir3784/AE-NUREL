@@ -20,10 +20,10 @@ export async function transcribeStudioOnDevice(file: File, duration: number, opt
   return withProcessingLease(signal, async () => {
     progress({ stage: "preparing" });
     const samples = await extractStudioSamples(file, duration, signal);
-    const result = await client.run(samples, "auto", signal, progress, { language: options.language, quality: options.quality, multilingual: options.language !== "en", wordTimestamps: true, ...STUDIO_MODEL_REUSE });
+    const result = await client.run(samples, "auto", signal, progress, { language: options.language, quality: options.quality, multilingual: options.language !== "en", audioKind:"speech",wordTimestamps: true, ...STUDIO_MODEL_REUSE });
     signal.throwIfAborted(); progress({ stage: "building" });
     const document = captionDocument(result.chunks, duration, file.name, true);
     if (!document.cues.length) throw new Error("No timed speech was found. Try a clearer recording or select the spoken language.");
-    return { document, words: result.chunks };
+    return { document, words: result.chunks, detectedLanguage:result.language??null, speechSeconds:result.speechActivity?.speechSeconds??null };
   });
 }

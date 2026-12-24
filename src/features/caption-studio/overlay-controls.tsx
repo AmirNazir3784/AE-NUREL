@@ -78,8 +78,8 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
   }
   return <ToolDisclosure className={styles.panel} summary={ <><span>Image B-roll &amp; emoji</span><small>{captionOverlays.length ? `${captionOverlays.length} added` : "Synced to captions"}</small></> }>
     <div className={styles.body}>
-      <p>Show an image or emoji with a caption. To place an image at its own time, use <strong>Add image</strong> on the timeline.</p>
-      {!timed.length ? <p className={styles.note}>Generate, import, or add a timed caption first.</p> :
+      {timed.length>0 && <p>Or sync to a caption</p>}
+      {!timed.length ? null :
         <fieldset className={styles.form} disabled={busy}>
           <legend>{editing ? "Edit popup" : "Add a visual"}</legend>
           {!editing && <div className={styles.switcher} role="group" aria-label="Visual type">
