@@ -11,7 +11,7 @@ export function pcmWave(samples: Float32Array): Blob {
 
 /** Decode audio buffers, never video frames or the complete compressed file. */
 export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, maxSeconds = 120): Promise<Float32Array> {
-  if (!Number.isFinite(duration) || duration <= 0 || duration > Math.min(120, maxSeconds)) throw new Error(`Choose a video up to ${Math.min(120, maxSeconds)} seconds for this processing mode.`);
+  if (!Number.isFinite(duration) || duration <= 0 || duration > maxSeconds) throw new Error(`Choose a video up to ${maxSeconds} seconds for this processing mode.`);
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });

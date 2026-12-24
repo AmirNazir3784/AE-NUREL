@@ -9,7 +9,7 @@ import type { CaptionAccess } from "../membership/caption-policy";
 import ui from "./workbench.module.css";
 import styles from "./studio.module.css";
 
-export type StudioGenerationSettings = { mode: "device" | "server"; language: string; quality: TranscriptionQuality; token: string; consent: boolean };
+export type StudioGenerationSettings = { mode: "gemini" | "device" | "server"; language: string; quality: TranscriptionQuality; token: string; consent: boolean };
 type Props = {
   available: boolean; busy: boolean; transcribing: boolean; duration: number; hasAudio: boolean;
   stage: string; progress: AsrProgress | null; access?: CaptionAccess; freeFeatures?: boolean;
@@ -17,7 +17,7 @@ type Props = {
   onGenerate: (settings: StudioGenerationSettings) => void; onCancel: () => void;
 };
 export function GenerationControls({ available, busy, transcribing, duration, hasAudio, stage, progress, access, freeFeatures, hasCaptions, accountNotice, onGenerate, onCancel }: Props) {
-  const [mode, setMode] = useState<"device" | "server">("device");
+  const [mode, setMode] = useState<"gemini" | "device" | "server">("gemini");
   const [language, setLanguage] = useState("auto");
   const [quality, setQuality] = useState<TranscriptionQuality>("fast");
   const [token, setToken] = useState("");
@@ -41,14 +41,14 @@ export function GenerationControls({ available, busy, transcribing, duration, ha
       <button type="button" className={ui.quietButton} onClick={onCancel}>Cancel</button>
     </div> : <>
       <div className={ui.toolFields}>
-        <label>Processing<select value={mode} disabled={busy} onChange={event => { setMode(event.target.value as "device" | "server"); setConsent(false); }}><option value="device">On-device transcription</option><option value="server" disabled={!available}>Private server{!available ? " (unavailable)" : ""}</option></select></label>
-        {mode === "device" ? <div className={ui.genRow}>
+        <label>Processing<select value={mode} disabled={busy} onChange={event => { setMode(event.target.value as "gemini" | "device" | "server"); setConsent(false); }}><option value="gemini">Gemini AI (accurate, online)</option><option value="device">Whisper on-device (private)</option><option value="server" disabled={!available}>Private server{!available ? " (unavailable)" : ""}</option></select></label>
+        {mode !== "server" ? <div className={ui.genRow}>
           <label>Spoken language<select value={language} disabled={busy} onChange={event => setLanguage(event.target.value)}>
             <option value="auto">Auto detect (English)</option>{SPOKEN_LANGUAGES.map(item => <option value={item.code} key={item.code}>{item.name}</option>)}
           </select></label>
-          <label>Quality<select value={chosenQuality} disabled={busy} onChange={event => setQuality(event.target.value as TranscriptionQuality)}>
+          {mode === "device" && <label>Quality<select value={chosenQuality} disabled={busy} onChange={event => setQuality(event.target.value as TranscriptionQuality)}>
             <option value="fast">Fast</option><option value="accurate" disabled={!!access && !access.accurate}>Accurate{access && !access.accurate ? " · Premium" : ""}</option>
-          </select></label>
+          </select></label>}
           <button type="button" className="button button-primary" disabled={busy || !!blockedReason}
             onClick={() => onGenerate({ mode, language, quality: chosenQuality, token, consent })}>
             <Icon name="spark" size={16} />{hasCaptions ? "Regenerate Captions" : "Generate Captions"}</button>
@@ -62,6 +62,7 @@ export function GenerationControls({ available, busy, transcribing, duration, ha
         </>}
       </div>
       {blockedReason && <p className={ui.microcopy} role="status">{blockedReason}</p>}
+      {mode === "gemini" && !blockedReason && <p className={ui.firstRunNote}>Only the audio is sent to Google Gemini for accurate captions. Your video stays on this device.</p>}
       {!hasCaptions && mode === "device" && !blockedReason && <p className={ui.firstRunNote}>First use downloads the speech model. Your video stays on this device.</p>}
     </>}
     {accountNotice && !transcribing && <div className={ui.accountInfo}>{accountNotice}</div>}

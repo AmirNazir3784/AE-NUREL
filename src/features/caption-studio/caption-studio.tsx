@@ -431,7 +431,21 @@ export function CaptionStudio({ transcriptionAvailable = false, embedded = false
       if(membershipGated){const permission=await memberRequest<{jobId:string;access:CaptionAccess}>('jobs',{method:'POST',body:JSON.stringify({videoId:videoIdentity.current,duration:source.media.duration,quality:settings.quality}),signal:abort.signal});jobId=permission.jobId;setAccess(permission.access);}
       setTranscriptionStage("Preparing audio");
       let captions: EditorDocument, words: TimedText[];
-      if (settings.mode === "server") {
+      if (settings.mode === "gemini") {
+        try {
+          const { transcribeWithGemini } = await import("./gemini-captions");
+          const result = await transcribeWithGemini(source.file, source.media.duration, settings.language, abort.signal, setTranscriptionStage);
+          captions = captionDocument(result.words, source.media.duration, source.file.name, true);
+          words = result.words;
+        } catch (geminiFailure) {
+          if (abort.signal.aborted) throw geminiFailure;
+          setTranscriptionStage("Gemini unavailable — using Whisper on-device…");
+          const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all([import("../local-asr/asr-client"), import("./studio-transcription")]);
+          asr.current ??= new AsrClient();
+          const result = await transcribeStudioOnDevice(source.file, source.media.duration, { ...settings, mode: "device" }, asr.current, abort.signal, value => setTranscriptionProgress(previous => ({ ...value, warning: value.warning ?? previous?.warning })), (navigator as Navigator & { deviceMemory?: number }).deviceMemory);
+          captions = result.document; words = result.words;
+        }
+      } else if (settings.mode === "server") {
         const audio = await extractStudioAudio(source.file, source.media.duration, abort.signal);
         const result = await requestHybridTranscript(audio, source.media.duration, settings.token, abort.signal, setTranscriptionStage);
         captions = captionDocument(result.words, result.duration, source.file.name, true);
