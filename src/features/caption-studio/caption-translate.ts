@@ -99,6 +99,7 @@ const SCRIPT_FAMILIES: Array<{ key: string; languages: string[]; pattern: RegExp
 // exactly that mixed cue through, so every cue is checked on its own
 // and a bad cue is retried/corrected — never applied mixed.
 const FAMILY_DEFAULT_LANGUAGE: Record<string, string> = {
+  latin: "en",
   arabic: "ur", devanagari: "hi", bengali: "bn", gurmukhi: "pa",
   gujarati: "gu", tamil: "ta", telugu: "te", kannada: "kn",
   malayalam: "ml", cyrillic: "ru", greek: "el", hebrew: "he",
@@ -117,6 +118,20 @@ export function cueScriptIssue(text: string, target: string): { foreignFamily: s
   if (!target || target === "same" || target === "auto") return null;
   const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(target));
   const clean = text.replace(/<[^>]*>/g, " ");
+  if (family && target !== "sr") {
+    // Latin is a script too: an Urdu/Hindi/etc. cue that came back mostly
+    // in English letters is the wrong script, even though no listed
+    // foreign family appears in it. A Latin proper name inside a cue
+    // that is otherwise in the target script stays allowed (Latin must
+    // outnumber the target-script letters). Serbian Latin is standard,
+    // so "sr" is exempt. Japanese kanji count as target letters.
+    let familyLetters = (clean.match(new RegExp(family.pattern.source, "gu")) ?? []).length;
+    if (family.key === "japanese")
+      familyLetters += (clean.match(/[\u4E00-\u9FFF]/gu) ?? []).length;
+    const latinLetters = (clean.match(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/gu) ?? []).length;
+    if (latinLetters >= 4 && latinLetters > familyLetters)
+      return { foreignFamily: "latin" };
+  }
   // Words = letter/mark runs, so combining vowel signs stay with their word.
   for (const word of clean.split(/[^\p{L}\p{M}]+/u)) {
     if (!word) continue;
@@ -134,7 +149,10 @@ export function cueScriptIssue(text: string, target: string): { foreignFamily: s
       }
     }
     for (const [fam, count] of foreignByFamily)
-      if (count >= 2) return { foreignFamily: fam };
+      // One han/kana/hangul character is already a whole word/syllable,
+      // so a single one in a foreign-script cue is a mixed cue.
+      if (count >= 2 || ((fam === "han" || fam === "japanese" || fam === "hangul") && count >= 1))
+        return { foreignFamily: fam };
   }
   return null;
 }
@@ -185,6 +203,41 @@ function finishTranslated(document: EditorDocument, translated: Array<{ id: stri
   return { ...fixed, cues: resegmentCues(fixed.cues, { completeDialogue }) };
 }
 
+// A resumed partial is only trusted cue-by-cue: an entry whose id no
+// longer matches the cue at that index (captions changed after the
+// pause), that is empty, or that mixes scripts is dropped and
+// retranslated instead of being applied by position.
+function sanitizePartial(
+  document: EditorDocument, target: string, partial?: PartialCaptionTranslation,
+): Array<{ id: string; text: string } | undefined> {
+  const translated: Array<{ id: string; text: string } | undefined> =
+    new Array(document.cues.length);
+  if (!partial) return translated;
+  document.cues.forEach((cue, i) => {
+    const entry = partial.translated[i];
+    if (entry && entry.id === cue.id && typeof entry.text === "string" &&
+        entry.text.trim() && !cueScriptIssue(entry.text, target))
+      translated[i] = { id: cue.id, text: entry.text };
+  });
+  return translated;
+}
+
+function requireComplete(
+  document: EditorDocument,
+  translated: Array<{ id: string; text: string } | undefined>,
+): Array<{ id: string; text: string }> {
+  const missing = document.cues.map((_, i) => i).filter((i) => !translated[i]);
+  if (missing.length) {
+    const done = translated.filter(Boolean).length;
+    throw new CaptionTranslationPausedError(
+      "Translation did not finish every caption. Completed captions are kept — choose how to finish the rest.",
+      "incomplete",
+      { translated: [...translated], done, percent: Math.floor(done / Math.max(1, document.cues.length) * 100) },
+    );
+  }
+  return translated as Array<{ id: string; text: string }>;
+}
+
 // On-device translation for a subset of cues (all cues, or only the ones
 // Gemini could not finish). Progress is reported inside the caller's
 // overall slice [basePercent, 100] so switching engines never resets the
@@ -193,8 +246,8 @@ function finishTranslated(document: EditorDocument, translated: Array<{ id: stri
 async function translateCuesOnDevice(
   document: EditorDocument, indexes: number[], source: string, target: string,
   signal: AbortSignal, onPercent?: TranslationProgress, basePercent = 0,
-  route?: "direct" | "pivot",
-): Promise<Map<number, string>> {
+  route?: "direct" | "pivot", ceiling = 100,
+): Promise<{ texts: Map<number, string>; pivoted: boolean }> {
   const [{ TranslationClient }, { translateStudioDocument }, { selectTranslationModel }] = await Promise.all([
     import("../local-asr/translation-client"),
     import("./translation-tools-core"),
@@ -209,6 +262,8 @@ async function translateCuesOnDevice(
   // compact hi-en + en-ur models (~250 MB total) whenever both legs exist.
   const canPivot = from !== "en" && target !== "en"
     && selectTranslationModel(from, "en").compact && selectTranslationModel("en", target).compact;
+  if (route === "pivot" && !canPivot)
+    throw new Error("No compact English-pivot model exists for this language pair.");
   const legs: Array<[string, string]> =
     route === "pivot" && canPivot ? [[from, "en"], ["en", target]]
     : route === "direct" ? [[from, target]]
@@ -228,7 +283,10 @@ async function translateCuesOnDevice(
     // Creep while a model downloads/compiles or a cue infers, capped so
     // it never claims completion early.
     const creep = basePercent + slice * 0.95 * (1 - Math.exp(-(Date.now() - startedAt) / 180000));
-    shown = Math.max(shown, Math.min(workDone >= totalWork ? 100 : 97, Math.floor(Math.max(real, Math.min(creep, real + slice * 0.25)))));
+    // Never claim 100% here when the caller still has script validation
+    // (and possibly a correction pass) to run: ceiling caps this pass.
+    const cap = workDone >= totalWork ? ceiling : Math.min(97, ceiling);
+    shown = Math.max(shown, Math.min(cap, Math.floor(Math.max(real, Math.min(creep, real + slice * 0.25)))));
     onPercent?.(shown, label ?? (downloadFraction < 1 && workDone === 0
       ? `Downloading translation model… ${shown}%`
       : `Translating on-device… ${shown}%`));
@@ -276,8 +334,8 @@ async function translateCuesOnDevice(
     }
     const result = new Map<number, string>();
     indexes.forEach((cueIndex, i) => result.set(cueIndex, current.cues[i].text));
-    onPercent?.(100, "Translating on-device… 100%");
-    return result;
+    onPercent?.(ceiling, `Translating on-device… ${ceiling}%`);
+    return { texts: result, pivoted: legs.length > 1 };
   } finally {
     clearInterval(ticker);
     if (watchdog) clearInterval(watchdog);
@@ -294,27 +352,40 @@ async function translateOnDevice(
 ): Promise<EditorDocument> {
   // Resuming after a Gemini pause: only the missing cues go on-device,
   // progress continues from the completed % (download fixes preserved).
-  const translated = partial ? [...partial.translated] : new Array(document.cues.length);
+  const translated = sanitizePartial(document, target, partial);
   const indexes = document.cues.map((_, i) => i).filter((i) => !translated[i]);
   if (indexes.length) {
-    const base = partial?.percent ?? 0;
-    const done = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, base);
-    for (const i of indexes) translated[i] = { id: document.cues[i].id, text: done.get(i)! };
+    const alreadyDone = translated.filter(Boolean).length;
+    const base = Math.floor(alreadyDone / Math.max(1, document.cues.length) * 100);
+    // First pass stops short of 100%: script validation (and a possible
+    // correction pass) still has to run, so the bar must not hit 100%
+    // and then fall back when correction starts.
+    const firstCeiling = base >= 90 ? 97 : 90;
+    const first = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, base, undefined, firstCeiling);
+    for (const i of indexes) translated[i] = { id: document.cues[i].id, text: first.texts.get(i)! };
     // On-device output is validated per cue too — it used to bypass the
     // server zero-tolerance check and apply mixed-script cues as-is.
-    // Bad cues are retranslated once via the other route (direct <->
-    // English pivot); still mixed = pause with good cues kept, never
-    // apply the mixed cue.
+    // Bad cues are retranslated once via the OTHER route only (direct
+    // <-> English pivot): repeating the same deterministic route on the
+    // same cue text would just reproduce the same mixed output after
+    // another model download. Still mixed = pause with good cues kept,
+    // never apply the mixed cue.
     let bad = indexes.filter((i) => cueScriptIssue(translated[i]!.text, target));
     if (bad.length) {
-      for (const route of ["pivot", "direct"] as const) {
-        if (!bad.length) break;
-        try {
-          const fixed = await translateCuesOnDevice(document, bad, source, target, signal, onPercent, base, route);
-          for (const i of bad) if (!cueScriptIssue(fixed.get(i)!, target)) translated[i] = { id: document.cues[i].id, text: fixed.get(i)! };
-        } catch { /* try the other route; final guard below pauses */ }
-        bad = indexes.filter((i) => cueScriptIssue(translated[i]!.text, target));
+      try {
+        const fixed = await translateCuesOnDevice(
+          document, bad, source, target, signal, onPercent,
+          firstCeiling, first.pivoted ? "direct" : "pivot", 99,
+        );
+        for (const i of bad) {
+          const text = fixed.texts.get(i);
+          if (text && !cueScriptIssue(text, target)) translated[i] = { id: document.cues[i].id, text };
+        }
+      } catch (failure) {
+        if (signal.aborted) throw failure;
+        /* correction route unavailable/failed; final guard below pauses */
       }
+      bad = indexes.filter((i) => cueScriptIssue(translated[i]!.text, target));
     }
     if (bad.length) {
       for (const i of bad) translated[i] = undefined;
@@ -326,8 +397,9 @@ async function translateOnDevice(
       );
     }
   }
+  const complete = requireComplete(document, translated);
   onPercent?.(100);
-  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names, completeDialogue);
+  return finishTranslated(document, complete, target, names, completeDialogue);
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
@@ -347,16 +419,26 @@ export async function translateCaptionDocument(
 ): Promise<EditorDocument> {
   // Hard guard: no explicit target language = no translation, ever.
   if (!target || target === "same" || target === "auto") return document;
-  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
   // Hinglish is Hindi in Roman letters: the source is Hindi captions.
+  // This guard must run for BOTH engines — the on-device models have no
+  // Roman-Hindi target/source at all, so hi-Latn used to be passed to
+  // the model picker as an unsupported language code after the user
+  // had already been asked to switch engines.
   if (target === "hi-Latn") {
-    if (source !== "auto" && source !== "hi") throw new CaptionTranslationError("Hinglish is made from Hindi captions — choose Hindi (or Auto-detect) in From, then Hinglish in To.", "language");
+    if (source !== "auto" && source !== "hi" && source !== "hi-Latn")
+      throw new CaptionTranslationError("Hinglish is made from Hindi captions — choose Hindi (or Auto-detect) in From, then Hinglish in To.", "language");
+    if (engine === "device")
+      throw new CaptionTranslationError("Hinglish (Roman Hindi) needs the Gemini engine — on-device models cannot write Roman Hindi. Switch the engine to Gemini, or choose Hindi as the target.", "language");
     source = "hi";
+  } else if (engine === "device" && source === "hi-Latn") {
+    throw new CaptionTranslationError("On-device models cannot read Hinglish (Roman Hindi) as a source — switch the engine to Gemini, or choose Hindi in From if the captions are in Devanagari.", "language");
   }
+  if (source !== "auto" && source === target)
+    throw new CaptionTranslationError("These captions are already in the target language. Choose a different target language.", "language");
+  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
   const cues = document.cues;
-  const translated: Array<{ id: string; text: string } | undefined> =
-    partial ? [...partial.translated] : new Array(cues.length);
-  let done = partial?.done ?? cues.filter((_, i) => translated[i]).length;
+  const translated = sanitizePartial(document, target, partial);
+  let done = translated.filter(Boolean).length;
   const batches: number[][] = [];
   let batch: number[] = []; let chars = 0;
   cues.forEach((cue, index) => {
@@ -415,7 +497,7 @@ export async function translateCaptionDocument(
     if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
       // Quota/key: fail fast so the caller can pause and ask the user.
       if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota")
-        throw new CaptionTranslationError(data.error, data.code);
+        throw new CaptionTranslationError(data.error || "The translation service is unavailable right now.", data.code);
       if (response.status === 413 && indexes.length > 5) return splitBatch(indexes);
       // Wrong script / invalid / transient: split sooner instead of
       // re-sending the same large batch (that looped hi->ur failures).
@@ -429,11 +511,15 @@ export async function translateCaptionDocument(
     const bad: number[] = [];
     const seen = new Set<number>();
     for (const item of data.translations) {
-      if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string" || !item.text.trim())
+      // Same output hygiene the on-device path already enforces: a cue
+      // containing "-->" or NUL would corrupt the SRT/VTT export, and an
+      // unbounded cue cannot be reviewed or applied sensibly.
+      if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string" ||
+          !item.text.trim() || item.text.length > 8000 || /\u0000|-->/u.test(item.text))
         throw new CaptionTranslationError("Translation returned an invalid cue. Please try again.", "response");
       seen.add(item.index);
       if (cueScriptIssue(item.text, target)) { bad.push(item.index); continue; }
-      translated[item.index] = { id: cues[item.index].id, text: item.text };
+      translated[item.index] = { id: cues[item.index].id, text: item.text.trim() };
     }
     done += indexes.length - bad.length;
     report();
@@ -472,16 +558,18 @@ export async function translateCaptionDocument(
     // original captions.
     const missing = cues.map((_, i) => i).filter((i) => !translated[i]);
     if (missing.length) {
-      const percent = Math.floor(done / Math.max(1, cues.length) * 100);
+      const kept = translated.filter(Boolean).length;
+      const percent = Math.floor(kept / Math.max(1, cues.length) * 100);
       const failure = geminiFailure instanceof CaptionTranslationError ? geminiFailure : null;
       throw new CaptionTranslationPausedError(
         failure?.message || (geminiFailure instanceof Error ? geminiFailure.message : "Gemini translation stopped."),
         failure?.code,
-        { translated: [...translated], done, percent },
+        { translated: [...translated], done: kept, percent },
       );
     }
   }
-  if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();
-  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names, completeDialogue);
+  const complete = requireComplete(document, translated);
+  onPercent?.(100);
+  return finishTranslated(document, complete, target, names, completeDialogue);
 }

@@ -36,7 +36,7 @@ function stamp(ms:number) {
   const value=Math.max(0,Math.round(ms));
   return `${Math.floor(value/60000)}:${String(Math.floor(value/1000)%60).padStart(2,"0")}.${String(value%1000).padStart(3,"0")}`;
 }
-function updateImage(overlays: readonly StudioOverlay[], id:string, patch: Partial<Pick<TimelineImageOverlay,"size"|"timeline">>) {
+function updateImage(overlays: readonly StudioOverlay[], id:string, patch: Partial<Pick<TimelineImageOverlay,"size"|"timeline"|"name"|"raster"|"opacity"|"rotation"|"motion">>) {
   return overlays.map(item => item.id === id && isTimelineImage(item) ? { ...item, ...patch } : item);
 }
 function adjustImageTime(range: TimelineImageRange, mode: TrimMode, delta: number, duration: number): TimelineImageRange {
@@ -50,7 +50,7 @@ function adjustImageTime(range: TimelineImageRange, mode: TrimMode, delta: numbe
 }
 
 export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, disabled, onChange, onSelect, onSeek, extras = [], addLayer, trackHead, extrasDisabled, embedded }: TrackProps) {
-  const input=useRef<HTMLInputElement>(null), rail=useRef<HTMLDivElement>(null), drag=useRef<TimingDrag|null>(null);
+  const input=useRef<HTMLInputElement>(null), replaceInput=useRef<HTMLInputElement>(null), rail=useRef<HTMLDivElement>(null), drag=useRef<TimingDrag|null>(null);
   const [draft,setDraft]=useState<{id:string;range:TimelineImageRange}|null>(null);
   const [message,setMessage]=useState("");
   const [loading,setLoading]=useState(false);
@@ -69,8 +69,15 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
       ends[row]=end;
       return row;
     };
-    const rows=overlays.filter(isTimelineImage).sort((a,b)=>a.timeline.start-b.timeline.start).map(item=>({item,row:place(item.timeline.start,item.timeline.end)}));
-    const extraRows=extras.map(extra=>({extra,row:place(extra.start,extra.end)}));
+    // Place images and extras together in start order, so an early blur
+    // extra reuses a row that only holds a later image.
+    const images=overlays.filter(isTimelineImage).sort((a,b)=>a.timeline.start-b.timeline.start);
+    const placed=[
+      ...images.map(item=>({start:item.timeline.start,end:item.timeline.end,item,extra:null as OverlayExtra|null})),
+      ...extras.map(extra=>({start:extra.start,end:extra.end,item:null as TimelineImageOverlay|null,extra})),
+    ].sort((a,b)=>a.start-b.start).map(entry=>({...entry,row:place(entry.start,entry.end)}));
+    const rows=placed.flatMap(entry=>entry.item?[{item:entry.item,row:entry.row}]:[]);
+    const extraRows=placed.flatMap(entry=>entry.extra?[{extra:entry.extra,row:entry.row}]:[]);
     return { rows, extraRows, count:Math.max(1,ends.length) };
   },[overlays,extras]);
   const selected=overlays.find((item):item is TimelineImageOverlay => item.id===selectedId && isTimelineImage(item));
@@ -78,7 +85,8 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
   const percent=(ms:number)=>playable ? cap(ms/durationMs*100,0,100):0;
 
   async function add(file: File, atMs?: number) {
-    if(disabled||loading||!playable||overlays.length>=MAX_STUDIO_OVERLAYS)return;
+    if(disabled||loading||!playable)return;
+    if(overlays.length>=MAX_STUDIO_OVERLAYS){setMessage("Remove an image or visual before adding another.");return;}
     setLoading(true);
     setMessage("");
     try {
@@ -109,6 +117,21 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
     onChange(overlays.filter(visual=>visual.id!==item.id));
     if(selectedId===item.id)onSelect("");
     setMessage("Image removed from the timeline.");
+  }
+  async function replace(item:TimelineImageOverlay,file:File) {
+    if(disabled||loading)return;
+    setLoading(true);
+    setMessage("");
+    try {
+      const raster=await readStudioOverlayImage(file);
+      if(!alive.current)return;
+      const now=latest.current;
+      if(now.disabled||!now.overlays.some(visual=>visual.id===item.id&&isTimelineImage(visual)))return;
+      now.onChange(updateImage(now.overlays,item.id,{name:file.name,raster}));
+      setMessage(`Image replaced with ${file.name}. Timing, position and size kept.`);
+    } catch(error) {
+      if(alive.current)setMessage(error instanceof Error?error.message:"Could not add this image.");
+    } finally { if(alive.current)setLoading(false); }
   }
   function commit(item:TimelineImageOverlay,range:TimelineImageRange) {
     if(range.start===item.timeline.start&&range.end===item.timeline.end)return;
@@ -175,6 +198,24 @@ export function ImageOverlayTrack({ overlays, selectedId, timeMs, durationMs, di
         <small role="status">{message}</small>
       </div>
     </>}
+    {selected&&<div className={styles.embeddedBar} aria-label="Selected image controls">
+      <label>Size · {Math.round(selected.size)}%<input type="range" min={10} max={90} value={selected.size} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{size:Number(event.target.value)}))} /></label>
+      <label>Left · {Math.round(selected.timeline.x*100)}%<input type="range" min={0} max={100} value={Math.round(selected.timeline.x*100)} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{timeline:{...selected.timeline,x:Number(event.target.value)/100}}))} /></label>
+      <label>Top · {Math.round(selected.timeline.y*100)}%<input type="range" min={0} max={100} value={Math.round(selected.timeline.y*100)} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{timeline:{...selected.timeline,y:Number(event.target.value)/100}}))} /></label>
+      <label>Opacity · {selected.opacity ?? 100}%<input type="range" min={0} max={100} value={selected.opacity ?? 100} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{opacity:Number(event.target.value)}))} /></label>
+      <label>Rotation · {selected.rotation ?? 0}°<input type="range" min={-180} max={180} value={selected.rotation ?? 0} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{rotation:Number(event.target.value)}))} /></label>
+      <label>Animation<select aria-label="Timeline image animation" value={selected.motion} disabled={disabled}
+        onChange={event=>onChange(updateImage(overlays,selected.id,{motion:event.target.value as TimelineImageOverlay["motion"]}))}>
+        <option value="none">None</option><option value="fade">Fade</option><option value="pop">Pop in</option></select></label>
+      <button type="button" className={styles.button} disabled={disabled||loading} onClick={()=>replaceInput.current?.click()}>{loading?"Preparing…":"Replace image"}</button>
+      <input type="file" ref={replaceInput} className={styles.srOnly} tabIndex={-1} aria-label="Replace timeline image" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+        onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value="";if(file)void replace(selected,file);}} />
+    </div>}
     <div className={styles.rail} ref={rail} style={{height:count*35+4}}
       onDragOver={event=>{if(Array.from(event.dataTransfer.types).includes("Files")){event.preventDefault();event.dataTransfer.dropEffect=disabled||loading?"none":"copy";}}}
       onDrop={event=>{
@@ -273,7 +314,7 @@ export function ImageOverlayHandles({overlays,selectedId,timeMs,width,height,dis
     update(item,mode,vector[0]*width*step,vector[1]*height*step);
   }
   return <div className={styles.monitor} ref={root}>
-    <div className={styles.box} style={{left:`${box.x/width*100}%`,top:`${box.y/height*100}%`,width:`${box.width/width*100}%`,height:`${box.height/height*100}%`}}>
+    <div className={styles.box} style={{left:`${box.x/width*100}%`,top:`${box.y/height*100}%`,width:`${box.width/width*100}%`,height:`${box.height/height*100}%`,transform:item.rotation?`rotate(${item.rotation}deg)`:undefined}}>
       {(["move","resize"] as const).map(mode=><button key={mode} type="button" data-mode={mode} disabled={disabled}
         aria-label={mode==="move"?"Move image in video preview":"Resize image in video preview"}
         title={mode==="move"?"Drag to position · Arrow keys nudge":"Drag to resize · Arrow keys adjust"}

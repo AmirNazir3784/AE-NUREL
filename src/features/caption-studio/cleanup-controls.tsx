@@ -1,7 +1,7 @@
 "use client";
 import { ToolDisclosure } from "./inspector-ui";
 
-import { useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState, type CSSProperties } from "react";
 import {
   FILLERS,
   keptDuration,
@@ -32,6 +32,9 @@ function cueTime(ms: number) {
 }
 export function CleanupControls(props: {
   initialMode?: CutKind;
+  /** Incremented by the parent each time it asks for a specific mode,
+   * so settings below survive mode switches (no remount by key). */
+  modeRequest?: number;
   duration: number;
   hasAudio: boolean;
   hasWords: boolean;
@@ -62,9 +65,13 @@ export function CleanupControls(props: {
     [terms, setTerms] = useState(FILLERS);
   const [first, setFirst] = useState("0"),
     [last, setLast] = useState("");
-  const [autoCut, setAutoCut] = useState(true),
-    [fillerOn, setFillerOn] = useState(true),
-    [sensitivity, setSensitivity] = useState(50);
+  const [sensitivity, setSensitivity] = useState(50);
+  const [scanned, setScanned] = useState<SilenceOptions | null>(null);
+  const [foundTerms, setFoundTerms] = useState<string | null>(null);
+  useEffect(() => {
+    if (props.initialMode) setMode(props.initialMode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.modeRequest]);
   const all = [
     ...(props.pauses ?? []),
     ...(props.fillers ?? []),
@@ -80,6 +87,26 @@ export function CleanupControls(props: {
         : props.manual;
   const group = visible ?? [],
     checked = group.filter((c) => props.selected.has(c.id)).length;
+  const longPauses = (props.pauses ?? []).filter((c) => c.end - c.start > 500);
+  const autoCut =
+    longPauses.length > 0 && longPauses.every((c) => props.selected.has(c.id));
+  const fillerOn =
+    !!props.fillers?.length &&
+    props.fillers.every((c) => props.selected.has(c.id));
+  const scanStale =
+    !!props.pauses &&
+    !!scanned &&
+    (scanned.threshold !== threshold ||
+      scanned.minimum !== minimum * 1000 ||
+      scanned.pad !== pad * 1000);
+  const fillerStale =
+    !!props.fillers && foundTerms !== null && foundTerms !== terms;
+  const sensitivityTerms = (value: number) =>
+    value < 34
+      ? "um, uh, erm, er, umm, uhh"
+      : value < 67
+        ? FILLERS
+        : FILLERS + ", actually, basically, literally, right, so";
   return (
     <ToolDisclosure
       className={css.cleanup}
@@ -116,33 +143,37 @@ export function CleanupControls(props: {
             </ul>
             <button type="button" data-cta className={css.primary} disabled={props.busy || !all.length}
               onClick={() => props.onPreview(true)}>
-              Remove Selected ({all.length})
+              Preview without selected ({all.length})
             </button>
             <label className={css.switchRow}>
               <span>Auto-cut pauses &gt;0.5s</span>
-              <input type="checkbox" role="switch" checked={autoCut} disabled={props.busy}
+              <input type="checkbox" role="switch" checked={autoCut} disabled={props.busy || !longPauses.length}
                 onChange={(e) => {
-                  setAutoCut(e.target.checked);
-                  const long = (props.pauses ?? []).filter((c) => c.end - c.start > 500);
-                  if (long.length) props.onToggle(long, e.target.checked);
+                  if (longPauses.length) props.onToggle(longPauses, e.target.checked);
                 }} />
             </label>
             <label className={css.switchRow}>
-              <span>Filler sensitivity</span>
-              <input type="checkbox" role="switch" checked={fillerOn} disabled={props.busy}
+              <span>Include filler words</span>
+              <input type="checkbox" role="switch" checked={fillerOn} disabled={props.busy || !props.fillers?.length}
                 onChange={(e) => {
-                  setFillerOn(e.target.checked);
                   if (props.fillers?.length) props.onToggle(props.fillers, e.target.checked);
                 }} />
             </label>
             <label className={css.sensitivity}>
               Sensitivity {sensitivity}%
-              <input type="range" min="0" max="100" step="5" value={sensitivity} disabled={props.busy || !fillerOn}
+              <input type="range" min="0" max="100" step="5" value={sensitivity} disabled={props.busy}
                 aria-label="Filler sensitivity"
                 onChange={(e) => {
                   const v = +e.target.value;
+                  const nextTerms = sensitivityTerms(v);
                   setSensitivity(v);
-                  setTerms(v < 34 ? "um, uh, erm, er, umm, uhh" : v < 67 ? FILLERS : FILLERS + ", actually, basically, literally, right, so");
+                  setTerms(nextTerms);
+                  // Re-detect immediately when results are on screen, so
+                  // the checklist never shows the old sensitivity's cuts.
+                  if (props.fillers !== null && props.hasWords) {
+                    setFoundTerms(nextTerms);
+                    props.onFind(nextTerms);
+                  }
                 }} />
               <small>{sensitivity < 34 ? "Only um / uh sounds" : sensitivity < 67 ? "Standard filler words" : "Also like, you know, actually…"}</small>
             </label>
@@ -248,7 +279,7 @@ export function CleanupControls(props: {
               );
             })()}
           </>
-        ) : !props.hasAudio ? (
+        ) : mode === "silence" && !props.hasAudio ? (
           <p>This video has no audio track to analyze.</p>
         ) : mode === "silence" ? (
           <>
@@ -301,19 +332,33 @@ export function CleanupControls(props: {
                   </select>
                 </label>
               </div>
+              <small>
+                Higher threshold (toward -22 dB) treats quiet speech as a
+                pause; lower (toward -65 dB) only catches near-silence.
+                Keep at edges leaves that much audio on both sides of
+                every cut.
+              </small>
             </details>
+            {scanStale && (
+              <p role="status">
+                Detection settings changed — scan again to update the
+                pauses below.
+              </p>
+            )}
             <button
               type="button"
               data-cta
               className={css.primary}
               disabled={props.busy}
-              onClick={() =>
-                props.onScan({
+              onClick={() => {
+                const options = {
                   threshold,
                   minimum: minimum * 1000,
                   pad: pad * 1000,
-                })
-              }
+                };
+                setScanned(options);
+                props.onScan(options);
+              }}
             >
               <Icon name="audio" size={15} />
               {props.pauses ? "Scan again" : "Scan for pauses"}
@@ -335,12 +380,21 @@ export function CleanupControls(props: {
               onChange={(e) => setTerms(e.target.value)}
               disabled={props.busy}
             />
+            {fillerStale && (
+              <p role="status">
+                Filler words changed — find again to update the matches
+                below.
+              </p>
+            )}
             <button
               type="button"
               data-cta
               className={css.primary}
               disabled={!props.hasWords || !terms.trim() || props.busy}
-              onClick={() => props.onFind(terms)}
+              onClick={() => {
+                setFoundTerms(terms);
+                props.onFind(terms);
+              }}
             >
               <Icon name="spark" size={15} />
               Find filler words

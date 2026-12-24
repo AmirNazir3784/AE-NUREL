@@ -24,12 +24,18 @@ export const DEFAULT_STUDIO_AUDIO: StudioAudioSettings = {
 };
 export function hasStudioAudioEdits(settings: StudioAudioSettings) {
   return (
-    !!(settings.silent || settings.fadeIn || settings.fadeOut) ||
+    !!(
+      settings.silent ||
+      (settings.fadeIn ?? 0) > 0 ||
+      (settings.fadeOut ?? 0) > 0
+    ) ||
     !!(settings.music && (settings.replace || settings.musicVolume > 0)) ||
     settings.noiseReduction > 0 ||
     settings.levelLoudness
   );
 }
+const nonNegative = (value: number | undefined) =>
+  value !== undefined && Number.isFinite(value) && value > 0 ? value : 0;
 type AudioLayout = { rate: number; channels: number; primary: boolean };
 const clamp = (x: number, min: number, max: number) =>
   Math.min(max, Math.max(min, x));
@@ -89,8 +95,18 @@ export function createStudioAudioProcessor(
   const priorInput = new Float32Array(channels),
     priorFiltered = new Float32Array(channels);
   let rmsSq = 0,
+    duckRmsSq = 0,
     gate = 1,
     gain = 1;
+  const musicFade = nonNegative(settings.fade),
+    fadeInSeconds = nonNegative(settings.fadeIn),
+    fadeOutSeconds = nonNegative(settings.fadeOut),
+    totalSeconds =
+      settings.seconds !== undefined &&
+      Number.isFinite(settings.seconds) &&
+      settings.seconds > 0
+        ? settings.seconds
+        : undefined;
   const work = new Float32Array(channels);
 
   function backingAt(index: number, frames: number) {
@@ -113,12 +129,22 @@ export function createStudioAudioProcessor(
           : 0);
     }
     const fadeIn = fadeFrames > 0 ? Math.min(1, point / fadeFrames) : 1;
-    const fade = settings.fade || 0;
-    const edge = fade
-      ? Math.min(
-          1,
-          point / music.sampleRate / fade,
-          loop ? 1 : (musicDuration - point) / music.sampleRate / fade,
+    // "Music fade" fades in at the start and out at whichever ends first:
+    // the music itself (when not looping) or the edited video. Looping or
+    // longer-than-video music previously never faded out at the video end.
+    const edge = musicFade
+      ? Math.max(
+          0,
+          Math.min(
+            1,
+            point / music.sampleRate / musicFade,
+            loop
+              ? 1
+              : (musicDuration - point) / music.sampleRate / musicFade,
+            totalSeconds === undefined
+              ? 1
+              : (totalSeconds - frames / rate) / musicFade,
+          ),
         )
       : 1;
     return value * volume * fadeIn * edge;
@@ -143,8 +169,8 @@ export function createStudioAudioProcessor(
       return;
     }
     if (
-      !settings.fadeIn &&
-      !settings.fadeOut &&
+      !fadeInSeconds &&
+      !fadeOutSeconds &&
       !amount &&
       !settings.levelLoudness &&
       !music
@@ -171,6 +197,20 @@ export function createStudioAudioProcessor(
       const energy = sum / channels;
       rmsSq += (energy - rmsSq) * (energy > rmsSq ? attack : release);
       const rms = Math.sqrt(Math.max(0, rmsSq));
+      // Ducking must react to speech the listener can actually hear: not to
+      // audio muted by the A1/silent toggle, replaced by music, or masked
+      // out by a cut/gap (sourceMask).
+      const maskValue = sourceMask?.[i] ?? 1,
+        audible =
+          settings.silent || (settings.replace && settings.music)
+            ? 0
+            : Number.isFinite(maskValue)
+              ? maskValue
+              : 0,
+        duckEnergy = energy * audible * audible;
+      duckRmsSq +=
+        (duckEnergy - duckRmsSq) * (duckEnergy > duckRmsSq ? attack : release);
+      const duckRms = Math.sqrt(Math.max(0, duckRmsSq));
       if (amount) {
         const openness = clamp(
           (rms - threshold * 0.5) / (threshold * 1.5),
@@ -210,21 +250,21 @@ export function createStudioAudioProcessor(
           0,
           Math.min(
             1,
-            settings.fadeIn ? t / settings.fadeIn : 1,
-            settings.fadeOut
-              ? ((settings.seconds ?? Infinity) - t) / settings.fadeOut
+            fadeInSeconds ? t / fadeInSeconds : 1,
+            fadeOutSeconds
+              ? ((totalSeconds ?? Infinity) - t) / fadeOutSeconds
               : 1,
           ),
         );
         const original =
           settings.silent || (settings.replace && settings.music)
             ? 0
-            : work[c] * edge * gate * gain * (sourceMask?.[i] ?? 1);
+            : work[c] * edge * gate * gain * audible;
         const mixed =
             original +
             bed *
               (settings.duck && !settings.replace
-                ? 1 - 0.78 * clamp((rms - 0.008) / 0.045, 0, 1)
+                ? 1 - 0.78 * clamp((duckRms - 0.008) / 0.045, 0, 1)
                 : 1),
           max = 0.93;
         const amplitude = Math.abs(mixed);

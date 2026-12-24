@@ -20,6 +20,8 @@ export function signature(
     fx.look,
     fx.clips,
     fx.insert?.name,
+    fx.insert?.start,
+    fx.insert?.end,
   ]);
 }
 
@@ -28,8 +30,8 @@ export function signature(
 export function follower(width: number, height: number, m: Mask) {
   const w = Math.max(1, Math.floor((m.w * width) / 100)),
     h = Math.max(1, Math.floor((m.h * height) / 100));
-  let x = Math.min(width - w, Math.round((m.x * width) / 100)),
-    y = Math.min(height - h, Math.round((m.y * height) / 100)),
+  let x = Math.max(0, Math.min(width - w, Math.round((m.x * width) / 100))),
+    y = Math.max(0, Math.min(height - h, Math.round((m.y * height) / 100))),
     dx = 0,
     dy = 0;
   const offsets: number[] = [];
@@ -125,8 +127,8 @@ export function follower(width: number, height: number, m: Mask) {
     if (best < 27) template = template.map((a, i) => a * 0.86 + next[i] * 0.14);
     return {
       t,
-      x: Math.min(100 - m.w, (x / width) * 100),
-      y: Math.min(100 - m.h, (y / height) * 100),
+      x: Math.max(0, Math.min(100 - m.w, (x / width) * 100)),
+      y: Math.max(0, Math.min(100 - m.h, (y / height) * 100)),
     };
   };
 }

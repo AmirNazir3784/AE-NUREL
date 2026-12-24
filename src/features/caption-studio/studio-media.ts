@@ -954,13 +954,16 @@ export async function exportEditedStudioVideo(
       index: number,
     ) => {
       const audioSource = audioSources[index];
+      // Fades/music are timed against the edited output, never a
+      // caller-supplied source duration: override seconds with the
+      // kept total. Clip gain/mute arrives as audioGaps (source-time
+      // ranges) and is masked per kept interval in push() below.
       const mixer =
         options.audio || options.audioGaps?.length
-          ? createStudioAudioProcessor(options.audio ?? DEFAULT_STUDIO_AUDIO, {
-              rate,
-              channels,
-              primary: index === 0,
-            })
+          ? createStudioAudioProcessor(
+              { ...(options.audio ?? DEFAULT_STUDIO_AUDIO), seconds: total / 1000 },
+              { rate, channels, primary: index === 0 },
+            )
           : null;
       const intervals = kept.map((r) => ({
         start: Math.round((r.start * rate) / 1000),

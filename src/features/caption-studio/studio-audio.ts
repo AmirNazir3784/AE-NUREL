@@ -9,21 +9,56 @@ export function pcmWave(samples: Float32Array): Blob {
   return new Blob([buffer], { type: "audio/wav" });
 }
 
+/** mixIntoMono only accepts mono/stereo at 8–48 kHz. Downmix multichannel
+ * (centre dialogue included, LFE dropped) and resample out-of-range rates
+ * instead of failing transcription/silence scans on 5.1 or 96 kHz sources. */
+function planesForAsr(planes: Float32Array[], rate: number): { planes: Float32Array[]; rate: number } {
+  if (!planes.length || !Number.isFinite(rate) || rate <= 0) throw new Error("The audio timeline is unreadable.");
+  if (!planes[0].length || planes.length <= 2 && rate >= 8000 && rate <= 48000) return { planes, rate };
+  const weights = planes.map((_, c) => c < 2 ? 1 : c === 2 ? Math.SQRT2 : c === 3 ? 0 : Math.SQRT1_2);
+  const normalizer = Math.max(1, weights.reduce((a, b) => a + b, 0) / 2);
+  const length = planes[0].length, mono = new Float32Array(length);
+  for (let i = 0; i < length; i++) {
+    let value = 0;
+    for (let c = 0; c < planes.length; c++) value += weights[c] * planes[c][i];
+    mono[i] = Math.max(-1, Math.min(1, value / normalizer));
+  }
+  const targetRate = Math.min(48000, Math.max(8000, rate));
+  if (targetRate === rate) return { planes: [mono], rate };
+  const resampled = new Float32Array(Math.max(1, Math.round(length * targetRate / rate)));
+  for (let i = 0; i < resampled.length; i++) {
+    const source = i * rate / targetRate, lo = Math.min(length - 1, Math.floor(source)), hi = Math.min(length - 1, lo + 1);
+    resampled[i] = mono[lo] + (mono[hi] - mono[lo]) * (source - lo);
+  }
+  return { planes: [resampled], rate: targetRate };
+}
+function bufferPlanes(buffer: AudioBuffer): Float32Array[] {
+  return Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
+}
+
 /** Decode audio buffers, never video frames or the complete compressed file. */
-export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, _maxSeconds?: number, trackIndex = 0): Promise<Float32Array> {
+export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, maxSeconds?: number, trackIndex = 0): Promise<Float32Array> {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
+  const limit = maxSeconds !== undefined && Number.isFinite(maxSeconds) && maxSeconds > 0
+    ? Math.min(duration, maxSeconds) : duration;
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const abort = () => input.dispose(); signal.addEventListener("abort", abort, { once: true });
   try {
-    const track = (await input.getAudioTracks())[trackIndex] ?? await input.getPrimaryAudioTrack();
+    // Fail closed on a stale track index instead of silently transcribing a
+    // different track than the one selected/exported.
+    const track = (await input.getAudioTracks())[trackIndex];
     if (!track || !await track.canDecode()) throw new Error("This video has no supported audio track.");
-    const samples = new Float32Array(Math.ceil(duration * ASR_SAMPLE_RATE)); let decoded = 0;
+    const samples = new Float32Array(Math.ceil(limit * ASR_SAMPLE_RATE)); let decoded = 0;
     for await (const item of new AudioBufferSink(track).buffers()) {
       signal.throwIfAborted();
-      if (!Number.isFinite(item.timestamp) || item.timestamp + item.duration > duration + .15) throw new Error("The audio exceeds the video's timeline.");
-      mixIntoMono(samples, Array.from({ length: item.buffer.numberOfChannels }, (_, i) => item.buffer.getChannelData(i)), item.buffer.sampleRate, item.timestamp);
+      if (!Number.isFinite(item.timestamp)) throw new Error("The audio timeline is unreadable.");
+      // Audio commonly ends slightly after the video duration; clip to the
+      // timeline instead of failing the whole extraction.
+      if (item.timestamp >= limit || item.timestamp + item.duration <= 0) continue;
+      const { planes, rate } = planesForAsr(bufferPlanes(item.buffer), item.buffer.sampleRate);
+      mixIntoMono(samples, planes, rate, item.timestamp);
       decoded += item.buffer.length;
     }
     signal.throwIfAborted(); if (!decoded) throw new Error("No readable audio was found.");
@@ -44,7 +79,7 @@ export async function scanStudioEnvelope(file: File, duration: number, signal: A
   const abort = () => input.dispose();
   signal.addEventListener("abort", abort, { once: true });
   try {
-    const allTracks = await input.getAudioTracks(), tracks = allTracks[trackIndex] ? [allTracks[trackIndex]] : allTracks.slice(0,1), result = new Float32Array(Math.ceil(duration*100));
+    const allTracks = await input.getAudioTracks(), tracks = allTracks[trackIndex] ? [allTracks[trackIndex]] : [], result = new Float32Array(Math.ceil(duration*100));
     if (!tracks.length) throw new Error("This video has no audio track to scan.");
     for (let trackId=0; trackId<tracks.length; trackId++) {
       let totals: Float64Array[] = [], counts = new Uint32Array(result.length), seen = false;
@@ -52,6 +87,7 @@ export async function scanStudioEnvelope(file: File, duration: number, signal: A
         signal.throwIfAborted();
         seen=true;
         if (!totals.length) totals=Array.from({length:buffer.numberOfChannels},()=>new Float64Array(result.length));
+        if (buffer.numberOfChannels!==totals.length || !Number.isFinite(timestamp)) throw new Error("The audio changes track layout during the scan.");
         const planes=totals.map((_,i)=>buffer.getChannelData(i));
         for (let i=0;i<buffer.length;i++) {
           const frame=Math.floor((timestamp+i/buffer.sampleRate)*100+1e-7);
@@ -83,6 +119,7 @@ export async function streamStudioSampleChunks(
   trackIndex = 0,
 ): Promise<number> {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
+  if (!Number.isFinite(chunkSeconds) || chunkSeconds <= 0) throw new Error("Choose a positive audio chunk length.");
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -100,21 +137,22 @@ export async function streamStudioSampleChunks(
     }
   }
   try {
-    const track = (await input.getAudioTracks())[trackIndex] ?? await input.getPrimaryAudioTrack();
+    const track = (await input.getAudioTracks())[trackIndex];
     if (!track || !await track.canDecode()) throw new Error("This video has no supported audio track.");
     for await (const item of new AudioBufferSink(track).buffers()) {
       signal.throwIfAborted();
       if (!Number.isFinite(item.timestamp)) throw new Error("The audio timeline is unreadable.");
       decoded = true;
       await flush(item.timestamp);
-      const planes = Array.from({ length: item.buffer.numberOfChannels }, (_, i) => item.buffer.getChannelData(i));
+      const planes = bufferPlanes(item.buffer);
       const rate = item.buffer.sampleRate;
       let frame = 0;
       while (frame < item.buffer.length) {
         const at = item.timestamp + frame / rate;
         if (at >= chunkStart + chunkSeconds) { await flush(at); continue; }
         const framesLeft = Math.min(item.buffer.length - frame, Math.ceil((chunkStart + chunkSeconds - at) * rate));
-        mixIntoMono(current, planes.map(plane => plane.subarray(frame, frame + framesLeft)), rate, at - chunkStart);
+        const converted = planesForAsr(planes.map(plane => plane.subarray(frame, frame + framesLeft)), rate);
+        mixIntoMono(current, converted.planes, converted.rate, at - chunkStart);
         frame += framesLeft;
       }
     }
@@ -122,7 +160,8 @@ export async function streamStudioSampleChunks(
     if (!decoded) throw new Error("No readable audio was found.");
     await flush(duration);
     const tailSeconds = Math.min(chunkSeconds, duration - chunkStart);
-    if (tailSeconds > 0.05) {
+    // Keep even a short tail: dropping up to 50 ms can clip the last word.
+    if (tailSeconds > 1e-6) {
       chunks++;
       await onChunk(current.slice(0, Math.ceil(tailSeconds * ASR_SAMPLE_RATE)), chunkStart);
     }

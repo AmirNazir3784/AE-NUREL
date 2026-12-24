@@ -40,7 +40,35 @@ export function Finishing({
     );
   const [tracking, progress] = useState<number | null>(null);
   const controller = useRef<AbortController | null>(null);
-  useEffect(() => () => controller.current?.abort(), [fx, view, framing]);
+  // Tracking only depends on the mask box/timing, the cuts, the framing and
+  // any replacement picture. Editing strength, type, shape, feather or the
+  // transition mid-track must not silently abort it.
+  const trackKey = m
+    ? JSON.stringify([
+        view.kept,
+        view.duration,
+        framing,
+        m.start,
+        m.end,
+        m.x,
+        m.y,
+        m.w,
+        m.h,
+        fx.insert?.name,
+        fx.insert?.start,
+        fx.insert?.end,
+        fx.look,
+        fx.clips,
+      ])
+    : "";
+  const trackedKey = useRef(trackKey);
+  useEffect(() => {
+    if (trackedKey.current !== trackKey) {
+      trackedKey.current = trackKey;
+      controller.current?.abort();
+    }
+  }, [trackKey]);
+  useEffect(() => () => controller.current?.abort(), []);
   function update(patch: Partial<Mask>) {
     if (!m) return;
     const next = { ...m, ...patch };
@@ -51,8 +79,12 @@ export function Finishing({
       next.signature = undefined;
       next.lost = undefined;
     }
-    next.x = Math.min(next.x, 100 - next.w);
-    next.y = Math.min(next.y, 100 - next.h);
+    next.w = Math.min(100, Math.max(4, next.w));
+    next.h = Math.min(100, Math.max(4, next.h));
+    next.x = Math.max(0, Math.min(next.x, 100 - next.w));
+    next.y = Math.max(0, Math.min(next.y, 100 - next.h));
+    next.toX = Math.max(0, Math.min(next.toX, 100 - next.w));
+    next.toY = Math.max(0, Math.min(next.toY, 100 - next.h));
     change({ ...fx, mask: next });
   }
   async function run() {
@@ -73,8 +105,12 @@ export function Finishing({
         job.signal,
         progress,
       );
-      if (!job.signal.aborted && !live.current.disabled)
-        change({ ...fx, mask: { ...m, ...result } });
+      const now = live.current,
+        current = now.fx.mask;
+      if (!job.signal.aborted && !now.disabled && current)
+        // Merge into the latest edit so strength/type/transition changes
+        // made while tracking are kept, not overwritten by the snapshot.
+        change({ ...now.fx, mask: { ...current, ...result } });
     } catch (e) {
       if (!job.signal.aborted)
         report(
@@ -99,14 +135,16 @@ export function Finishing({
       );
       if (
         live.current.view !== view ||
-        live.current.fx !== fx ||
+        live.current.fx.insert !== fx.insert ||
         live.current.disabled
       ) {
         insert.dispose();
         report("The edit changed. Choose your clip again.");
         return;
       }
-      change({ ...fx, insert });
+      // A blur/transition edit in the other panel while the clip opened
+      // does not move this slot; keep it instead of rejecting the clip.
+      change({ ...live.current.fx, insert });
     } catch {
       report("Choose a playable video or a PNG, JPEG or WebP image.");
     } finally {
@@ -128,7 +166,7 @@ export function Finishing({
           <div className={css.transitionTray} role="group" aria-label="Transitions">
             <span className={css.transitionHead}>TRANSITIONS</span>
             <div className={css.transitionGrid}>
-              {([["dissolve","Cross Dissolve"],["zoom","Smooth Zoom"],["push","Push Right"],["fade-black","Fade to Black"],["glitch","Glitch Wipe"]] as const).map(([id,label]) => (
+              {([["dissolve","Fade to White"],["zoom","Smooth Zoom"],["push","Push Right"],["fade-black","Fade to Black"],["glitch","Glitch Wipe"]] as const).map(([id,label]) => (
                 <button key={id} type="button" className={css.transitionCard} data-kind={id}
                   aria-pressed={!!fx.fade && (fx.transition ?? "fade-black") === id}
                   onClick={() => change({ ...fx, fade: fx.fade || 400, transition: id, tone: id === "dissolve" ? "White" : "Black" })}>
@@ -275,7 +313,7 @@ export function Finishing({
               )}
               <h4 className={css.groupHead}>Tracking</h4>
               {tracking === null ? (
-                <button data-cta disabled={time >= view.duration} onClick={run}>
+                <button data-cta onClick={run}>
                   {m.path ? "Track again" : "Track face or object"}
                 </button>
               ) : (

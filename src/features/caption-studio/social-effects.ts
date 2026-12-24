@@ -130,11 +130,12 @@ export function maskPoint(m: Mask, t: number) {
     Math.min(1, (t - m.start) / Math.max(1, m.end - m.start)),
   );
   return [
-    Math.min(100 - m.w, m.x + (m.toX - m.x) * f),
-    Math.min(100 - m.h, m.y + (m.toY - m.y) * f),
+    Math.max(0, Math.min(100 - m.w, m.x + (m.toX - m.x) * f)),
+    Math.max(0, Math.min(100 - m.h, m.y + (m.toY - m.y) * f)),
   ];
 }
 const buffers = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+const patches = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 export function finishFrame(
   ctx: CanvasRenderingContext2D,
   time: number,
@@ -149,10 +150,11 @@ export function finishFrame(
   try {
     if (m && time >= m.start && time < m.end) {
       if (m.lost != null && time >= m.lost) {
+        // Solid cover for the rest of the interval; the transition below
+        // still applies over it, as at any other cut.
         ctx.fillStyle = "#101318";
         ctx.fillRect(0, 0, w, h);
-        return;
-      }
+      } else {
       const [left, top] = maskPoint(m, time),
         x = Math.floor((w * left) / 100),
         y = Math.floor((h * top) / 100),
@@ -181,8 +183,9 @@ export function finishFrame(
           buffer = document.createElement("canvas");
           buffers.set(ctx.canvas, buffer);
         }
+        const strength = Math.min(100, Math.max(10, m.strength ?? 45));
         const factor = Math.round(
-          (m.mode === "Blur" ? 110 : 82) * (1 - (m.strength ?? 65) / 120),
+          (m.mode === "Blur" ? 110 : 82) * (1 - strength / 120),
         );
         const bw = Math.max(1, Math.round((w / Math.max(w, h)) * factor)),
           bh = Math.max(1, Math.round((h / Math.max(w, h)) * factor));
@@ -206,17 +209,83 @@ export function finishFrame(
           b.fillRect(0, 0, bw, bh);
         }
         b.drawImage(ctx.canvas, 0, 0, bw, bh);
-        ctx.imageSmoothingEnabled = m.mode === "Blur";
-        if (m.mode === "Blur" && "filter" in ctx)
-          ctx.filter =
-            "blur(" +
-            Math.max(3, Math.max(w, h) * ((m.strength ?? 45) * 0.00032 + (m.feather ?? 20) * 0.00008)) +
-            "px)";
-        ctx.fillStyle = "black";
-        ctx.fillRect(x, y, width, height);
-        ctx.drawImage(buffer, 0, 0, w, h);
+        const radius =
+          m.mode === "Blur"
+            ? Math.max(2, Math.max(w, h) * strength * 0.00032)
+            : 0;
+        const blur = radius ? "blur(" + radius + "px)" : "none";
+        const feather = Math.min(100, Math.max(0, m.feather ?? 20));
+        if (!feather) {
+          ctx.imageSmoothingEnabled = m.mode === "Blur";
+          if ("filter" in ctx) ctx.filter = blur;
+          ctx.fillStyle = "black";
+          ctx.fillRect(x, y, width, height);
+          ctx.drawImage(buffer, 0, 0, w, h);
+        } else {
+          // Feather softens the mask edge itself, for Pixelate as well as
+          // Blur: paint the effected patch, then fade its alpha out toward
+          // the border before compositing it over the frame.
+          let patch = patches.get(ctx.canvas);
+          if (!patch) {
+            patch = document.createElement("canvas");
+            patches.set(ctx.canvas, patch);
+          }
+          // Pad by the blur radius so the filter cannot fade the patch
+          // edge and leak the sharp subject at the mask border.
+          const pad = Math.ceil(radius);
+          if (
+            patch.width !== width + pad * 2 ||
+            patch.height !== height + pad * 2
+          ) {
+            patch.width = width + pad * 2;
+            patch.height = height + pad * 2;
+          }
+          const p = patch.getContext("2d")!;
+          p.save();
+          try {
+            p.clearRect(0, 0, patch.width, patch.height);
+            p.translate(pad, pad);
+            p.imageSmoothingEnabled = m.mode === "Blur";
+            if ("filter" in p) p.filter = blur;
+            p.fillStyle = "black";
+            p.fillRect(-pad, -pad, patch.width, patch.height);
+            p.drawImage(buffer, -x, -y, w, h);
+            if ("filter" in p) p.filter = "none";
+            p.globalCompositeOperation = "destination-in";
+            if (m.shape === "Oval") {
+              p.translate(width / 2, height / 2);
+              p.scale(width / 2, height / 2);
+              const ring = p.createRadialGradient(0, 0, 0, 0, 0, 1);
+              ring.addColorStop(Math.max(0, 1 - feather / 100), "rgba(0,0,0,1)");
+              ring.addColorStop(1, "rgba(0,0,0,0)");
+              p.fillStyle = ring;
+              p.fillRect(-1, -1, 2, 2);
+            } else {
+              const inset =
+                (feather / 100) * (Math.min(width, height) / 2);
+              const across = p.createLinearGradient(0, 0, width, 0);
+              across.addColorStop(0, "rgba(0,0,0,0)");
+              across.addColorStop(Math.min(0.5, inset / width), "rgba(0,0,0,1)");
+              across.addColorStop(Math.max(0.5, 1 - inset / width), "rgba(0,0,0,1)");
+              across.addColorStop(1, "rgba(0,0,0,0)");
+              p.fillStyle = across;
+              p.fillRect(0, 0, width, height);
+              const down = p.createLinearGradient(0, 0, 0, height);
+              down.addColorStop(0, "rgba(0,0,0,0)");
+              down.addColorStop(Math.min(0.5, inset / height), "rgba(0,0,0,1)");
+              down.addColorStop(Math.max(0.5, 1 - inset / height), "rgba(0,0,0,1)");
+              down.addColorStop(1, "rgba(0,0,0,0)");
+              p.fillStyle = down;
+              p.fillRect(0, 0, width, height);
+            }
+          } finally {
+            p.restore();
+          }
+          ctx.drawImage(patch, x - pad, y - pad);
+        }
       }
       ctx.restore();
+      }
     }
     if (fx.fade) {
       const i = slots.findIndex(

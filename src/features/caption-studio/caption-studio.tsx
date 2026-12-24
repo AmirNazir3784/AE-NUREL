@@ -181,7 +181,7 @@ import {
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
-import { translateCaptionDocument, CaptionTranslationPausedError, spokenScriptMismatch, detectCaptionSource, type PartialCaptionTranslation } from "./caption-translate";
+import { translateCaptionDocument, CaptionTranslationError, CaptionTranslationPausedError, spokenScriptMismatch, detectCaptionSource, type PartialCaptionTranslation } from "./caption-translate";
 import { needsTranslation } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
@@ -392,7 +392,13 @@ function EditorWorkspace({
       ),
     );
     const volume = Math.min(1, user.volume * gain * fade),
-      muted = user.muted || audioSettings.silent || volume === 0;
+      muted =
+        user.muted ||
+        audioSettings.silent ||
+        // Replace mode exports music only; the player must not keep
+        // monitoring the original track underneath it.
+        (audioSettings.replace && !!audioSettings.music) ||
+        volume === 0;
     if (element.volume !== volume) element.volume = volume;
     if (element.muted !== muted) element.muted = muted;
     const hide =
@@ -413,7 +419,8 @@ function EditorWorkspace({
     setPreviewLevel(next);
     if (video.current) monitorAudio(video.current);
   }
-  const locked = !!busy;
+  const [translationBusy, setTranslationBusy] = useState(false);
+  const locked = !!busy || translationBusy;
   const [inspector, setInspector] = useDomain(activeToolTab.section);
   const [cxTab, setCxTab] = useState<"templates" | "style">("templates");
   const [timingCueId, setTimingCueId] = useState<string | null>(null);
@@ -573,6 +580,7 @@ function EditorWorkspace({
   const [review, setReview] = useState<"silence" | "filler" | "manual">(
     "silence",
   );
+  const [reviewNonce, setReviewNonce] = useState(0);
   const [draft, setDraft] = useDomain(smartInsightsState.draft),
     [speech, status] = useDomain(smartInsightsState.speech);
   const {
@@ -603,7 +611,6 @@ function EditorWorkspace({
     original: EditorDocument;
     translated: EditorDocument;
     target: string;
-    seed: number;
   } | null>(null);
   // Caption-language translation that failed after generation (e.g. Gemini
   // quota): keep the original captions and offer a visible one-tap retry
@@ -617,6 +624,7 @@ function EditorWorkspace({
     partial?: PartialCaptionTranslation;
     percent: number;
     message: string;
+    engine: "gemini" | "device";
   } | null>(null);
   const musicLevel = useRef(0.18);
   const [title, setTitle] = useState(""),
@@ -626,6 +634,11 @@ function EditorWorkspace({
     [styleTab, stylesOpen] = useDomain(activeToolTab.styles),
     [social, setSocial] = useState(false);
   const picked = sequence.pieces.find((p) => p.id === context?.id);
+  // Caption-popup PiP only: timeline images also use fit:"popup" but have
+  // their own size/position controls and must not be resized from Style.
+  const pipOverlays = overlays.filter(
+    (item) => item.kind === "image" && item.fit === "popup" && !isTimelineImage(item),
+  );
   const videoId = context?.type === "video" ? picked?.v : undefined;
   const audioId = context?.type === "audio" ? picked?.a : undefined;
   const titleKey = source
@@ -665,6 +678,7 @@ function EditorWorkspace({
     invalidate();
   }
   const staleMask =
+    !tracks.V2 &&
     !!fx.mask?.signature &&
     fx.mask.signature !== signature(sequenceView, framing, fx);
   const hasEnhancements =
@@ -1222,7 +1236,7 @@ function EditorWorkspace({
     confirmed = false,
     nextFraming = DEFAULT_FRAMING,
   ) {
-    if (busy) return;
+    if (busy || translationBusy) return;
     if (dirty && !confirmed) {
       setReplacement({
         message:
@@ -1357,6 +1371,8 @@ function EditorWorkspace({
       setSelectedCuts(new Set());
       setGeneratedTranslation(null);
       setPendingCaptionTranslation(null);
+      setTranslationBusy(false);
+      musicLevel.current = 0.18;
       setSourceWords([]);
       setSkipPreview(true);
       setSource({ file: prepared.file, media, url: prepared.previewUrl, poster: prepared.posterUrl });
@@ -1663,6 +1679,7 @@ function EditorWorkspace({
     invalidate();
   }
   function deleteManualCut(cut: Cut) {
+    if (busy || tracks.A1Lock || tracks.V1Lock || tracks.CCLock) return;
     setManual((previous) => previous.filter((c) => c.id !== cut.id));
     setSelectedCuts(
       (previous) => new Set([...previous].filter((id) => id !== cut.id)),
@@ -2049,7 +2066,6 @@ function EditorWorkspace({
             original: captions,
             translated: finalCaptions,
             target: effectiveTarget,
-            seed: Date.now(),
           });
           setPendingCaptionTranslation(null);
           translationNote = " Translated captions are on the video — original kept in the Translate panel.";
@@ -2060,17 +2076,27 @@ function EditorWorkspace({
           // Switch to on-device / Retry Gemini / Keep original captions.
           const paused = translationFailure instanceof CaptionTranslationPausedError ? translationFailure : null;
           setGeneratedTranslation(null);
-          setPendingCaptionTranslation({
-            original: captions,
-            source: effectiveSource,
-            target: effectiveTarget,
-            partial: paused?.partial,
-            percent: paused?.partial.percent ?? 0,
-            message: translationFailure instanceof Error ? translationFailure.message : "Gemini translation stopped.",
-          });
-          translationNote = paused
-            ? ` Gemini stopped at ${paused.partial.percent}% — captions are still in the original language. Choose below whether to switch to on-device translation to finish.`
-            : " Caption translation did not finish — captions are still in the original language. Choose below how to continue.";
+          // A language-configuration error cannot be fixed by switching
+          // engines, so it must not create an ask-first pending prompt.
+          if (translationFailure instanceof CaptionTranslationError && translationFailure.code === "language" && !paused) {
+            setPendingCaptionTranslation(null);
+            translationNote = ` ${translationFailure.message} Captions are still in the original language.`;
+          } else {
+            setPendingCaptionTranslation({
+              original: captions,
+              source: effectiveSource,
+              target: effectiveTarget,
+              partial: paused?.partial,
+              percent: paused?.partial.percent ?? 0,
+              message: translationFailure instanceof Error ? translationFailure.message : "Gemini translation stopped.",
+              engine: "gemini",
+            });
+            translationNote = paused
+              ? effectiveTarget === "hi-Latn" || effectiveSource === "hi-Latn"
+                ? ` Gemini stopped at ${paused.partial.percent}% — captions are still in the original language. On-device translation cannot do Hinglish, so retry Gemini below or keep the original captions.`
+                : ` Gemini stopped at ${paused.partial.percent}% — captions are still in the original language. Choose below whether to switch to on-device translation to finish.`
+              : " Caption translation did not finish — captions are still in the original language. Choose below how to continue.";
+          }
         }
       } else {
         setGeneratedTranslation(null);
@@ -2200,7 +2226,6 @@ function EditorWorkspace({
         original: pending.original,
         translated,
         target: pending.target,
-        seed: Date.now(),
       });
       setPendingCaptionTranslation(null);
       dispatch({
@@ -2214,20 +2239,32 @@ function EditorWorkspace({
       if (abort.signal.aborted) return;
       // Pause and ask again — no automatic switch to the other engine.
       const paused = failure instanceof CaptionTranslationPausedError ? failure : null;
+      if (failure instanceof CaptionTranslationError && failure.code === "language" && !paused) {
+        // Not an engine-choice problem: clear the pending prompt instead
+        // of offering a switch that would fail the same way.
+        setPendingCaptionTranslation(null);
+        setTranscriptionStage("Captions ready");
+        setError(`${failure.message} Captions are still in the original language.`);
+        return;
+      }
       setPendingCaptionTranslation({
         ...pending,
         partial: paused?.partial ?? pending.partial,
         percent: paused?.partial.percent ?? pending.percent,
         message: failure instanceof Error ? failure.message : "Translation stopped.",
+        engine,
       });
       setTranscriptionStage(
         paused
-          ? `Gemini stopped at ${paused.partial.percent}%. Switch to on-device translation to finish?`
+          ? engine === "gemini"
+            ? pending.target === "hi-Latn" || pending.source === "hi-Latn"
+              ? `Gemini stopped at ${paused.partial.percent}%. On-device translation cannot do Hinglish — retry Gemini or keep the original captions.`
+              : `Gemini stopped at ${paused.partial.percent}%. Switch to on-device translation to finish?`
+            : `On-device translation stopped at ${paused.partial.percent}%. Try Gemini to finish?`
           : "Caption translation did not finish — captions are still in the original language.",
       );
-      setError(
-        `Caption translation did not finish: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language — choose below how to continue.`,
-      );
+      // The pending prompt below carries the message; do not also raise
+      // a duplicate error banner for the same pause.
     } finally {
       if (job.current === abort) {
         job.current = null;
@@ -2398,6 +2435,7 @@ function EditorWorkspace({
     setSearch("");
     setSearchOpen(false);
     setReview(mode);
+    setReviewNonce((value) => value + 1);
     openInspector(group);
     setTool(next);
     requestAnimationFrame(() => {
@@ -3046,7 +3084,7 @@ function EditorWorkspace({
                         key={source.url}
                         available={transcriptionAvailable}
                         busy={
-                          !!busy ||
+                          locked ||
                           (membershipGated &&
                             (accessLoading ||
                               !!accessError ||
@@ -3129,33 +3167,69 @@ function EditorWorkspace({
               {error || session.error}
             </p>
           )}
-          {pendingCaptionTranslation && !busy && (
+          {pendingCaptionTranslation && !busy && (() => {
+            const hinglish =
+              pendingCaptionTranslation.target === "hi-Latn" ||
+              pendingCaptionTranslation.source === "hi-Latn";
+            const geminiPaused = pendingCaptionTranslation.engine === "gemini";
+            return (
             <div className={styles.workbenchNote} role="status">
               <p>
-                Gemini stopped at {pendingCaptionTranslation.percent}%. Switch to on-device translation to finish?{" "}
+                {geminiPaused ? "Gemini" : "On-device translation"} stopped at {pendingCaptionTranslation.percent}%.{" "}
+                {hinglish
+                  ? "On-device translation cannot do Hinglish, so only Retry Gemini is available here."
+                  : geminiPaused
+                    ? "Switch to on-device translation to finish?"
+                    : "Try Gemini to finish?"}{" "}
                 {pendingCaptionTranslation.message} Completed captions are kept — only the remaining captions will be translated.
               </p>
               <p>
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => void retryPendingCaptionTranslation("device")}
-                >
-                  Switch to on-device
-                </button>{" "}
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => void retryPendingCaptionTranslation("gemini")}
-                >
-                  Retry Gemini
-                </button>{" "}
+                {geminiPaused ? (
+                  <>
+                    {!hinglish && (
+                      <button
+                        type="button"
+                        className="button button-primary"
+                        onClick={() => void retryPendingCaptionTranslation("device")}
+                      >
+                        Switch to on-device
+                      </button>
+                    )}{" "}
+                    <button
+                      type="button"
+                      className={hinglish ? "button button-primary" : "button"}
+                      onClick={() => void retryPendingCaptionTranslation("gemini")}
+                    >
+                      Retry Gemini
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      onClick={() => void retryPendingCaptionTranslation("gemini")}
+                    >
+                      Try Gemini
+                    </button>{" "}
+                    {!hinglish && (
+                      <button
+                        type="button"
+                        className="button"
+                        onClick={() => void retryPendingCaptionTranslation("device")}
+                      >
+                        Retry on-device
+                      </button>
+                    )}
+                  </>
+                )}{" "}
                 <button type="button" className="button" onClick={keepOriginalCaptions}>
                   Keep original captions
                 </button>
               </p>
             </div>
-          )}
+            );
+          })()}
           {session.notice &&
             !session.notice.startsWith("Your captions are ready to edit.") && (
               <p className={styles.workbenchNote} role="status">
@@ -3458,7 +3532,7 @@ function EditorWorkspace({
                   <button
                     type="button"
                     className={ui.changeBtn}
-                    disabled={!!busy}
+                    disabled={locked}
                     onClick={() => videoInput.current?.click()}
                   >
                     <Icon name="upload" size={14} />
@@ -3472,7 +3546,7 @@ function EditorWorkspace({
                   tabIndex={-1}
                   aria-label="Change video file"
                   accept={STUDIO_ACCEPT}
-                  disabled={!!busy}
+                  disabled={locked}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     event.target.value = "";
@@ -3518,7 +3592,7 @@ function EditorWorkspace({
                           !collapsed &&
                           !locked &&
                           overlayTime >= fx.mask.start &&
-                          overlayTime < fx.mask.end && (
+                          overlayTime <= fx.mask.end && (
                             <button type="button"
                               className={g.handle}
                               aria-label="Drag privacy mask"
@@ -3552,25 +3626,33 @@ function EditorWorkspace({
                                   return;
                                 const r =
                                     e.currentTarget.parentElement!.getBoundingClientRect(),
-                                  x = Math.round(
+                                  [pointX, pointY] = maskPoint(m, overlayTime),
+                                  wantedX =
+                                    ((e.clientX - r.left - grab.current.x) *
+                                      100) /
+                                    r.width,
+                                  wantedY =
+                                    ((e.clientY - r.top - grab.current.y) *
+                                      100) /
+                                    r.height,
+                                  // Shift start and end points together so
+                                  // dragging never collapses manual motion
+                                  // (x/y -> toX/toY) into a static box.
+                                  dx = Math.round(
                                     Math.max(
-                                      0,
+                                      -Math.min(m.x, m.toX),
                                       Math.min(
-                                        100 - m.w,
-                                        ((e.clientX - r.left - grab.current.x) *
-                                          100) /
-                                          r.width,
+                                        100 - m.w - Math.max(m.x, m.toX),
+                                        wantedX - pointX,
                                       ),
                                     ),
                                   ),
-                                  y = Math.round(
+                                  dy = Math.round(
                                     Math.max(
-                                      0,
+                                      -Math.min(m.y, m.toY),
                                       Math.min(
-                                        100 - m.h,
-                                        ((e.clientY - r.top - grab.current.y) *
-                                          100) /
-                                          r.height,
+                                        100 - m.h - Math.max(m.y, m.toY),
+                                        wantedY - pointY,
                                       ),
                                     ),
                                   );
@@ -3578,10 +3660,10 @@ function EditorWorkspace({
                                   ...fx,
                                   mask: {
                                     ...m,
-                                    x,
-                                    y,
-                                    toX: x,
-                                    toY: y,
+                                    x: m.x + dx,
+                                    y: m.y + dy,
+                                    toX: m.toX + dx,
+                                    toY: m.toY + dy,
                                     path: undefined,
                                     lost: undefined,
                                     signature: undefined,
@@ -3599,7 +3681,7 @@ function EditorWorkspace({
                           !collapsed &&
                           !locked &&
                           overlayTime >= fx.mask.start &&
-                          overlayTime < fx.mask.end && (
+                          overlayTime <= fx.mask.end && (
                             <button type="button"
                               aria-label="Resize privacy mask"
                               className={skin.resize}
@@ -3628,13 +3710,14 @@ function EditorWorkspace({
                                   return;
                                 const r =
                                     e.currentTarget.parentElement!.getBoundingClientRect(),
+                                  [pointX, pointY] = maskPoint(m, overlayTime),
                                   w = Math.round(
                                     Math.max(
                                       4,
                                       Math.min(
-                                        100 - m.x,
+                                        100 - Math.max(m.x, m.toX),
                                         ((e.clientX - r.left) * 100) / r.width -
-                                          m.x,
+                                          pointX,
                                       ),
                                     ),
                                   ),
@@ -3642,9 +3725,9 @@ function EditorWorkspace({
                                     Math.max(
                                       4,
                                       Math.min(
-                                        100 - m.y,
+                                        100 - Math.max(m.y, m.toY),
                                         ((e.clientY - r.top) * 100) / r.height -
-                                          m.y,
+                                          pointY,
                                       ),
                                     ),
                                   );
@@ -3880,7 +3963,7 @@ function EditorWorkspace({
           hidden={!source}
           data-transcript
           data-cx-transcript
-          inert={tracks.CCLock}
+          inert={tracks.CCLock || translationBusy}
           className={`${styles.controls} ${styles.captionSide}`}
           aria-label="Caption controls"
         >
@@ -4153,7 +4236,7 @@ function EditorWorkspace({
           {!searchOpen &&
             ((inspector === "style" && tracks.CCLock) ||
               (inspector === "video" && tool !== "visuals" && tracks.V1Lock) ||
-              (inspector === "audio" && tracks.A1Lock) ||
+              (inspector === "audio" && tracks.A1Lock && tool !== "music" && tool !== "speakers") ||
               ((inspector === "layers" || tool === "visuals") &&
                 tracks.V2Lock)) && (
               <p>Unlock this track in the timeline to edit it.</p>
@@ -4175,7 +4258,6 @@ function EditorWorkspace({
                 (group.id === "cuts" && (tracks.V2Lock || tracks.V1Lock)) ||
                 (group.id === "style" && tracks.CCLock) ||
                 (group.id === "video" && tool !== "visuals" && tracks.V1Lock) ||
-                (group.id === "audio" && tracks.A1Lock) ||
                 ((group.id === "layers" || tool === "visuals") && tracks.V2Lock)
               }
             >
@@ -4366,14 +4448,23 @@ function EditorWorkspace({
                           <button type="button"
                             data-cta
                             disabled={locked || tracks.V2Lock}
-                            onClick={(e) =>
-                              e.currentTarget
+                            onClick={(e) => {
+                              // Freeze the playhead first: the image is
+                              // placed at the time the file finishes
+                              // opening, so a playing video would drift.
+                              video.current?.pause();
+                              dockOpen(true);
+                              const input = e.currentTarget
                                 .closest("[data-studio-ready]")
                                 ?.querySelector<HTMLInputElement>(
                                   'input[aria-label="Upload timeline image"]',
-                                )
-                                ?.click()
-                            }
+                                );
+                              if (input) input.click();
+                              else
+                                setError(
+                                  "The image picker could not be opened. Use + Add image on the timeline instead.",
+                                );
+                            }}
                           >
                             Add image at playhead
                           </button>
@@ -4382,11 +4473,8 @@ function EditorWorkspace({
                             cues={document.cues}
                             selectedCueId={selected}
                             overlays={overlays}
-                            onChange={(value) => {
-                              setOverlays(value);
-                              invalidate();
-                            }}
-                            disabled={locked}
+                            onChange={changeOverlays}
+                            disabled={locked || tracks.V2Lock}
                           />
                         </InspectorDetail>
                       </div>
@@ -4483,17 +4571,22 @@ function EditorWorkspace({
                 captionText={cue?.text ?? ""}
                 onCaptionText={cue ? (value) => { dispatch({ type: "draft", id: cue.id, field: "text", value }); invalidate(); } : undefined}
                 onCaptionCommit={() => dispatch({ type: "commit" })}
-                pipAvailable={overlays.filter(item => item.kind === "image" && item.fit === "popup").length > 0}
-                pipAspect={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.pipAspect ?? "9:16"}
-                pipSize={overlays.filter(item => item.kind === "image" && item.fit === "popup")[0]?.size ?? 28}
-                onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
+                pipAvailable={pipOverlays.length > 0}
+                pipAspect={pipOverlays[0]?.kind === "image" ? pipOverlays[0].pipAspect ?? "9:16" : "9:16"}
+                pipSize={pipOverlays[0]?.size ?? 28}
+                onPip={(aspect, size) => {
+                  if (tracks.V2Lock) { setError("Unlock the overlay track in the timeline to edit picture-in-picture."); return; }
+                  const ids = new Set(pipOverlays.map(item => item.id));
+                  setOverlays(overlays.map(item => ids.has(item.id) && item.kind === "image" ? { ...item, pipAspect: aspect, size } : item));
+                  invalidate();
+                }}
               />
               </div>
               )}
               {group.id === "audio" &&
                 (source ? (
                   <>
-                    <div hidden={tool !== "cleanup"}>
+                    <div hidden={tool !== "cleanup"} inert={tracks.V1Lock || tracks.A1Lock || tracks.CCLock}>
                       <InspectorDetail
                         title="Clean up speech"
                         description=""
@@ -4502,11 +4595,12 @@ function EditorWorkspace({
                       >
                         <CleanupControls
                           initialMode={review}
-                          key={source.url + review}
+                          modeRequest={reviewNonce}
+                          key={source.url}
                           duration={durationMs}
                           hasAudio={!!source.media.audioTracks}
                           hasWords={!!sourceWords.length}
-                          busy={!!busy}
+                          busy={locked}
                           scanProgress={scanProgress}
                           pauses={pauses}
                           fillers={fillers}
@@ -4520,6 +4614,10 @@ function EditorWorkspace({
                           onFind={findFillers}
                           onToggle={toggleCuts}
                           onReset={() => {
+                            if (tracks.V1Lock || tracks.A1Lock || tracks.CCLock) {
+                              setError("Unlock the linked tracks before clearing cuts.");
+                              return;
+                            }
                             setSelectedCuts(new Set());
                             invalidate();
                           }}
@@ -4576,23 +4674,36 @@ function EditorWorkspace({
                         </div>
                       )}
                       {audioId !== undefined && picked && (
-                        <fieldset disabled={locked} className={skin.levels}>
+                        <fieldset disabled={locked || tracks.A1Lock} className={skin.levels}>
                           <legend className={g.groupHead}>
                             Selected clip — original audio
                           </legend>
                           <label>
-                            Clip volume {picked.gainDb} dB
+                            Clip volume{" "}
+                            {picked.gainDb === -Infinity
+                              ? "muted"
+                              : `${picked.gainDb} dB`}
                             <input
                               type="range"
                               min="-24"
                               max="0"
-                              value={picked.gainDb}
+                              value={Math.max(-24, picked.gainDb)}
                               onChange={(e) =>
                                 updateSequence({
                                   ...sequence,
                                   pieces: sequence.pieces.map((p) =>
                                     p.a === audioId
-                                      ? { ...p, gainDb: +e.target.value }
+                                      ? {
+                                          ...p,
+                                          gainDb: +e.target.value,
+                                          // Moving the slider on a lifted
+                                          // (gain -Infinity) clip restores
+                                          // its audio at the chosen level.
+                                          muted:
+                                            p.gainDb === -Infinity
+                                              ? false
+                                              : p.muted,
+                                        }
                                       : p,
                                   ),
                                 })
@@ -4601,7 +4712,7 @@ function EditorWorkspace({
                           </label>
                           {(["fadeIn", "fadeOut"] as const).map((key, i) => (
                             <label key={key}>
-                              Original audio fade {i ? "out" : "in"}{" "}
+                              Whole-video original audio fade {i ? "out" : "in"}{" "}
                               {audioSettings[key] ?? 0} s
                               <input
                                 type="range"
@@ -4629,10 +4740,18 @@ function EditorWorkspace({
                         <StudioAudioTools
                           settings={audioSettings}
                           onChange={(value) => {
+                            if (value.musicVolume > 0)
+                              musicLevel.current = value.musicVolume;
                             setAudioSettings(value);
                             invalidate();
                           }}
-                          disabled={locked || tracks.A2Lock}
+                          disabled={
+                            locked ||
+                            (tool === "music" ? tracks.A2Lock : tracks.A1Lock)
+                          }
+                          sourceAudioTrack={source.media.selectedAudioTrack}
+                          monitorVolume={previewLevel.volume}
+                          monitorMuted={previewLevel.muted}
                           sourceFile={source.file}
                           sourceDuration={source.media.duration}
                           sourceHasAudio={!!source.media.audioTracks}
@@ -4641,7 +4760,13 @@ function EditorWorkspace({
                             exportedVideo.current?.pause();
                           }}
                           view={tool === "music" ? "music" : "mix"}
-                          visible={inspector === "audio" && tool !== "speakers"}
+                          visible={
+                            inspector === "audio" &&
+                            !searchOpen &&
+                            tool !== "speakers" &&
+                            tool !== "cleanup" &&
+                            !(tool !== "music" && tracks.A1Lock)
+                          }
                         />
                       </FocusedToolContent>
                       {!tool && !!source.media.audioTracks && (
@@ -4654,7 +4779,7 @@ function EditorWorkspace({
                         />
                       )}
                     </div>
-                    <div hidden={tool !== "speakers"}>
+                    <div hidden={tool !== "speakers"} inert={tracks.CCLock}>
                       <InspectorDetail
                         title="Speaker labels"
                         description="Name and color caption speakers."
@@ -4672,7 +4797,7 @@ function EditorWorkspace({
                             setSpeakerState(value);
                             invalidate();
                           }}
-                          disabled={locked}
+                          disabled={locked || tracks.CCLock}
                         />
                       </InspectorDetail>
                     </div>
@@ -4711,10 +4836,15 @@ function EditorWorkspace({
                         onBack={() => openTool("")}
                       >
                         <TranslationTools
-                          key={`translation-${source.url}-${generatedTranslation?.seed ?? 0}`}
-                          document={edited.document}
-                          durationMs={outputDuration}
-                          busy={locked}
+                          key={`translation-${source.url}`}
+                          // Source captions, not edited.document: edited
+                          // cues are retimed/split for cuts, and applying
+                          // a translation of them as the source document
+                          // would retime twice and lose cut captions.
+                          document={document}
+                          durationMs={durationMs}
+                          busy={!!busy}
+                          onBusyChange={setTranslationBusy}
                           onStart={() => asr.current?.cancel()}
                           onApply={(next) => applyEdit(() => next)}
                           initialOriginal={generatedTranslation?.original}
@@ -5102,7 +5232,9 @@ function EditorWorkspace({
                           ...audioSettings,
                           musicVolume: audioSettings.musicVolume
                             ? 0
-                            : musicLevel.current,
+                            : musicLevel.current > 0
+                              ? musicLevel.current
+                              : 0.18,
                         });
                         invalidate();
                       } else { setTracks({ ...tracks, [key]: !tracks[key] }); invalidate(); }
@@ -5120,7 +5252,7 @@ function EditorWorkspace({
                         (item) => captionSourceId(item.id) === selected,
                       )?.id ?? ""
                     }
-                    busy={!!busy}
+                    busy={locked}
                     onSeek={seekProject}
                     onSelect={(id) => {
                       go("style");
@@ -5144,11 +5276,11 @@ function EditorWorkspace({
                     sourceDurationMs={durationMs}
                     captionReadOnly={mappedPreview || tracks.CCLock}
                     onSequenceEdit={updateSequence}
-                    transitionLabel={fx.fade ? ({ dissolve: "Cross Dissolve", zoom: "Smooth Zoom", push: "Push Right", "fade-black": "Fade to Black", glitch: "Glitch Wipe" } as const)[fx.transition ?? "fade-black"] : undefined}
+                    transitionLabel={fx.fade ? ({ dissolve: "Fade to White", zoom: "Smooth Zoom", push: "Push Right", "fade-black": "Fade to Black", glitch: "Glitch Wipe" } as const)[fx.transition ?? (fx.tone === "White" ? "dissolve" : "fade-black")] : undefined}
                     audioVolume={previewLevel.volume}
                     onAudioVolume={(value) => updateMonitorLevel({ volume: value, muted: value === 0 })}
                     musicVolume={audioSettings.musicVolume}
-                    onMusicVolume={(value) => { setAudioSettings({ ...audioSettings, musicVolume: value }); invalidate(); }}
+                    onMusicVolume={(value) => { if (value > 0) musicLevel.current = value; setAudioSettings({ ...audioSettings, musicVolume: value }); invalidate(); }}
                     onUndo={() => restore()}
                     onRedo={() => restore(true)}
                     canUndo={!!before.length}
@@ -5158,7 +5290,7 @@ function EditorWorkspace({
                   <ImageOverlayTrack
                     key={source.url}
                     addLayer={() => go("video", "visuals")}
-                    extrasDisabled={!!busy}
+                    extrasDisabled={locked}
                     trackHead={
                       <TrackHead
                         id="V2"

@@ -10,7 +10,7 @@ export type OverlayPlacement = "top-left" | "top" | "top-right" | "left" | "cent
 export type OverlayMotion = "none" | "fade" | "pop";
 export type OverlayAppearance = { cueId: string; placement: OverlayPlacement; size: number; motion: OverlayMotion };
 export type TimelineImageRange = { start:number; end:number; x:number; y:number }; // milliseconds, normalized center
-export type StudioOverlay = { id: string } & OverlayAppearance & (
+export type StudioOverlay = { id: string; opacity?: number; rotation?: number } & OverlayAppearance & (
   { kind: "emoji"; text: string } |
   { kind: "image"; name: string; raster: HTMLCanvasElement; fit: "popup" | "fill"; pipAspect?: string; timeline?: TimelineImageRange }
 );
@@ -114,7 +114,8 @@ export function paintStudioOverlays(
     const scale=!staticMotion && item.motion === "pop" ? .65+.35*(1-(1-p)**3) : 1;
     ctx.save();
     try {
-      ctx.globalAlpha *= alpha;
+      ctx.globalAlpha *= alpha * bounded(Number.isFinite(item.opacity) ? item.opacity! : 100, 0, 100) / 100;
+      const rotation = bounded(Number.isFinite(item.rotation) ? item.rotation! : 0, -180, 180) * Math.PI / 180;
       if (item.kind === "image" && item.fit === "fill") {
         const iw=item.raster.width; const ih=item.raster.height;
         if (!iw || !ih) continue;
@@ -127,7 +128,11 @@ export function paintStudioOverlays(
       if (isTimelineImage(item)) {
         const box=timelineImageRect(item,width,height,scale);
         ctx.imageSmoothingQuality="high";
-        ctx.drawImage(item.raster,box.x,box.y,box.width,box.height);
+        if (rotation) {
+          ctx.translate(box.x+box.width/2,box.y+box.height/2);
+          ctx.rotate(rotation);
+          ctx.drawImage(item.raster,-box.width/2,-box.height/2,box.width,box.height);
+        } else ctx.drawImage(item.raster,box.x,box.y,box.width,box.height);
         continue;
       }
       const [x,y]=placement(item.placement);
@@ -141,15 +146,21 @@ export function paintStudioOverlays(
         const dx=margin+(width-2*margin-dw)*x, dy=margin+(height-2*margin-dh)*y;
         const cropW=Math.min(iw,ih*ratio), cropH=cropW/ratio;
         ctx.imageSmoothingQuality="high";
+        // Rotate about the PiP centre; a fill image is never rotated, as
+        // turning it would expose the frame corners.
+        ctx.translate(dx+dw/2,dy+dh/2);
+        if (rotation) ctx.rotate(rotation);
         ctx.beginPath();
-        if (typeof ctx.roundRect === "function") ctx.roundRect(dx,dy,dw,dh,Math.min(dw,dh)*.08); else ctx.rect(dx,dy,dw,dh);
+        if (typeof ctx.roundRect === "function") ctx.roundRect(-dw/2,-dh/2,dw,dh,Math.min(dw,dh)*.08); else ctx.rect(-dw/2,-dh/2,dw,dh);
         ctx.clip();
-        ctx.drawImage(item.raster,(iw-cropW)/2,(ih-cropH)/2,cropW,cropH,dx,dy,dw,dh);
+        ctx.drawImage(item.raster,(iw-cropW)/2,(ih-cropH)/2,cropW,cropH,-dw/2,-dh/2,dw,dh);
         ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=Math.max(2,base*.004); ctx.stroke();
       } else if (item.text) {
         ctx.font=`${edge*.82}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", emoji, sans-serif`;
         ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.direction="ltr"; ctx.fillStyle="#fff";
-        ctx.fillText(item.text,margin+edge*.5+(width-2*margin-edge)*x,margin+edge*.5+(height-2*margin-edge)*y,edge);
+        ctx.translate(margin+edge*.5+(width-2*margin-edge)*x,margin+edge*.5+(height-2*margin-edge)*y);
+        if (rotation) ctx.rotate(rotation);
+        ctx.fillText(item.text,0,0,edge);
       }
     } finally { ctx.restore(); }
   }

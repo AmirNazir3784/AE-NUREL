@@ -21,7 +21,9 @@ function time(ms: number) {
 }
 
 export function OverlayControls({ cues, overlays, onChange, disabled = false, selectedCueId }: Props) {
-  const input = useRef<HTMLInputElement>(null), live = useRef(true), sequence = useRef(0);
+  const input = useRef<HTMLInputElement>(null), replaceInput = useRef<HTMLInputElement>(null), live = useRef(true), sequence = useRef(0);
+  const latest = useRef(overlays);
+  latest.current = overlays;
   useEffect(() => { live.current = true; return () => { live.current = false; }; },[]);
   const [anchor, setAnchor] = useState("");
   const [activeId,setActiveId] = useState("");
@@ -29,6 +31,10 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
   const [placement,setPlacement] = useState<OverlayPlacement>("top-right");
   const [motion,setMotion] = useState<OverlayMotion>("pop");
   const [size,setSize] = useState(28);
+  const [opacity,setOpacity] = useState(100);
+  const [rotation,setRotation] = useState(0);
+  const [pipAspect,setPipAspect] = useState("");
+  const [pending,setPending] = useState<{name:string;raster:HTMLCanvasElement}|null>(null);
   const [kind,setKind] = useState<"emoji" | "image">("emoji");
   const [fit,setFit] = useState<"popup" | "fill">("popup");
   const [loading,setLoading] = useState(false);
@@ -47,7 +53,7 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
     if (!canAdd) return;
     const text = emoji.trim();
     if (!isStudioEmoji(text)) { setError("Choose or paste one emoji."); return; }
-    onChange([...overlays,{id:`popup-${Date.now()}-${++sequence.current}`,kind:"emoji",text,...appearance}]);
+    onChange([...overlays,{id:`popup-${Date.now()}-${++sequence.current}`,kind:"emoji",text,opacity,rotation,...appearance}]);
     setError(""); setEmoji("");
   }
   async function addImage(file: File) {
@@ -55,21 +61,37 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
     setLoading(true); setError("");
     try {
       const raster = await readStudioOverlayImage(file);
-      if (live.current) onChange([...overlays,{id:`popup-${Date.now()}-${++sequence.current}`,kind:"image",name:file.name,raster,fit,...appearance}]);
+      if (!live.current) return;
+      // A timeline image may have been added while this file decoded;
+      // append to the latest list, never the snapshot from the click.
+      if (latest.current.length >= MAX_STUDIO_OVERLAYS) { setError(`Remove a visual to add another. Maximum ${MAX_STUDIO_OVERLAYS}.`); return; }
+      onChange([...latest.current,{id:`popup-${Date.now()}-${++sequence.current}`,kind:"image",name:file.name,raster,fit,opacity,rotation,pipAspect:pipAspect||undefined,...appearance}]);
+    } catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : "Could not add this image."); }
+    finally { if (live.current) setLoading(false); }
+  }
+  async function replaceImage(file: File) {
+    if (!editing || editing.kind !== "image" || busy) return;
+    setLoading(true); setError("");
+    try {
+      const raster = await readStudioOverlayImage(file);
+      // Staged until Save, so Cancel really cancels the replacement.
+      if (live.current) setPending({name:file.name,raster});
     } catch (cause) { if (live.current) setError(cause instanceof Error ? cause.message : "Could not add this image."); }
     finally { if (live.current) setLoading(false); }
   }
   function edit(item: StudioOverlay) {
     setActiveId(item.id); setKind(item.kind); setAnchor(item.cueId);
     setPlacement(item.placement); setSize(item.size); setMotion(item.motion);
+    setOpacity(item.opacity ?? 100); setRotation(item.rotation ?? 0);
+    setPipAspect(item.kind === "image" ? item.pipAspect ?? "" : ""); setPending(null);
     setEmoji(item.kind === "emoji" ? item.text : ""); setFit(item.kind === "image" ? item.fit : "popup"); setError("");
   }
-  function reset() { setActiveId(""); setAnchor(""); setEmoji(""); setError(""); }
+  function reset() { setActiveId(""); setAnchor(""); setEmoji(""); setPending(null); setError(""); }
   function saveEdit() {
     if (!editing || !cueId || busy) return;
     const text = emoji.trim();
     if (editing.kind === "emoji" && !isStudioEmoji(text)) { setError("Choose or paste one emoji."); return; }
-    onChange(overlays.map(item => item.id !== editing.id ? item : item.kind === "emoji" ? {...item,...appearance,text} : {...item,...appearance,fit}));
+    onChange(overlays.map(item => item.id !== editing.id ? item : item.kind === "emoji" ? {...item,...appearance,text,opacity,rotation} : {...item,...appearance,fit,opacity,rotation,pipAspect:pipAspect||undefined,...(pending?{name:pending.name,raster:pending.raster}:{})}));
     reset();
   }
   function remove(id: string) {
@@ -113,6 +135,20 @@ export function OverlayControls({ cues, overlays, onChange, disabled = false, se
             </label>
           </div>
           {(kind === "emoji" || fit === "popup") && <label>Size · {size}%<input type="range" min={10} max={90} value={size} onChange={event => setSize(Number(event.target.value))} /></label>}
+          {kind === "image" && fit === "popup" && <label>PiP shape
+            <select aria-label="PiP shape" value={pipAspect} onChange={event => setPipAspect(event.target.value)}>
+              <option value="">Original shape</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="16:9">16:9</option>
+            </select>
+          </label>}
+          <label>Opacity · {opacity}%<input type="range" min={0} max={100} value={opacity} onChange={event => setOpacity(Number(event.target.value))} /></label>
+          {(kind === "emoji" || fit === "popup") && <label>Rotation · {rotation}°<input type="range" min={-180} max={180} value={rotation} onChange={event => setRotation(Number(event.target.value))} /></label>}
+          {editing?.kind === "image" && <>
+            <div className={styles.actions}>
+              <button type="button" className="button button-secondary" onClick={() => replaceInput.current?.click()}>{loading ? "Preparing image…" : pending ? `Replace with ${pending.name}` : "Replace image"}</button>
+              <input className="sr-only" tabIndex={-1} aria-label="Replace B-roll image" ref={replaceInput} type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={event => { const file=event.currentTarget.files?.[0]; event.currentTarget.value=""; if (file) void replaceImage(file); }} />
+            </div>
+            {pending && <small>New picture applies when you Save visual. Cancel keeps the current picture.</small>}
+          </>}
           <div className={styles.actions}>{editing ? <>
             <button type="button" className="button button-primary" onClick={saveEdit} disabled={!cueId}>Save visual</button>
             <button type="button" className="button button-secondary" onClick={reset}>Cancel</button>
