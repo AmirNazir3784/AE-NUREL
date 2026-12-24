@@ -13,12 +13,17 @@ import { ToolHeading } from "./inspector-ui";
 import type { CaptionAccess } from "../membership/caption-policy";
 import { Icon } from "@/components/ui/icon";
 type NumericKey = { [K in keyof StudioStyle]: StudioStyle[K] extends number ? K : never }[keyof StudioStyle];
+const PRESET_BADGES: Record<string, string> = { Spotlight: "POPULAR", "Word Fill": "VIBRANT", "Read Along": "NEW" };
 const PRESET_NOTES: Record<string, string> = {
+  "Spotlight": "Cyan spoken word, bold stroke", "Word Fill": "Vibrant filled spoken word", "Read Along": "Calm read-along highlight",
   "Luxury Editorial": "Quiet luxury, italic accent", "Modern SaaS Glass": "Dark glass, blue keyword", "Podcast Pill": "Yellow pill spoken word", "Kinetic Hook": "Huge caps, orange keyword", "Hormozi Neon": "Bold caps, neon green word", "Documentary Cinema": "Serif cinema title", "Creator Handwritten": "Purple marker keyword", "Minimal Cyber": "Mono, cyan tech highlight", "Retro VHS": "Yellow VHS caps", "Breaking News": "White news strip, red word", "3D Comic Pop": "Comic pink 3D shadow", "Karaoke Gradient": "Orange to pink gradient", "Apple Notes": "Clean white notes card", "Luxury Gold Serif": "Gold serif caps", "Sticker Cutout": "White sticker outline", "Subtle Lyric": "Soft lyric captions", "TikTok": "White box, pink keyword", "Instagram Reels": "Purple pill keyword", "YouTube Shorts": "Bold caps, yellow keyword", "Facebook Reels": "Navy bar, yellow word", "LinkedIn": "Professional navy card", "X": "Clean bold, blue keyword", "Snapchat": "Black translucent bar", "Pinterest": "Aesthetic serif italic", "YouTube Long-form": "Classic subtitle box", "Spotify Podcast": "Podcast green accent", "Threads": "Dark glass pill", "WhatsApp Status": "Dark teal status bar", "Podcast Clip": "Poppins, purple pill word", "Documentary Cinzel": "Cinzel-style serif caps", "Finance B2B": "Mono, teal finance highlight", "Fitness Hype": "Anton caps, lime keyword", "Real Estate": "Cormorant-style gold serif", "E-commerce UGC": "Rubik, yellow pill word", "Gaming": "Cyber cyan frame glow", "Coaching": "Glass card, blue keyword", "TikTok Proxima": "Bold white, cyan keyword", "Instagram Serif": "Cream serif italic", "YouTube Poppins": "Poppins, red pill keyword", "Facebook Jakarta": "Navy glass, blue accent",
 };
 
 type SampleSeg = readonly [string, string?];
 const PRESET_SAMPLES: Record<string, { label: string; deco?: string; lines: readonly (readonly SampleSeg[])[] }> = {
+  "Spotlight": { label: "SPOTLIGHT", lines: [[["this ", "hl"], ["word shines"]], [["on your video"]]] },
+  "Word Fill": { label: "WORD FILL", lines: [[["MAKE IT ", ], ["POP", "hl"]], [["EVERY TIME"]]] },
+  "Read Along": { label: "READ ALONG", lines: [[["Read along with "], ["every", "hl"]], [["spoken word"]]] },
   "Luxury Editorial": { label: "01. LUXURY EDITORIAL", lines: [[["we build "], ["systems", "serif-i"]], [["that scale"]]] },
   "Modern SaaS Glass": { label: "02. MODERN SAAS GLASS", lines: [[["Design your"]], [["workflow", "hl"], [" faster"]]] },
   "Podcast Pill": { label: "03. PODCAST PILL", lines: [[["Never miss a"]], [["single", "hl"], [" detail"]]] },
@@ -126,7 +131,8 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
           ))}
         </span>
       </span>
-      <span className={gallery.details}><strong>{preset.preset}</strong>{hint && <small>{hint}</small>}</span>
+      <span className={gallery.details}><strong>{preset.preset}</strong>{PRESET_BADGES[preset.preset] && <em className={gallery.presetBadge}>{PRESET_BADGES[preset.preset]}</em>}{hint && <small>{hint}</small>}</span>
+      {style.preset === preset.preset && <span className={gallery.selectedCheck} aria-hidden="true">✓</span>}
       {locked && <span className={gallery.lock} aria-hidden="true"><Icon name="lock" size={10} /> Premium</span>}
     </button>;
   }
@@ -148,6 +154,21 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   return <div className={ui.styleWorkspace}>
       {section !== "customize" && <section className={gallery.presetPanel} aria-label="Caption presets">
         <div className={gallery.heading}><h3>Caption Styles</h3><span>{visiblePresets.length} presets</span></div>
+        {(() => { const sel = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; const sample = PRESET_SAMPLES[sel.preset];
+          const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={style[key]} disabled={disabled} onChange={e => onChange({ [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} /><i style={{ background: style[key] }} /><code>{style[key].toUpperCase()}</code></label>{extra}</div>;
+          return <div className={gallery.detailCard} aria-label={"Selected preset " + sel.preset}>
+            <div className={gallery.detailPreview} data-preset={sel.preset}>
+              <span className={gallery.detailSpecimen} style={{ fontFamily: studioFontStack(sel.font, k => `var(${k}, ${sel.font})`), fontWeight: sel.weight, color: style.color, WebkitTextStroke: style.outline ? `${style.outline / 6}px ${style.outlineColor}` : undefined, textShadow: "0 3px 10px rgba(0,0,0,.55)", backgroundColor: style.background ? `${style.highlight}${Math.round(style.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined, borderRadius: style.radius / 5, padding: style.background ? "6px 14px" : undefined }}>
+                {(sample?.lines ?? [[["Make it "], ["yours", "hl"]]]).map((line, i) => <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => <span key={j} style={kind === "hl" ? { color: style.wordColor, backgroundColor: style.wordBackground ? style.wordBackgroundColor : undefined, borderRadius: 6, padding: style.wordBackground ? "0 6px" : undefined } : undefined}>{text}</span>)}</span>)}
+              </span>
+              <span className={gallery.selectedCheck} aria-hidden="true">✓</span>
+            </div>
+            <div className={gallery.detailHead}><strong>{sel.preset}</strong>{PRESET_BADGES[sel.preset] && <em className={gallery.presetBadge}>{PRESET_BADGES[sel.preset]}</em>}</div>
+            {hexRow("Color", "wordColor", <button type="button" className={gallery.gradientBtn} aria-pressed={style.gradient} disabled={disabled} onClick={() => onChange({ gradient: !style.gradient })}><i style={{ background: `linear-gradient(90deg, ${style.templateColor}, ${style.gradientColor})` }} />{style.gradient ? "Gradient on" : "+ Gradient"}</button>)}
+            {hexRow("Font", "color")}
+            {style.outline > 0 ? hexRow("Stroke", "outlineColor", <button type="button" className={gallery.rowX} aria-label="Remove stroke" disabled={disabled} onClick={() => onChange({ outline: 0 })}>×</button>) : <div className={gallery.detailRow}><span>Stroke</span><button type="button" className={gallery.addBtn} disabled={disabled} onClick={() => onChange({ outline: 6 })}>+</button></div>}
+            {style.background ? hexRow("Background", "highlight", <button type="button" className={gallery.rowX} aria-label="Remove background" disabled={disabled} onClick={() => onChange({ background: false })}>×</button>) : <div className={gallery.detailRow}><span>Background</span><button type="button" className={gallery.addBtn} aria-label="Add background" disabled={disabled} onClick={() => onChange({ background: true })}>+</button></div>}
+          </div>; })()}
         <div id={galleryId} className={gallery.gallery}>{visiblePresets.map(presetButton)}</div>
         <span className={gallery.srOnly} role="status">{visiblePresets.length} presets caption presets shown.</span>
         {access && !access.premium && <p className={styles.note}>Five starter styles are included free. <PricingLink href="/pricing#plans">Unlock all styles and advanced controls with the Source Window package.</PricingLink></p>}
