@@ -74,7 +74,7 @@ const PresetCard = memo(function PresetCard({ preset, selected, disabled, locked
   const sample = PRESET_SAMPLES[preset.preset];
   const specimenStyle: CSSProperties = {
     fontFamily: studioFontStack(preset.font, key => `var(${key}, ${preset.font})`),
-    fontSize: Math.max(13, Math.min(21, preset.size * 3)), fontWeight: preset.weight,
+    fontSize: Math.max(16, Math.min(27, preset.size * 3.8)), fontWeight: preset.weight,
     fontStyle: preset.italic ? "italic" : undefined, color: preset.color, opacity: preset.opacity,
     letterSpacing: preset.letterSpacing ? `${preset.letterSpacing / 100}em` : undefined,
     lineHeight: preset.lineHeight, textAlign: preset.align, textTransform: preset.textCase === "original" ? undefined : preset.textCase === "upper" ? "uppercase" : "lowercase",
@@ -89,7 +89,6 @@ const PresetCard = memo(function PresetCard({ preset, selected, disabled, locked
     aria-pressed={selected} disabled={disabled || locked}
     title={locked ? "Included with the Source Window package" : preset.preset + (hint ? " \u2014 " + hint : "")} className={gallery.card} onClick={() => onPreset(preset)}>
     <span className={gallery.stage} data-position={preset.position} data-preset={preset.preset} aria-hidden="true">
-      {sample && <span className={gallery.boardLabel}>{sample.label}</span>}
       <span className={gallery.specimen} data-deco={sample?.deco} style={specimenStyle}>
         {sample?.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
         {sample?.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}

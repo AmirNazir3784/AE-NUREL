@@ -307,3 +307,11 @@
 .detailCard .gradientBtn i{width:14px;height:14px}
 .detailCard .addBtn,.detailCard .rowX{flex:none}
 @media (max-width:380px){.detailHead{padding-left:14px;padding-right:14px}.detailCard .detailRow{margin-left:14px;margin-right:14px}}
+
+/* Preset gallery cards (2026-12-24): no top name pill, specimen
+   centred vertically in the stage, clean white name/description area. */
+.gallery.gallery .stage{align-items:center;min-height:132px;padding:16px 12px}
+.gallery.gallery .details{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:3px;padding:10px 12px 11px;text-align:left}
+.gallery.gallery .details strong{font-size:13px;line-height:1.25}
+.gallery.gallery .details .presetBadge{margin-left:0;vertical-align:baseline}
+.gallery.gallery .details small{flex:1 1 100%;font-size:11px;line-height:1.4}
