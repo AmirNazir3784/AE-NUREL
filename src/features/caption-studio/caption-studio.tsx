@@ -447,7 +447,9 @@ function EditorWorkspace({
   const [fullscreen, setFullscreen] = useState(false);
   const [guides, setGuides] = useState(false);
   const [replacement, setReplacement] = useState<{
+    title?: string;
     message: string;
+    confirmLabel?: string;
     action: () => void;
   } | null>(null);
   const [generatedCaptions, setGeneratedCaptions] = useState(false);
@@ -2539,8 +2541,10 @@ function EditorWorkspace({
       !old.document.cues.length
     ) {
       setReplacement({
+        title: "Remove generated captions?",
         message:
           "This undo will remove the captions generated for this video. You can redo to bring them back, or download the SRT first.",
+        confirmLabel: "Remove captions",
         action: () => restore(false, true),
       });
       return;
@@ -2948,7 +2952,9 @@ function EditorWorkspace({
       <UnsavedNavigation dirty={dirty} />
       {replacement && (
         <ReplaceWorkDialog
+          title={replacement.title}
           message={replacement.message}
+          confirmLabel={replacement.confirmLabel}
           onCancel={() => setReplacement(null)}
           onConfirm={() => {
             const action = replacement.action;
