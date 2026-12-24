@@ -178,22 +178,28 @@
 .detailCard{margin:0 0 16px;padding:14px;border:1px solid #e2eaf6;border-radius:16px;background:#fff;font-family:var(--font-platform,system-ui,sans-serif)}
 .detailPreview{position:relative;display:grid;place-items:center;min-height:118px;padding:26px 12px;border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#1d2c4d,transparent 55%),linear-gradient(180deg,#131f3a,#0a1226);overflow:hidden}
 .detailSpecimen{font-size:21px;line-height:1.25;text-align:center}
-.detailHead{display:flex;align-items:center;margin:14px 2px 6px}
+.detailHead{display:flex;align-items:center;gap:8px;margin:14px 2px 4px}
 .detailHead strong{font-size:16px;font-weight:800;color:#101828}
 .detailHead .presetBadge{margin-left:auto}
-.detailRow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid #eef2f7}
-.detailRow>span:first-child{width:92px;flex:none;font-size:13.5px;color:#475467}
-.hexPill{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 7px;border:1px solid #e4e7ec;border-radius:999px;background:#fff;cursor:pointer}
-.hexPill input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.hexPill i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(16,24,40,.18)}
-.hexPill code{font:600 12.5px ui-monospace,monospace;color:#344054}
-.gradientBtn{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:7px 13px;border:1px solid #e4e7ec;border-radius:999px;background:#fff;font:600 12.5px var(--font-platform,system-ui,sans-serif);color:#2456d6;cursor:pointer}
-.gradientBtn i{width:16px;height:16px;border-radius:50%}
-.gradientBtn[aria-pressed="true"]{border-color:#2563eb;background:#eef4ff}
-.rowX{margin-left:auto;width:28px;height:28px;border:0;border-radius:50%;background:none;font-size:18px;color:#667085;cursor:pointer}
-.rowX:hover{background:#f2f4f7;color:#101828}
-.addBtn{width:34px;height:34px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;font-size:18px;color:#344054;cursor:pointer}
-.addBtn:hover{border-color:#2563eb;color:#2563eb}
+/* Rows: fixed label column, controls start on one line, one height.
+   Scoped under .detailCard so the studio-wide label/button column
+   rules cannot stack the pill contents vertically. */
+.detailCard .detailRow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:54px;padding:9px 2px;border-top:1px solid #eef2f7}
+.detailCard .detailRow>span:first-child{font-size:13.5px;font-weight:600;color:#475467;white-space:nowrap}
+.detailCard .hexPill{position:relative;display:inline-flex;flex-direction:row;align-items:center;justify-self:start;gap:8px;width:122px;height:36px;box-sizing:border-box;margin:0;padding:0 12px 0 9px;border:1px solid #e4e7ec;border-radius:999px;background:#fff;cursor:pointer}
+.detailCard .hexPill:hover{border-color:#c7d7f5;background:#f8faff}
+.detailCard .hexPill input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.detailCard .hexPill i{flex:none;width:17px;height:17px;border-radius:50%;border:1px solid rgba(16,24,40,.18)}
+.detailCard .hexPill code{font:600 12.5px/1 ui-monospace,monospace;color:#344054;white-space:nowrap}
+.detailCard .gradientBtn{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;justify-self:end;gap:7px;width:122px;height:36px;box-sizing:border-box;margin:0;padding:0 12px;border:1px solid #e4e7ec;border-radius:999px;background:#fff;font:600 12.5px/1 var(--font-platform,system-ui,sans-serif);color:#2456d6;white-space:nowrap;cursor:pointer}
+.detailCard .gradientBtn:hover{border-color:#c7d7f5;background:#f8faff}
+.detailCard .gradientBtn i{flex:none;width:16px;height:16px;border-radius:50%}
+.detailCard .gradientBtn[aria-pressed="true"]{border-color:#2563eb;background:#eef4ff}
+.detailCard .rowX{justify-self:end;width:32px;height:32px;margin:0;padding:0;border:0;border-radius:50%;background:none;font-size:18px;line-height:1;color:#667085;cursor:pointer}
+.detailCard .rowX:hover{background:#f2f4f7;color:#101828}
+.detailCard .addBtn{display:grid;place-items:center;justify-self:start;width:36px;height:36px;margin:0;padding:0;border:1px solid #e4e7ec;border-radius:11px;background:#fff;font-size:18px;line-height:1;color:#344054;cursor:pointer}
+.detailCard .addBtn:hover{border-color:#2563eb;color:#2563eb;background:#f8faff}
+@media (max-width:380px){.detailCard .detailRow{grid-template-columns:70px minmax(0,1fr) auto;gap:8px}.detailCard .hexPill,.detailCard .gradientBtn{width:112px}}
 
 /* Font picker + segmented controls + effect toggles (2026-12-24 reference). */
 .fontPicker{margin:0 0 14px;font-family:var(--font-platform,system-ui,sans-serif)}
@@ -243,3 +249,16 @@
 .gallery.gallery .boardLabel{max-width:calc(100% - 16px);overflow:visible;text-overflow:clip;white-space:normal;text-align:center;overflow-wrap:anywhere}
 .gallery.gallery .specimen{max-width:100%}
 .gallery.gallery .specLine{white-space:normal;overflow-wrap:break-word;text-wrap:balance}
+@media (prefers-color-scheme:dark){
+.detailCard{background:#0f1d33;border-color:#22385c}
+.detailHead strong{color:#f2f7ff}
+.detailCard .detailRow{border-top-color:#22385c}
+.detailCard .detailRow>span:first-child{color:#b9cbe4}
+.detailCard .hexPill,.detailCard .gradientBtn,.detailCard .addBtn{background:#16263f;border-color:#33507c}
+.detailCard .hexPill:hover,.detailCard .gradientBtn:hover,.detailCard .addBtn:hover{background:#1d3355;border-color:#4a6ea3}
+.detailCard .hexPill code,.detailCard .addBtn{color:#e8eefb}
+.detailCard .gradientBtn{color:#9db9ff}
+.detailCard .gradientBtn[aria-pressed="true"]{background:#1d3355;border-color:#4a6ea3}
+.detailCard .rowX{color:#9db4d4}
+.detailCard .rowX:hover{background:#1d3355;color:#fff}
+}
