@@ -174,7 +174,7 @@ export async function exportStudioVideo(
     target.on("write", ({ end }) => {
       if (end > STUDIO_LIMITS.outputBytes)
         throw new Error(
-          "Output exceeded the 256 MiB safety limit. Choose a shorter video.",
+          "The exported video is too large for this browser to finish. Try exporting captions (SRT/VTT) instead.",
         );
     });
     conversion = await Conversion.init({
@@ -388,7 +388,7 @@ export async function exportEditedStudioVideo(
     target.on("write", ({ end }) => {
       if (end > STUDIO_LIMITS.outputBytes)
         throw new Error(
-          "Output exceeded the 256 MiB safety limit. Choose a shorter video.",
+          "The exported video is too large for this browser to finish. Try exporting captions (SRT/VTT) instead.",
         );
     });
     const videoTrack = await input.getPrimaryVideoTrack(),

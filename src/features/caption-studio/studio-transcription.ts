@@ -8,7 +8,7 @@ export type DeviceTranscription = { language: string; quality: TranscriptionQual
 export const STUDIO_MODEL_REUSE = { keepAlive: true, idleTimeoutMs: 5 * 60 * 1000 } as const;
 export function validateDeviceTranscription(options: DeviceTranscription, duration: number, memoryGiB?: number) {
   validateSpokenLanguage(options.language); validateTranscriptionQuality(options.quality);
-  if (!Number.isFinite(duration) || duration <= 0 || duration > 120) throw new Error("Choose a video up to two minutes.");
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
   const reason = options.quality === "accurate" && accurateDeviceReason(memoryGiB);
   if (reason) throw new Error(reason);
 }

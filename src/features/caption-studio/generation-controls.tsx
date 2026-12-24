@@ -67,13 +67,9 @@ export function GenerationControls({
           : null;
   const blockedReason = !hasAudio
     ? "This video has no audio. You can import an SRT or VTT, or add captions by hand."
-    : access && duration > access.maxSeconds
-      ? `Your plan supports videos up to ${access.maxSeconds} seconds. Choose a shorter clip.`
-      : mode === "server" && !available
+    : mode === "server" && !available
         ? "Private processing is unavailable. Choose on-device above."
-        : mode === "server" && duration > 60
-          ? "Use on-device processing for videos over 60 seconds."
-          : mode === "server" && (!consent || token.length < 32)
+        : mode === "server" && (!consent || token.length < 32)
             ? "Add your private-server token and allow audio upload above."
             : "";
   return (

@@ -6,7 +6,8 @@ const hits = new Map<string, number[]>();
 function rateLimited(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const now = Date.now(); const recent = (hits.get(ip) ?? []).filter(t => now - t < 600_000);
-  recent.push(now); hits.set(ip, recent); return recent.length > 120;
+  // Abuse guard only (55s chunks): ~18 hours of audio per 10 minutes.
+  recent.push(now); hits.set(ip, recent); return recent.length > 1200;
 }
 export async function POST(request: Request) {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim().replace(/^["']|["']$/g, "");
@@ -30,7 +31,8 @@ export async function POST(request: Request) {
       });
       if (response.ok) {
         const result = parseGeminiTranscription(await response.json());
-        if (!result.words.length) { lastError = "Gemini returned no timed words. Try Whisper (on-device) instead."; continue; }
+        // A silent piece of a long video legitimately returns no words;
+        // only the client fails if the whole video has no speech.
         console.log("[caption-transcribe] ok", { model, diarization, words: result.words.length, language: result.language });
         return NextResponse.json(result);
       }

@@ -1,7 +1,7 @@
 import { ASR_SAMPLE_RATE, mixIntoMono } from "../local-asr/asr-core.ts";
 
 export function pcmWave(samples: Float32Array): Blob {
-  if (!samples.length || samples.length > 120 * ASR_SAMPLE_RATE) throw new Error("Use audio up to 120 seconds.");
+  if (!samples.length) throw new Error("No audio samples to encode.");
   const buffer = new ArrayBuffer(44 + samples.length * 2), view = new DataView(buffer);
   function text(offset: number, value: string) { for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i)); }
   text(0, "RIFF"); view.setUint32(4, buffer.byteLength - 8, true); text(8, "WAVE"); text(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, ASR_SAMPLE_RATE, true); view.setUint32(28, ASR_SAMPLE_RATE * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true); text(36, "data"); view.setUint32(40, samples.length * 2, true);
@@ -10,8 +10,8 @@ export function pcmWave(samples: Float32Array): Blob {
 }
 
 /** Decode audio buffers, never video frames or the complete compressed file. */
-export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, maxSeconds = 120): Promise<Float32Array> {
-  if (!Number.isFinite(duration) || duration <= 0 || duration > Math.min(120, maxSeconds)) throw new Error(`Choose a video up to ${Math.min(120, maxSeconds)} seconds for this processing mode.`);
+export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, _maxSeconds?: number): Promise<Float32Array> {
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -32,7 +32,7 @@ export async function extractStudioSamples(file: File, duration: number, signal:
 }
 
 export async function extractStudioAudio(file: File, duration: number, signal: AbortSignal): Promise<Blob> {
-  return pcmWave(await extractStudioSamples(file, duration, signal, 60));
+  return pcmWave(await extractStudioSamples(file, duration, signal));
 }
 
 /** Loudest-channel RMS per 10 ms window. Unlike mono summing this does not
@@ -66,4 +66,65 @@ export async function scanStudioEnvelope(file: File, duration: number, signal: A
     }
     signal.throwIfAborted(); return result;
   } finally { signal.removeEventListener("abort",abort); input.dispose(); }
+}
+
+/**
+ * Stream decoded audio out in fixed-size WAV pieces. Only one piece (plus the
+ * decoder's current buffer) is held in memory, so very long / large videos
+ * caption without loading all samples at once. onChunk may be async; pieces
+ * are delivered in order.
+ */
+export async function streamStudioAudioChunks(
+  file: File,
+  duration: number,
+  signal: AbortSignal,
+  chunkSeconds: number,
+  onChunk: (blob: Blob, offsetSeconds: number) => void | Promise<void>,
+): Promise<number> {
+  if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
+  signal.throwIfAborted();
+  const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  const abort = () => input.dispose(); signal.addEventListener("abort", abort, { once: true });
+  const chunkSamples = Math.max(1, Math.round(chunkSeconds * ASR_SAMPLE_RATE));
+  let current = new Float32Array(chunkSamples);
+  let chunkStart = 0; // seconds
+  let chunks = 0, decoded = false;
+  async function flush(upToSeconds: number) {
+    while (chunkStart + chunkSeconds <= upToSeconds + 1e-6) {
+      const piece = current; current = new Float32Array(chunkSamples);
+      const offset = chunkStart; chunkStart += chunkSeconds; chunks++;
+      await onChunk(pcmWave(piece), offset);
+      signal.throwIfAborted();
+    }
+  }
+  try {
+    const track = await input.getPrimaryAudioTrack();
+    if (!track || !await track.canDecode()) throw new Error("This video has no supported audio track.");
+    for await (const item of new AudioBufferSink(track).buffers()) {
+      signal.throwIfAborted();
+      if (!Number.isFinite(item.timestamp)) throw new Error("The audio timeline is unreadable.");
+      decoded = true;
+      await flush(item.timestamp);
+      const planes = Array.from({ length: item.buffer.numberOfChannels }, (_, i) => item.buffer.getChannelData(i));
+      const rate = item.buffer.sampleRate;
+      let frame = 0;
+      while (frame < item.buffer.length) {
+        const at = item.timestamp + frame / rate;
+        if (at >= chunkStart + chunkSeconds) { await flush(at); continue; }
+        const framesLeft = Math.min(item.buffer.length - frame, Math.ceil((chunkStart + chunkSeconds - at) * rate));
+        mixIntoMono(current, planes.map(plane => plane.subarray(frame, frame + framesLeft)), rate, at - chunkStart);
+        frame += framesLeft;
+      }
+    }
+    signal.throwIfAborted();
+    if (!decoded) throw new Error("No readable audio was found.");
+    await flush(duration);
+    const tailSeconds = Math.min(chunkSeconds, duration - chunkStart);
+    if (tailSeconds > 0.05) {
+      chunks++;
+      await onChunk(pcmWave(current.subarray(0, Math.ceil(tailSeconds * ASR_SAMPLE_RATE))), chunkStart);
+    }
+    return chunks;
+  } finally { signal.removeEventListener("abort", abort); input.dispose(); }
 }
