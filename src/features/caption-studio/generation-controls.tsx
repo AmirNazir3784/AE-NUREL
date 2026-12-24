@@ -248,6 +248,118 @@ export function AudioTrackSelect({ tracks, value, disabled, wide, onChange }: {
   );
 }
 
+export function AspectRatioSelect({ value, disabled, onChange }: {
+  value: string;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const options = [
+    { value: "source", label: "Original" },
+    { value: "9:16", label: "9:16" },
+    { value: "16:9", label: "16:9" },
+    { value: "4:5", label: "4:5" },
+    { value: "1:1", label: "1:1" },
+  ];
+  const [open, setOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ left: 12, top: 12, width: 150 });
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selected = options.find((item) => item.value === value) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const at = Math.max(0, options.findIndex((item) => item.value === value));
+    optionRefs.current[at]?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const toggle = () => {
+    if (disabled) return;
+    if (!open && rootRef.current) {
+      const rect = rootRef.current.getBoundingClientRect();
+      const width = Math.max(150, rect.width);
+      setMenuPos({
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+        top: rect.bottom + 6,
+        width,
+      });
+    }
+    setOpen(!open);
+  };
+
+  const choose = (next: string) => {
+    setOpen(false);
+    buttonRef.current?.focus();
+    if (next !== value) onChange(next);
+  };
+
+  const move = (from: number, delta: number) => {
+    const next = (from + delta + options.length) % options.length;
+    optionRefs.current[next]?.focus();
+  };
+
+  const onMenuKey = (event: ReactKeyboardEvent, at: number) => {
+    if (event.key === "Escape") { event.preventDefault(); setOpen(false); buttonRef.current?.focus(); }
+    else if (event.key === "ArrowDown") { event.preventDefault(); move(at, 1); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); move(at, -1); }
+    else if (event.key === "Home") { event.preventDefault(); optionRefs.current[0]?.focus(); }
+    else if (event.key === "End") { event.preventDefault(); optionRefs.current[options.length - 1]?.focus(); }
+    else if (event.key === "Tab") setOpen(false);
+  };
+
+  return (
+    <span ref={rootRef} className={ui.aspectSelect}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={ui.aspectButton}
+        aria-label="Canvas ratio"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={toggle}
+        onKeyDown={(event) => {
+          if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) { event.preventDefault(); toggle(); }
+        }}
+      >
+        <span>{selected.label}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <span className={ui.trackMenu} style={{ left: menuPos.left, top: menuPos.top, width: menuPos.width }}>
+          <span className={ui.trackOptions} role="listbox" aria-label="Canvas ratio options">
+            {options.map((item, at) => (
+              <button
+                key={item.value}
+                ref={(node) => { optionRefs.current[at] = node; }}
+                type="button"
+                role="option"
+                aria-selected={item.value === value}
+                className={item.value === value ? ui.trackOptionActive : ui.trackOption}
+                onClick={() => choose(item.value)}
+                onKeyDown={(event) => onMenuKey(event, at)}
+              >
+                <span>{item.label}</span>
+                {item.value === value && <Check size={14} aria-hidden="true" />}
+              </button>
+            ))}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function GenerationControls({
   busy,
   transcribing,

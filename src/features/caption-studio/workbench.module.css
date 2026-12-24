@@ -1311,3 +1311,11 @@
 .studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton:hover:not(:disabled),.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton:focus-visible{background:#fff;border-color:#0a1020;color:#0a1020}
 .studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton svg{color:inherit;transition:color .34s ease}
 @media(prefers-reduced-motion:reduce){.studioSkin.studioSkin.studioSkin [data-transcript] .intakeButton{transition:none}}
+
+/* Custom canvas-ratio dropdown: black/white hover, no native blue options */
+.aspectSelect{display:inline-flex;min-width:0}
+.aspectButton{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:104px;border:1px solid #d5e3f5;border-radius:10px;background:#fff;color:#102747;font:600 14px var(--font-platform,system-ui,sans-serif);padding:9px 14px;cursor:pointer;white-space:nowrap;transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1),border-color .24s cubic-bezier(.22,1,.36,1)}
+.aspectButton svg{flex:none}
+.aspectButton:hover:not(:disabled),.aspectButton:focus-visible:not(:disabled){background:#0a1020;border-color:#0a1020;color:#fff;outline:none}
+.aspectButton:disabled{cursor:default;opacity:.55}
+@media(prefers-reduced-motion:reduce){.aspectButton{transition:none}}

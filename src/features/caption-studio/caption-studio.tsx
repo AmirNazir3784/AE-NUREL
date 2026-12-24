@@ -138,6 +138,7 @@ import { scanStudioEnvelope } from "./studio-audio";
 import {
   GenerationControls,
   AudioTrackSelect,
+  AspectRatioSelect,
   type StudioGenerationSettings,
 } from "./generation-controls";
 import { MediaPlayerControls } from "./media-player-controls";
@@ -3005,26 +3006,19 @@ function EditorWorkspace({
           <div className={styles.workbenchActions} data-workspace-actions>
             {source && workflow === "captions" && (
               <>
-                <select
-                  aria-label="Canvas ratio"
+                <AspectRatioSelect
                   disabled={locked}
                   value={framing.ratio}
-                  onChange={(e) => {
+                  onChange={(next) => {
                     setSocial(false);
                     setFraming({
                       ...framing,
-                      ratio: e.target.value as VideoFraming["ratio"],
+                      ratio: next as VideoFraming["ratio"],
                     });
-                    setGuides(e.target.value === "9:16");
+                    setGuides(next === "9:16");
                     invalidate();
                   }}
-                >
-                  {["source", "9:16", "16:9", "4:5", "1:1"].map((k) => (
-                    <option key={k} value={k}>
-                      {k === "source" ? "Original" : k}
-                    </option>
-                  ))}
-                </select>
+                />
                 <button type="button"
                   disabled={locked || !before.length}
                   title="Undo"
