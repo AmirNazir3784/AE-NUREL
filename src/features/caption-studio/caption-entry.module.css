@@ -291,3 +291,25 @@
  .choose:hover:not(:disabled),.choose:focus-visible:not(:disabled){background:#fff;border-color:#fff;color:#0a1020}
 }
 @media(prefers-reduced-motion:reduce){.drop{transition:none}}
+
+/* Entry overlap + gap fix (Faisal screenshot, 2026-12-24): the nowrap
+   demo caption was widening the video grid column under the upload box.
+   Columns now shrink properly, caption stays inside the video, and the
+   ready card fills the empty space above Clip Maker. */
+.card > * { min-width: 0; }
+.demo { min-width: 0; width: 100%; }
+.drop { min-width: 0; }
+.demoCaption { width: 100%; max-width: 100%; overflow: hidden; }
+.demoLine { max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; font-size: clamp(11px, 1.55cqw, 15px); }
+.actions { justify-content: flex-start; }
+.actions .ready { margin-top: 2px; }
+.actions .clip { margin-top: auto; }
+.ready small { display: block; margin-top: 2px; font-size: 12px; color: #566980; }
+@media (prefers-color-scheme: dark) {
+  .ready { background: #0f172a; border-color: #1e293b; color: #e2e8f0; }
+  .ready small { color: #94a3b8; }
+}
+@container caption-front (max-width: 650px) {
+  .actions .clip { margin-top: 0; }
+  .demoLine { font-size: 12px; }
+}
