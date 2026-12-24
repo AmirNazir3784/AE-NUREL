@@ -1118,3 +1118,65 @@
   border-radius: 0;
   background: linear-gradient(180deg, rgba(4, 8, 18, .62), transparent);
 }
+
+/* Header black controls + animated Generate 2026-12-24: caption
+   control boxes use the sitewide black-button colour (navy fill,
+   white text, hover flips white/black, 340ms), and Generate is a
+   little bigger with the Launch AI Caption Generator Studio
+   gradient fill + animated perimeter ring. */
+@property --caption-ring-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+.captionBar[data-header-captions] .captionPill,
+.captionBar[data-header-captions] .captionKeywords{
+  background:#0a1020;border:1px solid #0a1020;color:#fff;
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease;
+}
+.captionBar[data-header-captions] .captionKeywords{border-style:solid}
+.captionBar[data-header-captions] .captionPill select,
+.captionBar[data-header-captions] .captionPill .languageButton,
+.captionBar[data-header-captions] .captionKeywords input{color:#fff!important;transition:color .34s ease}
+.captionBar[data-header-captions] .captionPill svg,
+.captionBar[data-header-captions] .captionKeywords svg{color:#fff;transition:color .34s ease}
+.captionBar[data-header-captions] .captionKeywords input::placeholder{color:rgba(255,255,255,.65);transition:color .34s ease}
+.captionBar[data-header-captions] .captionPill select option{color:#102747;background:#fff}
+.captionBar[data-header-captions] .captionPill:hover,
+.captionBar[data-header-captions] .captionPill:focus-within,
+.captionBar[data-header-captions] .captionKeywords:hover,
+.captionBar[data-header-captions] .captionKeywords:focus-within{
+  background:#fff;color:#0a1020;border-color:#0a1020;
+}
+.captionBar[data-header-captions] .captionPill:hover select,
+.captionBar[data-header-captions] .captionPill:focus-within select,
+.captionBar[data-header-captions] .captionPill:hover .languageButton,
+.captionBar[data-header-captions] .captionPill:focus-within .languageButton,
+.captionBar[data-header-captions] .captionKeywords:hover input,
+.captionBar[data-header-captions] .captionKeywords:focus-within input{color:#0a1020!important}
+.captionBar[data-header-captions] .captionPill:hover svg,
+.captionBar[data-header-captions] .captionPill:focus-within svg,
+.captionBar[data-header-captions] .captionKeywords:hover svg,
+.captionBar[data-header-captions] .captionKeywords:focus-within svg{color:#0a1020}
+.captionBar[data-header-captions] .captionKeywords:hover input::placeholder,
+.captionBar[data-header-captions] .captionKeywords:focus-within input::placeholder{color:#5b7295}
+.captionBar[data-header-captions] .captionImport{color:#0a1020;transition:color .34s ease}
+.captionBar[data-header-captions] .captionImport:hover:not(:disabled){color:#1656c1}
+.captionBar[data-header-captions] .captionGenerate{
+  position:relative;isolation:isolate;flex:none;
+  padding:10px 20px;border-radius:10px;
+  font-size:14.5px;font-weight:750;letter-spacing:.01em;
+  color:#fff;background:linear-gradient(120deg,#0d9488,#2563eb 55%,#7c3aed);
+  box-shadow:0 6px 18px rgba(37,99,235,.35);
+  transition:filter .34s ease,transform .34s ease,opacity .34s ease;
+}
+.captionBar[data-header-captions] .captionGenerate::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:2.5px;
+  background:conic-gradient(from var(--caption-ring-angle),#db2777,#14b8a6,#2563eb,#7c3aed,#db2777);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;pointer-events:none;
+  animation:captionRingSpin 4s linear infinite;
+}
+@keyframes captionRingSpin{to{--caption-ring-angle:360deg}}
+.captionBar[data-header-captions] .captionGenerate:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){
+  .captionBar[data-header-captions] .captionGenerate::before{animation:none}
+  .captionBar[data-header-captions] .captionGenerate:hover:not(:disabled){transform:none}
+}

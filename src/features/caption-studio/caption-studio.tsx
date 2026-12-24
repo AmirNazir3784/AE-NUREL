@@ -3067,9 +3067,7 @@ function EditorWorkspace({
       {(source || pendingFile) && (
         <header className={styles.workbenchBar} data-workspace-header>
           <div className={ui.topIdentity} data-identity>
-            <span className={ui.brandMark} aria-hidden="true">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="3.5" /><path d="M10.5 9.2a3.2 3.2 0 1 0 0 5.6M19.5 9.2a3.2 3.2 0 1 0 0 5.6" /></svg>
-            </span>
+            <span className={ui.brandMark} aria-hidden="true"><Icon name="caption-spark" size={20} /></span>
             <strong className={ui.brandName}>
               AI Caption Generator Studio
             </strong>

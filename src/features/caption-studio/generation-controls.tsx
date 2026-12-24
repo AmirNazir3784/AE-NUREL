@@ -241,8 +241,8 @@ export function GenerationControls({
                 </label>
               </>
             )}
-            <button type="button" className={ui.captionGenerate} disabled={busy || !!blockedReason} title={blockedReason || (hasCaptions ? "Regenerate captions" : "Generate captions")} onClick={generate}>
-              <Sparkles size={15} aria-hidden="true" /> Generate
+            <button type="button" data-caption-generate className={ui.captionGenerate} disabled={busy || !!blockedReason} title={blockedReason || (hasCaptions ? "Regenerate captions" : "Generate captions")} onClick={generate}>
+              <Sparkles size={17} aria-hidden="true" /> Generate
             </button>
             {onImportSrt && (
               <button type="button" className={ui.captionImport} disabled={busy} onClick={onImportSrt}>
