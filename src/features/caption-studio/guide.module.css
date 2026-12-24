@@ -421,3 +421,24 @@
 /* Consistent black hover for search/list options */
 .shell .search button:is(:hover,:focus-visible):not(:disabled){background:#0a1020;color:#fff}
 .shell .search button:is(:hover,:focus-visible) :is(strong,span,small){color:#fff}
+
+/* Search tools panel: minimal flat rows, readable black/white hover.
+   Replaces the stacked bordered cards; the old hover rule lost its
+   text colour to later studio rules, leaving dark text on black. */
+.shell.shell.shell .search{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;border:0;background:transparent;padding:0;margin:0 0 12px;min-height:0;box-shadow:none}
+.shell.shell.shell .search>svg{position:absolute;left:12px;top:14px;z-index:1;color:#64748f;pointer-events:none}
+.shell.shell.shell .search input{flex:1 1 100%;box-sizing:border-box;border:1px solid #dbe4f0;border-radius:10px;background:#fff;padding:11px 66px 11px 38px;font-size:14px;color:#0f1e38;outline:none}
+.shell.shell.shell .search:focus-within{border-color:transparent;box-shadow:none}
+.shell.shell.shell .search input:focus{border-color:#2456d6;box-shadow:0 0 0 3px rgba(36,86,214,.14)}
+.shell.shell.shell .searchKbd{position:absolute;right:10px;top:10px;border:1px solid #dbe4f0;background:#f6f8fb;color:#43536a;border-radius:6px;padding:2px 7px;font:600 11px StudioDM,system-ui,sans-serif}
+.shell.shell.shell .search button{flex:1 1 100%;width:100%;text-align:left;margin:0;border:0;border-radius:8px;background:transparent;color:#24344d;font:500 13.5px StudioDM,system-ui,sans-serif;padding:10px 12px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.shell.shell.shell .search button:first-of-type{margin-top:8px}
+.shell.shell.shell .search button:is(:hover,:focus-visible):not(:disabled){background:#0a1020!important;color:#fff!important}
+.shell.shell.shell .search button:focus-visible{outline:2px solid #2456d6;outline-offset:1px}
+.shell.shell.shell .search p{flex:1 1 100%;margin:10px 2px 0;color:#5b6b82;font-size:13px}
+.shell.shell.shell[data-mode="dark"] .search{background:transparent;border-color:transparent}
+.shell.shell.shell[data-mode="dark"] .search input{background:#16233f;border-color:#2c4066;color:#eef4ff}
+.shell.shell.shell[data-mode="dark"] .searchKbd{background:#101a2e;border-color:#2c4066;color:#c7d3e8}
+.shell.shell.shell[data-mode="dark"] .search button{background:transparent;color:#dbe6f5}
+.shell.shell.shell[data-mode="dark"] .search button:is(:hover,:focus-visible):not(:disabled){background:#0a1020!important;color:#fff!important;box-shadow:inset 0 0 0 1px #334155}
+.shell.shell.shell[data-mode="dark"] .search p{color:#93a7c4}
