@@ -1418,3 +1418,30 @@
   margin-block: auto;
   align-self: center;
 }
+
+/* Generating state 2026-12-24 (Faisal): while captions generate, no
+   left or right panel at all — the video player sits in the center of
+   a full-width stage with the circular progress. This lives in the
+   appearance sheet because its grid rules above (root x5 + !important)
+   outranked the guide sheet's generating rules, leaving the player in
+   the left column with a gray void on the right and the transcript
+   below. Specificity here is higher still, so nothing wins over it. */
+.root.root.root.root.root.root[data-generating] [data-layout] {
+  grid-template-areas: "preview" !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, auto) !important;
+}
+.root.root.root.root.root.root[data-generating] [data-layout] > nav,
+.root.root.root.root.root.root[data-generating] [data-transcript],
+.root.root.root.root.root.root[data-generating] [data-inspector],
+.root.root.root.root.root.root[data-generating] [data-workspace-header],
+.root.root.root.root.root.root[data-generating] :global(#aenural-timeline) {
+  display: none !important;
+}
+.root.root.root.root.root.root[data-generating] [data-monitor] {
+  grid-area: preview;
+  width: 100%;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: center;
+}
