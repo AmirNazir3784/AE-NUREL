@@ -753,7 +753,7 @@
   border-color: var(--edge) !important;
 }
 .root.root.root.root [data-layout] [data-monitor] {
-  background: #0f1115 !important;
+  background: linear-gradient(150deg,#2e1065,#111827) !important;
   color: white !important;
 }
 .root.root.root.root [data-layout] [data-monitor-head] {
@@ -1456,3 +1456,12 @@
 .root.root.root.root.root :is(input, select, textarea):is(:focus, :focus-visible):not([aria-invalid="true"]) {
   border-color: color-mix(in srgb, var(--foreground, #101828) 28%, transparent) !important;
 }
+
+/* Player side areas purple gradient (Faisal, 2026-12-24): the black
+   columns left/right of the video are the monitor background. The
+   winning rule was the root x4 [data-layout] [data-monitor] #0f1115
+   above (it beat the workbench olive rule); it now uses the Creator
+   Handwritten "Here is the secret trick" specimen gradient. This
+   root x5 rule at the end also beats the light-mode monitor rule,
+   so the side areas stay purple in both modes. */
+.root.root.root.root.root [data-layout] [data-monitor]{background:linear-gradient(150deg,#2e1065,#111827)!important;color:#fff!important}
