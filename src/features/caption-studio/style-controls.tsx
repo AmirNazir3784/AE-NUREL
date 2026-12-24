@@ -13,8 +13,8 @@ import { InspectorDetail, ToolHeading, ToolRow } from "./inspector-ui";
 import type { CaptionAccess } from "../membership/caption-policy";
 import { Icon } from "@/components/ui/icon";
 type NumericKey = { [K in keyof StudioStyle]: StudioStyle[K] extends number ? K : never }[keyof StudioStyle];
-const PRESETS_PER_PAGE = 6;
-const FEATURED_PRESETS = ["Clean", "Bold", "Outline", "Highlight", "Pop", "Creator"];
+const PRESETS_PER_PAGE = 12;
+const FEATURED_PRESETS = ["Beast Punch", "Warm Editorial", "Bold Focus", "Podcast Punch", "Marker Notes", "Typewriter", "Future Words", "Word Fill", "Word Pop", "Shorts", "Bold Pop", "Clean"];
 const PRESET_ORDER = [
   ...FEATURED_PRESETS.flatMap(name => STUDIO_PRESETS.find(preset => preset.preset === name) ?? []),
   ...STUDIO_PRESETS.filter(preset => !FEATURED_PRESETS.includes(preset.preset)),
@@ -25,9 +25,13 @@ const PRESET_NOTES: Record<string, string> = {
   Documentary: "Warm serif for narration", Podcast: "Compact for talking heads", Pulse: "Mint spoken-word highlight",
   "Film Title": "Centered opening cards", Broadcast: "Classic news strip", "Viral Bold": "Tall, compact uppercase",
   Editorial: "Quiet serif subtitles", "Modern Clean": "Low-profile dark backing",
+  "Beast Punch": "Huge uppercase, yellow word", "Warm Editorial": "Warm serif on brown", "Bold Focus": "Blue spoken-word focus",
+  "Podcast Punch": "Purple podcast backing", "Marker Notes": "Yellow marker highlight", Typewriter: "Mono typewriter reveal",
+  "Future Words": "Cyan to purple gradient", "Word Fill": "Green filled active word", "Word Pop": "Pink pop, 3 words",
+  Shorts: "Vertical shorts, 3 words", "Bold Pop": "Gradient badge pop",
 };
 
-type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor";
+type ColorKey = "color" | "highlight" | "outlineColor" | "shadowColor" | "wordColor" | "wordBackgroundColor" | "templateColor" | "gradientColor";
 
 export function StyleControls({ style, disabled, access, wordTimingAvailable = false, onChange, onPreset, onError }: { style: StudioStyle; disabled: boolean; access?:CaptionAccess; wordTimingAvailable?: boolean; onChange: (value: Partial<StudioStyle>) => void; onPreset: (value: StudioStyle) => void; onError: (message: string) => void }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -40,7 +44,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
     requestAnimationFrame(() => focusArea.current?.focus({ preventScroll: true }));
   }
   const advancedLocked = !!access && !access.advanced;
-  const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
+  const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
   function slider(label: string, key: NumericKey, min: number, max: number, step = 1, unit = "", ratio = false) {
     return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : style[key]}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
   }
@@ -78,7 +82,8 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
       textDecoration: [preset.underline ? "underline" : "", preset.strikethrough ? "line-through" : ""].filter(Boolean).join(" "),
       WebkitTextStroke: preset.outline ? `${preset.outline / 6}px ${preset.outlineColor}` : undefined, paintOrder: "stroke fill",
       textShadow: preset.shadow ? `${preset.shadowX / 6}px ${preset.shadowY / 5}px ${preset.shadowBlur / 5}px ${preset.shadowColor}${Math.round(preset.shadowOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
-      backgroundColor: preset.background ? `${preset.highlight}${Math.round(preset.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
+      backgroundColor: preset.background && !preset.gradient ? `${preset.highlight}${Math.round(preset.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined,
+      backgroundImage: preset.gradient && preset.background ? `linear-gradient(90deg, ${preset.templateColor}, ${preset.gradientColor})` : undefined,
       borderRadius: preset.radius / 5, padding: preset.background ? `${preset.paddingY / 7}px ${preset.paddingX / 6}px` : undefined,
     };
     const hint = preset.wordHighlight && !wordTimingAvailable ? "Word highlight needs timing" : PRESET_NOTES[preset.preset];
@@ -112,6 +117,16 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
         {slider("Text size", "size", 2.5, 12, .1, "%")}
         {style.animation !== "none" && slider("Animation duration", "motionDuration", 80, 1000, 20, "ms")}
         {toggle("Caption background", "background")}
+        <div className={ui.fieldPair}>{color("Template color", "templateColor")}{color("Gradient color", "gradientColor")}</div>
+        {toggle("Gradient", "gradient")}
+        {slider("Entrance blur", "entranceBlur", 0, 100, 5, "%")}
+        <label>Words per caption<select value={style.wordsPerCaption} onChange={e => onChange({ wordsPerCaption: Number(e.target.value) as StudioStyle["wordsPerCaption"] })}>
+          <option value={0}>Full caption</option><option value={1}>1 word</option><option value={3}>3 words</option><option value={5}>5 words</option><option value={8}>8 words</option>
+        </select></label>
+        {toggle("Remove punctuation", "removePunctuation")}
+        {toggle("Remove filler words", "removeFillerWords")}
+        {toggle("Close gaps between captions", "closeGaps")}
+        <button type="button" className="button button-secondary" onClick={() => { const base = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; onPreset(base); }}>Reset style</button>
       </fieldset>
       <div className={ui.toolList}>
         <ToolRow title="Typography and lines" description="Weight, spacing and line wrap" icon="subtitle" onClick={() => show("typography")} />

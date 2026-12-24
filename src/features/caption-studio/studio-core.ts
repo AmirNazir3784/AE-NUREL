@@ -87,6 +87,14 @@ export type StudioStyle = {
   italic: boolean;
   underline: boolean;
   strikethrough: boolean;
+  templateColor: string;
+  gradient: boolean;
+  gradientColor: string;
+  entranceBlur: number;
+  wordsPerCaption: 0 | 1 | 3 | 5 | 8;
+  removePunctuation: boolean;
+  removeFillerWords: boolean;
+  closeGaps: boolean;
 };
 const baseStyle: StudioStyle = {
   preset: "Clean",
@@ -131,11 +139,31 @@ const baseStyle: StudioStyle = {
   italic: false,
   underline: false,
   strikethrough: false,
+  templateColor: "#187e70",
+  gradient: false,
+  gradientColor: "#7c3aed",
+  entranceBlur: 0,
+  wordsPerCaption: 0,
+  removePunctuation: false,
+  removeFillerWords: false,
+  closeGaps: false,
 };
 function preset(name: string, changes: Partial<StudioStyle> = {}): StudioStyle {
   return { ...baseStyle, preset: name, ...changes };
 }
 export const STUDIO_PRESETS: readonly StudioStyle[] = [
+  // Extension templates (Source Window) recreated for the web studio.
+  preset("Beast Punch", { font:"Anton", weight:400, size:7.2, color:"#ffffff", textCase:"upper", outline:8, outlineColor:"#111111", templateColor:"#ffcf3f", wordHighlight:true, wordColor:"#ffcf3f", animation:"punch", motionDuration:260, y:80, lineHeight:1.12 }),
+  preset("Warm Editorial", { font:"Playfair Display", weight:600, italic:true, size:5.4, color:"#fff3e2", background:true, highlight:"#3a2418", templateColor:"#e8a15c", radius:10, paddingX:55, paddingY:28, shadow:false, animation:"fade", motionDuration:450 }),
+  preset("Bold Focus", { font:"Sora", weight:900, size:6.4, color:"#ffffff", outline:6, outlineColor:"#0b1020", templateColor:"#38bdf8", wordHighlight:true, wordColor:"#38bdf8", wordBackground:true, wordBackgroundColor:"#0c2a3d", animation:"pop", y:81 }),
+  preset("Podcast Punch", { font:"Inter", weight:800, size:5.6, color:"#ffffff", background:true, highlight:"#171321", templateColor:"#a78bfa", wordHighlight:true, wordColor:"#c4b5fd", radius:16, paddingX:42, paddingY:24, shadow:false, animation:"rise", y:82 }),
+  preset("Marker Notes", { font:"DM Sans", weight:800, size:5.6, color:"#17221f", background:true, highlight:"#ffd166", templateColor:"#ffd166", radius:3, paddingX:46, paddingY:22, shadow:false, rotation:-1, animation:"settle" }),
+  preset("Typewriter", { font:"Courier New", weight:700, size:5.2, color:"#f5f0df", background:true, highlight:"#1c1c1c", templateColor:"#f5f0df", radius:4, paddingX:44, paddingY:24, shadow:false, animation:"typewriter", motionDuration:700 }),
+  preset("Future Words", { font:"Sora", weight:800, size:5.8, color:"#e0f2fe", gradient:true, templateColor:"#22d3ee", gradientColor:"#a855f7", outline:3, outlineColor:"#0f172a", wordHighlight:true, wordColor:"#f0abfc", animation:"blur", entranceBlur:60, motionDuration:420, y:81 }),
+  preset("Word Fill", { font:"Inter", weight:850, size:6, color:"#ffffff", outline:5, outlineColor:"#111827", templateColor:"#34d399", wordHighlight:true, wordColor:"#34d399", wordBackground:true, wordBackgroundColor:"#064e3b", animation:"glide", y:81 }),
+  preset("Word Pop", { font:"Sora", weight:900, size:6.2, color:"#ffffff", textCase:"upper", outline:6, outlineColor:"#1f1235", templateColor:"#fb7185", wordHighlight:true, wordColor:"#fb7185", animation:"elastic", motionDuration:340, wordsPerCaption:3, y:80 }),
+  preset("Shorts", { font:"Anton", weight:400, size:7.4, color:"#ffffff", textCase:"upper", outline:8, outlineColor:"#000000", templateColor:"#facc15", wordHighlight:true, wordColor:"#facc15", wordsPerCaption:3, position:"middle", y:62, maxWidth:78, animation:"pop", lineHeight:1.1 }),
+  preset("Bold Pop", { font:"Arial Black", weight:900, size:6.4, color:"#252039", background:true, highlight:"#f9d982", templateColor:"#f59e0b", gradient:true, gradientColor:"#fb7185", radius:28, paddingX:46, paddingY:25, shadow:false, animation:"pop", motionDuration:280, y:81 }),
   preset("Clean", {
     weight: 650,
     size: 5,
@@ -532,6 +560,10 @@ export function validateStudioStyle(style: StudioStyle) {
       style.italic,
       style.underline,
       style.strikethrough,
+      style.gradient,
+      style.removePunctuation,
+      style.removeFillerWords,
+      style.closeGaps,
     ].some((value) => typeof value !== "boolean")
   )
     throw new Error("This caption style is not valid.");
@@ -549,6 +581,8 @@ export function validateStudioStyle(style: StudioStyle) {
     style.shadowColor,
     style.wordColor,
     style.wordBackgroundColor,
+    style.templateColor,
+    style.gradientColor,
   ])
     if (!/^#[\da-f]{6}$/i.test(color))
       throw new Error("Use a valid caption color.");
@@ -575,13 +609,15 @@ export function validateStudioStyle(style: StudioStyle) {
     [style.letterSpacing, -2, 12],
     [style.wordSpacing, -2, 20],
     [style.motionDuration, 80, 1000],
+    [style.entranceBlur, 0, 100],
   ];
   if (
     ranges.some(
       ([value, min, max]) =>
         !Number.isFinite(value) || value < min || value > max,
     ) ||
-    !Number.isInteger(style.maxLines)
+    !Number.isInteger(style.maxLines) ||
+    ![0, 1, 3, 5, 8].includes(style.wordsPerCaption)
   )
     throw new Error("A caption style value is outside its supported range.");
 }
@@ -613,7 +649,15 @@ export function parseStudioStyle(text: string): StudioStyle {
             key === "wordBackgroundOpacity" ||
             key === "italic" ||
             key === "underline" ||
-            key === "strikethrough"
+            key === "strikethrough" ||
+            key === "templateColor" ||
+            key === "gradient" ||
+            key === "gradientColor" ||
+            key === "entranceBlur" ||
+            key === "wordsPerCaption" ||
+            key === "removePunctuation" ||
+            key === "removeFillerWords" ||
+            key === "closeGaps"
           ? baseStyle[key]
           : undefined,
     ]),
@@ -861,9 +905,30 @@ export function paintStudioCaptions(
   alignment: StudioAlignment = [],
   measureRange: StudioRangeMeasurer = measureStudioTextRange,
 ) {
-  const active = activeStudioCues(document, time);
+  let active = activeStudioCues(document, time);
+  if (!active.length && style.closeGaps) {
+    // Close gaps: hold the previous caption until the next one starts.
+    const previous = [...document.cues].filter((cue) => cue.start !== null && cue.end !== null && cue.end <= time).pop();
+    const next = document.cues.find((cue) => cue.start !== null && cue.start > time);
+    if (previous && next && next.start! - previous.end! <= 1500) active = [previous];
+  }
   if (!active.length) return;
-  const original = active.map((cue) => plainCaption(cue.text)).join("\n");
+  let original = active.map((cue) => plainCaption(cue.text)).join("\n");
+  if (style.removeFillerWords)
+    original = original.replace(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
+  if (style.removePunctuation)
+    original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
+  if (style.wordsPerCaption > 0) {
+    const words = original.split(/\s+/).filter(Boolean);
+    if (words.length > style.wordsPerCaption) {
+      const start = Math.min(...active.map((c) => c.start!));
+      const end = Math.max(...active.map((c) => c.end!));
+      const progress = end > start ? Math.min(0.999, Math.max(0, (time - start) / (end - start))) : 0;
+      const groups = Math.ceil(words.length / style.wordsPerCaption);
+      const group = Math.min(groups - 1, Math.floor(progress * groups));
+      original = words.slice(group * style.wordsPerCaption, (group + 1) * style.wordsPerCaption).join(" ");
+    }
+  }
   const transform = (value: string) =>
     style.textCase === "upper"
       ? value.toLocaleUpperCase()
@@ -996,7 +1061,8 @@ export function paintStudioCaptions(
     ctx.translate(safeX, safeY);
     ctx.rotate(movingAngle);
     ctx.scale(scale, scale);
-    if (motion.blur) ctx.filter = `blur(${(motion.blur * size).toFixed(2)}px)`;
+    const entranceBlur = reducedMotion ? 0 : (style.entranceBlur / 100) * 0.12 * Math.max(0, 1 - elapsedMs / durationMs);
+    if (motion.blur || entranceBlur) ctx.filter = `blur(${((motion.blur + entranceBlur) * size).toFixed(2)}px)`;
     ctx.direction = rtl ? "rtl" : "ltr";
     const effectProgress = reducedMotion
       ? 1
@@ -1019,11 +1085,18 @@ export function paintStudioCaptions(
     ctx.textBaseline = "middle";
     ctx.lineJoin = "round";
     if (style.background) {
-      ctx.fillStyle =
-        style.highlight +
-        Math.round(style.backgroundOpacity * 255)
-          .toString(16)
-          .padStart(2, "0");
+      if (style.gradient) {
+        const grad = ctx.createLinearGradient(-boxWidth / 2, 0, boxWidth / 2, 0);
+        grad.addColorStop(0, style.templateColor);
+        grad.addColorStop(1, style.gradientColor);
+        ctx.globalAlpha = style.opacity * motion.opacity * style.backgroundOpacity;
+        ctx.fillStyle = grad;
+      } else
+        ctx.fillStyle =
+          style.highlight +
+          Math.round(style.backgroundOpacity * 255)
+            .toString(16)
+            .padStart(2, "0");
       ctx.beginPath();
       ctx.roundRect(
         -boxWidth / 2,
@@ -1033,6 +1106,7 @@ export function paintStudioCaptions(
         Math.min((size * style.radius) / 100, boxHeight / 2),
       );
       ctx.fill();
+      ctx.globalAlpha = style.opacity * motion.opacity;
     }
     ctx.shadowColor = style.shadow
       ? style.shadowColor +
@@ -1124,7 +1198,12 @@ export function paintStudioCaptions(
         ctx.strokeText(line, textX, y);
       }
       if (begin < 0 || !ranges.length) {
-        ctx.fillStyle = style.color;
+        if (style.gradient && !style.background) {
+          const grad = ctx.createLinearGradient(-widest / 2, 0, widest / 2, 0);
+          grad.addColorStop(0, style.templateColor);
+          grad.addColorStop(1, style.gradientColor);
+          ctx.fillStyle = grad;
+        } else ctx.fillStyle = style.color;
         ctx.fillText(line, textX, y);
       } else {
         const lineWidth = ctx.measureText(line).width,

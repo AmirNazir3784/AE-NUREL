@@ -4653,6 +4653,13 @@ function EditorWorkspace({
               {group.id === "export" && (
                 <>
                   <ToolHeading title="Export video" description="" />
+                  <div className={ui.fieldPair} role="group" aria-label="Aspect ratio presets">
+                    {([["9:16", "9:16 Vertical · Reels, TikTok, Shorts"], ["1:1", "1:1 Square · Instagram"], ["16:9", "16:9 Widescreen · YouTube"]] as const).map(([ratio, label]) => (
+                      <button key={ratio} type="button" className="button button-secondary" aria-pressed={framing.ratio === ratio} disabled={locked}
+                        onClick={() => { setFraming({ ...framing, ratio, fit: "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); invalidate(); }}>{label}</button>
+                    ))}
+                  </div>
+                  {framing.ratio === "9:16" && <p className={styles.note}>Safe-zone guides for TikTok, Reels and Shorts are shown on the preview. Keep captions inside the guide.</p>}
                   <div className={ui.exportCard}>
                     <div className={ui.exportLabel}>
                       <span data-detail className={ui.toolIcon}>

@@ -83,3 +83,7 @@
   .card[aria-pressed=true], .more:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 
+
+.card:not(:disabled):hover .specimen, .card:focus-visible .specimen { animation: aen-preset-pop .45s ease both; }
+@keyframes aen-preset-pop { 0% { transform: scale(.82); opacity:.4; filter: blur(2px); } 60% { transform: scale(1.08); opacity:1; filter: blur(0); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .card:hover .specimen { animation: none; } }
