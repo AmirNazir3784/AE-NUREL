@@ -9,8 +9,8 @@ import css from "./publishing-tools.module.css";
 
 type JobResult = { key: string; value: EditorDocument };
 
-export function TranslationTools({ document, durationMs: _durationMs, busy, onStart, onBusyChange, onApply, initialOriginal, initialTranslated, initialTarget }: {
-  document: EditorDocument; durationMs: number; busy: boolean;
+export function TranslationTools({ document, durationMs: _durationMs, busy, onStart, onBusyChange, onApply, initialOriginal, initialTranslated, initialTarget, completeDialogue = false }: {
+  document: EditorDocument; durationMs: number; busy: boolean; completeDialogue?: boolean;
   onStart?: () => void; onBusyChange?: (value: boolean) => void;
   onApply?: (next: EditorDocument) => void;
   // Set when Generate captions already auto-translated: translated captions
@@ -57,7 +57,7 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
     setPercent(resume?.percent ?? 0); setStage(""); setNotice(""); setError("");
     try {
       onStart?.();
-      const output = await translateCaptionDocument(document, source, target, controller.signal, (p, label) => { setPercent(p); if (label) setStage(label); }, chosenEngine, resume);
+      const output = await translateCaptionDocument(document, source, target, controller.signal, (p, label) => { setPercent(p); if (label) setStage(label); }, chosenEngine, resume, [], completeDialogue);
       setPendingSwitch(null);
       setResult({ key: signature, value: output });
       setNotice("Translation ready. Review the wording, then download or apply it to the editor.");

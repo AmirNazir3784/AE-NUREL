@@ -5,6 +5,7 @@ import {
 import { plainCaption } from "../../lib/subtitle-conversion.ts";
 import { wrapCaption } from "../../lib/subtitle-video.ts";
 import { studioWordSpans, type StudioAlignment } from "./studio-alignment.ts";
+import { restoreDialoguePunctuation } from "../local-asr/caption-segmentation.ts";
 import {
   measureStudioTextRange,
   drawStudioHighlightedLine,
@@ -742,14 +743,88 @@ export function paintStudioCaptions(
     if (previous && next && next.start! - previous.end! <= 1500) active = [previous];
   }
   if (!active.length) return;
-  let original = active.map((cue) => plainCaption(cue.text)).join("\n");
+  const wordsPerCaption = effectiveWordsPerCaption(style, width, height, durationSeconds);
+  // Complete dialogue display is only for long-form full-width
+  // landscape. Existing/imported/translated captions may already be
+  // split into fragments, so merge neighbouring fragments of the same
+  // dialogue for display (the document itself is not changed). Reels
+  // keep the preset's short word groups below.
+  const fullWidthDialogue =
+    wordsPerCaption === 0 && width >= height * 1.2 && durationSeconds >= 60;
+  if (fullWidthDialogue) {
+    const sentenceEnd = /[.!?…。！？؟۔।॥][”’"')\]]*$/u;
+    const plain = (cue: (typeof document.cues)[number]) =>
+      plainCaption(cue.text).replace(/\n/g, " ").replace(/\s+/gu, " ").trim();
+    let first = document.cues.indexOf(active[0]);
+    let last = document.cues.indexOf(active[active.length - 1]);
+    if (first >= 0 && last >= first) {
+      const combined = () =>
+        document.cues.slice(first, last + 1).map(plain).filter(Boolean).join(" ");
+      while (first > 0) {
+        const prev = document.cues[first - 1];
+        const current = document.cues[first];
+        if (prev.start === null || prev.end === null || current.start === null) break;
+        if (sentenceEnd.test(plain(prev))) break;
+        if (current.start - prev.end > 1200) break;
+        if ((plain(prev) + " " + combined()).length > 144) break;
+        if ((document.cues[last].end ?? 0) - prev.start > 12000) break;
+        first--;
+      }
+      while (last < document.cues.length - 1) {
+        const current = document.cues[last];
+        const next = document.cues[last + 1];
+        if (current.end === null || next.start === null || next.end === null) break;
+        if (sentenceEnd.test(combined())) break;
+        if (next.start - current.end > 1200) break;
+        if ((combined() + " " + plain(next)).length > 144) break;
+        if (next.end - (document.cues[first].start ?? next.start) > 12000) break;
+        last++;
+      }
+      active = document.cues.slice(first, last + 1);
+    }
+  }
+  // Orphan punctuation cue (e.g. a lone ؟): show it with the previous
+  // dialogue instead of alone on screen, in every format.
+  if (
+    active.length === 1 &&
+    /^[.!?…。！？؟۔।॥]+$/u.test(plainCaption(active[0].text).trim())
+  ) {
+    const index = document.cues.indexOf(active[0]);
+    if (index > 0) active = [document.cues[index - 1], active[0]];
+  }
+  let original = active
+    .map((cue) => plainCaption(cue.text).replace(/\n/g, " "))
+    .join(" ")
+    .replace(/\s+/gu, " ")
+    .trim();
+  // RTL visual-order leak: a terminator stored at the start belongs at
+  // the logical end of the dialogue.
+  {
+    const leading = original.match(/^[.!?…。！？؟۔।॥]+/u)?.[0] ?? "";
+    if (leading && original.length > leading.length) {
+      const rest = original.slice(leading.length).trim();
+      original = /[.!?…。！？؟۔।॥][”’"')\]]*$/u.test(rest) ? rest : rest + leading[0];
+    }
+  }
+  // Punctuation in both modes: restore the terminator when this
+  // dialogue finishes (real pause after it, or no next cue). A
+  // mid-dialogue fragment keeps no fake full stop; on reels the final
+  // short group carries the restored punctuation.
+  {
+    const lastActive = active[active.length - 1];
+    const nextCue = document.cues[document.cues.indexOf(lastActive) + 1];
+    const gapAfter =
+      nextCue && lastActive.end !== null && nextCue.start !== null
+        ? nextCue.start - lastActive.end
+        : Infinity;
+    if (gapAfter > 350) original = restoreDialoguePunctuation(original);
+  }
   if (style.removeFillerWords)
     original = original.replace(/\b(um+|uh+|erm+|hmm+|like|you know)\b[,.]?\s*/gi, "").replace(/\s{2,}/g, " ").trim();
   if (style.removePunctuation)
     original = original.replace(/[.,!?;:\u2026\u061F\u06D4\u0964]+(?=\s|$)/g, "");
-  const wordsPerCaption = effectiveWordsPerCaption(style, width, height, durationSeconds);
   let displayOffset = 0;
-  const pieceLimit = width >= height * 1.2 ? 144 : 84;
+  const pieceLimit = fullWidthDialogue ? 144 : 84;
   if (wordsPerCaption === 0 && original.length > pieceLimit) {
     // Complete-sentence display: a long cue shows one sentence/clause
     // piece at a time (2 full lines; wider on a full-width landscape
@@ -838,9 +913,13 @@ export function paintStudioCaptions(
   }
   const base = Math.min(width, height * 1.6),
     minimum = Math.max(10, base * 0.025);
-  // Full-width player: use the preset width on landscape too (the old
-  // 68% cap squeezed complete dialogues into short incomplete lines).
-  const effectiveMaxWidth = Math.min(style.maxWidth, 92);
+  // Only complete-dialogue full-width landscape uses the wider width.
+  // Reels keep the preset width; short landscape keeps the old cap.
+  const effectiveMaxWidth = fullWidthDialogue
+    ? Math.min(style.maxWidth, 92)
+    : width > height
+      ? Math.min(style.maxWidth, 68)
+      : style.maxWidth;
   let size = Math.max(
       minimum,
       (base * autoCaptionSize(style, width, height, durationSeconds)) / 100,
@@ -869,7 +948,7 @@ export function paintStudioCaptions(
         (value) => ctx.measureText(value).width,
       );
       const lineCap = wordsPerCaption === 0 ? Math.min(style.maxLines, 2) : style.maxLines;
-      const lineCharLimit = width >= height * 1.2 ? 72 : 42;
+      const lineCharLimit = fullWidthDialogue ? 72 : 42;
       const charsOk = wordsPerCaption !== 0 || lines.every((line) => line.length <= lineCharLimit || !line.includes(" "));
       if ((lines.length <= lineCap && charsOk) || !style.fit) break;
     }

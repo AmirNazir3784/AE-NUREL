@@ -1,7 +1,7 @@
 import { conversionFilename } from "../../lib/subtitle-conversion.ts";
 import { emptyEditor, exportEditor, type EditorDocument, type SubtitleFormat } from "../../lib/subtitle-editor.ts";
 import { VAD_URL, type SpeechActivity } from "./speech-activity.ts";
-import { segmentTimedWords, type TimedWord } from "./caption-segmentation.ts";
+import { segmentTimedWords, type CaptionSegmentationOptions, type TimedWord } from "./caption-segmentation.ts";
 import { MULTILINGUAL_MODEL, MULTILINGUAL_REVISION, ENGLISH_TIMED_MODEL, ENGLISH_TIMED_REVISION, ACCURATE_ENGLISH_MODEL, ACCURATE_ENGLISH_REVISION, ACCURATE_MULTILINGUAL_MODEL, ACCURATE_MULTILINGUAL_REVISION, validateSubtitleDuration } from "./subtitle-capabilities.ts";
 
 export const ASR_MODEL = "onnx-community/whisper-tiny.en";
@@ -51,8 +51,9 @@ export function permittedAssetRequest(url: URL, method: string, hasBody: boolean
 
 // Use the model's actual word intervals. No evenly distributed or
 // fabricated timing: cue start/end are the first/last spoken word, one
-// complete sentence per appearance, max ~42 chars/line x 2 lines.
-export function captionDocument(chunks: readonly TimedText[], duration: number, filename: string, longAudio = false, names: readonly string[] = []): EditorDocument {
+// complete dialogue only when the caller confirms long full-width
+// landscape video; otherwise short 42 chars/line x 2 cues for reels.
+export function captionDocument(chunks: readonly TimedText[], duration: number, filename: string, longAudio = false, names: readonly string[] = [], segmentation: CaptionSegmentationOptions = {}): EditorDocument {
   (longAudio ? validateSubtitleDuration : validateDuration)(duration);
   const document: EditorDocument = { ...emptyEditor(), filename: conversionFilename(filename, "srt") };
   const words: TimedWord[] = [];
@@ -63,7 +64,7 @@ export function captionDocument(chunks: readonly TimedText[], duration: number, 
     if (start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || start > duration || end > duration + 0.1) throw new Error("The model returned incomplete timing. No subtitle file was invented. Try a clearer, shorter recording.");
     words.push({ text, startMs: Math.round(start * 1000), endMs: Math.min(Math.round(duration * 1000), Math.round(end * 1000)) });
   }
-  for (const cue of segmentTimedWords(words, names)) {
+  for (const cue of segmentTimedWords(words, names, segmentation)) {
     document.cues.push({ id: "asr-" + document.cues.length, start: cue.start, end: cue.end, text: cue.text, identifier: "", srtSettings: "", vttSettings: "" });
   }
   return document;

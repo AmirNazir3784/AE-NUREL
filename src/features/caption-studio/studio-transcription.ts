@@ -4,7 +4,7 @@ import type { AsrClient } from "../local-asr/asr-client.ts";
 import { streamStudioSampleChunks } from "./studio-audio.ts";
 import { withProcessingLease } from "../local-asr/processing-lease.ts";
 
-export type DeviceTranscription = { language: string; quality: TranscriptionQuality; names?: string };
+export type DeviceTranscription = { language: string; quality: TranscriptionQuality; names?: string; completeDialogue?: boolean };
 export const STUDIO_MODEL_REUSE = { keepAlive: true, idleTimeoutMs: 5 * 60 * 1000 } as const;
 export function validateDeviceTranscription(options: DeviceTranscription, duration: number, memoryGiB?: number) {
   validateSpokenLanguage(options.language); validateTranscriptionQuality(options.quality);
@@ -84,7 +84,7 @@ export async function transcribeStudioOnDevice(file: File, duration: number, opt
       const a = Math.max(start, previousEnd), b = Math.min(duration, end);
       if (b > a && word.text.trim()) sorted.push({ text: word.text, timestamp: [a, b] });
     }
-    const document = captionDocument(sorted, duration, file.name, true, (options.names ?? "").split(/[,\n]/).map((n) => n.trim()).filter(Boolean));
+    const document = captionDocument(sorted, duration, file.name, true, (options.names ?? "").split(/[,\n]/).map((n) => n.trim()).filter(Boolean), { completeDialogue: options.completeDialogue === true });
     if (!document.cues.length) throw new Error("No timed speech was found. Try a clearer recording or select the spoken language.");
     return { document, words: sorted, detectedLanguage, speechSeconds: speechSeconds || null };
   });

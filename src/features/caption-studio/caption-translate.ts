@@ -170,15 +170,16 @@ export function spokenScriptMismatch(text: string, spokenLanguage: string): { mi
 
 export type TranslationProgress = (percent: number, label?: string) => void;
 
-// Translated text re-segmented for readability (sentence-complete,
-// <=42 chars/line x2) inside the original speech span — no timing drift.
-// Supplied names keep their exact spelling when the script matches.
-function finishTranslated(document: EditorDocument, translated: Array<{ id: string; text: string }>, target: string, names: string[]): EditorDocument {
+// Translated text re-segmented for readability inside the original
+// speech span — no timing drift. Complete dialogue is only for long
+// full-width landscape; reels keep short cues. Supplied names keep
+// their exact spelling when the script matches.
+function finishTranslated(document: EditorDocument, translated: Array<{ id: string; text: string }>, target: string, names: string[], completeDialogue = false): EditorDocument {
   const applied = applyCueTranslations(document, translated, target);
   const fixed = names.length
     ? { ...applied, cues: applied.cues.map((cue) => ({ ...cue, text: normalizeNames(cue.text.split(/\s+/).map((text) => ({ text, startMs: 0, endMs: 1 })), names).map((w) => w.text).join(" ") })) }
     : applied;
-  return { ...fixed, cues: resegmentCues(fixed.cues) };
+  return { ...fixed, cues: resegmentCues(fixed.cues, { completeDialogue }) };
 }
 
 // On-device translation for a subset of cues (all cues, or only the ones
@@ -286,6 +287,7 @@ async function translateOnDevice(
   signal: AbortSignal, onPercent?: TranslationProgress,
   partial?: PartialCaptionTranslation,
   names: string[] = [],
+  completeDialogue = false,
 ): Promise<EditorDocument> {
   // Resuming after a Gemini pause: only the missing cues go on-device,
   // progress continues from the completed % (download fixes preserved).
@@ -322,7 +324,7 @@ async function translateOnDevice(
     }
   }
   onPercent?.(100);
-  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names);
+  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names, completeDialogue);
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
@@ -338,10 +340,11 @@ export async function translateCaptionDocument(
   engine: CaptionTranslationEngine = "gemini",
   partial?: PartialCaptionTranslation,
   names: string[] = [],
+  completeDialogue = false,
 ): Promise<EditorDocument> {
   // Hard guard: no explicit target language = no translation, ever.
   if (!target || target === "same" || target === "auto") return document;
-  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names);
+  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
   const cues = document.cues;
   const translated: Array<{ id: string; text: string } | undefined> =
     partial ? [...partial.translated] : new Array(cues.length);
@@ -472,5 +475,5 @@ export async function translateCaptionDocument(
   }
   if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();
-  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names);
+  return finishTranslated(document, translated as Array<{ id: string; text: string }>, target, names, completeDialogue);
 }

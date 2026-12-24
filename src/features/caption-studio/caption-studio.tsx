@@ -712,6 +712,11 @@ function EditorWorkspace({
   const frameSize = source
     ? framingSize(source.media.width, source.media.height, framing)
     : { width: 16, height: 9 };
+  // Complete dialogue is only for long-form full-width landscape.
+  // Reels/shorts keep short cues/groups; punctuation still applies.
+  const completeDialogue = !!source &&
+    source.media.width >= source.media.height * 1.2 &&
+    source.media.duration >= 60;
   const captionsDirty = cloudSaved
     ? cloudSaved.document !== document ||
       cloudSaved.styleSignature !== JSON.stringify(style)
@@ -1769,6 +1774,7 @@ function EditorWorkspace({
             source.file.name,
             true,
             names,
+            { completeDialogue },
           );
           words = result.words;
           if (result.language) detectedLanguage = result.language;
@@ -1784,7 +1790,7 @@ function EditorWorkspace({
           const result = await transcribeStudioOnDevice(
             source.file,
             source.media.duration,
-            { ...settings, mode: "device" },
+            { ...settings, mode: "device", completeDialogue },
             asr.current,
             abort.signal,
             (value) =>
@@ -1821,6 +1827,7 @@ function EditorWorkspace({
           source.file.name,
           true,
           names,
+          { completeDialogue },
         );
         words = result.words;
         detectedLanguage = "en";
@@ -1842,7 +1849,7 @@ function EditorWorkspace({
         const result = await transcribeStudioOnDevice(
           source.file,
           source.media.duration,
-          settings,
+          { ...settings, completeDialogue },
           asr.current,
           abort.signal,
           (value) => {
@@ -1895,6 +1902,7 @@ function EditorWorkspace({
             "gemini",
             undefined,
             names,
+            completeDialogue,
           );
           setGeneratedTranslation({
             original: captions,
@@ -2044,6 +2052,7 @@ function EditorWorkspace({
         engine,
         pending.partial,
         namesRef.current,
+        completeDialogue,
       );
       setGeneratedTranslation({
         original: pending.original,
@@ -4585,6 +4594,7 @@ function EditorWorkspace({
                           initialOriginal={generatedTranslation?.original}
                           initialTranslated={generatedTranslation?.translated}
                           initialTarget={generatedTranslation?.target}
+                          completeDialogue={completeDialogue}
                         />
                       </InspectorDetail>
                     </div>
