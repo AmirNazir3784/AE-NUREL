@@ -233,3 +233,16 @@
 .menu .featuredRow, .menu .gridItem, .menu .footer a { transition: background-color .24s cubic-bezier(.22,1,.36,1), color .24s cubic-bezier(.22,1,.36,1); will-change: background-color; }
 .menu .featuredText b, .menu .featuredText small, .menu .gridLabel { transition: color .24s cubic-bezier(.22,1,.36,1); }
 @media (prefers-reduced-motion: reduce) { .menu .featuredRow, .menu .gridItem, .menu .footer a, .menu .featuredText b, .menu .featuredText small, .menu .gridLabel { transition: none; } }
+
+/* Dark tools dropdown: pure black hover row so it reads against the
+   dark panel, white text throughout. */
+@media (prefers-color-scheme: dark) {
+  .menu .featuredRow:hover, .menu .featuredRow:focus-visible,
+  .menu .gridItem:hover, .menu .gridItem:focus-visible,
+  .menu .footer a:hover, .menu .footer a:focus-visible {
+    background:#000; color:#fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .menu .featuredRow:hover .featuredText b, .menu .featuredRow:focus-visible .featuredText b,
+  .menu .gridItem:hover .gridLabel, .menu .gridItem:focus-visible .gridLabel { color:#fff; }
+  .menu .featuredRow:hover .featuredText small, .menu .featuredRow:focus-visible .featuredText small { color:#dbe4f3; }
+}

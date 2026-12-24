@@ -379,3 +379,23 @@
 .toggleRow input:checked::after { transform:translateX(15px); }
 .toggleRow input:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
 .presetEntry .detailCard .hexPill svg{flex:none;color:var(--soft,#64748b)}
+
+/* Preset detail pills in the studio's own dark mode (2026-12-24):
+   data-mode based, so the toggle works even when the OS is light.
+   Hover is the same black/white as the other recent controls. */
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard :is(.hexPill,.gradientBtn,.addBtn,.rowX){
+  background:var(--sub,#272e38)!important;border-color:var(--edge,#39434f)!important;color:var(--ink,#f2f5f9)!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1),border-color .24s cubic-bezier(.22,1,.36,1);
+}
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard .hexPill code{color:var(--ink,#f2f5f9)!important}
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard .hexPill svg{color:var(--soft,#b9c4d2)!important}
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard :is(.hexPill,.gradientBtn,.addBtn,.rowX):is(:hover,:focus-visible,:focus-within):not(:disabled){
+  background:#000!important;border-color:#000!important;color:#fff!important;
+}
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard .hexPill:is(:hover,:focus-within) :is(code,svg){color:#fff!important}
+[data-mode="dark"] .presetEntry.presetEntry.presetEntry .detailCard.detailCard.detailCard .gradientBtn[aria-pressed="true"]:not(:hover){
+  background:var(--tint,#243855)!important;color:var(--active,#a1c4ff)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  [data-mode="dark"] .presetEntry .detailCard :is(.hexPill,.gradientBtn,.addBtn,.rowX){transition:none}
+}

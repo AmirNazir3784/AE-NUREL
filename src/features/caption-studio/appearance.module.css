@@ -1991,3 +1991,97 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root[data-mode] [data-cx-transcript-timeline]{transition:none!important}
 }
+
+/* Dark mode for the recent black-hover controls (2026-12-24).
+   The generic dark button rule painted menu option text near-white
+   while the language/track menus kept their white background, and it
+   overrode the black Export / transcript intake buttons. These rules
+   sit last with the strongest root repetition so they win in the
+   studio's own dark mode regardless of the OS colour scheme. */
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label > :is(select,input),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label > span > button,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label > span > button{
+  background:transparent!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;
+  transition:color .34s ease!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label:is(:hover,:focus-within) > :is(select,input),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label:is(:hover,:focus-within) > span > button,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label:is(:hover,:focus-within) > span > button{
+  color:#0a1020!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label > svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label > span > button svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label > svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label > span > button svg{
+  color:#fff!important;transition:color .34s ease!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label:is(:hover,:focus-within) > svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-header-captions] label:is(:hover,:focus-within) > span > button svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label:is(:hover,:focus-within) > svg,
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label:is(:hover,:focus-within) > span > button svg{
+  color:#0a1020!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label{
+  background:#0a1020!important;border-color:#0a1020!important;color:#fff!important;
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-identity] label:is(:hover,:focus-within){
+  background:#fff!important;border-color:#0a1020!important;color:#0a1020!important;
+}
+/* Language / audio-track dropdowns and the transcript menu. */
+.root.root.root.root.root.root.root.root[data-mode="dark"] :is(span,div):has(> [role="listbox"]),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="menu"]{
+  background:var(--paper)!important;border-color:var(--edge)!important;color:var(--ink)!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.5)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] :is(span,div):has(> [role="listbox"]) > :is(span,div):has(> input[type="search"]){
+  background:var(--sub)!important;border-color:var(--edge)!important;color:var(--soft)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] :is(span,div):has(> [role="listbox"]) input[type="search"]{
+  background:transparent!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] :is(span,div):has(> [role="listbox"]) input[type="search"]::placeholder{
+  color:var(--soft)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"],
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="menu"] [role="menuitem"]{
+  background:transparent!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"][aria-selected="true"]{
+  background:var(--tint)!important;color:var(--active)!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"]:is(:hover,:focus-visible):not(:disabled),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="menu"] [role="menuitem"]:is(:hover,:focus-visible):not(:disabled){
+  background:#000!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"]:is(:hover,:focus-visible):not(:disabled) :is(span,svg),
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="menu"] [role="menuitem"]:is(:hover,:focus-visible):not(:disabled) :is(span,svg){
+  color:#fff!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"]:disabled{
+  background:transparent!important;color:var(--soft)!important;
+}
+/* Export and transcript intake keep the black button in dark mode. */
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-workspace-actions] button:global(.button-primary):not(:disabled),
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] [data-transcript-head] :global(.button-secondary):not(:disabled),
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-transcript-timeline]:not(:disabled){
+  background:#0a1020!important;border-color:#0a1020!important;color:#fff!important;
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-workspace-actions] button:global(.button-primary):is(:hover,:focus-visible):not(:disabled),
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] [data-transcript-head] :global(.button-secondary):is(:hover,:focus-visible):not(:disabled),
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-transcript-timeline]:is(:hover,:focus-visible):not(:disabled){
+  background:#fff!important;border-color:#0a1020!important;color:#0a1020!important;text-decoration:none!important;
+}
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-workspace-actions] button:global(.button-primary) svg,
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] [data-transcript-head] :global(.button-secondary) svg{
+  color:inherit!important;transition:color .34s ease!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [role="listbox"] [role="option"],
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [role="menu"] [role="menuitem"],
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [data-workspace-actions] button:global(.button-primary),
+  .root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] [data-transcript-head] :global(.button-secondary),
+  .root.root.root.root.root.root.root.root[data-mode="dark"] [data-cx-transcript-timeline]{transition:none!important}
+}

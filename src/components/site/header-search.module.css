@@ -36,3 +36,9 @@
 .item, .itemActive { transition: background-color .24s cubic-bezier(.22,1,.36,1), color .24s cubic-bezier(.22,1,.36,1); will-change: background-color; }
 .itemText strong, .pill { transition: color .24s cubic-bezier(.22,1,.36,1), background-color .24s cubic-bezier(.22,1,.36,1); }
 @media (prefers-reduced-motion: reduce) { .item, .itemActive, .itemText strong, .pill { transition: none; } }
+
+/* Dark search rows: keyboard focus gets the same white text as hover. */
+@media (prefers-color-scheme: dark) {
+  .item:focus-visible .itemText strong, .itemActive .itemText strong { color: #fff; }
+  .item:hover, .item:focus-visible, .itemActive { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+}
