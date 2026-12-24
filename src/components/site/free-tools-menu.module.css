@@ -255,3 +255,22 @@
 .menu .featuredRow:focus-visible .premiereIcon {
   transform: none;
 }
+
+/* Category labels and separators: small-caps gray label, with a hairline
+   above every category section so categories read as separate groups. */
+.menu .gridSection {
+  margin: 4px 26px 0;
+  padding: 12px 0 8px;
+  border-top: 1px solid var(--border);
+}
+.menu .gridHeading {
+  margin: 0 4px 8px;
+  color: #7a8699;
+  font: 700 11.5px/1.5 var(--font-platform);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-variant-caps: small-caps;
+}
+@media (prefers-color-scheme: dark) {
+  .menu .gridHeading { color: #9aa7ba; }
+}
