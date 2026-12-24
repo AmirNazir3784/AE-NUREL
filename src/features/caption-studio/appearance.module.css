@@ -2142,7 +2142,7 @@
    light-mode circle whose icon the generic dark rule turned white. */
 .root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)){
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-  gap:8px!important;width:100%!important;
+  gap:8px!important;width:100%!important;margin-top:8px!important;
 }
 .root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)) > :global(.button-secondary){
   width:100%!important;min-width:0!important;justify-content:center!important;
