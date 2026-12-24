@@ -177,7 +177,7 @@ import {
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
-import { translateCaptionDocument } from "./caption-translate";
+import { translateCaptionDocument, CaptionTranslationPausedError, type PartialCaptionTranslation } from "./caption-translate";
 import { needsTranslation } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
@@ -558,6 +558,11 @@ function EditorWorkspace({
     original: EditorDocument;
     source: string;
     target: string;
+    // Completed Gemini batches + progress kept while paused, so the
+    // engine the user chooses only finishes the remaining captions.
+    partial?: PartialCaptionTranslation;
+    percent: number;
+    message: string;
   } | null>(null);
   const musicLevel = useRef(0.18);
   const [title, setTitle] = useState(""),
@@ -1836,46 +1841,22 @@ function EditorWorkspace({
           translationNote = " Translated captions are on the video — original kept in Captions → Translate.";
         } catch (translationFailure) {
           if (abort.signal.aborted) throw translationFailure;
-          // User already chose a caption language: never leave them stuck
-          // with original-language captions. If Gemini failed (quota,
-          // timeout, wrong script), translate on-device automatically.
-          let fallbackFailure: unknown = null;
-          if (settings.translationEngine === "gemini") {
-            try {
-              setTranscriptionStage("Gemini translation unavailable — translating on-device… 0%");
-              finalCaptions = await translateCaptionDocument(
-                captions,
-                detectedLanguage,
-                settings.captionLanguage,
-                abort.signal,
-                (percent, label) => setTranscriptionStage(label ?? `Translating on-device… ${percent}%`),
-                "device",
-              );
-              setGeneratedTranslation({
-                original: captions,
-                translated: finalCaptions,
-                target: settings.captionLanguage,
-                seed: Date.now(),
-              });
-              setPendingCaptionTranslation(null);
-              translationNote = " Gemini was unavailable, so captions were translated on-device — original kept in Captions → Translate.";
-            } catch (deviceFailure) {
-              if (abort.signal.aborted) throw deviceFailure;
-              fallbackFailure = deviceFailure;
-            }
-          }
-          if (fallbackFailure || settings.translationEngine !== "gemini") {
-            setGeneratedTranslation(null);
-            setPendingCaptionTranslation({
-              original: captions,
-              source: detectedLanguage,
-              target: settings.captionLanguage,
-            });
-            translationNote = ` Caption translation failed — captions are still in the original language, not translated yet.`;
-            setError(
-              `Captions generated, but translation to the selected caption language failed: ${translationFailure instanceof Error ? translationFailure.message : "try again"}${fallbackFailure ? ` On-device translation also failed: ${fallbackFailure instanceof Error ? fallbackFailure.message : "try again"}` : ""} Use the buttons in the Transcript panel to retry.`,
-            );
-          }
+          // Ask the user first: never switch engines automatically.
+          // Pause with completed batches/progress preserved and offer
+          // Switch to on-device / Retry Gemini / Keep original captions.
+          const paused = translationFailure instanceof CaptionTranslationPausedError ? translationFailure : null;
+          setGeneratedTranslation(null);
+          setPendingCaptionTranslation({
+            original: captions,
+            source: detectedLanguage,
+            target: settings.captionLanguage,
+            partial: paused?.partial,
+            percent: paused?.partial.percent ?? 0,
+            message: translationFailure instanceof Error ? translationFailure.message : "Gemini translation stopped.",
+          });
+          translationNote = paused
+            ? ` Gemini stopped at ${paused.partial.percent}% — captions are still in the original language. Choose below whether to switch to on-device translation to finish.`
+            : " Caption translation did not finish — captions are still in the original language. Choose below how to continue.";
         }
       } else {
         setGeneratedTranslation(null);
@@ -1935,7 +1916,7 @@ function EditorWorkspace({
     job.current = abort;
     setBusy("transcribing");
     setError("");
-    setTranscriptionStage("Translating captions… 0%");
+    setTranscriptionStage(`Translating captions… ${pending.percent}%`);
     try {
       const translated = await translateCaptionDocument(
         pending.original,
@@ -1944,6 +1925,7 @@ function EditorWorkspace({
         abort.signal,
         (percent, label) => setTranscriptionStage(label ?? `Translating captions… ${percent}%`),
         engine,
+        pending.partial,
       );
       setGeneratedTranslation({
         original: pending.original,
@@ -1961,44 +1943,21 @@ function EditorWorkspace({
       invalidate();
     } catch (failure) {
       if (abort.signal.aborted) return;
-      if (engine === "gemini") {
-        // Same promise as generation: chosen language, so fall back
-        // on-device automatically instead of failing again.
-        try {
-          setTranscriptionStage("Gemini translation unavailable — translating on-device… 0%");
-          const translated = await translateCaptionDocument(
-            pending.original,
-            pending.source,
-            pending.target,
-            abort.signal,
-            (percent, label) => setTranscriptionStage(label ?? `Translating on-device… ${percent}%`),
-            "device",
-          );
-          setGeneratedTranslation({
-            original: pending.original,
-            translated,
-            target: pending.target,
-            seed: Date.now(),
-          });
-          setPendingCaptionTranslation(null);
-          dispatch({
-            type: "apply",
-            document: translated,
-            notice: "Gemini was unavailable, so captions were translated on-device — original kept in Captions → Translate.",
-          });
-          setTranscriptionStage("Captions ready");
-          invalidate();
-          return;
-        } catch (deviceFailure) {
-          if (abort.signal.aborted) return;
-          setError(
-            `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} On-device translation also failed: ${deviceFailure instanceof Error ? deviceFailure.message : "try again"} Captions are still in the original language.`,
-          );
-          return;
-        }
-      }
+      // Pause and ask again — no automatic switch to the other engine.
+      const paused = failure instanceof CaptionTranslationPausedError ? failure : null;
+      setPendingCaptionTranslation({
+        ...pending,
+        partial: paused?.partial ?? pending.partial,
+        percent: paused?.partial.percent ?? pending.percent,
+        message: failure instanceof Error ? failure.message : "Translation stopped.",
+      });
+      setTranscriptionStage(
+        paused
+          ? `Gemini stopped at ${paused.partial.percent}%. Switch to on-device translation to finish?`
+          : "Caption translation did not finish — captions are still in the original language.",
+      );
       setError(
-        `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language.`,
+        `Caption translation did not finish: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language — choose below how to continue.`,
       );
     } finally {
       if (job.current === abort) {
@@ -2006,6 +1965,11 @@ function EditorWorkspace({
         setBusy(null);
       }
     }
+  }
+  function keepOriginalCaptions() {
+    setPendingCaptionTranslation(null);
+    setError("");
+    tell("Original captions kept — nothing was switched.");
   }
   function cancel() {
     ++generation.current;
@@ -2854,22 +2818,31 @@ function EditorWorkspace({
             </p>
           )}
           {pendingCaptionTranslation && !busy && (
-            <p className={styles.workbenchNote} role="status">
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => void retryPendingCaptionTranslation("device")}
-              >
-                Use on-device translation (no quota)
-              </button>{" "}
-              <button
-                type="button"
-                className="button"
-                onClick={() => void retryPendingCaptionTranslation("gemini")}
-              >
-                Retry Gemini translation
-              </button>
-            </p>
+            <div className={styles.workbenchNote} role="status">
+              <p>
+                Gemini stopped at {pendingCaptionTranslation.percent}%. Switch to on-device translation to finish?{" "}
+                {pendingCaptionTranslation.message} Completed captions are kept — only the remaining captions will be translated.
+              </p>
+              <p>
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => void retryPendingCaptionTranslation("device")}
+                >
+                  Switch to on-device
+                </button>{" "}
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void retryPendingCaptionTranslation("gemini")}
+                >
+                  Retry Gemini
+                </button>{" "}
+                <button type="button" className="button" onClick={keepOriginalCaptions}>
+                  Keep original captions
+                </button>
+              </p>
+            </div>
           )}
           {session.notice && (
             <p className={styles.workbenchNote} role="status">
@@ -3584,7 +3557,7 @@ function EditorWorkspace({
                 <p>
                   {busy === "transcribing"
                     ? transcriptionStage
-                    : "Caption translation did not finish — captions are still in the original language."}
+                    : `Gemini stopped at ${pendingCaptionTranslation?.percent ?? 0}%. Switch to on-device translation to finish? ${pendingCaptionTranslation?.message ?? ""} Completed captions are kept — only the remaining captions will be translated.`}
                 </p>
                 {pendingCaptionTranslation && !busy && (
                   <p>
@@ -3593,14 +3566,17 @@ function EditorWorkspace({
                       className="button button-primary"
                       onClick={() => void retryPendingCaptionTranslation("device")}
                     >
-                      Use on-device translation (no quota)
+                      Switch to on-device
                     </button>{" "}
                     <button
                       type="button"
                       className="button"
                       onClick={() => void retryPendingCaptionTranslation("gemini")}
                     >
-                      Retry Gemini translation
+                      Retry Gemini
+                    </button>{" "}
+                    <button type="button" className="button" onClick={keepOriginalCaptions}>
+                      Keep original captions
                     </button>
                   </p>
                 )}
@@ -4096,7 +4072,7 @@ function EditorWorkspace({
                         <p>
                           {busy === "transcribing"
                             ? transcriptionStage
-                            : "Caption translation did not finish — captions are still in the original language."}
+                            : `Gemini stopped at ${pendingCaptionTranslation?.percent ?? 0}%. Switch to on-device translation to finish? ${pendingCaptionTranslation?.message ?? ""} Completed captions are kept — only the remaining captions will be translated.`}
                         </p>
                         {pendingCaptionTranslation && !busy && (
                           <p>
@@ -4105,14 +4081,17 @@ function EditorWorkspace({
                               className="button button-primary"
                               onClick={() => void retryPendingCaptionTranslation("device")}
                             >
-                              Use on-device translation (no quota)
+                              Switch to on-device
                             </button>{" "}
                             <button
                               type="button"
                               className="button"
                               onClick={() => void retryPendingCaptionTranslation("gemini")}
                             >
-                              Retry Gemini translation
+                              Retry Gemini
+                            </button>{" "}
+                            <button type="button" className="button" onClick={keepOriginalCaptions}>
+                              Keep original captions
                             </button>
                           </p>
                         )}

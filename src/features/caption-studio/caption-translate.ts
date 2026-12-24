@@ -15,6 +15,26 @@ export class CaptionTranslationError extends Error {
   constructor(message: string, code?: string) { super(message); this.code = code; }
 }
 
+// Completed Gemini batches kept when translation pauses, so whichever
+// engine the user picks next only finishes the missing cues and overall
+// progress continues from the completed % instead of restarting at 0.
+export type PartialCaptionTranslation = {
+  translated: Array<{ id: string; text: string } | undefined>;
+  done: number;
+  percent: number;
+};
+
+// Gemini stopped (quota/timeout/wrong script): NOT an automatic switch.
+// The caller pauses and asks the user first — switch to on-device, retry
+// Gemini, or keep the original captions. Partial work rides along.
+export class CaptionTranslationPausedError extends CaptionTranslationError {
+  partial: PartialCaptionTranslation;
+  constructor(message: string, code: string | undefined, partial: PartialCaptionTranslation) {
+    super(message, code);
+    this.partial = partial;
+  }
+}
+
 // On-device M2M100 needs a concrete source language. When the user left
 // "Auto-detect", guess from the script of the captions (Latin defaults to
 // English); the user can always pick the exact source in the From select.
@@ -139,10 +159,19 @@ async function translateCuesOnDevice(
 async function translateOnDevice(
   document: EditorDocument, source: string, target: string,
   signal: AbortSignal, onPercent?: TranslationProgress,
+  partial?: PartialCaptionTranslation,
 ): Promise<EditorDocument> {
-  const indexes = document.cues.map((_, i) => i);
-  const done = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, 0);
-  return applyCueTranslations(document, indexes.map((i) => ({ id: document.cues[i].id, text: done.get(i)! })), target);
+  // Resuming after a Gemini pause: only the missing cues go on-device,
+  // progress continues from the completed % (download fixes preserved).
+  const translated = partial ? [...partial.translated] : new Array(document.cues.length);
+  const indexes = document.cues.map((_, i) => i).filter((i) => !translated[i]);
+  if (indexes.length) {
+    const base = partial?.percent ?? 0;
+    const done = await translateCuesOnDevice(document, indexes, source, target, signal, onPercent, base);
+    for (const i of indexes) translated[i] = { id: document.cues[i].id, text: done.get(i)! };
+  }
+  onPercent?.(100);
+  return applyCueTranslations(document, translated as Array<{ id: string; text: string }>, target);
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
@@ -156,14 +185,17 @@ export async function translateCaptionDocument(
   signal: AbortSignal,
   onPercent?: TranslationProgress,
   engine: CaptionTranslationEngine = "gemini",
+  partial?: PartialCaptionTranslation,
 ): Promise<EditorDocument> {
-  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent);
+  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial);
   const cues = document.cues;
-  const translated: { id: string; text: string }[] = new Array(cues.length);
-  let done = 0;
+  const translated: Array<{ id: string; text: string } | undefined> =
+    partial ? [...partial.translated] : new Array(cues.length);
+  let done = partial?.done ?? cues.filter((_, i) => translated[i]).length;
   const batches: number[][] = [];
   let batch: number[] = []; let chars = 0;
   cues.forEach((cue, index) => {
+    if (translated[index]) return; // already finished before the pause
     if (batch.length && (batch.length >= BATCH || chars + cue.text.length > BATCH_CHARS)) { batches.push(batch); batch = []; chars = 0; }
     batch.push(index); chars += cue.text.length;
   });
@@ -215,7 +247,7 @@ export async function translateCaptionDocument(
     }
     const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
     if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-      // Quota/key: fail fast so the caller can fall back on-device at once.
+      // Quota/key: fail fast so the caller can pause and ask the user.
       if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota")
         throw new CaptionTranslationError(data.error, data.code);
       if (response.status === 413 && indexes.length > 5) return splitBatch(indexes);
@@ -245,18 +277,22 @@ export async function translateCaptionDocument(
   }
   if (geminiFailure) {
     signal.throwIfAborted();
-    // Preserve every batch Gemini finished; only the missing cues go
-    // on-device, and overall progress continues from the completed %.
+    // Pause, never auto-switch: preserve every batch Gemini finished and
+    // hand the partial work to the caller, which asks the user first —
+    // switch to on-device, retry Gemini (missing cues only), or keep the
+    // original captions.
     const missing = cues.map((_, i) => i).filter((i) => !translated[i]);
     if (missing.length) {
-      const base = Math.floor(done / Math.max(1, cues.length) * 100);
-      onPercent?.(base, `Gemini stopped at ${base}% — finishing the remaining captions on-device… ${base}%`);
-      const filled = await translateCuesOnDevice(document, missing, source, target, signal, onPercent, base);
-      for (const i of missing) translated[i] = { id: cues[i].id, text: filled.get(i)! };
-      done = cues.length;
+      const percent = Math.floor(done / Math.max(1, cues.length) * 100);
+      const failure = geminiFailure instanceof CaptionTranslationError ? geminiFailure : null;
+      throw new CaptionTranslationPausedError(
+        failure?.message || (geminiFailure instanceof Error ? geminiFailure.message : "Gemini translation stopped."),
+        failure?.code,
+        { translated: [...translated], done, percent },
+      );
     }
   }
   if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();
-  return applyCueTranslations(document, translated, target);
+  return applyCueTranslations(document, translated as Array<{ id: string; text: string }>, target);
 }
