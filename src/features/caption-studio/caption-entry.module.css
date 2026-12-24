@@ -313,3 +313,15 @@
   .actions .clip { margin-top: 0; }
   .demoLine { font-size: 12px; }
 }
+
+/* Entry spacing normalize (Faisal screenshot, 2026-12-24): caption words
+   use normal word spacing; right cards use the same 9px gap as features. */
+.demoLine { word-spacing: 0; letter-spacing: 0; }
+.demoLine i { padding: 1px 3px; margin: 0 -2px; }
+.actions { gap: 9px; }
+.actions .ready { margin-top: 0; }
+.actions .clip { margin-top: 0; }
+@container caption-front (max-width: 650px) {
+  .actions { gap: 9px; }
+  .actions .clip { margin-top: 0; }
+}
