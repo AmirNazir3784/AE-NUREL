@@ -2146,7 +2146,11 @@
 }
 .root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)) > :global(.button-secondary){
   width:100%!important;min-width:0!important;justify-content:center!important;
-  padding-inline:8px!important;gap:6px!important;white-space:nowrap!important;
+  min-height:34px!important;padding:6px 8px!important;gap:5px!important;
+  font-size:13px!important;line-height:1.2!important;white-space:nowrap!important;
+}
+.root.root.root.root.root.root.root.root[data-mode] [data-transcript] [data-transcript-head] div:has(> :global(.button-secondary)) > :global(.button-secondary) svg{
+  width:14px!important;height:14px!important;flex:0 0 auto!important;
 }
 .root.root.root.root.root.root.root.root[data-mode="dark"] [data-transcript] section div:has(> h3) > span:first-child{
   background:var(--tint)!important;border:1px solid var(--edge)!important;color:var(--active)!important;
