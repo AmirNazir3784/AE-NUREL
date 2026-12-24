@@ -409,3 +409,9 @@
  .cap-page .cap-tool-hero .cap-website-trust span{background:rgba(15,23,42,.85);border-color:#334155;color:#e2e8f0}
 }
 @media(prefers-reduced-motion:reduce){.cap-page .cap-website-trust span{transition:none}}
+
+/* Homepage 5-stars pill above entry H1 (Faisal, 2026-12-24): same look
+   as homepage hero pill, scoped to caption entry. */
+.cap-page .cap-website-intro .aen-hero-pill{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #dfe4ee;border-radius:999px;padding:8px 16px;margin:0 0 26px;font-family:var(--font-inter,Inter,sans-serif);font-size:12px;font-weight:600;letter-spacing:.14em;color:#2b3242;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.cap-page .cap-website-intro .aen-hero-stars{color:#e3a008;letter-spacing:2px;font-size:12px;line-height:1}
+@media(prefers-color-scheme:dark){.cap-page .cap-website-intro .aen-hero-pill{background:#131f3d;border-color:#26365c;color:#dbe6f5}}
