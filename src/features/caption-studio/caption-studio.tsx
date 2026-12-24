@@ -10,7 +10,7 @@ import {
 } from "./studio-store";
 import { Rail, DrawerTabs, ExportButton } from "./studio-navigation";
 import { TrackHead } from "./timeline-controls";
-import { SmartGuide } from "./smart-guide";
+import { SmartGuide, SmartCutPopup } from "./smart-guide";
 import { SelectionHeader } from "./inspector-ui";
 import { useUploadAnalysis } from "./use-upload-analysis";
 import { signature } from "./object-track";
@@ -534,6 +534,9 @@ function EditorWorkspace({
   const grab = useRef({ x: 0, y: 0 });
 
   const [fx, setFx] = useState<Finish>(clean);
+  const [smartPop, setSmartPop] = useState<"off" | "armed" | "dismissed">(
+    "off",
+  );
   const [guide, setGuide] = useDomain(activeToolTab.guide),
     [collapsed, collapse] = useDomain(activeToolTab.collapsed),
     [search, setSearch] = useState("");
@@ -1256,6 +1259,9 @@ function EditorWorkspace({
       setDraft(null);
       setFx(clean);
       setGuide(workflow === "captions" && !restored);
+      setSmartPop(
+        workflow === "captions" && !restored ? "armed" : "off",
+      );
       collapse(false);
 
       tell("");
@@ -2516,6 +2522,33 @@ function EditorWorkspace({
     source &&
     source.media.width / source.media.height > 0.59 &&
     framing.ratio !== "9:16";
+  /* AI Smart Cut popup: wait until pause + speech detection finish after a
+     fresh import, then pop once. Dismiss keeps a reopen chip on the preview;
+     the clean Guide panel stays as it is. */
+  const popReady =
+    !!source &&
+    workflow === "captions" &&
+    !!source.media.audioTracks &&
+    (pauses !== null || scanNote !== "") &&
+    (!(autoSpeech && !membershipGated && !initialProjectId) ||
+      fillers !== null ||
+      draft !== null ||
+      speech.startsWith("Speech scan unavailable"));
+  const genPercent = (() => {
+    const fromStage = transcriptionStage.match(/(\d+)%/);
+    if (fromStage) return Math.min(100, Number(fromStage[1]));
+    const p = transcriptionProgress;
+    if (p?.completed != null) return Math.min(100, Math.round(p.completed));
+    if (p?.loaded != null && p?.total)
+      return Math.min(100, Math.round((100 * p.loaded) / p.total));
+    return 0;
+  })();
+  const popApplyIds = [
+    ...(remainingPauses.length ? ["pause"] : []),
+    ...(remainingFillers.length ? ["filler"] : []),
+    ...(vertical ? ["vertical"] : []),
+    ...(draft && !document.cues.length ? ["caption"] : []),
+  ];
   const assistant = source && guide && !search && (
     <SmartGuide
       key={source.url}
@@ -2782,6 +2815,9 @@ function EditorWorkspace({
         workflow === "burn" ? "Subtitle burn-in editor" : "Caption Studio"
       }
       data-empty={!source || undefined}
+      data-generating={
+        (busy === "transcribing" && !!source) || undefined
+      }
     >
       <UnsavedNavigation dirty={dirty} />
       {replacement && (
@@ -2968,6 +3004,43 @@ function EditorWorkspace({
             Exporting {progress}% <button type="button" onClick={cancel}>Cancel</button>
           </div>
         )}
+      {smartPop === "armed" && popReady && source && (
+        <SmartCutPopup
+          pauses={remainingPauses.length}
+          fillers={fillers === null ? null : remainingFillers.length}
+          transcript={fillers !== null || draft !== null}
+          captions={!!document.cues.length}
+          draftReady={!!draft}
+          verticalDone={framing.ratio === "9:16"}
+          canApplyAll={popApplyIds.length > 0}
+          locked={locked}
+          onAddCaptions={() => {
+            setSmartPop("dismissed");
+            if (draft && !document.cues.length && !busy) addDraft();
+            else go("style");
+          }}
+          onTranslate={() => {
+            setSmartPop("dismissed");
+            if (document.cues.length) go("publish", "translate");
+            else if (draft && !busy) {
+              addDraft();
+              go("publish", "translate");
+            } else go("style");
+          }}
+          onRemoveSilences={() => applyQuick(["pause"])}
+          onRemoveFillers={() => applyQuick(["filler"])}
+          onChangeAudio={() => {
+            setSmartPop("dismissed");
+            go("audio", "music");
+          }}
+          onCrop={() => applyQuick(["vertical"])}
+          onApplyAll={() => {
+            setSmartPop("dismissed");
+            applyQuick(popApplyIds);
+          }}
+          onDismiss={() => setSmartPop("dismissed")}
+        />
+      )}
       <div
         data-layout
         data-right={
@@ -3038,6 +3111,76 @@ function EditorWorkspace({
                     Transitions
                   </button>
                 </div>
+              )}
+              {busy === "transcribing" && (
+                <div className={g.genStage} role="status" aria-live="polite">
+                  <div
+                    className={g.genCard}
+                    style={{
+                      aspectRatio:
+                        source.media.width + " / " + source.media.height,
+                    }}
+                  >
+                    {source.poster ? (
+                      <img
+                        className={g.genThumb}
+                        src={source.poster}
+                        alt=""
+                      />
+                    ) : (
+                      <div className={g.genThumbFallback}>
+                        <Film size={36} aria-hidden="true" />
+                      </div>
+                    )}
+                    <div className={g.genShade} aria-hidden="true" />
+                    <div
+                      className={g.genRing}
+                      style={
+                        { "--gen-p": genPercent } as React.CSSProperties
+                      }
+                      aria-label={"Generating captions " + genPercent + "%"}
+                    >
+                      <span>Generating…</span>
+                      <strong>{genPercent}%</strong>
+                    </div>
+                    <div className={g.genMeta}>
+                      <strong title={source.file.name}>
+                        {source.file.name}
+                      </strong>
+                      <span>
+                        {source.file.size >= 1048576
+                          ? (source.file.size / 1048576).toFixed(1) + " MB"
+                          : Math.max(1, Math.round(source.file.size / 1024)) +
+                            " KB"}
+                      </span>
+                    </div>
+                  </div>
+                  <p className={g.genTitle}>
+                    Generating captions for your video
+                  </p>
+                  <p className={g.genText}>
+                    Processing audio transcript in real-time…
+                  </p>
+                  {transcriptionStage && (
+                    <p className={g.genStageText}>{transcriptionStage}</p>
+                  )}
+                  <button
+                    type="button"
+                    className={g.genCancel}
+                    onClick={cancel}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {smartPop === "dismissed" && popReady && (
+                <button
+                  type="button"
+                  className={g.popReopen}
+                  onClick={() => setSmartPop("armed")}
+                >
+                  <CutIcon size={15} aria-hidden="true" /> AI Smart Cut
+                </button>
               )}
               <div
                 data-monitor-head

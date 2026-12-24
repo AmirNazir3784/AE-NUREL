@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   AudioLines,
@@ -13,6 +13,10 @@ import {
   X,
   ImagePlus,
   Blend,
+  Sparkles,
+  Globe,
+  MicOff,
+  Crop,
 } from "lucide-react";
 import { LANGUAGE_NAMES } from "../local-asr/language-names";
 import type { Cut } from "./studio-cleanup";
@@ -25,6 +29,7 @@ import {
   type InspectorTool,
 } from "./studio-store";
 import skin from "./appearance.module.css";
+import pop from "./guide.module.css";
 import css from "./studio-navigation.module.css";
 
 type Props = {
@@ -445,6 +450,169 @@ export function SmartGuide({
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+type SmartCutProps = {
+  pauses: number;
+  fillers: number | null;
+  transcript: boolean;
+  captions: boolean;
+  draftReady: boolean;
+  verticalDone: boolean;
+  canApplyAll: boolean;
+  locked: boolean;
+  onAddCaptions: () => void;
+  onTranslate: () => void;
+  onRemoveSilences: () => void;
+  onRemoveFillers: () => void;
+  onChangeAudio: () => void;
+  onCrop: () => void;
+  onApplyAll: () => void;
+  onDismiss: () => void;
+};
+
+/* AI Smart Cut & Edit popup shown once detection finishes after import,
+   instead of stuffing these recommendations into the right panel. */
+export function SmartCutPopup({
+  pauses,
+  fillers,
+  transcript,
+  captions,
+  draftReady,
+  verticalDone,
+  canApplyAll,
+  locked,
+  onAddCaptions,
+  onTranslate,
+  onRemoveSilences,
+  onRemoveFillers,
+  onChangeAudio,
+  onCrop,
+  onApplyAll,
+  onDismiss,
+}: SmartCutProps) {
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    card.current?.focus();
+  }, []);
+  const pauseLabel =
+    pauses > 0
+      ? pauses + (pauses === 1 ? " Pause" : " Pauses")
+      : "";
+  const fillerLabel =
+    fillers !== null && fillers > 0
+      ? fillers + (fillers === 1 ? " Filler Word" : " Filler Words")
+      : "";
+  const heading =
+    pauseLabel && fillerLabel
+      ? pauseLabel + " & " + fillerLabel + " Detected"
+      : pauseLabel || fillerLabel
+        ? (pauseLabel || fillerLabel) + " Detected"
+        : "No Pauses or Filler Words Detected";
+  return (
+    <div
+      className={pop.popBackdrop}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onDismiss();
+      }}
+    >
+      <div
+        ref={card}
+        className={pop.popCard}
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Smart Cut and Edit"
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onDismiss();
+        }}
+      >
+        <p className={pop.popEyebrow}>
+          <Sparkles size={15} aria-hidden="true" /> AI SMART CUT &amp; EDIT
+        </p>
+        <h3 className={pop.popTitle}>{heading}</h3>
+        <p className={pop.popText}>
+          {transcript
+            ? "AI analyzed your transcript. Ready to trim and enhance in one click."
+            : "AI analyzed your audio. Ready to trim and enhance in one click."}
+        </p>
+        <div className={pop.popGrid}>
+          <button
+            type="button"
+            className={pop.popBtn}
+            disabled={locked}
+            onClick={onAddCaptions}
+          >
+            <Subtitles size={17} aria-hidden="true" />
+            {captions ? "Edit Captions" : "Add Captions"}
+          </button>
+          <button
+            type="button"
+            className={pop.popBtn}
+            disabled={locked}
+            onClick={onTranslate}
+          >
+            <Globe size={17} aria-hidden="true" />
+            Translate Captions
+          </button>
+          <button
+            type="button"
+            className={`${pop.popBtn} ${pop.popPrimary}`}
+            disabled={locked || pauses === 0}
+            onClick={onRemoveSilences}
+          >
+            <Scissors size={17} aria-hidden="true" />
+            Remove Silences ({pauses})
+          </button>
+          <button
+            type="button"
+            className={pop.popBtn}
+            disabled={locked || !fillers}
+            onClick={onRemoveFillers}
+          >
+            <MicOff size={17} aria-hidden="true" />
+            Remove Filler Words{fillers ? ` (${fillers})` : ""}
+          </button>
+          <button
+            type="button"
+            className={pop.popBtn}
+            disabled={locked}
+            onClick={onChangeAudio}
+          >
+            <Music size={17} aria-hidden="true" />
+            Change Audio
+          </button>
+          <button
+            type="button"
+            className={pop.popBtn}
+            disabled={locked || verticalDone}
+            onClick={onCrop}
+          >
+            <Crop size={17} aria-hidden="true" />
+            {verticalDone ? "9:16 Crop Applied" : "9:16 Crop"}
+          </button>
+        </div>
+        <div className={pop.popFoot}>
+          <button
+            type="button"
+            className={pop.popApply}
+            disabled={locked || !canApplyAll}
+            onClick={onApplyAll}
+          >
+            Apply All Recommendations
+          </button>
+          <button type="button" className={pop.popDismiss} onClick={onDismiss}>
+            Dismiss
+          </button>
+        </div>
+        {!captions && !draftReady && (
+          <p className={pop.popHint}>
+            Add Captions opens the caption generator first.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
