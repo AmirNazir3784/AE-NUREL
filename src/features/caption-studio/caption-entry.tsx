@@ -168,7 +168,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
             return <>
               <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
                 <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} aria-hidden="true">
-                  <span className={gallery.boardLabel}>{card.label}</span>
                   <span className={gallery.specimen} data-deco={card.deco || undefined} style={specimenStyle}>
                     {card.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
                     {card.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
