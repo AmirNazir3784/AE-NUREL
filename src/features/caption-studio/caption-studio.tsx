@@ -2987,9 +2987,15 @@ function EditorWorkspace({
   const dockTools = (
     <div className={skin.tools}>
       {" "}
-      <button type="button" aria-expanded={dock} onClick={() => dockOpen(!dock)}>
+      <button
+        type="button"
+        aria-expanded={dock}
+        aria-label={dock ? "Hide timeline" : "Show timeline"}
+        title={dock ? "Hide timeline" : "Show timeline"}
+        onClick={() => dockOpen(!dock)}
+      >
         <ChevronsUpDown />
-        {dock ? "Timeline" : "Show timeline"}
+        {dock ? "Hide timeline" : "Show timeline"}
       </button>{" "}
       {workflow === "captions" && (
         <>
