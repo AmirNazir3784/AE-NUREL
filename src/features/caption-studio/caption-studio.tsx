@@ -4582,14 +4582,6 @@ function EditorWorkspace({
               )}
               {group.id === "style" && source && (
                 <div className={g.cxHead}>
-                  <p className={g.cxLabel}>Caption language</p>
-                  <select aria-label="Caption language" className={g.cxSelect} defaultValue="original" disabled={!!busy}
-                    onChange={(e) => { if (e.target.value !== "original") go("publish", "translate"); e.target.value = "original"; }}>
-                    <option value="original">Original (same as the audio)</option>
-                    <option value="hinglish">Hinglish (Hindi in English letters)</option>
-                    <option value="translate">Translate captions…</option>
-                  </select>
-                  <p className={g.cxNote}>Translate the captions into another language — your audio stays exactly as it is. <strong>Free, no watermark.</strong></p>
                   <div className={g.cxTabs} role="tablist" aria-label="Caption style">
                     <button type="button" role="tab" aria-selected={cxTab === "templates"} onClick={() => setCxTab("templates")}>Templates</button>
                     <button type="button" role="tab" aria-selected={cxTab === "style"} onClick={() => setCxTab("style")}>Style</button>
