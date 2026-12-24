@@ -401,3 +401,9 @@
 .shell[data-mode="dark"] .cxSavePreset{background:#101c33;border-color:#2c4066;color:#b7c6e2}
 .shell[data-mode="dark"] .cxExportCard{background:#101c33;border-color:#22355a}
 .shell[data-mode="dark"] .cxRestart{background:#16233f;border-color:#2c4066;color:#eef4ff}
+
+/* Narrow side panels (2026-12-24): smaller side gaps so cards such as
+   the selected-preset detail fit inside the 300-340px panels. */
+.shell.shell [data-inspector]{padding:12px 8px}
+.shell[data-studio-ready] .grid.grid [data-transcript]{padding:12px 8px}
+@media(max-width:800px){.shell.shell[data-studio-ready] .grid.grid.grid [data-inspector]{padding:10px 8px}}
