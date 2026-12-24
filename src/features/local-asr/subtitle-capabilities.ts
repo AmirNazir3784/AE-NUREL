@@ -41,7 +41,7 @@ export const SPOKEN_LANGUAGES = WHISPER_LANGUAGE_CODES.map((code, index) => ({
 })).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 export type LanguageOption = { code: string; name: string };
 export function validateSpokenLanguage(language: string) {
-  if (language !== "auto" && !WHISPER_LANGUAGE_CODES.includes(language)) throw new Error("Choose a supported spoken language.");
+  if (language !== "auto" && language !== "hi-Latn" && !WHISPER_LANGUAGE_CODES.includes(language)) throw new Error("Choose a supported spoken language.");
 }
 export const SUBTITLE_ACCEPT = ".mp3,.wav,.m4a,.aac,.flac,.ogg";
 const AUDIO_MIMES = new Set(["audio/mpeg", "audio/mp3", "audio/wav", "audio/wave", "audio/x-wav", "audio/vnd.wave", "audio/mp4", "audio/x-m4a", "audio/aac", "audio/x-aac", "audio/flac", "audio/x-flac", "audio/ogg", "application/ogg", "audio/x-flac+ogg", "application/octet-stream"]);

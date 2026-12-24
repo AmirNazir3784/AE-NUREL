@@ -22,7 +22,7 @@ export function validateTranslationBatch(value: unknown): TranslationBatchReques
   const target = typeof v.target === "string" ? v.target : "";
   // Hinglish: Hindi (Devanagari) transliterated into Roman letters.
   const hinglish = target === "hi-Latn";
-  if ((source !== "auto" && !SUBTITLE_TRANSLATION_CODES.includes(source)) || (!hinglish && !SUBTITLE_TRANSLATION_CODES.includes(target)) || (hinglish && source !== "hi") || source === target)
+  if ((source !== "auto" && source !== "hi-Latn" && !SUBTITLE_TRANSLATION_CODES.includes(source)) || (!hinglish && !SUBTITLE_TRANSLATION_CODES.includes(target)) || (hinglish && source !== "hi" && source !== "auto") || source === target)
     throw new TranslationRequestError("Choose two different supported languages.");
   if (!Number.isInteger(v.totalCues) || (v.totalCues as number) < 1 || (v.totalCues as number) > MAX_SUBTITLE_CUES)
     throw new TranslationRequestError(`This tool translates up to ${MAX_SUBTITLE_CUES} subtitles in one file. Split the file and try again.`, 413);

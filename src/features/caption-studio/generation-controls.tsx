@@ -123,6 +123,7 @@ export function GenerationControls({
                   <select aria-label="Spoken language" value={language} disabled={busy} onChange={(e) => setLanguage(e.target.value)}>
                     <option value="auto">Auto-detect</option>
                     {SPOKEN_LANGUAGES.map((item) => <option value={item.code} key={item.code}>{item.name}</option>)}
+                    <option value="hi-Latn">Hinglish (Hindi in English letters)</option>
                   </select>
                 </label>
                 <label className={ui.captionPill} title="Quality">
@@ -252,6 +253,7 @@ export function GenerationControls({
                             {item.name}
                           </option>
                         ))}
+                        <option value="hi-Latn">Hinglish (Hindi in English letters)</option>
                       </select>
                     </label>
                     <label>

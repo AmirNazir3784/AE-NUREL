@@ -174,7 +174,7 @@ export function SrtTranslator() {
               headers: { "content-type": "application/json" },
               signal: controller.signal,
               body: JSON.stringify({
-                source: job.source, target, totalCues: cues.length,
+                source: target === "hi-Latn" && job.source === "auto" ? "hi" : job.source, target, totalCues: cues.length,
                 cues: indexes.map((index) => ({ index, text: cues[index].text })),
                 contextBefore: cues.slice(Math.max(0, indexes[0] - 5), indexes[0]).map((c) => c.text),
                 contextAfter: cues.slice(indexes[indexes.length - 1] + 1, indexes[indexes.length - 1] + 6).map((c) => c.text),

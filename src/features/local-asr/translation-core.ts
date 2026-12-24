@@ -45,7 +45,11 @@ export function permittedTranslationAsset(url: URL, method: string, body: boolea
 // additional_special_tokens from the pinned tokenizer_config.json, not the
 // transcription model's different set of supported languages.
 export const TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa pl ps pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu".split(" ");
-export const SUBTITLE_LANGUAGES = TRANSLATION_CODES.map(code => ({ code, name: LANGUAGE_NAMES[code] ?? code })).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+// Hinglish (hi-Latn) is Hindi written in Roman/English letters. It is a
+// target in the caption Translate tab and the Subtitle Translator; the
+// conversion itself runs on Gemini (no on-device model for it).
+export const HINGLISH_LANGUAGE = { code: "hi-Latn", name: "Hinglish (Hindi in English letters)" };
+export const SUBTITLE_LANGUAGES = [...TRANSLATION_CODES.map(code => ({ code, name: LANGUAGE_NAMES[code] ?? code })), HINGLISH_LANGUAGE].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 export const translationCode = (code: string) => code === "jw" ? "jv" : code;
 export function needsTranslation(source: string, target: string) {
   // "Same as original" (and auto/empty) means NEVER translate, whatever
@@ -55,6 +59,7 @@ export function needsTranslation(source: string, target: string) {
   return translationCode(source) !== target;
 }
 export function validateTranslationPair(source: string, target: string) {
+  if (target === "hi-Latn" || source === "hi-Latn") throw new Error("Hinglish conversion needs the Gemini AI engine — choose Gemini AI above, or pick another language for on-device translation.");
   if (!TRANSLATION_CODES.includes(translationCode(source))) throw new Error("This spoken language is supported for transcription but not by the local translation model. Choose Same as spoken language.");
   if (!TRANSLATION_CODES.includes(target)) throw new Error("Choose a supported subtitle language.");
 }
@@ -69,6 +74,6 @@ export function applyCueTranslations(document: EditorDocument, translations: rea
   return { ...document, filename: languageFilename(document.filename, language), cues };
 }
 export function languageFilename(filename: string, language: string) {
-  if (!/^[a-z]{2,3}$/.test(language)) throw new Error("Invalid subtitle language code.");
+  if (!/^[a-z]{2,3}(-Latn)?$/.test(language)) throw new Error("Invalid subtitle language code.");
   return filename.replace(/\.srt$/i, "") + "." + language + ".srt";
 }

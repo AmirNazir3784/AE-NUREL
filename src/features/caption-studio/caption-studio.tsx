@@ -344,8 +344,6 @@ function EditorWorkspace({
       useState<AsrProgress | null>(null);
   const [genElapsed, setGenElapsed] = useState(0),
     [tourStep, setTourStep] = useState(0);
-  // Hinglish offer: Hindi (Devanagari) captions can be rewritten in Roman
-  // letters, same timings. Free, no watermark, no monthly plan.
   const [transcriptMenu, setTranscriptMenu] = useState(false),
     [scriptOpen, setScriptOpen] = useState(false),
     [scriptText, setScriptText] = useState("");
@@ -353,10 +351,6 @@ function EditorWorkspace({
   const rememberTimings = (doc: EditorDocument) => {
     originalTimings.current = new Map(doc.cues.map(cue => [cue.id, { start: cue.start, end: cue.end }]));
   };
-  const [hinglishOffer, setHinglishOffer] = useState<EditorDocument | null>(null),
-    [hinglishBusy, setHinglishBusy] = useState(0),
-    [hinglishError, setHinglishError] = useState("");
-  const hinglishSeen = useRef("");
   const tourSeen = useRef("");
   const asr = useRef<AsrClient | null>(null);
   const namesRef = useRef<string[]>([]);
@@ -1823,13 +1817,14 @@ function EditorWorkspace({
       setTranscriptionStage("Preparing audio");
       let captions: EditorDocument, words: TimedText[];
       let detectedLanguage = settings.language;
+      const transcriptionLanguage = settings.language === "hi-Latn" ? "hi" : settings.language;
       if (settings.mode === "gemini") {
         try {
           const { transcribeWithGemini } = await import("./gemini-captions");
           const result = await transcribeWithGemini(
             source.file,
             source.media.duration,
-            settings.language,
+            transcriptionLanguage,
             abort.signal,
             setTranscriptionStage,
             source.media.selectedAudioTrack,
@@ -1857,7 +1852,7 @@ function EditorWorkspace({
           const result = await transcribeStudioOnDevice(
             source.file,
             source.media.duration,
-            { ...settings, mode: "device", completeDialogue },
+            { ...settings, mode: "device", language: transcriptionLanguage, completeDialogue },
             asr.current,
             abort.signal,
             (value) =>
@@ -1916,7 +1911,7 @@ function EditorWorkspace({
         const result = await transcribeStudioOnDevice(
           source.file,
           source.media.duration,
-          { ...settings, completeDialogue },
+          { ...settings, language: transcriptionLanguage, completeDialogue },
           asr.current,
           abort.signal,
           (value) => {
@@ -1953,7 +1948,9 @@ function EditorWorkspace({
       const spokenMismatch = Boolean(
         explicitSpokenLanguage &&
         (scriptCheck.mismatch ||
-          (detectedLanguage && detectedLanguage !== "auto" && needsTranslation(detectedLanguage, explicitSpokenLanguage))),
+          // Hinglish already in Roman letters needs no conversion.
+          (explicitSpokenLanguage !== "hi-Latn" &&
+            detectedLanguage && detectedLanguage !== "auto" && needsTranslation(detectedLanguage, explicitSpokenLanguage))),
       );
       const effectiveTarget = spokenMismatch ? explicitSpokenLanguage : null;
       const effectiveSource = scriptCheck.mismatch ? scriptCheck.detectedSource : detectedLanguage;
@@ -2064,21 +2061,6 @@ function EditorWorkspace({
           body: "{}",
         }).catch(() => {});
       setSelected(finalCaptions.cues[0]?.id ?? "");
-      // Hindi detected: offer Hinglish (Roman letters) once per video.
-      const hindiText = finalCaptions.cues.map((cue) => cue.text).join(" ");
-      const devanagari = (hindiText.match(/[\u0900-\u097F]/gu) ?? []).length;
-      const latin = (hindiText.match(/[A-Za-z]/gu) ?? []).length;
-      if (
-        finalCaptions.cues.length &&
-        devanagari > 20 &&
-        devanagari > latin &&
-        (effectiveTarget === "hi" || detectedLanguage === "hi" || explicitSpokenLanguage === "hi" || detectCaptionSource(hindiText) === "hi") &&
-        hinglishSeen.current !== source.url
-      ) {
-        hinglishSeen.current = source.url;
-        setHinglishError("");
-        setHinglishOffer(finalCaptions);
-      }
       setTranscriptionStage((previous) =>
         previous.startsWith("Server cleanup") ? previous : "Captions ready",
       );
@@ -2683,41 +2665,6 @@ function EditorWorkspace({
     String(Math.floor(genElapsed / 60)).padStart(2, "0") +
     ":" +
     String(genElapsed % 60).padStart(2, "0");
-  async function convertToHinglish() {
-    if (!hinglishOffer || hinglishBusy) return;
-    const original = hinglishOffer;
-    setHinglishError("");
-    setHinglishBusy(1);
-    try {
-      const converted = await translateCaptionDocument(
-        original,
-        "hi",
-        "hi-Latn",
-        new AbortController().signal,
-        (percent) => setHinglishBusy(Math.max(1, percent)),
-        "gemini",
-        undefined,
-        namesRef.current,
-        completeDialogue,
-      );
-      setGeneratedTranslation({ original, translated: converted, target: "hi-Latn", seed: Date.now() });
-      dispatch({
-        type: "apply",
-        document: converted,
-        notice: "Hinglish captions are on the video — same timings, original Hindi kept in the Translate panel.",
-      });
-      setHinglishOffer(null);
-      invalidate();
-    } catch (failure) {
-      setHinglishError(
-        failure instanceof Error
-          ? failure.message
-          : "Hinglish conversion did not finish. Your Hindi captions are unchanged — try again.",
-      );
-    } finally {
-      setHinglishBusy(0);
-    }
-  }
   function closeTour() {
     setTourStep(0);
     try {
@@ -5218,27 +5165,7 @@ function EditorWorkspace({
           </div>
         </div>
       )}
-      {source && hinglishOffer && busy !== "transcribing" && (
-        <div className={g.hinglishBackdrop} role="presentation">
-          <div className={g.hinglishCard} role="dialog" aria-modal="true" aria-label="Want these captions in Hinglish?">
-            <button type="button" className={g.hinglishClose} aria-label="Close" disabled={!!hinglishBusy} onClick={() => setHinglishOffer(null)}>×</button>
-            <div className={g.hinglishFlag} aria-hidden="true"><span /></div>
-            <h3>Want these captions in Hinglish?</h3>
-            <p>Your video is in Hindi. We can write the Hindi words in English letters, the way people type them. English words stay as they are.</p>
-            <div className={g.hinglishExampleHindi}>नमस्ते दोस्तों, आज का वीडियो बहुत खास है।</div>
-            <div className={g.hinglishArrow} aria-hidden="true">↓</div>
-            <div className={g.hinglishExampleRoman}>Namaste doston, aaj ka video bahut khaas hai.</div>
-            <p className={g.hinglishNote}>The timing does not change, so word-by-word styles keep working.</p>
-            {hinglishError && <p className={g.hinglishError} role="alert">{hinglishError}</p>}
-            <button type="button" className={g.hinglishConvert} disabled={!!hinglishBusy} onClick={() => void convertToHinglish()}>
-              {hinglishBusy ? `Converting to Hinglish… ${hinglishBusy}%` : "Convert to Hinglish — free"}
-            </button>
-            <p className={g.hinglishFree}><span>✓ Free</span><span>✓ No watermark</span></p>
-            <button type="button" className={g.hinglishKeep} disabled={!!hinglishBusy} onClick={() => setHinglishOffer(null)}>Keep Hindi script</button>
-          </div>
-        </div>
-      )}
-      {source && tourStep > 0 && !hinglishOffer && busy !== "transcribing" && (
+      {source && tourStep > 0 && busy !== "transcribing" && (
         <div
           className={g.tourCard}
           data-step={tourStep}
@@ -5259,7 +5186,7 @@ function EditorWorkspace({
             {[
               "Check each line on the left. Press Enter to split a caption, or Backspace at the start to join it with the previous one.",
               "Your captions appear on the video as you edit. Drag the caption on the preview to move its position.",
-              "Choose from the Templates and Style presets on the right — colour, gradient and font are all free, with no watermark. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can also write captions in Hinglish from the transcript.",
+              "Choose from the Templates and Style presets on the right — colour, gradient and font are all free, with no watermark. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can choose Hinglish (Hindi in English letters) in the spoken-language menu or the Translate tab.",
               "Use the Style controls on the right: vertical and horizontal position sliders, Top / Middle / Bottom, Left / Center / Right, and Caption Size %.",
               "Export the captioned video, or download SRT / VTT captions from the Export panel on the right — free, no watermark. Use Restart tour in the transcript footer to see this tour again.",
             ][tourStep - 1]}

@@ -348,6 +348,11 @@ export async function translateCaptionDocument(
   // Hard guard: no explicit target language = no translation, ever.
   if (!target || target === "same" || target === "auto") return document;
   if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
+  // Hinglish is Hindi in Roman letters: the source is Hindi captions.
+  if (target === "hi-Latn") {
+    if (source !== "auto" && source !== "hi") throw new CaptionTranslationError("Hinglish is made from Hindi captions — choose Hindi (or Auto-detect) in From, then Hinglish in To.", "language");
+    source = "hi";
+  }
   const cues = document.cues;
   const translated: Array<{ id: string; text: string } | undefined> =
     partial ? [...partial.translated] : new Array(cues.length);
