@@ -1294,3 +1294,9 @@
 .identityAudioTrack:hover .trackButton,.identityAudioTrack:focus-within .trackButton{color:#0a1020}
 @media(max-width:1400px){.identityAudioTrack .trackButton{max-width:104px}}
 @media(max-width:900px){.identityAudioTrack .trackButton{max-width:84px}}
+
+/* Header Export: sitewide black button, hover white/black */
+.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary){background:#0a1020;border:1px solid #0a1020;color:#fff;transition:background-color .34s ease,color .34s ease,border-color .34s ease}
+.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary):hover:not(:disabled),.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary):focus-visible{background:#fff;border-color:#0a1020;color:#0a1020}
+.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary) svg{color:inherit;transition:color .34s ease}
+@media(prefers-reduced-motion:reduce){.studioSkin.studioSkin.studioSkin [data-workspace-actions] :global(.button-primary){transition:none}}
