@@ -621,14 +621,36 @@ export function parseStudioStyle(text: string): StudioStyle {
   validateStudioStyle(style);
   return style;
 }
+export type StudioAudioTrackInfo = {
+  index: number;
+  label: string;
+  language: string;
+  channels: number;
+  codec: string | null;
+  decodable: boolean;
+};
 export type StudioMedia = {
   width: number;
   height: number;
   duration: number;
   audioTracks: number;
+  audioTrackList: StudioAudioTrackInfo[];
+  selectedAudioTrack: number;
   videoCodec: string;
   audioCodec: string | null;
 };
+/** Pure helpers; unit-tested. Primary/main track wins, else first decodable. */
+export function chooseDefaultAudioTrack(tracks: readonly { primary?: boolean; decodable: boolean }[]): number {
+  const primary = tracks.findIndex((t) => t.primary && t.decodable);
+  if (primary >= 0) return primary;
+  const first = tracks.findIndex((t) => t.decodable);
+  return first >= 0 ? first : 0;
+}
+export function formatAudioTrackLabel(index: number, name: string | null, language: string, channels: number, codec: string | null): string {
+  const lang = language && language !== "und" ? language.toUpperCase() : "";
+  const parts = [name?.trim() || `Track ${index + 1}`, lang, channels ? `${channels}ch` : "", codec?.toUpperCase() ?? ""].filter(Boolean);
+  return parts.join(" · ");
+}
 export function validateStudioMedia(media: StudioMedia) {
   if (
     ![media.width, media.height, media.duration].every(Number.isFinite) ||
@@ -644,10 +666,6 @@ export function validateStudioMedia(media: StudioMedia) {
     Math.max(media.width, media.height) > 4096
   )
     throw new Error("Choose a video up to 4K, including portrait video.");
-  if (media.audioTracks > 1)
-    throw new Error(
-      "Choose a video with one audio track. Multiple audio tracks are not supported yet.",
-    );
 }
 export function studioIssues(
   document: EditorDocument,

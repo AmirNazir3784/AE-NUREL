@@ -9,6 +9,7 @@ import {
 import type { AsrProgress } from "../local-asr/asr-core";
 import { captionGenerationDisplay } from "./generation-progress";
 import type { CaptionAccess } from "../membership/caption-policy";
+import type { StudioAudioTrackInfo } from "./studio-core";
 import ui from "./workbench.module.css";
 import styles from "./studio.module.css";
 
@@ -31,6 +32,9 @@ type Props = {
   freeFeatures?: boolean;
   hasCaptions?: boolean;
   accountNotice?: ReactNode;
+  audioTrackList?: StudioAudioTrackInfo[];
+  selectedAudioTrack?: number;
+  onSelectAudioTrack?: (index: number) => void;
   onGenerate: (settings: StudioGenerationSettings) => void;
   onCancel: () => void;
 };
@@ -46,6 +50,9 @@ export function GenerationControls({
   freeFeatures,
   hasCaptions,
   accountNotice,
+  audioTrackList,
+  selectedAudioTrack = 0,
+  onSelectAudioTrack,
   onGenerate,
   onCancel,
 }: Props) {
@@ -120,6 +127,18 @@ export function GenerationControls({
           ) : (
             <>
               <div className={ui.toolFields}>
+                {audioTrackList && audioTrackList.length > 1 && (
+                  <label>
+                    Audio track
+                    <select value={selectedAudioTrack} disabled={busy} onChange={(event) => onSelectAudioTrack?.(Number(event.target.value))}>
+                      {audioTrackList.map((track) => (
+                        <option key={track.index} value={track.index} disabled={!track.decodable}>
+                          {track.label}{track.decodable ? "" : " (not supported)"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {(
                   <label>
                     Processing

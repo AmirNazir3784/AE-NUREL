@@ -214,7 +214,7 @@ const INSPECTOR_GROUPS = [
   { id: "publish", label: "Translate", title: "Translation and chapters" },
   { id: "export", label: "Export", title: "Export video and files" },
 ] as const;
-type Source = { file: File; url: string; media: StudioMedia };
+type Source = { file: File; url: string; media: StudioMedia; poster?: string };
 function initialSession() {
   const document = emptyEditor();
   return { ...initialEditorSession, document, saved: document };
@@ -314,6 +314,8 @@ function EditorWorkspace({
     >(null),
     [error, setError] = useState(""),
     [loadStage, setLoadStage] = useState(""),
+    [pendingFile, setPendingFile] = useState<File | null>(null),
+    [previewReadyUrl, setPreviewReadyUrl] = useState(""),
     [layoutHint, setLayoutHint] = useState("");
   const [transcriptionStage, setTranscriptionStage] = useState(""),
     [transcriptionProgress, setTranscriptionProgress] =
@@ -1129,6 +1131,7 @@ function EditorWorkspace({
       run = ++generation.current;
     job.current = abort;
     setBusy("loading");
+    setPendingFile(file);
     setError("");
     setLoadStage("");
     try {
@@ -1237,7 +1240,8 @@ function EditorWorkspace({
       setSelectedCuts(new Set());
       setSourceWords([]);
       setSkipPreview(true);
-      setSource({ file: prepared.file, media, url: prepared.previewUrl });
+      setSource({ file: prepared.file, media, url: prepared.previewUrl, poster: prepared.posterUrl });
+      setPendingFile(null);
       dispatch({ type: "scratch", id: ++importId.current });
       setSelected("");
       setEditTarget("");
@@ -1480,6 +1484,7 @@ function EditorWorkspace({
           source.media.duration,
           abort.signal,
           setScanProgress,
+          source.media.selectedAudioTrack,
         ));
       abort.signal.throwIfAborted();
       audioEnvelope.current = envelope;
@@ -1689,6 +1694,7 @@ function EditorWorkspace({
             settings.language,
             abort.signal,
             setTranscriptionStage,
+            source.media.selectedAudioTrack,
           );
           captions = captionDocument(
             result.words,
@@ -1718,6 +1724,7 @@ function EditorWorkspace({
                 warning: value.warning ?? previous?.warning,
               })),
             (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+            source.media.selectedAudioTrack,
           );
           smartInsightsState.language.set(result.detectedLanguage);
           smartInsightsState.speechSeconds.set(result.speechSeconds);
@@ -1729,6 +1736,7 @@ function EditorWorkspace({
           source.file,
           source.media.duration,
           abort.signal,
+          source.media.selectedAudioTrack,
         );
         const result = await requestHybridTranscript(
           audio,
@@ -1773,6 +1781,7 @@ function EditorWorkspace({
             }));
           },
           (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+          source.media.selectedAudioTrack,
         );
         smartInsightsState.language.set(result.detectedLanguage);
         smartInsightsState.speechSeconds.set(result.speechSeconds);
@@ -2876,6 +2885,7 @@ function EditorWorkspace({
                         <video
                           ref={video}
                           src={source.url}
+                          poster={source.poster}
                           style={
                             framing.ratio !== "source"
                               ? { objectFit: framing.fit }
@@ -2888,6 +2898,8 @@ function EditorWorkspace({
                             exportedVideo.current?.pause();
                             setPlaying(true);
                           }}
+                          onCanPlay={() => setPreviewReadyUrl(source.url)}
+                          onLoadedData={() => setPreviewReadyUrl(source.url)}
                           onPause={() => setPlaying(false)}
                           onEnded={() => setPlaying(false)}
                           onTimeUpdate={(event) =>
@@ -2905,6 +2917,13 @@ function EditorWorkspace({
                           height={frameSize.height}
                           aria-hidden="true"
                         />
+                        {previewReadyUrl !== source.url && (
+                          <div className={styles.previewPlaceholder} role="status">
+                            {source.poster ? <img src={source.poster} alt="" /> : <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>}
+                            <strong>{source.file.name}</strong>
+                            <span>{source.file.name.split(".").pop()?.toUpperCase()} · {Math.floor(source.media.duration / 60)}:{String(Math.floor(source.media.duration % 60)).padStart(2, "0")} · Preparing preview…</span>
+                          </div>
+                        )}
                         {guides && frameSize.height > frameSize.width && (
                           <div aria-hidden="true" className={skin.platform}>
                             <Heart />
@@ -3259,6 +3278,15 @@ function EditorWorkspace({
                 <span>Ready for your footage</span>
               </div>
               <div className={styles.upload}>
+                {busy === "loading" && pendingFile ? (
+                  <div className={styles.loadingPreview} role="status">
+                    <span className={styles.previewPlaceholderIcon}><Icon name="upload" size={30} /></span>
+                    <strong>{pendingFile.name}</strong>
+                    <span>{pendingFile.name.split(".").pop()?.toUpperCase()} · {(pendingFile.size / 1048576).toFixed(1)} MB</span>
+                    <span>{loadStage || "Preparing preview…"}</span>
+                    <progress aria-label="Preparing preview" max={100} value={Number(loadStage.match(/(\d+)%/)?.[1] ?? 5)} />
+                  </div>
+                ) : (
                 <FileUpload
                   accept={STUDIO_ACCEPT}
                   title="Start with your video"
@@ -3270,6 +3298,7 @@ function EditorWorkspace({
                   onFile={(file) => void loadVideo(file)}
                   onError={setError}
                 />
+                )}
               </div>
               <div className={styles.localSetupNote}>
                 <Icon name="volume" size={16} />
@@ -3830,6 +3859,14 @@ function EditorWorkspace({
                         access={accessEnabled ? access : undefined}
                         freeFeatures={freeFeatures}
                         hasCaptions={document.cues.length > 0}
+                        audioTrackList={source.media.audioTrackList}
+                        selectedAudioTrack={source.media.selectedAudioTrack}
+                        onSelectAudioTrack={(index) => {
+                          if (index === source.media.selectedAudioTrack || busy) return;
+                          audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]); setDraft(null); stopSpeech();
+                          setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
+                          setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. Captions, Guide and export will use this track.`);
+                        }}
                         accountNotice={membershipStatus}
                         onGenerate={(settings) =>
                           void generateCaptions(settings)

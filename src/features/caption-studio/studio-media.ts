@@ -26,6 +26,8 @@ import {
   loadStudioFonts,
   paintStudioCaptions,
   type StudioMedia,
+  chooseDefaultAudioTrack,
+  formatAudioTrackLabel,
   type StudioStyle,
 } from "./studio-core";
 import type { EditorDocument } from "@/lib/subtitle-editor";
@@ -55,24 +57,38 @@ export async function inspectStudioVideo(
     if (!videos.length && !audio.length)
       throw new Error("No video or audio track was found in this file.");
     const video = videos[0];
+    const primary = await input.getPrimaryAudioTrack().catch(() => null);
+    const trackMeta = await Promise.all(audio.map(async (track, index) => {
+      const anyTrack = track as unknown as Record<string, unknown>;
+      const call = async <T,>(name: string, fallback: T): Promise<T> => {
+        try { const fn = anyTrack[name]; return typeof fn === "function" ? await (fn as () => Promise<T>).call(track) : fallback; } catch { return fallback; }
+      };
+      const language = await call("getLanguageCode", String(anyTrack.languageCode ?? "und"));
+      const name = await call<string | null>("getName", (anyTrack.name as string | null) ?? null);
+      const channels = await call("getNumberOfChannels", Number(anyTrack.numberOfChannels ?? 0));
+      const decodable = !!track.codec && await track.canDecode().catch(() => false);
+      return { index, label: formatAudioTrackLabel(index, name, language, channels, track.codec), language, channels, codec: track.codec, decodable, primary: primary === track };
+    }));
+    const selectedAudioTrack = chooseDefaultAudioTrack(trackMeta);
     const media = {
       // Audio-only files get a 16:9 stage; captions and audio still work.
       width: video?.displayWidth ?? 1280,
       height: video?.displayHeight ?? 720,
       duration: await input.computeDuration(),
       audioTracks: audio.length,
+      audioTrackList: trackMeta.map(({ primary: _primary, ...info }) => info),
+      selectedAudioTrack,
       videoCodec: video ? (video.codec ?? "unknown") : "audio",
-      audioCodec: audio[0]?.codec ?? null,
+      audioCodec: audio[selectedAudioTrack]?.codec ?? null,
     };
     validateStudioMedia(media);
     // Captions only need decodable audio. An undecodable video codec no
     // longer blocks the file: preview/export may be limited, and
     // prepareStudioFile reports that instead of refusing the upload.
-    for (const track of audio)
-      if (!track.codec || !(await track.canDecode()))
-        throw new Error(
-          "Your browser cannot decode this file's audio. Choose a different encoding.",
-        );
+    if (audio.length && !trackMeta.some((track) => track.decodable))
+      throw new Error(
+        "Your browser cannot decode this file's audio. Choose a different encoding.",
+      );
     signal.throwIfAborted();
     return media;
   } finally {
@@ -88,6 +104,7 @@ export type PreparedStudioFile = {
   media: StudioMedia;
   /** Playable preview URL; may differ from the working file. */
   previewUrl: string;
+  posterUrl?: string;
   note: string;
 };
 
@@ -118,7 +135,7 @@ async function previewPlayable(url: string, signal: AbortSignal) {
   }
 }
 
-async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (value: number) => void) {
+async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (value: number) => void, selectedAudioTrack = 0) {
   const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, Mp4OutputFormat, Conversion } =
     await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -127,7 +144,7 @@ async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (val
   const cancel = () => { input.dispose(); void output.cancel().catch(() => {}); };
   signal.addEventListener("abort", cancel, { once: true });
   try {
-    const conversion = await Conversion.init({ input, output });
+    const conversion = await Conversion.init({ input, output, tracks: "all", audio: (_track: unknown, n: number) => n - 1 === selectedAudioTrack ? {} : { discard: true } });
     if (!conversion.isValid)
       throw new Error(conversion.discardedTracks[0]?.reason ?? "remux not possible");
     conversion.onProgress = (progress: number) =>
@@ -181,10 +198,10 @@ async function convertLegacyToMp4(
       onProgress(Math.max(1, Math.min(99, Math.floor(progress * 100)))));
     const inputName = `input.${studioFileExt(file.name) || "video"}`;
     await ffmpeg.writeFile(inputName, await fetchFile(file));
-    let code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a:0?", "-c", "copy", "-movflags", "+faststart", "output.mp4"]);
+    let code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart", "output.mp4"]);
     if (code !== 0) {
       signal.throwIfAborted();
-      code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a:0?",
+      code = await ffmpeg.exec(["-i", inputName, "-map", "0:v:0?", "-map", "0:a?",
         "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
         "-c:a", "aac", "-movflags", "+faststart", "output.mp4"]);
     }
@@ -198,6 +215,32 @@ async function convertLegacyToMp4(
     signal.removeEventListener("abort", abort);
     ffmpeg.terminate();
   }
+}
+
+async function capturePoster(file: File, media: StudioMedia, signal: AbortSignal): Promise<string | undefined> {
+  if (media.videoCodec === "audio") return undefined;
+  try {
+    const { Input, BlobSource, ALL_FORMATS, VideoSampleSink } = await import("mediabunny");
+    const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+    try {
+      const track = await input.getPrimaryVideoTrack();
+      if (!track) return undefined;
+      const sample = await new VideoSampleSink(track).getSample(Math.min(1, media.duration / 2));
+      if (!sample) return undefined;
+      try {
+        const scale = Math.min(1, 640 / Math.max(1, media.width));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(2, Math.round(media.width * scale));
+        canvas.height = Math.max(2, Math.round(media.height * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return undefined;
+        sample.draw(ctx, 0, 0, canvas.width, canvas.height);
+        signal.throwIfAborted();
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+        return blob ? URL.createObjectURL(blob) : undefined;
+      } finally { sample.close(); }
+    } finally { input.dispose(); }
+  } catch { signal.throwIfAborted(); return undefined; }
 }
 
 export async function prepareStudioFile(
@@ -214,6 +257,7 @@ export async function prepareStudioFile(
     return {
       file: converted,
       media,
+      posterUrl: await capturePoster(converted, media, signal),
       previewUrl: URL.createObjectURL(converted),
       note: `${studioFileExt(file.name).toUpperCase()} converted to MP4 in your browser.`,
     };
@@ -221,26 +265,26 @@ export async function prepareStudioFile(
   const media = await inspectStudioVideo(file, signal);
   const previewUrl = URL.createObjectURL(file);
   if (isStudioAudioFile(file) || media.videoCodec === "audio")
-    return { file, media, previewUrl, note: "Audio file: captions work on the 16:9 stage." };
+    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "Audio file: captions work on the 16:9 stage." };
   if (!PREVIEW_TEST_EXTS.has(studioFileExt(file.name)))
-    return { file, media, previewUrl, note: "" };
+    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "" };
   if (await previewPlayable(previewUrl, signal))
-    return { file, media, previewUrl, note: "" };
+    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "" };
   if (file.size > PREVIEW_REMUX_MAX_BYTES)
     return {
-      file, media, previewUrl,
+      file, media, previewUrl, posterUrl: await capturePoster(file, media, signal),
       note: "Preview is not available for this large file in your browser, but captions and export still work.",
     };
   try {
     onProgress("Preparing preview", 0);
     const blob = await remuxPreviewMp4(file, signal, (value) =>
-      onProgress("Preparing preview", value));
+      onProgress("Preparing preview", value), media.selectedAudioTrack);
     URL.revokeObjectURL(previewUrl);
-    return { file, media, previewUrl: URL.createObjectURL(blob), note: "" };
+    return { file, media, previewUrl: URL.createObjectURL(blob), posterUrl: await capturePoster(file, media, signal), note: "" };
   } catch {
     signal.throwIfAborted();
     return {
-      file, media, previewUrl,
+      file, media, previewUrl, posterUrl: await capturePoster(file, media, signal),
       note: "Preview could not be prepared for this file, but captions and export still work.",
     };
   }
@@ -352,7 +396,7 @@ export async function exportStudioVideo(
     conversion = await Conversion.init({
       input,
       output,
-      tracks: "primary",
+      tracks: "all",
       trim: { start: 0 },
       copy: { shiftTolerance: 0 },
       showWarnings: false,
@@ -383,7 +427,7 @@ export async function exportStudioVideo(
       },
       // Preserve the original packets when compatible; otherwise transcode audio,
       // never silently discard it. Conversion performs runtime encoder checks.
-      audio: (track) => ({
+      audio: (track, n) => n - 1 !== media.selectedAudioTrack ? { discard: true } : ({
         codec: output.format.getSupportedAudioCodecs().includes(track.codec!)
           ? track.codec!
           : format === "mp4"
@@ -395,7 +439,7 @@ export async function exportStudioVideo(
     if (
       !conversion.isValid ||
       conversion.discardedTracks.length ||
-      conversion.utilizedTracks.length !== 1 + media.audioTracks
+      conversion.utilizedTracks.length !== 1 + (media.audioTracks ? 1 : 0)
     )
       throw new Error(
         "This browser cannot preserve all video/audio tracks in that format. Try the other format.",
@@ -417,7 +461,7 @@ export async function exportStudioVideo(
         !video ||
         video.displayWidth !== width ||
         video.displayHeight !== height ||
-        audio.length !== media.audioTracks ||
+        audio.length !== (media.audioTracks ? 1 : 0) ||
         Math.abs((await check.computeDuration()) - media.duration) > 0.15
       )
         throw new Error(
@@ -580,11 +624,11 @@ export async function exportEditedStudioVideo(
       track: (typeof audioTracks)[number] | null;
       sampleRate: number;
       numberOfChannels: number;
-    }[] = audioTracks.map((track) => ({
-      track,
-      sampleRate: track.sampleRate,
-      numberOfChannels: track.numberOfChannels,
-    }));
+    }[] = audioTracks[media.selectedAudioTrack] ? [{
+      track: audioTracks[media.selectedAudioTrack],
+      sampleRate: audioTracks[media.selectedAudioTrack].sampleRate,
+      numberOfChannels: audioTracks[media.selectedAudioTrack].numberOfChannels,
+    }] : [];
     if (!tracks.length && options.audio?.music && options.audio.musicVolume > 0)
       tracks.push({ track: null, sampleRate: 48000, numberOfChannels: 2 });
     const audioConfigs = tracks.map(({ sampleRate, numberOfChannels }) => ({

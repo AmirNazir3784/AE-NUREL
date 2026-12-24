@@ -7,7 +7,7 @@ const CHUNK_SECONDS = 55;
  * streams out of the file, two pieces at a time, so a long video never has
  * to fit in memory at once.
  */
-export async function transcribeWithGemini(file: File, duration: number, language: string, signal: AbortSignal, onStage: (s: string) => void): Promise<{ words: TimedText[]; language?: string }> {
+export async function transcribeWithGemini(file: File, duration: number, language: string, signal: AbortSignal, onStage: (s: string) => void, trackIndex = 0): Promise<{ words: TimedText[]; language?: string }> {
   onStage("Extracting audio… 5%");
   const total = Math.max(1, Math.ceil(duration / CHUNK_SECONDS));
   const all: TimedText[] = []; let detected: string | undefined; let done = 0;
@@ -28,7 +28,7 @@ export async function transcribeWithGemini(file: File, duration: number, languag
     inFlight.add(job);
     void job.finally(() => inFlight.delete(job)).catch(() => {});
     if (inFlight.size >= 2) await Promise.race(inFlight);
-  });
+  }, trackIndex);
   await Promise.all(inFlight);
   all.sort((a, b) => (a.timestamp[0] ?? 0) - (b.timestamp[0] ?? 0));
   if (!all.length) throw new Error("Gemini found no speech in this video.");

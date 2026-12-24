@@ -32,6 +32,7 @@ export function useUploadAnalysis(
     smart.horizontal.set(!!source && source.media.width > source.media.height);
     smart.language.set(null);
     smart.speechSeconds.set(null);
+    audioEnvelope.current = null; setWaveform(null);
     if (source?.media.audioTracks) start();
     return () => {
       waveformJob.current?.abort();
@@ -101,6 +102,8 @@ export function useUploadAnalysis(
                       : "Preparing speech…",
               );
             },
+            undefined,
+            media.selectedAudioTrack,
           );
           signal.throwIfAborted();
           smart.language.set(result.detectedLanguage);
@@ -154,6 +157,7 @@ export function useUploadAnalysis(
         (value) => {
           if (waveformJob.current === abort) setWaveformProgress(value);
         },
+        source.media.selectedAudioTrack,
       );
       abort.signal.throwIfAborted();
       audioEnvelope.current = envelope;

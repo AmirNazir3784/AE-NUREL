@@ -10,14 +10,14 @@ export function pcmWave(samples: Float32Array): Blob {
 }
 
 /** Decode audio buffers, never video frames or the complete compressed file. */
-export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, _maxSeconds?: number): Promise<Float32Array> {
+export async function extractStudioSamples(file: File, duration: number, signal: AbortSignal, _maxSeconds?: number, trackIndex = 0): Promise<Float32Array> {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const abort = () => input.dispose(); signal.addEventListener("abort", abort, { once: true });
   try {
-    const track = await input.getPrimaryAudioTrack();
+    const track = (await input.getAudioTracks())[trackIndex] ?? await input.getPrimaryAudioTrack();
     if (!track || !await track.canDecode()) throw new Error("This video has no supported audio track.");
     const samples = new Float32Array(Math.ceil(duration * ASR_SAMPLE_RATE)); let decoded = 0;
     for await (const item of new AudioBufferSink(track).buffers()) {
@@ -31,20 +31,20 @@ export async function extractStudioSamples(file: File, duration: number, signal:
   } finally { signal.removeEventListener("abort", abort); input.dispose(); }
 }
 
-export async function extractStudioAudio(file: File, duration: number, signal: AbortSignal): Promise<Blob> {
-  return pcmWave(await extractStudioSamples(file, duration, signal));
+export async function extractStudioAudio(file: File, duration: number, signal: AbortSignal, trackIndex = 0): Promise<Blob> {
+  return pcmWave(await extractStudioSamples(file, duration, signal, undefined, trackIndex));
 }
 
 /** Loudest-channel RMS per 10 ms window. Unlike mono summing this does not
  * mistake phase-inverted stereo for silence. The source never leaves the browser. */
-export async function scanStudioEnvelope(file: File, duration: number, signal: AbortSignal, progress: (value: number)=>void): Promise<Float32Array> {
+export async function scanStudioEnvelope(file: File, duration: number, signal: AbortSignal, progress: (value: number)=>void, trackIndex = 0): Promise<Float32Array> {
   signal.throwIfAborted();
   const { Input, BlobSource, ALL_FORMATS, AudioBufferSink } = await import("mediabunny");
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const abort = () => input.dispose();
   signal.addEventListener("abort", abort, { once: true });
   try {
-    const tracks = await input.getAudioTracks(), result = new Float32Array(Math.ceil(duration*100));
+    const allTracks = await input.getAudioTracks(), tracks = allTracks[trackIndex] ? [allTracks[trackIndex]] : allTracks.slice(0,1), result = new Float32Array(Math.ceil(duration*100));
     if (!tracks.length) throw new Error("This video has no audio track to scan.");
     for (let trackId=0; trackId<tracks.length; trackId++) {
       let totals: Float64Array[] = [], counts = new Uint32Array(result.length), seen = false;
@@ -80,6 +80,7 @@ export async function streamStudioSampleChunks(
   signal: AbortSignal,
   chunkSeconds: number,
   onChunk: (samples: Float32Array, offsetSeconds: number) => void | Promise<void>,
+  trackIndex = 0,
 ): Promise<number> {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
   signal.throwIfAborted();
@@ -99,7 +100,7 @@ export async function streamStudioSampleChunks(
     }
   }
   try {
-    const track = await input.getPrimaryAudioTrack();
+    const track = (await input.getAudioTracks())[trackIndex] ?? await input.getPrimaryAudioTrack();
     if (!track || !await track.canDecode()) throw new Error("This video has no supported audio track.");
     for await (const item of new AudioBufferSink(track).buffers()) {
       signal.throwIfAborted();
@@ -135,8 +136,9 @@ export async function streamStudioAudioChunks(
   signal: AbortSignal,
   chunkSeconds: number,
   onChunk: (blob: Blob, offsetSeconds: number) => void | Promise<void>,
+  trackIndex = 0,
 ): Promise<number> {
   return streamStudioSampleChunks(file, duration, signal, chunkSeconds, async (samples, offset) => {
     await onChunk(pcmWave(samples), offset);
-  });
+  }, trackIndex);
 }

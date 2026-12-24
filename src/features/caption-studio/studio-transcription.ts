@@ -30,7 +30,7 @@ export function offsetWords(words: readonly TimedText[], offsetSeconds: number, 
 // Explicit device mode only. Audio is decoded and recognised in 55-second
 // pieces, so a long video never loads all samples (or one giant inference)
 // into memory at once. Server/Gemini mode never calls this as a fallback.
-export async function transcribeStudioOnDevice(file: File, duration: number, options: DeviceTranscription, client: AsrClient, signal: AbortSignal, progress: (value: AsrProgress) => void, memoryGiB?: number) {
+export async function transcribeStudioOnDevice(file: File, duration: number, options: DeviceTranscription, client: AsrClient, signal: AbortSignal, progress: (value: AsrProgress) => void, memoryGiB?: number, trackIndex = 0) {
   validateDeviceTranscription(options, duration, memoryGiB); signal.throwIfAborted();
   return withProcessingLease(signal, async () => {
     progress({ stage: "preparing" });
@@ -74,7 +74,7 @@ export async function transcribeStudioOnDevice(file: File, duration: number, opt
       await processPiece(samples, offset);
       done = Math.min(duration, offset + CHUNK_SECONDS);
       progress({ stage: "transcribing", completed: Math.min(99, Math.round((done / duration) * 100)), sections: 100, unit: "sections" });
-    });
+    }, trackIndex);
     signal.throwIfAborted(); progress({ stage: "building" });
     const sorted: TimedText[] = [];
     for (const word of words.sort((a, b) => (a.timestamp[0] ?? 0) - (b.timestamp[0] ?? 0))) {

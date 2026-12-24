@@ -865,3 +865,16 @@
 .safeFrameGuide{position:absolute;z-index:2;inset:10%;border:1px dashed #fff;outline:1px solid #10233c80;color:#fff;pointer-events:none;border-radius:3px}
 .safeFrameGuide[data-portrait=true]{inset:10% 17% 20% 8%}
 .safeFrameGuide span{position:absolute;top:4px;left:4px;background:#11223acc;color:#fff;border-radius:4px;padding:3px 6px;font:650 10px/1.1 system-ui,sans-serif}
+
+/* No black void: friendly upload/preview placeholder states. */
+.emptyPreview .upload :global(.upload-zone) { min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--border)); background:linear-gradient(180deg,#f7faff,#eef4ff); color:#17233b; }
+.emptyPreview .upload :global(.upload-title) { color:#17233b; }
+.emptyPreview .upload :global(.upload-description),.emptyPreview .upload :global(.upload-note) { color:#5b6b84; }
+.stage { background:linear-gradient(180deg,#f7faff,#e8effc); }
+.previewPlaceholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:20px; text-align:center; background:linear-gradient(180deg,#f7faff,#e8effc); color:#17233b; z-index:2; }
+.previewPlaceholder img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.previewPlaceholder strong,.previewPlaceholder span { position:relative; max-width:90%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:rgba(255,255,255,.88); border-radius:999px; padding:4px 12px; font-size:13px; }
+.previewPlaceholderIcon { display:grid; place-items:center; width:64px; height:64px; border-radius:18px; background:#fff; color:var(--accent); box-shadow:var(--shadow-card); }
+.loadingPreview { min-height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:24px; text-align:center; border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--border)); border-radius:14px; background:linear-gradient(180deg,#f7faff,#eef4ff); color:#17233b; }
+.loadingPreview progress { width:min(320px,80%); }
+@media(prefers-color-scheme:dark){ .emptyPreview .upload :global(.upload-zone),.loadingPreview,.previewPlaceholder,.stage{background:linear-gradient(180deg,#16233d,#101a2e);color:#eef4ff} .emptyPreview .upload :global(.upload-title){color:#eef4ff} .emptyPreview .upload :global(.upload-description),.emptyPreview .upload :global(.upload-note){color:#aebdd4} .previewPlaceholder strong,.previewPlaceholder span{background:rgba(10,16,32,.82)} }
