@@ -22,11 +22,10 @@ type StyleCard = {
 };
 // Entry showcase (Faisal, 2026-12-24): same video-sized box/frame as the
 // old demo video, with one caption style showing inside it at a time,
-// rotating fast through the 40 original presets. The rendered order is
+// rotating through the 40 original presets. The rendered order is
 // Podcast Pill (1st), Luxury Editorial (2nd), Modern SaaS Glass (3rd),
-// Kinetic Hook (4th), then the remaining 36. Podcast Pill and Kinetic
-// Hook hold a little longer so Faisal can actually see those two named
-// positions; every other preset moves fast. No card
+// Kinetic Hook (4th), then the remaining 36. Every preset gets exactly
+// the same display time and the same smooth crossfade. No card
 // name/description/counter outside the box. Values mirror
 // STUDIO_PRESETS / PRESET_SAMPLES in the editor.
 const STYLE_CARDS: readonly StyleCard[] = [
@@ -113,22 +112,35 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [dragging, setDragging] = useState(false);
   const autoSpeech = true;
   const [styleIndex, setStyleIndex] = useState(0);
+  const [previousStyleIndex, setPreviousStyleIndex] = useState<number | null>(null);
 
-  // Rotate the caption styles inside the video box one at a time, fast
-  // through all 40. Podcast Pill (1st) and Kinetic Hook (4th) hold
-  // longer so those named positions are actually seen; the rest move
-  // every 750ms. Hover/focus must NOT pause the rotation: that froze
-  // whatever later preset was showing (Faisal saw Minimal Cyber stuck)
-  // and made the order look wrong. Returning to the tab restarts at
-  // Podcast Pill so the sequence always starts from the first preset.
+  // Rotate the caption styles inside the video box one at a time
+  // through all 40. Faisal asked for equal timing, so Podcast Pill,
+  // Kinetic Hook and every other preset stay for exactly the same
+  // 1200ms. The previous layer remains underneath for the 420ms
+  // crossfade, instead of disappearing in one abrupt frame.
+  // Hover/focus must NOT pause the rotation: that froze whatever later
+  // preset was showing and made the order look wrong. Returning to
+  // the tab restarts at Podcast Pill.
   useEffect(() => {
-    const holdMs = styleIndex === 0 || styleIndex === 3 ? 1800 : 750;
-    const timer = window.setTimeout(
-      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), holdMs);
+    const timer = window.setTimeout(() => {
+      setPreviousStyleIndex(styleIndex);
+      setStyleIndex((styleIndex + 1) % STYLE_CARDS.length);
+    }, 1200);
     return () => window.clearTimeout(timer);
   }, [styleIndex]);
   useEffect(() => {
-    const restart = () => { if (!document.hidden) setStyleIndex(0); };
+    if (previousStyleIndex === null) return;
+    const timer = window.setTimeout(() => setPreviousStyleIndex(null), 450);
+    return () => window.clearTimeout(timer);
+  }, [previousStyleIndex]);
+  useEffect(() => {
+    const restart = () => {
+      if (!document.hidden) {
+        setPreviousStyleIndex(null);
+        setStyleIndex(0);
+      }
+    };
     document.addEventListener("visibilitychange", restart);
     return () => document.removeEventListener("visibilitychange", restart);
   }, []);
@@ -176,7 +188,8 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
       <div className={css.card}>
         <figure className={`${css.demo} ${css.stylesDemo}`} data-nosnippet aria-label="Caption Styles">
           {(() => {
-            const card = STYLE_CARDS[styleIndex];
+            const renderStyle = (index: number, layerClass: string) => {
+            const card = STYLE_CARDS[index];
             const specimenStyle: CSSProperties = {
               fontFamily: `"${card.font}", Inter, system-ui, sans-serif`,
               fontSize: `clamp(20px, ${entrySpecimenFontCqi(card).toFixed(2)}cqi, 54px)`,
@@ -194,10 +207,9 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
               borderRadius: card.radius / 5,
               padding: card.background ? "10px 20px" : undefined,
             };
-            return <>
-              <span className={css.fontPill} aria-hidden="true">{card.font}</span>
-              <div key={card.name} className={`${gallery.card} ${css.styleCard}`} aria-live="off">
-                <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} data-entry-position={styleIndex + 1} aria-hidden="true">
+            return (
+              <div key={`${layerClass}-${card.name}`} className={`${gallery.card} ${css.styleCard} ${layerClass}`} aria-live="off">
+                <span className={`${gallery.stage} ${css.styleStage}`} data-preset={card.name} data-entry-position={index + 1} aria-hidden="true">
                   <span className={`${gallery.specimen} ${css.styleSpecimen}`} data-deco={card.deco || undefined} style={specimenStyle}>
                     {card.deco === "play" && <span className={gallery.decoPlay}>PLAY ▶</span>}
                     {card.deco === "live" && <span className={gallery.decoLive}>LIVE UPDATE</span>}
@@ -211,6 +223,13 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
                   </span>
                 </span>
               </div>
+            );
+            };
+            const card = STYLE_CARDS[styleIndex];
+            return <>
+              {previousStyleIndex !== null && renderStyle(previousStyleIndex, css.styleLayerPrevious)}
+              {renderStyle(styleIndex, css.styleLayerCurrent)}
+              <span key={card.font} className={css.fontPill} aria-hidden="true">{card.font}</span>
             </>;
           })()}
         </figure>

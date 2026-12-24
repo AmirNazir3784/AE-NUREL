@@ -573,3 +573,21 @@
 .formats li{transition:background-color .25s,color .25s,border-color .25s}
 .formats li:hover{background:#0a1020;border-color:#0a1020;color:#fff}
 @media(prefers-reduced-motion:reduce){.formats li{transition:none}}
+
+/* Entry styles equal timing + smooth change (Faisal, 2026-12-24):
+   every preset stays for the same 1200ms in caption-entry.tsx. The
+   outgoing and incoming specimens overlap for one 420ms crossfade,
+   with a small rise/settle, so no preset pops or disappears abruptly.
+   Podcast Pill and Kinetic Hook no longer hold longer than the rest. */
+.stylesDemo{position:relative}
+.stylesDemo .styleCard{position:absolute;inset:0;width:100%;height:100%;animation:none;will-change:opacity,transform}
+.stylesDemo .styleLayerPrevious{z-index:1;pointer-events:none;animation:entryStyleOut .42s cubic-bezier(.22,1,.36,1) both}
+.stylesDemo .styleLayerCurrent{z-index:2;animation:entryStyleIn .42s cubic-bezier(.22,1,.36,1) both}
+.stylesDemo .fontPill{z-index:4;animation:entryFontPillIn .42s cubic-bezier(.22,1,.36,1) both}
+@keyframes entryStyleIn{0%{opacity:0;transform:translateY(8px) scale(.992)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes entryStyleOut{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-6px) scale(.996)}}
+@keyframes entryFontPillIn{0%{opacity:0;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){
+ .stylesDemo .styleLayerCurrent,.stylesDemo .fontPill{animation:none}
+ .stylesDemo .styleLayerPrevious{display:none}
+}

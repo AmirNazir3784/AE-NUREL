@@ -759,7 +759,7 @@
 .studioSkin [data-workspace-actions]>button{border:0;background:transparent;font:600 14px var(--font-platform,system-ui,sans-serif);color:#102747;cursor:pointer;padding:6px 2px}
 .studioSkin [data-workspace-actions]>button:disabled{color:#a7b6ca;cursor:default}
 .studioSkin [data-workspace-actions] :global(.button-primary){border-radius:9px;padding:10px 20px}
-.studioSkin [data-monitor]{background:#070d1d!important;border:0!important;border-radius:16px!important;box-shadow:none!important;padding:18px!important}
+.studioSkin [data-monitor]{background:radial-gradient(120% 90% at 15% 0%,rgba(59,130,246,.55),transparent 55%),radial-gradient(100% 80% at 90% 100%,rgba(37,99,235,.38),transparent 55%),linear-gradient(145deg,#123a7d 0%,#0a2456 48%,#071735 100%)!important;border:0!important;border-radius:16px!important;box-shadow:none!important;padding:18px!important}
 .captionBar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#101a2e;border:1px solid #22304d;border-radius:12px;padding:9px 12px;margin:0 0 16px}
 .captionTabs{display:inline-flex;gap:2px;background:#0b1425;border:1px solid #22304d;border-radius:9px;padding:3px;flex:none}
 .captionTabs button{border:0;background:transparent;color:#c7d3e8;font:600 13.5px var(--font-platform,system-ui,sans-serif);padding:7px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
@@ -863,3 +863,21 @@
 .studioSkin .brandName{font-size:16.5px;white-space:nowrap}
 .studioSkin .topIdentity .brandMark{display:inline-flex;flex:none}
 @media(max-width:760px){.studioSkin .brandName{font-size:15px}}
+
+
+/* Player blue gradient + searchable spoken-language menu 2026-12-24. */
+.languageSelect{display:inline-flex;min-width:0}
+.languageSelectWide{display:block;width:100%}
+.languageButton{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;max-width:132px;border:0;background:transparent;color:inherit;font:600 12.5px var(--font-platform,system-ui,sans-serif);padding:6px 0;cursor:pointer;white-space:nowrap}
+.languageButton span{overflow:hidden;text-overflow:ellipsis}
+.languageButton:disabled{cursor:default;opacity:.85}
+.languageSelectWide .languageButton{width:100%;max-width:none;min-height:40px;padding:8px 10px;border:1px solid #d5e3f5;border-radius:9px;background:#fff;color:#102747;font-size:13.5px}
+.languageMenu{position:fixed;z-index:1000;display:grid;gap:6px;padding:7px;border:1px solid #dbe7f6;border-radius:12px;background:#fff;box-shadow:0 18px 44px rgba(7,23,53,.22);color:#102747}
+.languageSearch{display:flex;align-items:center;gap:7px;padding:0 9px;border:1px solid #e1ebf8;border-radius:9px;background:#f7faff;color:#6b82a3}
+.languageSearch input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;padding:8px 0!important;font:500 13px var(--font-platform,system-ui,sans-serif)!important;color:#102747!important}
+.languageSearch input::placeholder{color:#8aa0bd}
+.languageOptions{display:grid;max-height:min(320px,55dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.languageOption,.languageOptionActive{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:8px;background:transparent;color:#243b5c;font:500 13.5px var(--font-platform,system-ui,sans-serif);text-align:left;padding:8px 9px;cursor:pointer}
+.languageOption:hover{background:#eef4fb;color:#102747}
+.languageOptionActive{background:#e7f0ff;color:#1656c1;font-weight:650}
+.languageEmpty{padding:12px 9px;color:#7d93b5;font:500 13px var(--font-platform,system-ui,sans-serif);text-align:center}

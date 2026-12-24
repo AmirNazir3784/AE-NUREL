@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { AudioLines, Sparkles, Globe, Gauge, Plus, Upload } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AudioLines, Sparkles, Globe, Gauge, Plus, Upload, Search, ChevronDown, Check } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import {
   SPOKEN_LANGUAGES,
@@ -42,6 +42,112 @@ type Props = {
   compact?: boolean;
   onImportSrt?: () => void;
 };
+
+function LanguageSelect({ value, disabled, autoLabel, wide, onChange }: {
+  value: string;
+  disabled?: boolean;
+  autoLabel: string;
+  wide?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [menuPos, setMenuPos] = useState({ left: 12, top: 12, width: 230 });
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const options = useMemo(() => [
+    { code: "auto", name: autoLabel },
+    ...SPOKEN_LANGUAGES,
+    { code: "hi-Latn", name: "Hinglish (Hindi in English letters)" },
+  ], [autoLabel]);
+  const selected = options.find((item) => item.code === value) ?? options[0];
+  const filtered = options.filter((item) => {
+    const q = query.trim().toLowerCase();
+    return !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const toggle = () => {
+    if (disabled) return;
+    if (!open && rootRef.current) {
+      const rect = rootRef.current.getBoundingClientRect();
+      const width = Math.min(250, Math.max(210, rect.width));
+      setMenuPos({
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+        top: rect.bottom + 6,
+        width,
+      });
+    }
+    setQuery("");
+    setOpen(!open);
+  };
+
+  return (
+    <span ref={rootRef} className={wide ? ui.languageSelectWide : ui.languageSelect}>
+      <button
+        type="button"
+        className={ui.languageButton}
+        aria-label="Spoken language"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={toggle}
+      >
+        <span>{selected.name}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <span
+          className={ui.languageMenu}
+          style={{ left: menuPos.left, top: menuPos.top, width: menuPos.width }}
+        >
+          <span className={ui.languageSearch}>
+            <Search size={14} aria-hidden="true" />
+            <input
+              autoFocus
+              type="search"
+              value={query}
+              placeholder="Search language..."
+              aria-label="Search language"
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </span>
+          <span className={ui.languageOptions} role="listbox" aria-label="Spoken language options">
+            {filtered.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                role="option"
+                aria-selected={item.code === value}
+                className={item.code === value ? ui.languageOptionActive : ui.languageOption}
+                onClick={() => { onChange(item.code); setOpen(false); setQuery(""); }}
+              >
+                <span>{item.name}</span>
+                {item.code === value && <Check size={14} aria-hidden="true" />}
+              </button>
+            ))}
+            {!filtered.length && <span className={ui.languageEmpty}>No language found</span>}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function GenerationControls({
   available,
   busy,
@@ -118,14 +224,10 @@ export function GenerationControls({
             </label>
             {mode !== "server" && (
               <>
-                <label className={ui.captionPill} title="Spoken language">
+                <span className={ui.captionPill} title="Spoken language">
                   <Globe size={14} aria-hidden="true" />
-                  <select aria-label="Spoken language" value={language} disabled={busy} onChange={(e) => setLanguage(e.target.value)}>
-                    <option value="auto">Auto-detect</option>
-                    {SPOKEN_LANGUAGES.map((item) => <option value={item.code} key={item.code}>{item.name}</option>)}
-                    <option value="hi-Latn">Hinglish (Hindi in English letters)</option>
-                  </select>
-                </label>
+                  <LanguageSelect value={language} disabled={busy} autoLabel="Auto-detect" onChange={setLanguage} />
+                </span>
                 <label className={ui.captionPill} title="Quality">
                   <Gauge size={14} aria-hidden="true" />
                   <select aria-label="Quality" value={chosenQuality} disabled={busy} onChange={(e) => setQuality(e.target.value as TranscriptionQuality)}>
@@ -242,19 +344,7 @@ export function GenerationControls({
                   <div className={ui.genRow}>
                     <label>
                       Spoken language
-                      <select
-                        value={language}
-                        disabled={busy}
-                        onChange={(event) => setLanguage(event.target.value)}
-                      >
-                        <option value="auto">Detect language</option>
-                        {SPOKEN_LANGUAGES.map((item) => (
-                          <option value={item.code} key={item.code}>
-                            {item.name}
-                          </option>
-                        ))}
-                        <option value="hi-Latn">Hinglish (Hindi in English letters)</option>
-                      </select>
+                      <LanguageSelect value={language} disabled={busy} autoLabel="Detect language" wide onChange={setLanguage} />
                     </label>
                     <label>
                       Quality
