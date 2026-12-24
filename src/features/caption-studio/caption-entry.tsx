@@ -94,7 +94,7 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   useEffect(() => {
     if (stylePaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(
-      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), 2800);
+      () => setStyleIndex(index => (index + 1) % STYLE_CARDS.length), 900);
     return () => window.clearInterval(timer);
   }, [stylePaused]);
   const opening = useRef(false);
