@@ -2711,76 +2711,6 @@ function EditorWorkspace({
       />
     </div>
   ));
-  const quickStyles = (
-    <div className={skin.presets}>
-      {[1, 3, 0].map((i, n) => (
-        <button type="button"
-          disabled={locked}
-          key={i}
-          aria-pressed={style.preset === STUDIO_PRESETS[i].preset}
-          onClick={() => {
-            changeStyle({
-              ...STUDIO_PRESETS[i],
-              wordHighlight:
-                n === 0 && usableAlignment.some((c) => c.words.length > 0),
-            });
-          }}
-        >
-          {STUDIO_PRESETS[i].preset}
-        </button>
-      ))}
-      <label>
-        Text size{style.sizeAuto !== false ? " (Auto)" : ""}{" "}
-        <output>
-          {autoCaptionSize(
-            style,
-            frameSize.width,
-            frameSize.height,
-            source?.media.duration ?? 0,
-          ).toFixed(1)}
-          %
-        </output>
-        <input
-          type="range"
-          min="1.5"
-          max="12"
-          step=".1"
-          value={autoCaptionSize(
-            style,
-            frameSize.width,
-            frameSize.height,
-            source?.media.duration ?? 0,
-          )}
-          onChange={(e) =>
-            changeStyle({ size: +e.target.value, sizeAuto: false })
-          }
-        />
-      </label>
-      {style.sizeAuto === false && (
-        <button
-          type="button"
-          onClick={() => {
-            const factor =
-              autoCaptionSize(
-                { ...style, size: 10, sizeAuto: true },
-                frameSize.width,
-                frameSize.height,
-                source?.media.duration ?? 0,
-              ) / 10 || 1;
-            changeStyle({
-              sizeAuto: true,
-              size: Math.min(
-                12,
-                Math.max(2.5, Math.round((style.size / factor) * 10) / 10),
-              ),
-            });
-          }}
-        >
-          Auto size
-        </button>
-      )}
-    </div>
-  );
   const dragging = useRef({
     x: 0,
     y: 0,
@@ -3639,7 +3569,21 @@ function EditorWorkspace({
                 Styles
               </button>
             </div>
-            {styleTab && quickStyles}
+            {styleTab && source && (
+              <StyleControls
+                section="customize"
+                style={style}
+                access={accessEnabled ? access : undefined}
+                disabled={!!busy || (membershipGated && accessLoading)}
+                frameWidth={frameSize.width}
+                frameHeight={frameSize.height}
+                durationSeconds={source?.media.duration ?? 0}
+                wordTimingAvailable={usableAlignment.some((cue) => cue.words.length > 0)}
+                onChange={changeStyle}
+                onPreset={(value) => { styleTouched.current = true; setStyle(accessEnabled ? accessibleStyle(value, access.premium) : value); invalidate(); }}
+                onError={setError}
+              />
+            )}
             <div hidden={styleTab} className={styles.transcriptTitle}>
               <span className={styles.transcriptIcon} aria-hidden="true">
                 <Icon name="subtitle" size={17} />
@@ -4448,6 +4392,7 @@ function EditorWorkspace({
                 styleTab &&
                 (source ? (
                   <StyleControls
+                    section="presets"
                     style={style}
                     access={accessEnabled ? access : undefined}
                     disabled={!!busy || (membershipGated && accessLoading)}

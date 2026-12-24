@@ -281,7 +281,7 @@ export function validateStudioStyle(style: StudioStyle) {
     [style.shadowY, -50, 50],
     [style.x, 0, 100],
     [style.y, 0, 100],
-    [style.rotation, -20, 20],
+    [style.rotation, -30, 30],
     [style.maxWidth, 40, 94],
     [style.maxLines, 1, 4],
     [style.lineHeight, 1, 1.8],
