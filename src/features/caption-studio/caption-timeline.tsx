@@ -169,7 +169,7 @@ export function CaptionTimeline({
   const scrub = useRef<number | null>(null);
   const suppressClick = useRef(false);
 
-  const [audioOpen, setAudioOpen] = useState(true);
+  const [audioOpen, setAudioOpen] = useState(false);
   const [razor, setRazor] = useState(false);
   const [target, setTarget] = useState<TrackTarget>("linked");
   const [activePiece, setActivePiece] = useState<number | null>(null);

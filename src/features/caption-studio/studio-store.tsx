@@ -60,7 +60,7 @@ export function createStudioStore() {
       sequence: createDomain<SequenceEdit | null>(null),
       tracks: createDomain<Record<string, boolean>>({}),
       zoom: createDomain(1),
-      dock: createDomain(true),
+      dock: createDomain(false),
     },
     selectionState: {
       selectedElement: createDomain<SelectedElement>(null),

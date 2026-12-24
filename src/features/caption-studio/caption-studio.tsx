@@ -32,7 +32,6 @@ import {
   SkipForward,
   Replace,
   Blend,
-  Keyboard,
   Search,
   Palette,
   SlidersHorizontal,
@@ -1349,7 +1348,7 @@ function EditorWorkspace({
       forward([]);
       setSearch("");
       setGuides(false);
-      dockOpen(true);
+      dockOpen(false);
       waveformJob.current?.abort();
       waveformJob.current = null;
       audioEnvelope.current = null;
@@ -2451,7 +2450,6 @@ function EditorWorkspace({
     collapse(true);
     setSearch("");
     setSearchOpen(false);
-    dockOpen(true);
   }
   function openSearch() {
     inspect(null);
@@ -3016,9 +3014,6 @@ function EditorWorkspace({
               </button>
             </>
           )}{" "}
-          <span title="Space play/pause · J/K/L shuttle · C razor · V select · S snap · M marker · Ctrl+B split · Q/W ripple trim · Ctrl+K search">
-            <Keyboard /> Shortcuts
-          </span>
         </>
       )}
     </div>
@@ -5190,6 +5185,8 @@ function EditorWorkspace({
       {source && (
         <section
           id="aenural-timeline"
+          hidden={!dock}
+          style={!dock ? { display: "none" } : undefined}
           data-collapsed={!dock || undefined}
           className={ui.timelineSection}
           aria-label="Caption timeline section"

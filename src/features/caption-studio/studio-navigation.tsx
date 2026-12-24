@@ -5,6 +5,7 @@ import {
   Film,
   Layers,
   PanelLeft,
+  PanelBottom,
   Upload,
   Keyboard,
   CircleHelp,
@@ -34,7 +35,9 @@ export function Rail({
   burn: boolean;
   onShortcuts?: () => void;
 }) {
-  const tabs = useStudioStore().activeToolTab;
+  const store = useStudioStore();
+  const tabs = store.activeToolTab;
+  const [dock, setDock] = useDomain(store.timelineState.dock);
   const [section] = useDomain(tabs.section),
     [tool] = useDomain(tabs.tool),
     [closed] = useDomain(tabs.collapsed);
@@ -69,6 +72,15 @@ export function Rail({
           </button>
         ),
       )}
+      <button
+        type="button"
+        aria-pressed={dock}
+        title={dock ? "Hide timeline" : "Show timeline"}
+        onClick={() => setDock(!dock)}
+      >
+        <PanelBottom />
+        Timeline
+      </button>
       {!burn && onShortcuts && (
         <button onClick={onShortcuts} title="Keyboard shortcuts and tool search (Ctrl K)">
           <Keyboard />
@@ -87,7 +99,9 @@ export function Rail({
   );
 }
 export function DrawerTabs({ go, burn }: { go: Go; burn: boolean }) {
-  const tabs = useStudioStore().activeToolTab;
+  const store = useStudioStore();
+  const tabs = store.activeToolTab;
+  const [dock, setDock] = useDomain(store.timelineState.dock);
   const [section] = useDomain(tabs.section),
     [tool] = useDomain(tabs.tool),
     [style] = useDomain(tabs.styles); void style;
