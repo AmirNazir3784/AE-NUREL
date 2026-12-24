@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { AudioLines, Sparkles, Globe, Search, ChevronDown, Check } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { SPOKEN_LANGUAGES } from "../local-asr/subtitle-capabilities";
@@ -136,6 +136,118 @@ function LanguageSelect({ value, disabled, autoLabel, wide, onChange }: {
   );
 }
 
+
+export function AudioTrackSelect({ tracks, value, disabled, wide, onChange }: {
+  tracks: StudioAudioTrackInfo[];
+  value: number;
+  disabled?: boolean;
+  wide?: boolean;
+  onChange: (index: number) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [menuPos, setMenuPos] = useState({ left: 12, top: 12, width: 280 });
+  const rootRef = useRef<HTMLSpanElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selected = tracks.find((track) => track.index === value) ?? tracks[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const at = Math.max(0, tracks.findIndex((track) => track.index === value));
+    optionRefs.current[at]?.focus();
+  }, [open, tracks, value]);
+
+  const toggle = () => {
+    if (disabled) return;
+    if (!open && rootRef.current) {
+      const rect = rootRef.current.getBoundingClientRect();
+      const width = Math.min(340, Math.max(260, rect.width));
+      setMenuPos({
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+        top: rect.bottom + 6,
+        width,
+      });
+    }
+    setOpen(!open);
+  };
+
+  const choose = (index: number) => {
+    setOpen(false);
+    buttonRef.current?.focus();
+    if (index !== value) onChange(index);
+  };
+
+  const move = (from: number, delta: number) => {
+    let next = from;
+    for (let step = 0; step < tracks.length; step += 1) {
+      next = (next + delta + tracks.length) % tracks.length;
+      if (tracks[next]?.decodable) break;
+    }
+    optionRefs.current[next]?.focus();
+  };
+
+  const onMenuKey = (event: ReactKeyboardEvent, at: number) => {
+    if (event.key === "Escape") { event.preventDefault(); setOpen(false); buttonRef.current?.focus(); }
+    else if (event.key === "ArrowDown") { event.preventDefault(); move(at, 1); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); move(at, -1); }
+    else if (event.key === "Home") { event.preventDefault(); move(-1, 1); }
+    else if (event.key === "End") { event.preventDefault(); move(tracks.length, -1); }
+    else if (event.key === "Tab") setOpen(false);
+  };
+
+  return (
+    <span ref={rootRef} className={wide ? ui.trackSelectWide : ui.trackSelect}>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={ui.trackButton}
+        aria-label="Audio track"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={toggle}
+        onKeyDown={(event) => {
+          if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) { event.preventDefault(); toggle(); }
+        }}
+      >
+        <span>{selected?.label}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <span className={ui.trackMenu} style={{ left: menuPos.left, top: menuPos.top, width: menuPos.width }}>
+          <span className={ui.trackOptions} role="listbox" aria-label="Audio track options">
+            {tracks.map((track, at) => (
+              <button
+                key={track.index}
+                ref={(node) => { optionRefs.current[at] = node; }}
+                type="button"
+                role="option"
+                aria-selected={track.index === value}
+                disabled={!track.decodable}
+                className={track.index === value ? ui.trackOptionActive : ui.trackOption}
+                onClick={() => choose(track.index)}
+                onKeyDown={(event) => onMenuKey(event, at)}
+              >
+                <span>{track.label}{track.decodable ? "" : " (not supported)"}</span>
+                {track.index === value && <Check size={14} aria-hidden="true" />}
+              </button>
+            ))}
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function GenerationControls({
   busy,
   transcribing,
@@ -185,9 +297,7 @@ export function GenerationControls({
             {tracks.length > 1 && (
               <label className={ui.captionPill} title="Audio track">
                 <AudioLines size={14} aria-hidden="true" />
-                <select aria-label="Audio track" value={selectedAudioTrack} disabled={busy} onChange={(e) => onSelectAudioTrack?.(Number(e.target.value))}>
-                  {tracks.map((track) => <option key={track.index} value={track.index} disabled={!track.decodable}>{track.label}{track.decodable ? "" : " (not supported)"}</option>)}
-                </select>
+                <AudioTrackSelect tracks={tracks} value={selectedAudioTrack} disabled={busy} onChange={(index) => onSelectAudioTrack?.(index)} />
               </label>
             )}
             <span className={ui.captionPill} title="Spoken language">
@@ -252,13 +362,7 @@ export function GenerationControls({
                 {audioTrackList && audioTrackList.length > 1 && (
                   <label>
                     Audio track
-                    <select value={selectedAudioTrack} disabled={busy} onChange={(event) => onSelectAudioTrack?.(Number(event.target.value))}>
-                      {audioTrackList.map((track) => (
-                        <option key={track.index} value={track.index} disabled={!track.decodable}>
-                          {track.label}{track.decodable ? "" : " (not supported)"}
-                        </option>
-                      ))}
-                    </select>
+                    <AudioTrackSelect tracks={audioTrackList} value={selectedAudioTrack} disabled={busy} wide onChange={(index) => onSelectAudioTrack?.(index)} />
                   </label>
                 )}
                 <div className={ui.genRow}>

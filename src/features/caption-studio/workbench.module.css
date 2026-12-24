@@ -1273,3 +1273,24 @@
 .studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack svg{flex:none!important}
 @media(max-width:1400px){.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack{height:40px!important;min-height:40px!important;max-height:40px!important}}
 @media(max-width:900px){.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin.studioSkin [data-workspace-header] [data-identity] .identityAudioTrack{height:38px!important;min-height:38px!important;max-height:38px!important}}
+
+/* Custom audio-track dropdown: black/white hover, no native blue options */
+.trackSelect{display:inline-flex;min-width:0}
+.trackSelectWide{display:block;width:100%}
+.trackButton{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;max-width:150px;border:0;background:transparent;color:inherit;font:600 13px var(--font-platform,system-ui,sans-serif);padding:6px 0;cursor:pointer;white-space:nowrap}
+.trackButton span{overflow:hidden;text-overflow:ellipsis}
+.trackButton svg{flex:none}
+.trackButton:disabled{cursor:default;opacity:.85}
+.trackSelectWide .trackButton{width:100%;max-width:none;min-height:42px;padding:8px 10px;border:1px solid #d5e3f5;border-radius:9px;background:#fff;color:#102747;font-size:13.5px}
+.trackMenu{position:fixed;z-index:1000;display:grid;padding:7px;border:1px solid #dbe7f6;border-radius:12px;background:#fff;box-shadow:0 18px 44px rgba(7,23,53,.22);color:#102747}
+.trackOptions{display:grid;max-height:min(320px,55dvh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.trackOption,.trackOptionActive{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;border-radius:8px;background:transparent;color:#243b5c;font:500 13.5px var(--font-platform,system-ui,sans-serif);text-align:left;padding:8px 9px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.trackOption span,.trackOptionActive span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trackOption:hover,.trackOption:focus-visible,.trackOptionActive:hover,.trackOptionActive:focus-visible{background:#0a1020;color:#fff;outline:none}
+.trackOptionActive{background:#e7f0ff;color:#1656c1;font-weight:650}
+.trackOption:disabled,.trackOptionActive:disabled{cursor:default;opacity:.5}
+.trackOption:disabled:hover{background:transparent;color:#243b5c}
+.identityAudioTrack .trackButton{color:#fff;max-width:128px;font-size:14px;padding:9px 0;transition:color .34s ease}
+.identityAudioTrack:hover .trackButton,.identityAudioTrack:focus-within .trackButton{color:#0a1020}
+@media(max-width:1400px){.identityAudioTrack .trackButton{max-width:104px}}
+@media(max-width:900px){.identityAudioTrack .trackButton{max-width:84px}}

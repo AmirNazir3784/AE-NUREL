@@ -137,6 +137,7 @@ import {
 import { scanStudioEnvelope } from "./studio-audio";
 import {
   GenerationControls,
+  AudioTrackSelect,
   type StudioGenerationSettings,
 } from "./generation-controls";
 import { MediaPlayerControls } from "./media-player-controls";
@@ -2953,14 +2954,13 @@ function EditorWorkspace({
               AENural Caption Studio
             </strong>
             {source && workflow === "captions" && source.media.audioTrackList.length > 1 && (
-              <label className={`${ui.captionPill} ${ui.identityAudioTrack}`} title="Audio track">
+              <span className={`${ui.captionPill} ${ui.identityAudioTrack}`} title="Audio track">
                 <AudioLines size={14} aria-hidden="true" />
-                <select
-                  aria-label="Audio track"
+                <AudioTrackSelect
+                  tracks={source.media.audioTrackList}
                   value={source.media.selectedAudioTrack}
                   disabled={locked || !!busy}
-                  onChange={(e) => {
-                    const index = Number(e.target.value);
+                  onChange={(index) => {
                     if (index === source.media.selectedAudioTrack || busy) return;
                     audioEnvelope.current = null; setWaveform(null); setPauses(null); setFillers(null); setSourceWords([]);
                     setSelectedCuts((previous) => new Set([...previous].filter((id) => id.startsWith("manual-"))));
@@ -2968,14 +2968,8 @@ function EditorWorkspace({
                     setSource({ ...source, media: { ...source.media, selectedAudioTrack: index, audioCodec: source.media.audioTrackList[index]?.codec ?? source.media.audioCodec } });
                     setLayoutHint(`Audio track: ${source.media.audioTrackList[index]?.label ?? index + 1}. New captions and export will use this track.${document.cues.length ? " Existing captions stay as they are." : ""}`);
                   }}
-                >
-                  {source.media.audioTrackList.map((track) => (
-                    <option key={track.index} value={track.index} disabled={!track.decodable}>
-                      {track.label}{track.decodable ? "" : " (not supported)"}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </span>
             )}
           </div>
 
