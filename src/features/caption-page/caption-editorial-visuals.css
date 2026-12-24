@@ -432,3 +432,22 @@
  .cap-page .cap-tool-hero{padding-block:26px 20px}
  .cap-page .cap-website-intro .aen-hero-pill{justify-content:center;text-align:center}
 }
+
+/* Entry layout (Faisal marked image, 2026-12-24): stars pill, main
+   heading and description at the TOP (centred), the tool box full
+   width BELOW them (caption styles + upload side by side inside),
+   and the feature tick pills in one row at the BOTTOM. This block is
+   last in the file, so it wins over the left-copy/right-tool grid
+   above at equal specificity. Once editing starts the trust row
+   stays hidden and the heading shrinks, exactly as before. */
+.cap-page .cap-tool-hero{grid-template-columns:minmax(0,1fr);gap:26px;align-items:stretch;text-align:center;padding-block:40px 30px}
+.cap-page .cap-tool-hero .cap-website-intro{max-width:900px;margin-inline:auto !important}
+.cap-page .cap-tool-hero .cap-website-intro h1{margin:0 0 14px}
+.cap-page .cap-tool-hero .cap-website-intro>p{margin-inline:auto;max-width:68ch}
+.cap-page .cap-website-intro .aen-hero-pill{margin-bottom:18px}
+.cap-page .cap-tool-hero .cap-workbench{width:100%;max-width:none;min-width:0}
+.cap-page .cap-tool-hero .cap-website-trust{justify-content:center;gap:10px;margin:0;padding-top:0;border-top:0}
+@media(max-width:760px){
+ .cap-page .cap-tool-hero{gap:20px;padding-block:28px 22px}
+ .cap-page .cap-tool-hero .cap-website-trust{gap:8px}
+}

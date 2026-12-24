@@ -36,11 +36,13 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
     <CaptionMotion />
     <div className="cap-website-top">
       <div className="cap-tool-hero aen-wrap">
-        <div className="cap-hero-copy">
-          <header className="cap-website-intro"><span className="aen-hero-pill"><span className="aen-hero-stars" aria-hidden="true">★★★★★</span> AENURAL AI CAPTION GENERATOR STUDIO</span><h1>AI Caption Generator{" "}<span className="cap-h1-blue">Studio</span></h1><p>AI Caption Generator Studio creates editable, word-timed captions for your videos, ready for posting on Instagram, TikTok, Youtube and Facebook.</p></header>
-          <div className="cap-website-trust">{["Editable transcription", "Real word timing", "Video + subtitle exports", "Free Video Editor Online", "TikTok Reels Edit", "Instagram Reels Edit", "YouTube Clips Edit"].map(label => <span key={label}><Icon name="check" size={14} />{label}</span>)}</div>
-        </div>
+        {/* Entry layout (Faisal marked image, 2026-12-24): stars pill, main
+            heading and description at the top, the full-width tool box
+            (caption styles + upload) below it, and the feature tick pills
+            in one row at the bottom. Exact words unchanged. */}
+        <header className="cap-website-intro"><span className="aen-hero-pill"><span className="aen-hero-stars" aria-hidden="true">★★★★★</span> AENURAL AI CAPTION GENERATOR STUDIO</span><h1>AI Caption Generator{" "}<span className="cap-h1-blue">Studio</span></h1><p>AI Caption Generator Studio creates editable, word-timed captions for your videos, ready for posting on Instagram, TikTok, Youtube and Facebook.</p></header>
         <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
+        <div className="cap-website-trust">{["Editable transcription", "Real word timing", "Video + subtitle exports", "Free Video Editor Online", "TikTok Reels Edit", "Instagram Reels Edit", "YouTube Clips Edit"].map(label => <span key={label}><Icon name="check" size={14} />{label}</span>)}</div>
       </div>
     </div>
     <div className="aen-wrap cap-content"><ToolContent data={content} route="/auto-caption-generator" /><SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
