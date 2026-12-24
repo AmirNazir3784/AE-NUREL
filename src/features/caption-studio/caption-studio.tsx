@@ -1836,16 +1836,46 @@ function EditorWorkspace({
           translationNote = " Translated captions are on the video — original kept in Captions → Translate.";
         } catch (translationFailure) {
           if (abort.signal.aborted) throw translationFailure;
-          setGeneratedTranslation(null);
-          setPendingCaptionTranslation({
-            original: captions,
-            source: detectedLanguage,
-            target: settings.captionLanguage,
-          });
-          translationNote = ` Caption translation failed — captions are still in the original language, not translated yet.`;
-          setError(
-            `Captions generated, but translation to the selected caption language failed: ${translationFailure instanceof Error ? translationFailure.message : "try again"} Use the on-device option below or retry.`,
-          );
+          // User already chose a caption language: never leave them stuck
+          // with original-language captions. If Gemini failed (quota,
+          // timeout, wrong script), translate on-device automatically.
+          let fallbackFailure: unknown = null;
+          if (settings.translationEngine === "gemini") {
+            try {
+              setTranscriptionStage("Gemini translation unavailable — translating on-device… 0%");
+              finalCaptions = await translateCaptionDocument(
+                captions,
+                detectedLanguage,
+                settings.captionLanguage,
+                abort.signal,
+                (percent) => setTranscriptionStage(`Translating on-device… ${percent}%`),
+                "device",
+              );
+              setGeneratedTranslation({
+                original: captions,
+                translated: finalCaptions,
+                target: settings.captionLanguage,
+                seed: Date.now(),
+              });
+              setPendingCaptionTranslation(null);
+              translationNote = " Gemini was unavailable, so captions were translated on-device — original kept in Captions → Translate.";
+            } catch (deviceFailure) {
+              if (abort.signal.aborted) throw deviceFailure;
+              fallbackFailure = deviceFailure;
+            }
+          }
+          if (fallbackFailure || settings.translationEngine !== "gemini") {
+            setGeneratedTranslation(null);
+            setPendingCaptionTranslation({
+              original: captions,
+              source: detectedLanguage,
+              target: settings.captionLanguage,
+            });
+            translationNote = ` Caption translation failed — captions are still in the original language, not translated yet.`;
+            setError(
+              `Captions generated, but translation to the selected caption language failed: ${translationFailure instanceof Error ? translationFailure.message : "try again"}${fallbackFailure ? ` On-device translation also failed: ${fallbackFailure instanceof Error ? fallbackFailure.message : "try again"}` : ""} Use the buttons in the Transcript panel to retry.`,
+            );
+          }
         }
       } else {
         setGeneratedTranslation(null);
@@ -1930,10 +1960,46 @@ function EditorWorkspace({
       setTranscriptionStage("Captions ready");
       invalidate();
     } catch (failure) {
-      if (!abort.signal.aborted)
-        setError(
-          `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language.`,
-        );
+      if (abort.signal.aborted) return;
+      if (engine === "gemini") {
+        // Same promise as generation: chosen language, so fall back
+        // on-device automatically instead of failing again.
+        try {
+          setTranscriptionStage("Gemini translation unavailable — translating on-device… 0%");
+          const translated = await translateCaptionDocument(
+            pending.original,
+            pending.source,
+            pending.target,
+            abort.signal,
+            (percent) => setTranscriptionStage(`Translating on-device… ${percent}%`),
+            "device",
+          );
+          setGeneratedTranslation({
+            original: pending.original,
+            translated,
+            target: pending.target,
+            seed: Date.now(),
+          });
+          setPendingCaptionTranslation(null);
+          dispatch({
+            type: "apply",
+            document: translated,
+            notice: "Gemini was unavailable, so captions were translated on-device — original kept in Captions → Translate.",
+          });
+          setTranscriptionStage("Captions ready");
+          invalidate();
+          return;
+        } catch (deviceFailure) {
+          if (abort.signal.aborted) return;
+          setError(
+            `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} On-device translation also failed: ${deviceFailure instanceof Error ? deviceFailure.message : "try again"} Captions are still in the original language.`,
+          );
+          return;
+        }
+      }
+      setError(
+        `Caption translation failed again: ${failure instanceof Error ? failure.message : "try again"} Captions are still in the original language.`,
+      );
     } finally {
       if (job.current === abort) {
         job.current = null;
@@ -3513,6 +3579,33 @@ function EditorWorkspace({
             className={styles.transcriptBody}
             aria-label="Caption text and timing"
           >
+            {(pendingCaptionTranslation || (busy === "transcribing" && transcriptionStage.startsWith("Translating"))) && (
+              <div className={styles.note} role="status">
+                <p>
+                  {busy === "transcribing"
+                    ? transcriptionStage
+                    : "Caption translation did not finish — captions are still in the original language."}
+                </p>
+                {pendingCaptionTranslation && !busy && (
+                  <p>
+                    <button
+                      type="button"
+                      className="button button-primary"
+                      onClick={() => void retryPendingCaptionTranslation("device")}
+                    >
+                      Use on-device translation (no quota)
+                    </button>{" "}
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => void retryPendingCaptionTranslation("gemini")}
+                    >
+                      Retry Gemini translation
+                    </button>
+                  </p>
+                )}
+              </div>
+            )}
             {style.wordHighlight &&
               alignment.length > 0 &&
               usableAlignment.length < document.cues.length && (
@@ -3997,6 +4090,33 @@ function EditorWorkspace({
                         }
                         onCancel={cancel}
                       />
+                    )}
+                    {(pendingCaptionTranslation || (busy === "transcribing" && transcriptionStage.startsWith("Translating"))) && (
+                      <div className={g.banner} role="status">
+                        <p>
+                          {busy === "transcribing"
+                            ? transcriptionStage
+                            : "Caption translation did not finish — captions are still in the original language."}
+                        </p>
+                        {pendingCaptionTranslation && !busy && (
+                          <p>
+                            <button
+                              type="button"
+                              className="button button-primary"
+                              onClick={() => void retryPendingCaptionTranslation("device")}
+                            >
+                              Use on-device translation (no quota)
+                            </button>{" "}
+                            <button
+                              type="button"
+                              className="button"
+                              onClick={() => void retryPendingCaptionTranslation("gemini")}
+                            >
+                              Retry Gemini translation
+                            </button>
+                          </p>
+                        )}
+                      </div>
                     )}
                     {draft && !document.cues.length && (
                       <button disabled={locked} onClick={addDraft}>

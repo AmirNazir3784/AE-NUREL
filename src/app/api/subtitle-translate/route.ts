@@ -33,7 +33,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
   let attempts = 0;
   let correctionsUsed = 0;
-  const MAX_ATTEMPTS = 12;
+  const MAX_ATTEMPTS = 8;
   // Transient 429/5xx/timeout: after one pass over the model chain, wait and
   // retry the whole chain once (parallel caption batches can briefly
   // overload a model; an instant model hop hits the same overload).
@@ -43,7 +43,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   for (let round = 0; round < 2; round++) {
   if (round > 0) {
     if (!transient || attempts >= MAX_ATTEMPTS) break;
-    const wait = Math.min(20000, Math.max(retryAfterMs, 3000) + Math.random() * 2000);
+    const wait = Math.min(8000, Math.max(retryAfterMs, 2500) + Math.random() * 1000);
     console.error("[subtitle-translate] transient failure, backoff retry", { waitMs: Math.round(wait), attempts });
     await sleep(wait);
     transient = false; retryAfterMs = 0;
@@ -60,7 +60,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
         response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(45_000),
+          signal: AbortSignal.timeout(30_000),
           body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
         });
       } catch (error) {
@@ -71,24 +71,28 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
       }
 
       if (response.ok) {
+        let translations;
         try {
-          const translations = parseGeminiTranslations(await response.json(), req);
-          const issue = scriptIssue(translations, req);
-          if (issue && correctionsUsed < 2) {
-            console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue, correctionsUsed });
-            correctionsUsed++;
-            correction = issue;
-            continue;
-          }
-          if (issue) throw new Error(issue);
-          console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length, attempts });
-          return translations;
+          translations = parseGeminiTranslations(await response.json(), req);
         } catch (error) {
           console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
           lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
           if (variant !== "plain") { variantIndex++; continue; } // simpler JSON mode
           break; // next model
         }
+        const issue = scriptIssue(translations, req);
+        if (issue && correctionsUsed < 1) {
+          console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue, correctionsUsed });
+          correctionsUsed++;
+          correction = issue;
+          continue;
+        }
+        // Still wrong script after one correction: fail fast with a clear
+        // code so the client splits the batch / falls back on-device
+        // instead of looping models and variants on the same batch.
+        if (issue) throw new GeminiFailure("Gemini returned captions in the wrong script. Press RETRY.", "script");
+        console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length, attempts });
+        return translations;
       }
 
       const body = (await response.text().catch(() => "")).slice(0, 1000);

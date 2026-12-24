@@ -50,10 +50,27 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
       setResult({ key: signature, value: output });
       setNotice("Translation ready. Review the wording, then download or apply it to the editor.");
     } catch (failure) {
-      if (!controller.signal.aborted) {
-        setError(failure instanceof Error ? failure.message : "Translation could not finish.");
-        if (failure instanceof CaptionTranslationError && failure.code === "quota") setQuotaHit(true);
+      if (controller.signal.aborted) return;
+      // Gemini quota/timeout/wrong-script: user already chose the target
+      // language, so finish on-device automatically instead of failing.
+      if (chosenEngine === "gemini") {
+        try {
+          setNotice("Gemini translation unavailable — translating on-device instead…");
+          setPercent(0);
+          const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent, "device");
+          setResult({ key: signature, value: output });
+          setEngine("device");
+          setNotice("Gemini was unavailable, so captions were translated on-device. Review the wording, then download or apply it to the editor.");
+          return;
+        } catch (deviceFailure) {
+          if (controller.signal.aborted) return;
+          setError(`${failure instanceof Error ? failure.message : "Translation could not finish."} On-device translation also failed: ${deviceFailure instanceof Error ? deviceFailure.message : "try again"}`);
+          if (failure instanceof CaptionTranslationError && failure.code === "quota") setQuotaHit(true);
+          return;
+        }
       }
+      setError(failure instanceof Error ? failure.message : "Translation could not finish.");
+      if (failure instanceof CaptionTranslationError && failure.code === "quota") setQuotaHit(true);
     } finally {
       if (active.current === controller) { active.current = null; setJob(null); onBusyChange?.(false); }
     }

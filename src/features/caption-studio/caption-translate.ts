@@ -1,8 +1,12 @@
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import { applyCueTranslations } from "../local-asr/translation-core";
 
-const BATCH = 200;
-const BATCH_CHARS = 24000;
+// 100-cue batches: large enough to stay quota-aware, small enough that a
+// 23-minute video (~600 cues) never sends one huge slow request that times
+// out or truncates. Failed batches split in half instead of retry-looping.
+const BATCH = 100;
+const BATCH_CHARS = 12000;
+const BATCH_TIMEOUT_MS = 100_000;
 
 export type CaptionTranslationEngine = "gemini" | "device";
 
@@ -64,7 +68,7 @@ async function translateOnDevice(
 }
 
 // Shared caption translation: same cue count/timings. Gemini batches up to
-// 200 cues per request (quota) with server-side native-script validation;
+// 100 cues per request with server-side native-script validation;
 // on-device uses the local M2M100/OPUS model, no quota. Used by the
 // Translate tab and by Generate captions when a caption language is chosen.
 export async function translateCaptionDocument(
@@ -86,10 +90,28 @@ export async function translateCaptionDocument(
     batch.push(index); chars += cue.text.length;
   });
   if (batch.length) batches.push(batch);
+  // Progress must keep moving while a batch is in flight: completed batches
+  // give the floor, elapsed time creeps toward (never past) 95% until the
+  // real responses land, then 100% only on completion.
+  const startedAt = Date.now();
+  let shown = 0;
+  const report = () => {
+    const floor = cues.length ? done / cues.length * 100 : 100;
+    const creep = floor + (100 - floor) * (1 - Math.exp(-(Date.now() - startedAt) / 60000)) * 0.6;
+    shown = Math.max(shown, Math.min(done >= cues.length ? 100 : 95, Math.floor(creep)));
+    onPercent?.(shown);
+  };
+  report();
+  const ticker = setInterval(report, 500);
   const wait = (ms: number) => new Promise<void>((resolve, reject) => {
     const timer = setTimeout(resolve, ms);
     signal.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
   });
+  const splitBatch = async (indexes: number[]): Promise<void> => {
+    const mid = Math.ceil(indexes.length / 2);
+    await translateBatch(indexes.slice(0, mid), 0);
+    await translateBatch(indexes.slice(mid), 0);
+  };
   const translateBatch = async (indexes: number[], attempt = 0): Promise<void> => {
     signal.throwIfAborted();
     let response: Response;
@@ -97,7 +119,8 @@ export async function translateCaptionDocument(
       response = await fetch("/api/subtitle-translate", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        signal,
+        // Per-batch timeout: one stuck request can never hang the whole job.
+        signal: AbortSignal.any([signal, AbortSignal.timeout(BATCH_TIMEOUT_MS)]),
         body: JSON.stringify({
           source, target, totalCues: cues.length,
           cues: indexes.map(index => ({ index, text: cues[index].text })),
@@ -107,34 +130,40 @@ export async function translateCaptionDocument(
       });
     } catch (failure) {
       if (signal.aborted) throw failure;
-      if (attempt < 2) { await wait(2000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
-      throw new Error("Could not reach the translation service. Press RETRY.");
+      // Timeout/network: one retry, then split smaller (faster, easier).
+      if (attempt < 1) { await wait(2000); return translateBatch(indexes, attempt + 1); }
+      if (indexes.length > 10) return splitBatch(indexes);
+      throw new CaptionTranslationError("The translation service took too long. Press RETRY.", "service");
     }
     const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
     if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-      if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota") throw new CaptionTranslationError(data.error, data.code);
-      if (response.status === 413 && indexes.length > 5) {
-        const mid = Math.ceil(indexes.length / 2);
-        await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return;
-      }
-      if (attempt < 2) { await wait(3000 * (attempt + 1) + Math.random() * 1000); return translateBatch(indexes, attempt + 1); }
-      if (indexes.length > 10) {
-        const mid = Math.ceil(indexes.length / 2);
-        await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return;
-      }
-      throw new Error(data?.error || "Translation failed. Please try again.");
+      // Quota/key: fail fast so the caller can fall back on-device at once.
+      if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota")
+        throw new CaptionTranslationError(data.error, data.code);
+      if (response.status === 413 && indexes.length > 5) return splitBatch(indexes);
+      // Wrong script / invalid / transient: split sooner instead of
+      // re-sending the same large batch (that looped hi->ur failures).
+      if (indexes.length > 20) return splitBatch(indexes);
+      if (attempt < 1) { await wait(2500 + Math.random() * 1000); return translateBatch(indexes, attempt + 1); }
+      if (indexes.length > 5) return splitBatch(indexes);
+      throw new CaptionTranslationError(data?.error || "Translation failed. Please try again.", data?.code || "service");
     }
     for (const item of data.translations) {
       if (!indexes.includes(item.index) || typeof item.text !== "string" || !item.text.trim())
-        throw new Error("Translation returned an invalid cue. Please try again.");
+        throw new CaptionTranslationError("Translation returned an invalid cue. Please try again.", "response");
       translated[item.index] = { id: cues[item.index].id, text: item.text };
     }
     done += indexes.length;
-    onPercent?.(Math.round(done / cues.length * 100));
+    report();
   };
   let next = 0;
   const worker = async () => { while (next < batches.length) await translateBatch(batches[next++]); };
-  await Promise.all([worker(), worker()]);
+  try {
+    await Promise.all([worker(), worker()]);
+  } finally {
+    clearInterval(ticker);
+  }
+  if (done >= cues.length) onPercent?.(100);
   signal.throwIfAborted();
   return applyCueTranslations(document, translated, target);
 }
