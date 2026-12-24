@@ -10,10 +10,6 @@
 .featuredArrow { margin-left: auto; flex: none; align-self: center; display: inline-flex; color: var(--muted); opacity: 0; transform: translateX(-4px); transition: opacity .18s ease-out, transform .18s ease-out; }
 .menu .featuredRow:hover .featuredArrow, .menu .featuredRow:focus-visible .featuredArrow { opacity: 1; transform: translateX(0); }
 .menu .featuredRow:hover, .menu .featuredRow:focus-visible { background: var(--surface-soft); }
-/* Icon pop on hover (Faisal's index2.html example): the tile scales up and tilts. */
-.menu .gridItem:hover .gridIcon,
-.menu .featuredRow:hover .featuredIcon,
-.menu .featuredRow:hover .premiereIcon { transform: scale(1.1) rotate(-3deg); }
 /* Staggered cascade when the dropdown opens (Faisal's index2.html example):
    each item fades in, rises 10px and scales up, 15ms apart (--i is set per item). */
 @keyframes aen-item-enter {
@@ -247,28 +243,15 @@
   .menu .featuredRow:hover .featuredText small, .menu .featuredRow:focus-visible .featuredText small { color:#dbe4f3; }
 }
 
-/* Tools dropdown icon tilt (Faisal, Dec 24, 2026): every icon tile,
-   including the featured Auto Caption tile, visibly tilts on row
-   hover/focus. This late rule wins over the earlier featured-tile
-   transform:none exemption; the animated gradient stays clipped
+/* Tools dropdown icons stay still on row hover/focus: no tilt, rotate,
+   scale or lift. This late rule also wins over any earlier icon
+   transform; the featured tile's animated gradient stays clipped
    inside the tile by its overflow:hidden. */
-.menu .gridItem .gridIcon,
-.menu .featuredRow .featuredIcon,
-.menu .featuredRow .premiereIcon {
-  transform-origin: center;
-  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1);
-  will-change: transform;
-}
 .menu .gridItem:hover .gridIcon,
 .menu .gridItem:focus-visible .gridIcon,
 .menu .featuredRow:hover .featuredIcon,
 .menu .featuredRow:focus-visible .featuredIcon,
 .menu .featuredRow:hover .premiereIcon,
 .menu .featuredRow:focus-visible .premiereIcon {
-  transform: translateY(-1px) scale(1.12) rotate(-6deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu .gridItem .gridIcon,
-  .menu .featuredRow .featuredIcon,
-  .menu .featuredRow .premiereIcon { transition: none; }
+  transform: none;
 }
