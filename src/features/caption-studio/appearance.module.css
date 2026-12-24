@@ -2181,3 +2181,24 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]::before{animation:none!important}
 }
+
+/* Templates / Style tabs: active black pill, white text and icon. */
+.root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"]{
+  color:var(--soft)!important;background:transparent!important;
+  transition:background-color .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"]:is(:hover,:focus-visible):not([aria-selected="true"]){
+  background:var(--tint)!important;color:var(--ink)!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"][aria-selected="true"]{
+  background:#0a1020!important;color:#fff!important;border-color:#0a1020!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"][aria-selected="true"] svg{
+  color:#fff!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-style-panel] [data-cx-head] [role="tab"][aria-selected="true"]{
+  background:#000!important;color:#fff!important;border:1px solid var(--edge)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root.root.root[data-mode] [data-caption-style-panel] [data-cx-head] [role="tab"]{transition:none!important}
+}
