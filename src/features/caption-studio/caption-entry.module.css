@@ -567,3 +567,9 @@
  .stylesDemo{grid-row:2}
  .demo{height:auto;min-height:0;aspect-ratio:16/9}
 }
+
+/* Entry format tags hover (Faisal, 2026-12-24): like the black Choose
+   file button — black background, white text on hover. */
+.formats li{transition:background-color .25s,color .25s,border-color .25s}
+.formats li:hover{background:#0a1020;border-color:#0a1020;color:#fff}
+@media(prefers-reduced-motion:reduce){.formats li{transition:none}}

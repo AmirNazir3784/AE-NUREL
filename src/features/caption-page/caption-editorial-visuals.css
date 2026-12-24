@@ -451,3 +451,12 @@
  .cap-page .cap-tool-hero{gap:20px;padding-block:28px 22px}
  .cap-page .cap-tool-hero .cap-website-trust{gap:8px}
 }
+
+/* Bottom tick pills hover (Faisal, 2026-12-24): like the black Choose
+   file button — black background, white text (tick included) on hover,
+   keeping the existing lift. Last in file, so it wins over the earlier
+   blue-border hover at equal specificity. */
+.cap-page .cap-tool-hero .cap-website-trust span{transition:transform .25s,box-shadow .25s,border-color .25s,background-color .25s,color .25s}
+.cap-page .cap-tool-hero .cap-website-trust span:hover{background:#0a1020;border-color:#0a1020;color:#fff;box-shadow:0 12px 22px -12px rgba(10,16,32,.55)}
+.cap-page .cap-tool-hero .cap-website-trust span:hover svg{color:#fff}
+@media(prefers-reduced-motion:reduce){.cap-page .cap-tool-hero .cap-website-trust span{transition:none}}
