@@ -2156,12 +2156,12 @@
 }
 
 /* Generate Captions outline 2026-12-24: animating the conic angle
-   repainted the masked ring every frame and read as jumpy, and the
-   generic dark button rule flattened the gradient fill. Keep the
-   same gradient fill in light and dark, and cycle the ring colours
-   with a composited hue rotation so the outline moves smoothly. */
-.root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]{
-  background:linear-gradient(120deg,#0d9488,#2563eb 55%,#7c3aed)!important;
+   repainted the masked ring every frame and read as jumpy. Cycle
+   the ring colours with a composited hue rotation so the outline
+   moves smoothly. The dark fill stays the previous dark paper
+   colour Faisal preferred; only the outline animation changed. */
+.root.root.root.root.root.root.root.root[data-mode="dark"] [data-caption-generate]{
+  background:var(--paper)!important;
   border-color:transparent!important;color:#fff!important;
 }
 .root.root.root.root.root.root.root.root[data-mode] [data-caption-generate]::before{
