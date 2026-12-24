@@ -885,4 +885,4 @@
 /* Player background gradient (Faisal, 2026-12-24): the area behind the
    video uses the same dark olive-to-navy gradient as the Podcast Pill
    caption specimen background, instead of full black / blue. */
-.studioSkin [data-monitor]{background:linear-gradient(150deg,#2e1065,#111827)!important}
+.studioSkin [data-monitor]{background:linear-gradient(150deg,#3a3200,#111827)!important}

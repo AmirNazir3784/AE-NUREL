@@ -753,7 +753,7 @@
   border-color: var(--edge) !important;
 }
 .root.root.root.root [data-layout] [data-monitor] {
-  background: linear-gradient(150deg,#2e1065,#111827) !important;
+  background: linear-gradient(150deg,#3a3200,#111827) !important;
   color: white !important;
 }
 .root.root.root.root [data-layout] [data-monitor-head] {
@@ -1464,4 +1464,4 @@
    Handwritten "Here is the secret trick" specimen gradient. This
    root x5 rule at the end also beats the light-mode monitor rule,
    so the side areas stay purple in both modes. */
-.root.root.root.root.root [data-layout] [data-monitor]{background:linear-gradient(150deg,#2e1065,#111827)!important;color:#fff!important}
+.root.root.root.root.root [data-layout] [data-monitor]{background:linear-gradient(150deg,#3a3200,#111827)!important;color:#fff!important}
