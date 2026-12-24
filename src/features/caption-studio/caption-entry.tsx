@@ -88,7 +88,6 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
   const [dragging, setDragging] = useState(false);
   const [clipOpen, setClipOpen] = useState(false);
   const [autoSpeech, setAutoSpeech] = useState(true);
-  const input = useRef<HTMLInputElement>(null);
   const [styleIndex, setStyleIndex] = useState(0);
   const [stylePaused, setStylePaused] = useState(false);
 
@@ -225,7 +224,10 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
             setDragging(false);
             select(event.dataTransfer.files);
           }}>
-          <input ref={input} hidden type="file" accept={STUDIO_ACCEPT} disabled={loading}
+          {/* Native label activation opens the Windows file picker reliably
+              (programmatic click on a hidden input did not). The input is
+              visually hidden, never display:none. */}
+          <input id={`${uid}-file`} className={css.fileInput} type="file" accept={STUDIO_ACCEPT} disabled={loading}
             onChange={event => { select(event.currentTarget.files); event.currentTarget.value = ""; }} />
           <span className={css.uploadIcon}><Icon name="upload" size={21} /></span>
           <div className={css.dropText}>
@@ -235,8 +237,10 @@ export function CaptionEntry({ transcriptionAvailable, projectId, accessEnabled 
           <ul className={css.formats} aria-label="Accepted formats">
             {["MP4", "MKV", "MOV", "WEBM", "AVI", "WMV", "FLV", "MPEG", "TS", "MP3"].map(format => <li key={format}>{format}</li>)}
           </ul>
-          <button className={css.choose} type="button" disabled={loading} aria-describedby={`${uid}-hint`}
-            onClick={() => input.current?.click()}>Choose file <Icon name="upload" size={16} /></button>
+          <label className={`${css.choose} ${css.chooseLabel}`} htmlFor={`${uid}-file`}
+            aria-describedby={`${uid}-hint`} aria-disabled={loading || undefined}>
+            Choose file <Icon name="upload" size={16} />
+          </label>
           {loading && <p className={css.feedback} role="status">Opening your video editor…</p>}
           {error && <p className={css.error} role="alert">{error}</p>}
         </div>
