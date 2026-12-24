@@ -614,11 +614,16 @@
 .capLine i{font-style:normal}
 .capLine2{animation-delay:3s}.capLine3{animation-delay:6s}
 @keyframes animCapCycle{0%{opacity:0;transform:translate(-50%,8px)}4%,30%{opacity:1;transform:translate(-50%,0)}34%,100%{opacity:0;transform:translate(-50%,-6px)}}
-.animCaption mark{background:#1e9be0;color:#fff;border-radius:5px;padding:1px 6px;animation:animMark 9s steps(1) infinite}
-.capA::after{content:"Create "}.capB::after{content:"effortless"}.capC::after{content:" captions in seconds"}
-.capD::after{content:"Style every "}.capE::after{content:"word"}.capF::after{content:" your way"}
-.capG::after{content:"Export SRT, VTT "}.capH::after{content:"or video"}.capI::after{content:" instantly"}
-@keyframes animMark{0%,100%{background:#1e9be0}33%{background:#7c4dff}66%{background:#0f9d8f}}
+.capLine i{border-radius:5px;padding:1px 4px;animation:animWord 9s linear infinite}
+.capLine1 i{--cap-hl:#1e9be0}.capLine2 i{--cap-hl:#7c4dff}.capLine3 i{--cap-hl:#0f9d8f}
+.capLine i:nth-child(1){animation-delay:calc(var(--cap-start,0s) + .15s)}
+.capLine i:nth-child(2){animation-delay:calc(var(--cap-start,0s) + .65s)}
+.capLine i:nth-child(3){animation-delay:calc(var(--cap-start,0s) + 1.15s)}
+.capLine i:nth-child(4){animation-delay:calc(var(--cap-start,0s) + 1.65s)}
+.capLine i:nth-child(5){animation-delay:calc(var(--cap-start,0s) + 2.15s)}
+.capLine i:nth-child(6){animation-delay:calc(var(--cap-start,0s) + 2.55s)}
+.capLine2{--cap-start:3s}.capLine3{--cap-start:6s}
+@keyframes animWord{0%,4.9%{background:transparent}5.5%,10%{background:var(--cap-hl)}10.6%,100%{background:transparent}}
 .animTimeline{position:relative;margin-top:10px;background:#0d0a26;border-radius:12px;padding:10px 12px 12px;overflow:hidden}
 .animRuler{height:14px;background:repeating-linear-gradient(90deg,#ffffff40 0 1px,transparent 1px 64px);border-bottom:1px solid #ffffff22;margin-bottom:8px}
 .animWave{display:flex;align-items:center;gap:3px;height:44px}
@@ -630,7 +635,7 @@
 @keyframes animPlay{from{left:3%}to{left:97%}}
 @media(max-width:900px){.animEditor{justify-self:center}}
 @media(max-width:640px){.capLine{font-size:.8rem;padding:7px 11px}.chipWave{display:none}.chipSync{top:18px}}
-@media(prefers-reduced-motion:reduce){.animEditor *{animation:none!important}.capLine1{opacity:1}}
+@media(prefers-reduced-motion:reduce){.animEditor *{animation:none!important}.capLine1{opacity:1}.capLine1 i:nth-child(2){background:var(--cap-hl)}}
 
 /* What does video placeholder: exact hero video frame style/size */
 .animEditor{width:100%;max-width:none;justify-self:stretch;padding:10px;border:1px solid #4f46e5;border-radius:14px;background:linear-gradient(135deg,#171233 0%,#241b4d 45%,#3b1d63 100%);box-shadow:0 30px 70px -30px rgba(49,32,110,.55),inset 0 0 0 1px rgba(255,255,255,.06)}
