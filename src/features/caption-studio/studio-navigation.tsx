@@ -4,7 +4,6 @@ import {
   Subtitles,
   Film,
   Layers,
-  PanelLeft,
   PanelBottom,
   Upload,
   Keyboard,
@@ -35,6 +34,7 @@ export function Rail({
   burn: boolean;
   onShortcuts?: () => void;
 }) {
+  void manual;
   const store = useStudioStore();
   const tabs = store.activeToolTab;
   const [dock, setDock] = useDomain(store.timelineState.dock);
@@ -87,10 +87,6 @@ export function Rail({
           Shortcuts
         </button>
       )}
-      <button onClick={() => (closed ? go(section, tool) : manual())}>
-        <PanelLeft />
-        {closed ? "Open" : "Hide"}
-      </button>
       <a href="/help" title="Help">
         <CircleHelp />
         Help
