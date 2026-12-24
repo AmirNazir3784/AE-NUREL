@@ -2950,7 +2950,7 @@ function EditorWorkspace({
           <div className={ui.topIdentity} data-identity>
             <span className={ui.brandMark} aria-hidden="true"><Icon name="caption-spark" size={20} /></span>
             <strong className={ui.brandName}>
-              AENURAL AI CAPTION GENERATOR STUDIO
+              AENural Caption Studio
             </strong>
             {source && workflow === "captions" && source.media.audioTrackList.length > 1 && (
               <label className={`${ui.captionPill} ${ui.identityAudioTrack}`} title="Audio track">
