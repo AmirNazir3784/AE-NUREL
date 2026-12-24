@@ -179,6 +179,9 @@ function finishTranslated(document: EditorDocument, translated: Array<{ id: stri
   const fixed = names.length
     ? { ...applied, cues: applied.cues.map((cue) => ({ ...cue, text: normalizeNames(cue.text.split(/\s+/).map((text) => ({ text, startMs: 0, endMs: 1 })), names).map((w) => w.text).join(" ") })) }
     : applied;
+  // Hinglish is the same dialogue in Roman letters: keep every cue id and
+  // start/end exactly, so timings and word-by-word styles keep working.
+  if (target === "hi-Latn") return fixed;
   return { ...fixed, cues: resegmentCues(fixed.cues, { completeDialogue }) };
 }
 

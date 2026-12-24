@@ -324,3 +324,30 @@
 .shell[data-mode="dark"] .tourCard h3{color:#eef4ff}
 .shell[data-mode="dark"] .tourCard p{color:#b7c6e2}
 @media(max-width:1100px){.tourCard[data-step]{left:16px;right:16px;bottom:16px;transform:none;width:auto}}
+
+/* Hinglish offer popup 2026-12-24 reference: free, no monthly plan. */
+.hinglishBackdrop{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.45);backdrop-filter:blur(3px)}
+.hinglishCard{position:relative;width:min(560px,100%);box-sizing:border-box;padding:34px 40px 26px;border-radius:22px;background:linear-gradient(180deg,#fff7ed,#fff 34%);box-shadow:0 30px 80px rgba(15,35,80,.3);text-align:center;font-family:StudioDM,system-ui,sans-serif;color:#101828}
+.hinglishClose{position:absolute;top:14px;right:16px;width:32px;height:32px;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#475467;cursor:pointer}
+.hinglishClose:hover{background:#f2f4f7;color:#101828}
+.hinglishFlag{width:74px;height:52px;margin:0 auto 18px;border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(15,35,80,.18);background:linear-gradient(180deg,#f4932b 0 33.4%,#fff 33.4% 66.7%,#1a7a3c 66.7% 100%);display:grid;place-items:center}
+.hinglishFlag span{width:17px;height:17px;border:2px solid #1e3a8a;border-radius:50%;background:radial-gradient(circle,#1e3a8a 0 2px,transparent 2.5px)}
+.hinglishCard h3{margin:0;font-size:27px;font-weight:800;letter-spacing:-.01em}
+.hinglishCard p{margin:12px auto 0;max-width:46ch;font-size:15px;line-height:1.6;color:#475467}
+.hinglishExampleHindi{margin-top:20px;padding:13px 18px;border:1px solid #e4e7ec;border-radius:12px;background:#fff;font-size:16px;color:#344054}
+.hinglishArrow{width:30px;height:30px;margin:10px auto;display:grid;place-items:center;border-radius:50%;background:#2563eb;color:#fff;font-size:16px;font-weight:700}
+.hinglishExampleRoman{padding:14px 18px;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:700}
+.hinglishCard .hinglishNote{font-size:13.5px;color:#667085}
+.hinglishCard .hinglishError{padding:10px 14px;border-radius:10px;background:#fef3f2;color:#b42318;font-size:13.5px}
+.hinglishConvert{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:13px;background:#101828;color:#fff;font:700 15.5px StudioDM,system-ui,sans-serif;cursor:pointer}
+.hinglishConvert:hover:not(:disabled){background:#2563eb}
+.hinglishConvert:disabled{opacity:.65;cursor:wait}
+.hinglishCard .hinglishFree{display:flex;justify-content:center;gap:26px;margin-top:14px;font-size:13.5px;font-weight:600;color:#067647}
+.hinglishKeep{width:100%;min-height:48px;margin-top:16px;border:1px solid #d0d5dd;border-radius:13px;background:#fff;color:#101828;font:600 15px StudioDM,system-ui,sans-serif;cursor:pointer}
+.hinglishKeep:hover:not(:disabled){background:#f9fafb}
+.shell[data-mode="dark"] .hinglishCard{background:linear-gradient(180deg,#1c2438,#101c33 34%);color:#eef4ff}
+.shell[data-mode="dark"] .hinglishCard p{color:#b7c6e2}
+.shell[data-mode="dark"] .hinglishExampleHindi{background:#16233f;border-color:#2c4066;color:#dbe7fb}
+.shell[data-mode="dark"] .hinglishKeep{background:#16233f;border-color:#2c4066;color:#eef4ff}
+.shell[data-mode="dark"] .hinglishConvert{background:#2563eb}
+@media(max-width:520px){.hinglishCard{padding:28px 20px 20px}.hinglishCard h3{font-size:23px}}

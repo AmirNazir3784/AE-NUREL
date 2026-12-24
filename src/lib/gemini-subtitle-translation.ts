@@ -20,7 +20,9 @@ export function validateTranslationBatch(value: unknown): TranslationBatchReques
   const v = value as Record<string, unknown>;
   const source = typeof v.source === "string" ? v.source : "";
   const target = typeof v.target === "string" ? v.target : "";
-  if ((source !== "auto" && !SUBTITLE_TRANSLATION_CODES.includes(source)) || !SUBTITLE_TRANSLATION_CODES.includes(target) || source === target)
+  // Hinglish: Hindi (Devanagari) transliterated into Roman letters.
+  const hinglish = target === "hi-Latn";
+  if ((source !== "auto" && !SUBTITLE_TRANSLATION_CODES.includes(source)) || (!hinglish && !SUBTITLE_TRANSLATION_CODES.includes(target)) || (hinglish && source !== "hi") || source === target)
     throw new TranslationRequestError("Choose two different supported languages.");
   if (!Number.isInteger(v.totalCues) || (v.totalCues as number) < 1 || (v.totalCues as number) > MAX_SUBTITLE_CUES)
     throw new TranslationRequestError(`This tool translates up to ${MAX_SUBTITLE_CUES} subtitles in one file. Split the file and try again.`, 413);
@@ -47,6 +49,20 @@ export function validateSubtitleApiRequest(value: unknown): SubtitleApiRequest {
 }
 
 export function buildGeminiPrompt(req: TranslationBatchRequest): string {
+  if (req.target === "hi-Latn") return [
+    "You transliterate Hindi subtitles into Hinglish: the same Hindi words written in Roman (English) letters, exactly the way people type them in chats and captions. This is NOT translation into English.",
+    "Write ONLY in Roman letters. Zero Devanagari characters anywhere — not even one word. English words already in the cue stay exactly as they are.",
+    "Rules:",
+    "- Return exactly one transliteration for every input index, in the same order. Never merge, split, skip, or add cues. Timings are handled outside; only the text changes.",
+    "- Spell Hindi sounds naturally (namaste, aaj, bahut, khaas, kya, nahi, tumhari, shakl), not academic IAST with diacritics. Keep the same word order and meaning; do not translate Hindi words into English.",
+    "- Keep names, numbers, URLs, placeholders, formatting tags (such as <i>...</i>), punctuation and intentional line breaks. One consistent spelling for every recurring name.",
+    ...(req.names?.length ? [`- These names/keywords keep ONE exact consistent Roman spelling in every cue: ${JSON.stringify(req.names)}.`] : []),
+    "- If a cue has no linguistic content (music symbols, numbers, punctuation), copy it unchanged.",
+    "- Do not add explanations, timestamps, cue numbers, or quotation marks that were not in the source.",
+    req.contextBefore.length ? `Context before (do not transliterate): ${JSON.stringify(req.contextBefore)}` : "",
+    req.contextAfter.length ? `Context after (do not transliterate): ${JSON.stringify(req.contextAfter)}` : "",
+    `Cues to transliterate as JSON: ${JSON.stringify(req.cues)}`,
+  ].filter(Boolean).join("\n");
   return [
     req.source === "auto"
       ? `You are a professional subtitle translator. First identify the source language of the cues yourself, then translate every cue into ${languageName(req.target)} (${req.target}) with maximum accuracy.`
@@ -197,6 +213,7 @@ const TARGET_SCRIPT: Record<string, string> = {
   hy:"armenian", ka:"georgian", ko:"hangul", zh:"han", ja:"japanese",
 };
 export function targetScript(code: string): { name: string; ranges: Array<[number, number]> } {
+  if (code === "hi-Latn") return { name: "Roman letters (Hinglish)", ranges: [] };
   const key = TARGET_SCRIPT[code];
   return key ? SCRIPT_RANGES[key] : { name: `the native script of ${languageName(code)}`, ranges: [] };
 }
@@ -225,7 +242,7 @@ export function scriptIssue(translations: TranslationCueInput[], req: Translatio
         else if (cp >= 0x0250) { foreign++; wordForeign++; }
       }
       if (wordForeign >= 2)
-        return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no transliteration and no other script anywhere.`;
+        return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no other script anywhere.`;
     }
     if (script.ranges.length && expected === 0 && foreign > 0)
       return `Cue ${cue.index} was not written in ${script.name}. Rewrite EVERY cue only in ${script.name}.`;

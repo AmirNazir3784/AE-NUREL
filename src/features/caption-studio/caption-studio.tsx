@@ -180,7 +180,7 @@ import {
 import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
-import { translateCaptionDocument, CaptionTranslationPausedError, spokenScriptMismatch, type PartialCaptionTranslation } from "./caption-translate";
+import { translateCaptionDocument, CaptionTranslationPausedError, spokenScriptMismatch, detectCaptionSource, type PartialCaptionTranslation } from "./caption-translate";
 import { needsTranslation } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
@@ -344,6 +344,12 @@ function EditorWorkspace({
       useState<AsrProgress | null>(null);
   const [genElapsed, setGenElapsed] = useState(0),
     [tourStep, setTourStep] = useState(0);
+  // Hinglish offer: Hindi (Devanagari) captions can be rewritten in Roman
+  // letters, same timings. Free, no watermark, no monthly plan.
+  const [hinglishOffer, setHinglishOffer] = useState<EditorDocument | null>(null),
+    [hinglishBusy, setHinglishBusy] = useState(0),
+    [hinglishError, setHinglishError] = useState("");
+  const hinglishSeen = useRef("");
   const tourSeen = useRef("");
   const asr = useRef<AsrClient | null>(null);
   const namesRef = useRef<string[]>([]);
@@ -1999,6 +2005,21 @@ function EditorWorkspace({
           body: "{}",
         }).catch(() => {});
       setSelected(finalCaptions.cues[0]?.id ?? "");
+      // Hindi detected: offer Hinglish (Roman letters) once per video.
+      const hindiText = finalCaptions.cues.map((cue) => cue.text).join(" ");
+      const devanagari = (hindiText.match(/[\u0900-\u097F]/gu) ?? []).length;
+      const latin = (hindiText.match(/[A-Za-z]/gu) ?? []).length;
+      if (
+        finalCaptions.cues.length &&
+        devanagari > 20 &&
+        devanagari > latin &&
+        (effectiveTarget === "hi" || detectedLanguage === "hi" || explicitSpokenLanguage === "hi" || detectCaptionSource(hindiText) === "hi") &&
+        hinglishSeen.current !== source.url
+      ) {
+        hinglishSeen.current = source.url;
+        setHinglishError("");
+        setHinglishOffer(finalCaptions);
+      }
       setTranscriptionStage((previous) =>
         previous.startsWith("Server cleanup") ? previous : "Captions ready",
       );
@@ -2602,6 +2623,41 @@ function EditorWorkspace({
     String(Math.floor(genElapsed / 60)).padStart(2, "0") +
     ":" +
     String(genElapsed % 60).padStart(2, "0");
+  async function convertToHinglish() {
+    if (!hinglishOffer || hinglishBusy) return;
+    const original = hinglishOffer;
+    setHinglishError("");
+    setHinglishBusy(1);
+    try {
+      const converted = await translateCaptionDocument(
+        original,
+        "hi",
+        "hi-Latn",
+        new AbortController().signal,
+        (percent) => setHinglishBusy(Math.max(1, percent)),
+        "gemini",
+        undefined,
+        namesRef.current,
+        completeDialogue,
+      );
+      setGeneratedTranslation({ original, translated: converted, target: "hi-Latn", seed: Date.now() });
+      dispatch({
+        type: "apply",
+        document: converted,
+        notice: "Hinglish captions are on the video — same timings, original Hindi kept in the Translate panel.",
+      });
+      setHinglishOffer(null);
+      invalidate();
+    } catch (failure) {
+      setHinglishError(
+        failure instanceof Error
+          ? failure.message
+          : "Hinglish conversion did not finish. Your Hindi captions are unchanged — try again.",
+      );
+    } finally {
+      setHinglishBusy(0);
+    }
+  }
   function closeTour() {
     setTourStep(0);
     try {
@@ -5063,7 +5119,27 @@ function EditorWorkspace({
           ))}
         </aside>
       </div>
-      {source && tourStep > 0 && busy !== "transcribing" && (
+      {source && hinglishOffer && busy !== "transcribing" && (
+        <div className={g.hinglishBackdrop} role="presentation">
+          <div className={g.hinglishCard} role="dialog" aria-modal="true" aria-label="Want these captions in Hinglish?">
+            <button type="button" className={g.hinglishClose} aria-label="Close" disabled={!!hinglishBusy} onClick={() => setHinglishOffer(null)}>×</button>
+            <div className={g.hinglishFlag} aria-hidden="true"><span /></div>
+            <h3>Want these captions in Hinglish?</h3>
+            <p>Your video is in Hindi. We can write the Hindi words in English letters, the way people type them. English words stay as they are.</p>
+            <div className={g.hinglishExampleHindi}>नमस्ते दोस्तों, आज का वीडियो बहुत खास है।</div>
+            <div className={g.hinglishArrow} aria-hidden="true">↓</div>
+            <div className={g.hinglishExampleRoman}>Namaste doston, aaj ka video bahut khaas hai.</div>
+            <p className={g.hinglishNote}>The timing does not change, so word-by-word styles keep working.</p>
+            {hinglishError && <p className={g.hinglishError} role="alert">{hinglishError}</p>}
+            <button type="button" className={g.hinglishConvert} disabled={!!hinglishBusy} onClick={() => void convertToHinglish()}>
+              {hinglishBusy ? `Converting to Hinglish… ${hinglishBusy}%` : "Convert to Hinglish — free"}
+            </button>
+            <p className={g.hinglishFree}><span>✓ Free</span><span>✓ No watermark</span></p>
+            <button type="button" className={g.hinglishKeep} disabled={!!hinglishBusy} onClick={() => setHinglishOffer(null)}>Keep Hindi script</button>
+          </div>
+        </div>
+      )}
+      {source && tourStep > 0 && !hinglishOffer && busy !== "transcribing" && (
         <div
           className={g.tourCard}
           data-step={tourStep}
