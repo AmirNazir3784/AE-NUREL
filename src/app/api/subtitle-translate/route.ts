@@ -32,7 +32,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   const variants: GeminiRequestVariant[] = ["schema", "json", "plain"];
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
   let attempts = 0;
-  let correctionUsed = false;
+  let correctionsUsed = 0;
   const MAX_ATTEMPTS = 12;
   // Transient 429/5xx/timeout: after one pass over the model chain, wait and
   // retry the whole chain once (parallel caption batches can briefly
@@ -74,9 +74,9 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
         try {
           const translations = parseGeminiTranslations(await response.json(), req);
           const issue = scriptIssue(translations, req);
-          if (issue && !correctionUsed) {
-            console.error("[subtitle-translate] wrong-script output, one correction retry", { model, variant, issue });
-            correctionUsed = true;
+          if (issue && correctionsUsed < 2) {
+            console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue, correctionsUsed });
+            correctionsUsed++;
             correction = issue;
             continue;
           }

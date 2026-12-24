@@ -49,7 +49,7 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     req.source === "auto"
       ? `You are a professional subtitle translator. First identify the source language of the cues yourself, then translate every cue into ${languageName(req.target)} (${req.target}) with maximum accuracy.`
       : `You are a professional subtitle translator. Translate every cue from ${languageName(req.source)} (${req.source}) into ${languageName(req.target)} (${req.target}) with maximum accuracy.`,
-    `Write ONLY in ${targetScript(req.target).name}. Never use transliteration (Roman letters for ${languageName(req.target)} words) and never use any other script. Use correct native spelling, grammar and punctuation; re-read each cue before returning it.`,
+    `Write ONLY in ${targetScript(req.target).name}. Never use transliteration (Roman letters for ${languageName(req.target)} words) and never use any other script — not even one word. Urdu must contain zero Devanagari/Hindi-script words; Hindi must contain zero Arabic/Urdu-script words. Use correct native spelling, grammar and punctuation; re-read each cue character by character before returning it and rewrite any cue containing a foreign-script word.`,
     "Rules:",
     "- Return exactly one translation for every input index, in the same order. Never merge, split, skip, or add cues.",
     "- Use the surrounding context to resolve pronouns, tone, idioms, and ambiguous words, but do not translate the context lines.",
@@ -217,8 +217,11 @@ export function scriptIssue(translations: TranslationCueInput[], req: Translatio
       if (inRanges(cp, script.ranges)) expected++;
       else if (cp >= 0x0250) foreign++; // non-Latin letter outside expected script (Latin names/URLs allowed)
     }
-    if (foreign > 2 && foreign > expected * 0.25)
-      return `Cue ${cue.index} was written in the wrong script. Rewrite EVERY cue only in ${script.name}, correct native spelling, no transliteration and no other script.`;
+    // Zero tolerance for mixed script: even one foreign-script word (2+
+    // letters, e.g. Devanagari words inside an Urdu cue) rejects the batch
+    // for a correction retry instead of reaching the user.
+    if (foreign >= 2)
+      return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no transliteration and no other script anywhere.`;
     if (expected === 0 && foreign > 0)
       return `Cue ${cue.index} was not written in ${script.name}. Rewrite EVERY cue only in ${script.name}.`;
   }
