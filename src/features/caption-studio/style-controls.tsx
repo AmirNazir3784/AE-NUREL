@@ -297,7 +297,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
             {style.background && <div className={gallery.detailRow}>
               <span>Padding</span>
               <div ref={paddingRef} className={gallery.paddingControl}>
-                <button ref={paddingTriggerRef} type="button" className={gallery.paddingBtn} aria-haspopup="dialog" aria-expanded={paddingOpen} aria-controls={galleryId + "-padding-popup"} disabled={disabled} onClick={() => setPaddingOpen(open => !open)}>
+                <button ref={paddingTriggerRef} type="button" className={gallery.paddingBtn} data-cx-padding-trigger aria-haspopup="dialog" aria-expanded={paddingOpen} aria-controls={galleryId + "-padding-popup"} disabled={disabled} onClick={() => setPaddingOpen(open => !open)}>
                   <span>V {Math.round(style.paddingY)}% · H {Math.round(style.paddingX)}%</span>
                   <span aria-hidden="true">⌄</span>
                 </button>

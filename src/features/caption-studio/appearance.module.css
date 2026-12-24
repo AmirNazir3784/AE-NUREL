@@ -2438,3 +2438,16 @@
 @media(prefers-reduced-motion:reduce){
   .root.root.root.root.root.root.root.root.root[data-mode] [aria-label="Canvas ratio options"] > [role="option"]{transition:none!important}
 }
+
+/* Padding trigger: the black hover state must keep its value and chevron
+   white. Pin the children as well as the button so generic inspector text
+   rules cannot leave dark text on the black pill. */
+.root.root.root.root.root.root.root.root.root[data-mode] button[data-cx-padding-trigger]:is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled){
+  background:#0a1020!important;border-color:#0a1020!important;color:#fff!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode] button[data-cx-padding-trigger]:is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled) :is(span,svg){
+  color:#fff!important;
+}
+.root.root.root.root.root.root.root.root.root[data-mode="dark"] button[data-cx-padding-trigger]:is(:hover,:focus-visible,[aria-expanded="true"]):not(:disabled){
+  background:#000!important;border-color:#000!important;color:#fff!important;
+}
