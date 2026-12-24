@@ -37,7 +37,7 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
     <div className="cap-website-top">
       <div className="cap-tool-hero aen-wrap">
         <div className="cap-hero-copy">
-          <header className="cap-website-intro"><h1>Auto Caption Generator{" "}<span className="cap-h1-blue">for Video</span></h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p></header>
+          <header className="cap-website-intro"><h1>AI Caption Generator{" "}<span className="cap-h1-blue">Studio</span></h1><p>Auto caption generator for video makes editable AI captions for Reels, TikTok, Shorts and Facebook.</p></header>
           <div className="cap-website-trust">{["Editable transcription", "Real word timing", "Video + subtitle exports", "Free Video Editor Online", "TikTok Reels Edit", "Instagram Reels Edit", "YouTube Clips Edit"].map(label => <span key={label}><Icon name="check" size={14} />{label}</span>)}</div>
         </div>
         <section id="caption-studio" className="cap-workbench" aria-label="Video caption workspace"><CaptionEntry transcriptionAvailable={!!configuration()} projectId={projectId} accessEnabled freeFeatures={AUTO_CAPTION_FREE_FEATURES} /></section>
