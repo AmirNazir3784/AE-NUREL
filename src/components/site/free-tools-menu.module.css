@@ -219,3 +219,12 @@
   }
   .featuredIcon.featuredAutoCaption::after { opacity: 0; }
 }
+
+/* Tools dropdown hover: black row, white readable text. */
+.menu .featuredRow:hover, .menu .featuredRow:focus-visible,
+.menu .gridItem:hover, .menu .gridItem:focus-visible,
+.menu .footer a:hover, .menu .footer a:focus-visible { background:#0a1020; color:#fff; }
+.menu .featuredRow:hover .featuredText b, .menu .featuredRow:focus-visible .featuredText b,
+.menu .gridItem:hover .gridLabel, .menu .gridItem:focus-visible .gridLabel { color:#fff; }
+.menu .featuredRow:hover .featuredText small, .menu .featuredRow:focus-visible .featuredText small { color:#dbe4f3; }
+.menu .featuredRow:hover .featuredArrow, .menu .featuredRow:focus-visible .featuredArrow { color:#fff; }

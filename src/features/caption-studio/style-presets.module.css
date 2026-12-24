@@ -334,19 +334,23 @@
 .gallery.gallery .presetEntry[data-expanded] > .card[aria-pressed="true"] { border:0; border-radius:11px 11px 0 0; box-shadow:none; }
 .presetEntry[data-expanded] > .card:focus-visible { outline:2px solid #2563eb; outline-offset:-3px; }
 .presetEntry .detailCard { margin:0; padding:6px 10px 10px; border:0; border-radius:0 0 11px 11px; border-top:1px solid var(--edge,#e5e7eb); background:var(--paper,#fff); box-shadow:none; container-type:inline-size; }
-.presetEntry .detailCard .detailRow { display:grid; grid-template-columns:minmax(61px,.72fr) minmax(0,1fr) auto; align-items:center; gap:7px; padding:6px 0; margin:0; min-width:0; border:0; }
-.presetEntry .detailCard .detailRow > span:first-child { margin:0; white-space:normal; font:500 12px/1.25 var(--font-platform,system-ui,sans-serif); color:var(--soft,#64748b); }
-.presetEntry .detailCard :is(.hexPill,.gradientBtn) { width:max-content; max-width:100%; min-width:0; height:34px; border-radius:999px; padding:0 8px; gap:6px; box-shadow:0 1px 2px #0f172a0a; background:var(--paper,#fff); border-color:var(--edge,#e5e7eb); }
+.presetEntry .detailCard .detailRow { display:grid; grid-template-columns:72px 104px auto; align-items:center; column-gap:7px; padding:5px 0; margin:0; min-width:0; border:0; }
+.presetEntry .detailCard .detailRow > span:first-child { margin:0; white-space:nowrap; font:500 12px/1.25 var(--font-platform,system-ui,sans-serif); color:var(--soft,#64748b); }
+.presetEntry .detailCard :is(.hexPill,.gradientBtn) { justify-self:start; width:104px; max-width:104px; min-width:0; height:34px; border-radius:999px; padding:0 8px; gap:6px; box-shadow:0 1px 2px #0f172a0a; background:var(--paper,#fff); border-color:var(--edge,#e5e7eb); }
 .presetEntry .detailCard .hexPill { justify-content:flex-start; }
 .presetEntry .detailCard .hexPill code { font-size:11px; color:var(--ink,#0f172a); }
 .presetEntry .detailCard .hexPill i { width:16px; height:16px; }
 .presetEntry .detailCard .gradientBtn { font-size:11.5px; color:var(--soft,#64748b); }
 .presetEntry .detailCard .gradientBtn[aria-pressed=true] { background:var(--tint,#e8efff); color:var(--active,#2563eb); }
-.presetEntry .detailCard :is(.rowX,.addBtn) { width:30px; height:30px; min-height:30px; border-radius:9px; }
+.presetEntry .detailCard :is(.rowX,.addBtn) { justify-self:start; width:30px; height:30px; min-height:30px; border-radius:9px; }
 .presetEntry .detailCard .hexPill:focus-within { outline:2px solid #2563eb; outline-offset:1px; }
 /* Reference panel wraps the gradient control in its narrower states. */
-@container (max-width: 290px) {
-  .presetEntry .detailCard .detailRow:has(.gradientBtn) { grid-template-columns:minmax(60px,.7fr) minmax(0,1fr); }
+@container (max-width: 310px) {
+  .presetEntry .detailCard .detailRow { grid-template-columns:64px 96px auto; column-gap:6px; }
+  .presetEntry .detailCard :is(.hexPill,.gradientBtn) { width:96px; max-width:96px; }
+}
+@container (max-width: 272px) {
+  .presetEntry .detailCard .detailRow:has(.gradientBtn) { grid-template-columns:64px 96px; }
   .presetEntry .detailCard .detailRow:has(.gradientBtn) > .gradientBtn { grid-column:2; justify-self:start; }
 }
 @container (max-width: 180px) {
