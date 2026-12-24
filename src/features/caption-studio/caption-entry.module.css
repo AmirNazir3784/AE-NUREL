@@ -218,3 +218,18 @@
 .card{padding:12px}
 .trust{justify-content:flex-start}
 }
+
+/* Entry layout fix 2026-12-24: format pills never clip; columns align */
+.formats{flex-wrap:wrap;overflow:visible;justify-content:center;gap:6px;max-width:100%;margin:15px 0 24px}
+.formats li{white-space:nowrap;padding:2px 6px;font-size:10.5px}
+.drop{min-width:0;overflow:hidden}
+.card{align-items:stretch;row-gap:18px}
+.features{align-content:stretch;height:100%}
+.features li{min-height:64px}
+.actions{justify-content:flex-start;gap:14px}
+.actions .clip{margin-top:auto}
+.trust{justify-content:center;margin-top:2px}
+@container caption-front (max-width:650px){
+  .features{height:auto}
+  .actions .clip{margin-top:0}
+}

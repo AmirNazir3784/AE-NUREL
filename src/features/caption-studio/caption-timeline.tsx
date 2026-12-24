@@ -343,7 +343,29 @@ export function CaptionTimeline({
     return { start: value.start + shift, end: value.end + shift };
   }
 
-  function commit(id: string, value: Timing) {
+  function bounded(id: string, value: Timing): Timing {
+    // A dragged/resized cue may touch its neighbours but never overlap them.
+    const others = document.cues
+      .filter((item) => item.id !== id && item.start !== null && item.end !== null)
+      .sort((a, b) => a.start! - b.start!);
+    const cue = document.cues.find((item) => item.id === id);
+    const origin = cue?.start ?? value.start;
+    const prev = [...others].reverse().find((item) => item.end! <= origin);
+    const next = others.find((item) => item.start! >= (cue?.end ?? value.end));
+    const low = prev?.end ?? 0;
+    const high = next?.start ?? ms;
+    const span = value.end - value.start;
+    if (cue && value.start === cue.start && value.end !== cue.end)
+      return { start: value.start, end: Math.min(value.end, high) };
+    if (cue && value.end === cue.end && value.start !== cue.start)
+      return { start: Math.max(value.start, low), end: value.end };
+    if (high - low < span) return { start: cue?.start ?? value.start, end: cue?.end ?? value.end };
+    const start = clamp(value.start, low, high - span);
+    return { start, end: start + span };
+  }
+
+  function commit(id: string, raw: Timing) {
+    const value = bounded(id, raw);
     const cue = document.cues.find((item) => item.id === id);
     if (
       busy ||
@@ -400,7 +422,7 @@ export function CaptionTimeline({
   }
 
   function calculate(x: number, d: Drag) {
-    return snapped(
+    return bounded(d.id, snapped(
       d,
       adjustTimelineCue(
         d.start,
@@ -409,7 +431,7 @@ export function CaptionTimeline({
         d.mode,
         ms,
       ),
-    );
+    ));
   }
   function move(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current;
