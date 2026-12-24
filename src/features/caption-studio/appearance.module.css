@@ -1355,3 +1355,10 @@
 .root [data-stage]{flex:0 1 auto;margin-inline:auto;max-height:100%}
 .root [data-monitor]>div:not([data-stage]){flex:none}
 .root .tools details p{position:absolute;z-index:30;max-width:320px;background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:8px;box-shadow:0 10px 30px rgba(2,8,23,.25)}
+
+/* Layout fix 2026-12-24: timeline track heads one row, labels not cut. */
+.root .laneHead{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px;height:100%;min-width:0;padding-right:2px}
+.root .laneHead strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.root .laneHeadBtns{display:flex;gap:3px;align-items:center}
+.root.root.root .laneHead button{min-width:24px;height:24px;padding:3px}
+.root .laneVolume{grid-column:1/-1;width:100%;height:12px;margin:0}

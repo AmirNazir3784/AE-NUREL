@@ -210,3 +210,12 @@
 .transitionCard[data-kind="fade-black"] .transitionThumb { background:linear-gradient(90deg,#93c5fd,#0a1020); }
 .transitionCard[data-kind="glitch"] .transitionThumb { background:repeating-linear-gradient(0deg,#2456d6 0 6px,#ff2d78 6px 8px,#00e5ff 8px 10px); }
 .transitionCard[data-kind="none"] .transitionThumb { background:linear-gradient(120deg,#e2e8f0,#cbd5e1); }
+
+/* Layout fix 2026-12-24: search static (sticky overlapped Motion tabs),
+   no gray grid void, stage fills monitor width. */
+.shell.shell .search{position:static;top:auto;z-index:auto;margin:0 0 12px;padding:0 12px}
+.shell[data-studio-ready] .grid.grid{background:transparent}
+.shell.shell [data-monitor] [data-stage]{width:min(100%,calc(max(180px,62dvh - 118px)*var(--video-ratio)))!important}
+.shell.shell[data-mode="dark"] .search{background:#16233f;border-color:#2c4066}
+.shell.shell[data-mode="dark"] .search input{color:#eef4ff}
+.shell.shell[data-mode="dark"] .searchKbd{background:#101a2e;border-color:#2c4066;color:#c7d3e8}

@@ -94,7 +94,6 @@ import {
   exportEditor,
   addEditorCue,
   deleteEditorCue,
-  shiftEditorCues,
   type EditorDocument,
 } from "@/lib/subtitle-editor";
 import {
@@ -108,8 +107,6 @@ import {
   activeStudioCues,
   autoCaptionSize,
   chooseAutoCaptionStyle,
-  splitStudioCue,
-  mergeStudioCue,
   validateStudioFile,
   type StudioMedia,
   type StudioStyle,
@@ -166,7 +163,6 @@ import {
   type CaptionProjectData,
 } from "../membership/project-validation";
 import { paintStudioWatermark } from "./studio-watermark";
-import { ProductivityControls } from "./productivity-controls";
 import { CaptionTimeline } from "./caption-timeline";
 import { sourceAudioGain, type AudioGap } from "./timeline-audio";
 import { CleanupControls, type SilenceOptions } from "./cleanup-controls";
@@ -233,6 +229,12 @@ function durationLabel(seconds: number) {
   const total = Math.max(0, Math.floor(seconds));
   const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+}
+function cueTimeLabel(ms: number | null) {
+  if (ms === null) return "Check timing";
+  const total = Math.max(0, ms), m = Math.floor(total / 60000),
+    sec = Math.floor((total % 60000) / 1000), cs = Math.floor((total % 1000) / 10);
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
 }
 function initialSession() {
   const document = emptyEditor();
@@ -322,7 +324,7 @@ function EditorWorkspace({
     undefined,
     initialSession,
   );
-  const [shift, setShift] = useState("0"),
+  const [, setShift] = useState("0"),
     [query, setQuery] = useState("");
   const textSelection = useRef<HTMLTextAreaElement>(null);
   const [editTarget, setEditTarget] = useState("");
@@ -3726,6 +3728,15 @@ function EditorWorkspace({
           aria-label="Caption controls"
         >
           <div data-transcript-head className={styles.transcriptHeader}>
+            <div className={styles.panelTabsRow}>
+              <div className={styles.panelTabs} role="group" aria-label="Caption panel">
+                <button type="button" aria-pressed={!styleTab} onClick={() => stylesOpen(false)}>Transcript</button>
+                <button type="button" aria-pressed={styleTab} onClick={() => stylesOpen(true)}>Styles</button>
+              </div>
+              <span className={styles.transcriptCount}>
+                {document.cues.length} {document.cues.length === 1 ? "line" : "lines"}
+              </span>
+            </div>
             {styleTab && source && (
               <StyleControls
                 section="customize"
@@ -3748,20 +3759,9 @@ function EditorWorkspace({
                 onPip={(aspect, size) => { setOverlays(overlays.map(item => item.kind === "image" && item.fit === "popup" ? { ...item, pipAspect: aspect, size } : item)); invalidate(); }}
               />
             )}
-            <div hidden={styleTab} className={styles.transcriptTitle}>
-              <span className={styles.transcriptIcon} aria-hidden="true">
-                <Icon name="subtitle" size={17} />
-              </span>
-              <h2 className="sr-only">Transcript</h2>
-              <span className={styles.transcriptCount}>
-                {document.cues.length}{" "}
-                {document.cues.length === 1 ? "cue" : "cues"}
-              </span>
-            </div>
             {source && workflow === "burn" && (
               <>
-                <p className={styles.note}>Up to 5000 cues.</p>
-                {membershipStatus}
+{membershipStatus}
               </>
             )}
             {source && !document.cues.length && (
@@ -3820,77 +3820,35 @@ function EditorWorkspace({
             {document.cues.length ? (
               <>
                 <div className={styles.captionWorkspace}>
-                  <div className={styles.captionToolbar}>
+                  <div className={styles.captionSearchRow}>
+                    <label className={styles.captionSearch}>
+                      <Search size={16} aria-hidden="true" />
+                      <span className="sr-only">Search caption text</span>
+                      <input
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Search..."
+                      />
+                    </label>
                     <button
                       type="button"
                       className={styles.captionAdd}
                       disabled={!!busy}
-                      onClick={() => {
-                        setQuery("");
-                        addCaption();
-                      }}
+                      onClick={() => { setQuery(""); addCaption(); }}
                       aria-label="Add caption"
+                      title="Add caption"
                     >
-                      <Icon name="plus" size={16} /> Add
+                      <Icon name="plus" size={17} />
                     </button>
                   </div>
-                  <label className={styles.captionSearch}>
-                    <span className="sr-only">Search caption text</span>
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Find a caption…"
-                    />
-                  </label>
-                  {workflow === "captions" && !!usableAlignment.length && (
-                    <details className={styles.toolDrawer}>
-                      <summary>Cut video by selecting words</summary>
-                      <p>
-                        Highlight words below and press Backspace to cut picture
-                        and sound. Use Undo to restore.
-                      </p>
-                      {usableAlignment.map((line) => (
-                        <textarea
-                          key={line.id}
-                          rows={2}
-                          dir="auto"
-                          spellCheck={false}
-                          readOnly
-                          aria-label={"Cut from " + line.text.slice(0, 30)}
-                          style={{ display: "block", width: "100%" }}
-                          value={line.text}
-                          onKeyDown={(e) => {
-                            if (e.key !== "Backspace" || locked) return;
-                            e.preventDefault();
-                            const { selectionStart: a, selectionEnd: b } =
-                              e.currentTarget;
-                            if (a === b) return;
-                            const words = line.words.filter(
-                              (w) => w.to > a && w.from < b,
-                            );
-                            if (words.length)
-                              addManualCut(words[0].start, words.at(-1)!.end);
-                          }}
-                        />
-                      ))}
-                    </details>
-                  )}
                   <div className={styles.cueList} aria-label="Caption cues">
                     {document.cues.map((item, index) => {
-                      if (
-                        !item.text
-                          .toLocaleLowerCase()
-                          .includes(query.trim().toLocaleLowerCase())
-                      )
+                      if (!item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
                         return null;
                       const isSelected = cue?.id === item.id;
                       return (
-                        <Interval
-                          key={item.id}
-                          start={item.start}
-                          end={item.end}
-                        >
+                        <Interval key={item.id} start={item.start} end={item.end}>
                           {(isActive) => (
                             <div
                               key={item.id}
@@ -3899,185 +3857,59 @@ function EditorWorkspace({
                               data-selected={isSelected || undefined}
                               data-active={isActive || undefined}
                             >
-                              <button
-                                type="button"
-                                className={styles.cueSelect}
-                                title={item.text}
-                                aria-current={isSelected ? "true" : undefined}
-                                aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`}
-                                disabled={!!busy}
-                                onClick={() => selectCue(item.id, true)}
-                              >
-                                <span className={styles.cueNumber}>
-                                  {index + 1}
-                                </span>
-                                <span>
-                                  <small>
-                                    {item.start === null || item.end === null
-                                      ? "Check timing"
-                                      : `${formatEditorTime(item.start, "vtt")} – ${formatEditorTime(item.end, "vtt")}`}
-                                  </small>
-                                  {!isSelected && (
-                                    <span dir="auto">
-                                      {item.text || "Empty caption"}
+                              {isSelected && cue ? (
+                                <fieldset className={styles.cueEditor} disabled={!!busy}>
+                                  <legend className="sr-only">Edit caption {index + 1}</legend>
+                                  <div className={styles.cueEditorTop}>
+                                    <span className={styles.cueTimeInputs}>
+                                      {(["start", "end"] as const).map((field) => (
+                                        <span key={field} className={styles.cueTimeField}>
+                                          {field === "end" && <span aria-hidden="true">–</span>}
+                                          <input
+                                            aria-label={field === "start" ? "Start time" : "End time"}
+                                            value={cue[`${field}Draft`] ?? (cue[field] === null ? "" : formatEditorTime(cue[field], document.format))}
+                                            onChange={(event) => { dispatch({ type: "draft", id: cue.id, field, value: event.target.value }); invalidate(); }}
+                                            onBlur={() => dispatch({ type: "commit" })}
+                                            aria-invalid={cue[field] === null || (cue.start !== null && cue.end !== null && cue.end <= cue.start)}
+                                          />
+                                        </span>
+                                      ))}
                                     </span>
-                                  )}
-                                </span>
-                                {isActive && (
-                                  <span
-                                    className={styles.playheadMarker}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                              </button>
-                              {isSelected && cue && (
-                                <fieldset
-                                  className={styles.cueEditor}
-                                  disabled={!!busy}
-                                >
-                                  <legend className="sr-only">
-                                    Edit caption {index + 1}
-                                  </legend>
+                                    <button
+                                      type="button"
+                                      className={styles.cueDelete}
+                                      aria-label="Delete caption"
+                                      title="Delete caption"
+                                      onClick={() => { dispatch({ type: "apply", document: deleteEditorCue(document, cue.id) }); setSelected(""); setEditTarget(""); invalidate(); }}
+                                    >
+                                      <X size={16} aria-hidden="true" />
+                                    </button>
+                                  </div>
                                   <label>
-                                    <span className="sr-only">
-                                      Caption {index + 1} text
-                                    </span>
+                                    <span className="sr-only">Caption {index + 1} text</span>
                                     <textarea
                                       ref={textSelection}
                                       rows={2}
                                       dir="auto"
                                       value={cue.text}
                                       maxLength={2000}
-                                      onChange={(event) => {
-                                        dispatch({
-                                          type: "draft",
-                                          id: cue.id,
-                                          field: "text",
-                                          value: event.target.value,
-                                        });
-                                        invalidate();
-                                      }}
-                                      onBlur={() =>
-                                        dispatch({ type: "commit" })
-                                      }
+                                      onChange={(event) => { dispatch({ type: "draft", id: cue.id, field: "text", value: event.target.value }); invalidate(); }}
+                                      onBlur={() => dispatch({ type: "commit" })}
                                     />
                                   </label>
-                                  {workflow === "captions" &&
-                                    cue.start != null &&
-                                    cue.end != null && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          addManualCut(cue.start!, cue.end!)
-                                        }
-                                      >
-                                        Cut this line from video
-                                      </button>
-                                    )}
-                                  <details
-                                    key={item.id + "-timing"}
-                                    className={styles.details}
-                                    open={isSelected ? true : undefined}
-                                  >
-                                    <summary>Timing &amp; cue tools</summary>
-                                    <div className={styles.times}>
-                                      {(["start", "end"] as const).map(
-                                        (field) => (
-                                          <label key={field}>
-                                            {field === "start"
-                                              ? "Start"
-                                              : "End"}
-                                            <input
-                                              value={
-                                                cue[`${field}Draft`] ??
-                                                (cue[field] === null
-                                                  ? ""
-                                                  : formatEditorTime(
-                                                      cue[field],
-                                                      document.format,
-                                                    ))
-                                              }
-                                              onChange={(event) => {
-                                                dispatch({
-                                                  type: "draft",
-                                                  id: cue.id,
-                                                  field,
-                                                  value: event.target.value,
-                                                });
-                                                invalidate();
-                                              }}
-                                              onBlur={() =>
-                                                dispatch({ type: "commit" })
-                                              }
-                                              aria-invalid={
-                                                cue[field] === null ||
-                                                (cue.start !== null &&
-                                                  cue.end !== null &&
-                                                  cue.end <= cue.start)
-                                              }
-                                            />
-                                          </label>
-                                        ),
-                                      )}
-                                    </div>
-                                    <div className={styles.actions}>
-                                      <button
-                                        type="button"
-                                        className="button button-secondary"
-                                        onClick={() =>
-                                          applyEdit(() =>
-                                            splitStudioCue(
-                                              document,
-                                              cue.id,
-                                              Math.round(
-                                                timelineState.seconds.get() *
-                                                  1000,
-                                              ),
-                                              textSelection.current
-                                                ?.selectionStart ?? 0,
-                                              `studio-${++cueId.current}`,
-                                            ),
-                                          )
-                                        }
-                                      >
-                                        Split at playhead
-                                      </button>
-                                      <button
-                                        type="button"
-                                        className="button button-secondary"
-                                        disabled={index >= document.cues.length - 1}
-                                        title={index >= document.cues.length - 1 ? "This is the last caption" : undefined}
-                                        onClick={() =>
-                                          applyEdit(() =>
-                                            mergeStudioCue(document, cue.id),
-                                          )
-                                        }
-                                      >
-                                        Merge with next
-                                      </button>
-                                    </div>
-
-                                    <button
-                                      type="button"
-                                      data-delete
-                                      className="text-button destructive-action"
-                                      onClick={() => {
-                                        dispatch({
-                                          type: "apply",
-                                          document: deleteEditorCue(
-                                            document,
-                                            cue.id,
-                                          ),
-                                        });
-                                        setSelected("");
-                                        setEditTarget("");
-                                        invalidate();
-                                      }}
-                                    >
-                                      Delete caption
-                                    </button>
-                                  </details>
                                 </fieldset>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className={styles.cueSelect}
+                                  title={item.text}
+                                  aria-label={`Select caption ${index + 1}: ${item.text || "Empty caption"}${isActive ? ", at playhead" : ""}`}
+                                  disabled={!!busy}
+                                  onClick={() => selectCue(item.id, true)}
+                                >
+                                  <small className={styles.cueTime}>{cueTimeLabel(item.start)}</small>
+                                  <span className={styles.cueText} dir="auto">{item.text || "Empty caption"}</span>
+                                </button>
                               )}
                             </div>
                           )}
@@ -4085,91 +3917,9 @@ function EditorWorkspace({
                       );
                     })}
                   </div>
-                  {query.trim() &&
-                    !document.cues.some((item) =>
-                      item.text
-                        .toLocaleLowerCase()
-                        .includes(query.trim().toLocaleLowerCase()),
-                    ) && (
-                      <p className={styles.emptySearch}>
-                        No captions match. Try a shorter search.
-                      </p>
-                    )}
-                  <details className={styles.toolDrawer}>
-                    <summary>Transcript tools</summary>
-                    <div className={styles.drawerBody}>
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        disabled={!!busy}
-                        onClick={() => subtitleInput.current?.click()}
-                      >
-                        Replace with SRT / VTT
-                      </button>
-                      <button
-                        type="button"
-                        className="button button-secondary"
-                        disabled={!!busy}
-                        onClick={() =>
-                          applyEdit(() => ({
-                            ...document,
-                            cues: [...document.cues].sort(
-                              (a, b) =>
-                                (a.start ?? Infinity) - (b.start ?? Infinity),
-                            ),
-                          }))
-                        }
-                      >
-                        Sort by time
-                      </button>
-                      <fieldset disabled={!!busy} className={styles.shiftTools}>
-                        <label>
-                          Shift all (seconds)
-                          <input
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0.5"
-                            value={shift}
-                            onChange={(event) => setShift(event.target.value)}
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          className="button button-secondary"
-                          onClick={() => {
-                            if (!shift.trim() || !Number.isFinite(Number(shift))) {
-                              setError("Enter a shift in seconds, for example 0.5 or -0.5.");
-                              return;
-                            }
-                            applyEdit(
-                              () => shiftEditorCues(document, shift).document,
-                            );
-                          }}
-                        >
-                          Apply shift
-                        </button>
-                      </fieldset>
-                      <ProductivityControls
-                        key={source?.url}
-                        document={document}
-                        alignment={alignment}
-                        busy={!!busy}
-                        makeId={() => `studio-group-${++cueId.current}`}
-                        onApply={(next, addedAlignment) => {
-                          applyEdit(() => next);
-                          if (addedAlignment)
-                            setAlignment((previous) => [
-                              ...previous,
-                              ...addedAlignment,
-                            ]);
-                        }}
-                        onSelect={(id) => {
-                          setQuery("");
-                          selectCue(id);
-                        }}
-                      />
-                    </div>
-                  </details>
+                  {query.trim() && !document.cues.some((item) => item.text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
+                    <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>
+                  )}
                 </div>
               </>
             ) : (

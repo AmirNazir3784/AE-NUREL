@@ -966,3 +966,48 @@
 [data-mode="light"] .player:not(:fullscreen),.player:not(:fullscreen){background:radial-gradient(120% 120% at 50% 0%,#22345c 0%,#0a1020 72%)}
 .transport{border-radius:12px}
 @media(max-width:760px){.player:not(:fullscreen){padding:8px}}
+
+/* Caption Transcript panel: clean minimal (reference 2026-12-24).
+   Tabs + line count, search + add, timestamp over text, active card. */
+.transcriptHeader { padding: 16px 16px 12px; }
+.transcriptBody { padding: 12px 16px 16px; }
+.panelTabsRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.panelTabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--foreground) 7%, var(--surface)); }
+.panelTabs button { border: 0; background: transparent; color: var(--muted); font: 600 13.5px/1.2 var(--font-platform, system-ui, sans-serif); padding: 7px 14px; border-radius: 8px; cursor: pointer; min-height: 34px; }
+.panelTabs button[aria-pressed=true] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 4px rgba(16,39,71,.14); }
+.panelTabs button:focus-visible, .captionAdd:focus-visible, .cueSelect:focus-visible, .cueDelete:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.transcriptCount { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.captionWorkspace { gap: 6px; }
+.captionSearchRow { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.captionSearch { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted); }
+.captionSearch input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: var(--foreground); font-size: 14px; min-height: 42px; padding: 0; outline: none; }
+.captionSearch:focus-within { border-color: var(--accent); }
+.captionAdd { flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--foreground); cursor: pointer; padding: 0; }
+.captionAdd:hover { border-color: var(--accent); color: var(--accent); }
+.cueList { display: grid; gap: 2px; }
+.cueRow { min-width: 0; border: 0; border-left: 3px solid transparent; border-radius: 12px; }
+.cueRow[data-active=true]:not([data-selected]) { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); }
+.cueRow[data-selected=true] { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-left-color: var(--accent); }
+.cueSelect { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; align-items: start; width: 100%; min-height: 0; padding: 13px 14px; border: 0; border-radius: 12px; background: transparent; text-align: start; color: var(--foreground); cursor: pointer; }
+.cueRow:not([data-selected]) .cueSelect:hover { background: color-mix(in srgb, var(--foreground) 4%, transparent); }
+.cueTime { color: var(--muted); font: 12.5px/1.4 var(--font-code, ui-monospace, monospace); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cueRow[data-active=true] .cueTime { color: var(--accent); }
+.cueText { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.cueEditor { border: 0; margin: 0; padding: 12px 14px 13px; display: grid; gap: 7px; min-width: 0; }
+.cueEditorTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cueTimeInputs { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: 12.5px/1.4 var(--font-code, ui-monospace, monospace); }
+.cueTimeField { display: inline-flex; align-items: center; gap: 5px; }
+.cueTimeField input { width: 104px; border: 0; background: transparent; color: var(--accent); font: inherit; font-variant-numeric: tabular-nums; padding: 2px 0; outline: none; border-bottom: 1px dashed transparent; }
+.cueTimeField input:focus { border-bottom-color: var(--accent); }
+.cueTimeField input[aria-invalid=true] { color: var(--error, #c62828); }
+.cueDelete { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; padding: 0; }
+.cueDelete:hover { color: var(--error, #c62828); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.cueEditor textarea { width: 100%; min-height: 46px; border: 0; background: transparent; color: var(--foreground); font: 400 15px/1.5 var(--font-platform, system-ui, sans-serif); padding: 0; resize: vertical; outline: none; }
+@media (pointer: coarse) { .panelTabs button, .captionAdd { min-height: 44px; } }
+
+/* Layout fix 2026-12-24: transcript search/time inputs beat global
+   .studio label/input column + full-width rules. */
+.captionSide[data-transcript] .captionSearchRow .captionSearch{flex-direction:row;align-items:center}
+.captionSide[data-transcript] .captionSearchRow .captionSearch input{width:auto!important;flex:1 1 auto;min-width:0;min-height:42px;padding:0!important;padding-inline-start:0!important;border:0!important;background:transparent!important;font-size:14px}
+.cueRow .cueEditor .cueTimeField input{width:104px!important;min-height:0!important;border:0!important;border-bottom:1px dashed transparent!important;background:transparent!important;padding:2px 0!important;font-size:12.5px!important}
+.cueRow .cueEditor .cueTimeField input:focus{border-bottom-color:var(--accent)!important}

@@ -791,3 +791,24 @@
 .fileBar.fileBar .changeBtn{pointer-events:auto;background:rgba(10,16,32,.72);border:1px solid rgba(255,255,255,.28);border-radius:8px;color:#fff;padding:8px 14px;backdrop-filter:blur(4px)}
 .fileBar.fileBar .changeBtn:hover:not(:disabled){border-color:#7db8ff;color:#fff}
 @media(max-width:760px){.studioSkin [data-monitor]{padding:10px!important}.captionGenerate{margin-inline-start:0}.captionPill select{max-width:128px}}
+
+/* Layout fix 2026-12-24: caption toolbar one compact row (global
+   .studio label/select rules made huge wrapped boxes), no gray void,
+   timeline labels not cut. */
+.captionBar{flex-wrap:nowrap;gap:8px;padding:8px 10px;margin:0 0 12px;min-width:0}
+.captionTabs{flex:none}
+.captionTabs button{padding:6px 10px;font-size:12.5px;white-space:nowrap}
+.captionTools{flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.captionTools::-webkit-scrollbar{display:none}
+.captionBar .captionPill{flex:none;flex-direction:row;align-items:center;gap:5px;min-height:34px;padding:0 6px 0 8px}
+.captionBar .captionPill select{width:auto;min-height:0;max-width:118px;padding:6px 0;font-size:12.5px;border:0;background:transparent}
+.captionBar .captionKeywords{flex:0 1 108px;flex-direction:row;align-items:center;gap:5px;min-height:34px;padding:0 8px;min-width:76px}
+.captionBar .captionKeywords input{width:100%!important;min-width:0!important;min-height:0!important;border:0!important;background:transparent!important;padding:6px 0!important;font:600 12.5px var(--font-platform,system-ui,sans-serif)!important;color:#eef4ff!important}
+.captionGenerate{flex:none;padding:8px 14px;font-size:12.5px;white-space:nowrap}
+.captionImport{flex:none;padding:8px 4px;font-size:12.5px}
+.captionServer{flex:none}
+.workspaceGrid{gap:12px!important;padding:12px;background:transparent}
+.timelineFrame{grid-template-columns:148px minmax(0,1fr);gap:10px}
+.timeline .rulerLabel[data-edge=start]{transform:translateX(0)}
+.timeline .rulerLabel{font-size:11.5px}
+@media(max-width:760px){.timelineFrame{grid-template-columns:104px minmax(0,1fr);gap:7px}.captionTabs button{padding:6px 8px}}
