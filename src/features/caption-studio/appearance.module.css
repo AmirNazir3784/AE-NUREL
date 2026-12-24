@@ -1978,3 +1978,16 @@
   display:block!important;margin:auto!important;width:20px!important;height:20px!important;color:#fff!important;
 }
 .root.root.root.root.root.root.root[data-mode] [data-identity] > span:first-child svg *{stroke-width:1.4!important}
+
+/* Transcript Timeline pill: black button, hover white/black (2026-12-24). */
+.root.root.root.root.root.root.root[data-mode] [data-cx-transcript-timeline]{
+  background:#0a1020!important;border-color:#0a1020!important;color:#fff!important;
+  transition:background-color .34s ease,color .34s ease,border-color .34s ease!important;
+}
+.root.root.root.root.root.root.root[data-mode] [data-cx-transcript-timeline]:hover:not(:disabled),
+.root.root.root.root.root.root.root[data-mode] [data-cx-transcript-timeline]:focus-visible{
+  background:#fff!important;border-color:#0a1020!important;color:#0a1020!important;text-decoration:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .root.root.root.root.root.root.root[data-mode] [data-cx-transcript-timeline]{transition:none!important}
+}
