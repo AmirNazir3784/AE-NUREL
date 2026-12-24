@@ -1473,7 +1473,7 @@ function EditorWorkspace({
     try {
       let id = `studio-${++cueId.current}`;
       while (document.cues.some((item) => item.id === id)) id = `studio-${++cueId.current}`;
-        added = addEditorCue(document, id).cues.find((item) => item.id === id)!;
+      const added = addEditorCue(document, id).cues.find((item) => item.id === id)!;
       const durationMsTotal = Math.floor(source.media.duration * 1000);
       const start = Math.min(
         Math.round(timelineState.seconds.get() * 1000),
@@ -3908,7 +3908,7 @@ function EditorWorkspace({
                   onClick={addCaption}
                 >
                   <Icon name="plus" size={15} />
-                  Add caption
+                  Add Manually
                 </button>
               </div>
             )}
@@ -3961,8 +3961,8 @@ function EditorWorkspace({
                       className={styles.captionAdd}
                       disabled={!!busy}
                       onClick={() => { setQuery(""); addCaption(); }}
-                      aria-label="Add caption"
-                      title="Add caption"
+                      aria-label="Add Manually"
+                      title="Add Manually"
                     >
                       <Icon name="plus" size={17} />
                     </button>
