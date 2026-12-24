@@ -133,12 +133,13 @@ export function SrtTranslator() {
       number: cue.number, start: cue.start, end: cue.end,
       source: cuePlainText(cue.text), text: cue.text,
     }));
-    // Batches of up to 80 cues: a 50-cue file is ONE Gemini call.
+    // Batches of up to 200 cues: a 50-cue file is ONE Gemini call, and a
+    // 1,000-cue movie is ~5 calls instead of ~13 (quota).
     // Movie files run up to 3 batches in parallel.
     const batches: number[][] = [];
     let batch: number[] = []; let chars = 0;
     cues.forEach((cue, index) => {
-      if (batch.length && (batch.length >= 80 || chars + cue.text.length > 12000)) { batches.push(batch); batch = []; chars = 0; }
+      if (batch.length && (batch.length >= 200 || chars + cue.text.length > 24000)) { batches.push(batch); batch = []; chars = 0; }
       batch.push(index); chars += cue.text.length;
     });
     if (batch.length) batches.push(batch);

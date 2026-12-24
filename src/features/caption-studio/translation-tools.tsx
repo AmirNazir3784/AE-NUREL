@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { DownloadButton } from "@/components/tools/download-button";
 import { editorExportErrors, exportEditor, formatEditorTime, type EditorDocument } from "@/lib/subtitle-editor";
 import { SUBTITLE_LANGUAGES } from "../local-asr/translation-core";
-import { translateCaptionDocument } from "./caption-translate";
+import { translateCaptionDocument, CaptionTranslationError, type CaptionTranslationEngine } from "./caption-translate";
 import css from "./publishing-tools.module.css";
 
 type JobResult = { key: string; value: EditorDocument };
@@ -19,6 +19,8 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
 }) {
   const id = useId();
   const [source, setSource] = useState("auto"), [target, setTarget] = useState(initialTarget ?? "ur");
+  const [engine, setEngine] = useState<CaptionTranslationEngine>("gemini");
+  const [quotaHit, setQuotaHit] = useState(false);
   const [job, setJob] = useState<AbortController | null>(null);
   const [percent, setPercent] = useState(0);
   const [result, setResult] = useState<JobResult | null>(initialTranslated ? { key: "generated", value: initialTranslated } : null), [error, setError] = useState("");
@@ -34,18 +36,24 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
   useEffect(() => () => { active.current?.abort(); }, []);
   useEffect(() => () => { active.current?.abort(); }, [signature]);
 
-  async function start() {
+  async function start(engineOverride?: CaptionTranslationEngine) {
     if (!canStart || busy || active.current) return;
+    const chosenEngine = engineOverride ?? engine;
+    if (engineOverride) setEngine(engineOverride);
+    setQuotaHit(false);
     const controller = new AbortController();
     onBusyChange?.(true);
     active.current = controller; setJob(controller); setPercent(0); setNotice(""); setError("");
     try {
       onStart?.();
-      const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent);
+      const output = await translateCaptionDocument(document, source, target, controller.signal, setPercent, chosenEngine);
       setResult({ key: signature, value: output });
       setNotice("Translation ready. Review the wording, then download or apply it to the editor.");
     } catch (failure) {
-      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Translation could not finish.");
+      if (!controller.signal.aborted) {
+        setError(failure instanceof Error ? failure.message : "Translation could not finish.");
+        if (failure instanceof CaptionTranslationError && failure.code === "quota") setQuotaHit(true);
+      }
     } finally {
       if (active.current === controller) { active.current = null; setJob(null); onBusyChange?.(false); }
     }
@@ -53,7 +61,9 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
 
   return <ToolDisclosure className={css.panel} summary={<><strong>Caption translation</strong><small>Same timings, new language</small></>}>
     <div className={css.body}>
-      <p>Translated with Gemini AI — accurate, no model download. Caption text is sent to Google; your video stays on this device.</p>
+      <p>{engine === "gemini"
+        ? "Translated with Gemini AI — accurate, no model download. Caption text is sent to Google; your video stays on this device."
+        : "Translated on this device (private, no quota). First use downloads the translation model; quality is lower than Gemini."}</p>
       <div className={css.fields}>
         <label>From<select value={source} onChange={e => { setSource(e.target.value); setError(""); setNotice(""); }} disabled={busy || !!job}>
           <option value="auto">Auto-detect language</option>
@@ -61,6 +71,10 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
         </select></label>
         <label>To<select value={target} onChange={e => { setTarget(e.target.value); setError(""); setNotice(""); }} disabled={busy || !!job}>
           {SUBTITLE_LANGUAGES.map(l => <option value={l.code} key={l.code}>{l.name}</option>)}
+        </select></label>
+        <label>Translation engine<select value={engine} onChange={e => { setEngine(e.target.value as CaptionTranslationEngine); setError(""); setNotice(""); setQuotaHit(false); }} disabled={busy || !!job}>
+          <option value="gemini">Gemini AI (accurate)</option>
+          <option value="device">On-device (private, no quota)</option>
         </select></label>
       </div>
       <div className={css.actions}>
@@ -75,6 +89,11 @@ export function TranslationTools({ document, durationMs: _durationMs, busy, onSt
         <progress aria-label="Translation progress" max={100} value={percent} />
       </div>}
       {error && <p className={css.error} role="alert">{error}</p>}
+      {quotaHit && !job && <div className={css.actions}>
+        <button type="button" className="button button-primary" disabled={!canStart || busy} onClick={() => void start("device")}>
+          Use on-device translation
+        </button>
+      </div>}
       {notice && !job && <p role="status">{notice}</p>}
       {result && !current && !applied && <p>The caption text, timing or languages changed. Translate again for a matching download.</p>}
       {current && <>

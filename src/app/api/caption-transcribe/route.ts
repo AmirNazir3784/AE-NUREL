@@ -6,7 +6,7 @@ const hits = new Map<string, number[]>();
 function rateLimited(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const now = Date.now(); const recent = (hits.get(ip) ?? []).filter(t => now - t < 600_000);
-  // Abuse guard only (55s chunks): ~18 hours of audio per 10 minutes.
+  // Abuse guard only (~5-minute chunks): plenty of audio per 10 minutes.
   recent.push(now); hits.set(ip, recent); return recent.length > 1200;
 }
 export async function POST(request: Request) {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const audio = form?.get("audio");
   if (!(audio instanceof Blob) || !audio.size) return NextResponse.json({ error: "No audio received." }, { status: 400 });
-  if (audio.size > 12 * 1024 * 1024) return NextResponse.json({ error: "Audio chunk too large." }, { status: 413 });
+  if (audio.size > 16 * 1024 * 1024) return NextResponse.json({ error: "Audio chunk too large." }, { status: 413 });
   const language = String(form?.get("language") ?? "auto");
   const model = (process.env.GEMINI_TRANSCRIBE_MODEL ?? "gemini-transcribe-1").trim().replace(/[^a-zA-Z0-9._-]/g, "");
   const base64 = Buffer.from(await audio.arrayBuffer()).toString("base64");
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-        signal: AbortSignal.timeout(120_000),
+        signal: AbortSignal.timeout(240_000),
         body: JSON.stringify(buildTranscribeBody(base64, audio.type || "audio/wav", diarization, language)),
       });
       if (response.ok) {

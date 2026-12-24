@@ -1,6 +1,6 @@
 export const SUBTITLE_TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca ceb cs cy da de el en es et fa ff fi fr fy ga gd gl gu ha he hi hr ht hu hy id ig ilo is it ja jv ka kk km kn ko lb lg ln lo lt lv mg mk ml mn mr ms my ne nl no ns oc or pa pl ps pt ro ru sd si sk sl so sq sr ss su sv sw ta th tl tn tr uk ur uz vi wo xh yi yo zh zu".split(" ");
 export const MAX_SUBTITLE_CUES = 20000;
-export const MAX_BATCH_CUES = 80;
+export const MAX_BATCH_CUES = 200;
 export type TranslationCueInput = { index: number; text: string };
 export type TranslationBatchRequest = {
   source: string; target: string; totalCues: number;

@@ -1811,6 +1811,7 @@ function EditorWorkspace({
             settings.captionLanguage,
             abort.signal,
             (percent) => setTranscriptionStage(`Translating captions… ${percent}%`),
+            settings.translationEngine,
           );
           setGeneratedTranslation({
             original: captions,
