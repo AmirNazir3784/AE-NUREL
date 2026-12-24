@@ -55,7 +55,6 @@ import {
 import { Finishing } from "./finishing";
 import {
   Subtitles,
-  Film,
   AudioLines,
   Layers,
   Scissors,
@@ -3161,22 +3160,29 @@ function EditorWorkspace({
                 <div className={g.genStage} role="status" aria-live="polite">
                   <div
                     className={g.genCard}
-                    style={{
-                      aspectRatio:
-                        source.media.width + " / " + source.media.height,
-                    }}
+                    style={
+                      {
+                        aspectRatio:
+                          source.media.width + " / " + source.media.height,
+                        "--gen-ratio":
+                          source.media.width / source.media.height,
+                      } as React.CSSProperties
+                    }
                   >
-                    {source.poster ? (
-                      <img
-                        className={g.genThumb}
-                        src={source.poster}
-                        alt=""
-                      />
-                    ) : (
-                      <div className={g.genThumbFallback}>
-                        <Film size={36} aria-hidden="true" />
-                      </div>
-                    )}
+                    <video
+                      className={g.genThumb}
+                      src={source.url}
+                      poster={source.poster}
+                      muted
+                      playsInline
+                      preload="auto"
+                      onLoadedMetadata={(event) => {
+                        const el = event.currentTarget;
+                        if (el.paused && el.currentTime < 0.05) {
+                          try { el.currentTime = Math.min(0.5, el.duration / 4 || 0); } catch {}
+                        }
+                      }}
+                    />
                     <div className={g.genShade} aria-hidden="true" />
                     <div
                       className={g.genRing}
@@ -3245,22 +3251,29 @@ function EditorWorkspace({
                   >
                     <div
                       className={g.genCard}
-                      style={{
-                        aspectRatio:
-                          source.media.width + " / " + source.media.height,
-                      }}
+                      style={
+                        {
+                          aspectRatio:
+                            source.media.width + " / " + source.media.height,
+                          "--gen-ratio":
+                            source.media.width / source.media.height,
+                        } as React.CSSProperties
+                      }
                     >
-                      {source.poster ? (
-                        <img
-                          className={g.genThumb}
-                          src={source.poster}
-                          alt=""
-                        />
-                      ) : (
-                        <div className={g.genThumbFallback}>
-                          <Film size={36} aria-hidden="true" />
-                        </div>
-                      )}
+                      <video
+                        className={g.genThumb}
+                        src={source.url}
+                        poster={source.poster}
+                        muted
+                        playsInline
+                        preload="auto"
+                        onLoadedMetadata={(event) => {
+                          const el = event.currentTarget;
+                          if (el.paused && el.currentTime < 0.05) {
+                            try { el.currentTime = Math.min(0.5, el.duration / 4 || 0); } catch {}
+                          }
+                        }}
+                      />
                       <div className={g.genShade} aria-hidden="true" />
                       <button
                         type="button"

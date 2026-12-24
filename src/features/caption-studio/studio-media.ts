@@ -246,10 +246,22 @@ async function capturePoster(file: File, media: StudioMedia, signal: AbortSignal
     try {
       const track = await input.getPrimaryVideoTrack();
       if (!track) return undefined;
-      const sample = await new VideoSampleSink(track).getSample(Math.min(1, media.duration / 2));
+      const sink = new VideoSampleSink(track);
+      // One fixed timestamp can land on a black/undecodable frame (common in
+      // MKV); try several points, then the first decodable sample.
+      const times = [0.1, 0.5, 1, 2, media.duration * 0.1, media.duration / 2]
+        .filter((t, i, all) => t >= 0 && t < media.duration && all.indexOf(t) === i);
+      let sample = null as Awaited<ReturnType<typeof sink.getSample>>;
+      for (const t of times) {
+        sample = await sink.getSample(t).catch(() => null);
+        if (sample) break;
+      }
+      if (!sample) {
+        for await (const frame of sink.samples(0, Math.min(media.duration, 5))) { sample = frame; break; }
+      }
       if (!sample) return undefined;
       try {
-        const scale = Math.min(1, 640 / Math.max(1, media.width));
+        const scale = Math.min(1, 1280 / Math.max(1, media.width));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(2, Math.round(media.width * scale));
         canvas.height = Math.max(2, Math.round(media.height * scale));
@@ -257,11 +269,52 @@ async function capturePoster(file: File, media: StudioMedia, signal: AbortSignal
         if (!ctx) return undefined;
         sample.draw(ctx, 0, 0, canvas.width, canvas.height);
         signal.throwIfAborted();
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
         return blob ? URL.createObjectURL(blob) : undefined;
       } finally { sample.close(); }
     } finally { input.dispose(); }
   } catch { signal.throwIfAborted(); return undefined; }
+}
+
+// Fallback poster from the playable preview URL itself (remuxed MP4 for MKV):
+// seek the browser's own decoder to an early frame and snapshot it.
+async function capturePosterFromUrl(url: string, media: StudioMedia, signal: AbortSignal): Promise<string | undefined> {
+  if (media.videoCodec === "audio") return undefined;
+  const video = document.createElement("video");
+  video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error("timeout")), 8000);
+      const done = (fn: () => void) => () => { clearTimeout(timer); fn(); };
+      video.onloadeddata = done(resolve);
+      video.onerror = done(() => reject(new Error("unplayable")));
+      signal.addEventListener("abort", done(() => reject(new Error("aborted"))), { once: true });
+    });
+    if (!video.videoWidth) return undefined;
+    const target = Math.min(0.5, Math.max(0, (video.duration || media.duration) / 4));
+    if (target > 0.05) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 4000);
+        video.onseeked = () => { clearTimeout(timer); resolve(); };
+        try { video.currentTime = target; } catch { clearTimeout(timer); resolve(); }
+      });
+    }
+    signal.throwIfAborted();
+    const scale = Math.min(1, 1280 / Math.max(1, video.videoWidth));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(2, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(2, Math.round(video.videoHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+    return blob ? URL.createObjectURL(blob) : undefined;
+  } catch { signal.throwIfAborted(); return undefined; }
+  finally { video.removeAttribute("src"); video.load(); }
+}
+
+async function posterFor(file: File, media: StudioMedia, previewUrl: string, signal: AbortSignal) {
+  return (await capturePoster(file, media, signal)) ?? capturePosterFromUrl(previewUrl, media, signal);
 }
 
 export async function prepareStudioFile(
@@ -275,25 +328,26 @@ export async function prepareStudioFile(
     const converted = await convertLegacyToMp4(file, signal, (value) =>
       onProgress("Converting to MP4", value));
     const media = await inspectStudioVideo(converted, signal);
+    const convertedUrl = URL.createObjectURL(converted);
     return {
       file: converted,
       media,
-      posterUrl: await capturePoster(converted, media, signal),
-      previewUrl: URL.createObjectURL(converted),
+      previewUrl: convertedUrl,
+      posterUrl: await posterFor(converted, media, convertedUrl, signal),
       note: `${studioFileExt(file.name).toUpperCase()} converted to MP4 in your browser.`,
     };
   }
   const media = await inspectStudioVideo(file, signal);
   const previewUrl = URL.createObjectURL(file);
   if (isStudioAudioFile(file) || media.videoCodec === "audio")
-    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "Audio file: captions work on the 16:9 stage." };
+    return { file, media, previewUrl, posterUrl: await posterFor(file, media, previewUrl, signal), note: "Audio file: captions work on the 16:9 stage." };
   if (!PREVIEW_TEST_EXTS.has(studioFileExt(file.name)))
-    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "" };
+    return { file, media, previewUrl, posterUrl: await posterFor(file, media, previewUrl, signal), note: "" };
   if (await previewPlayable(previewUrl, signal))
-    return { file, media, previewUrl, posterUrl: await capturePoster(file, media, signal), note: "" };
+    return { file, media, previewUrl, posterUrl: await posterFor(file, media, previewUrl, signal), note: "" };
   if (file.size > PREVIEW_REMUX_MAX_BYTES)
     return {
-      file, media, previewUrl, posterUrl: await capturePoster(file, media, signal),
+      file, media, previewUrl, posterUrl: await posterFor(file, media, previewUrl, signal),
       note: "Preview is not available for this large file in your browser, but captions and export still work.",
     };
   try {
@@ -301,11 +355,12 @@ export async function prepareStudioFile(
     const blob = await remuxPreviewMp4(file, signal, (value) =>
       onProgress("Preparing preview", value), media.selectedAudioTrack);
     URL.revokeObjectURL(previewUrl);
-    return { file, media, previewUrl: URL.createObjectURL(blob), posterUrl: await capturePoster(file, media, signal), note: "" };
+    const remuxUrl = URL.createObjectURL(blob);
+    return { file, media, previewUrl: remuxUrl, posterUrl: (await capturePosterFromUrl(remuxUrl, media, signal)) ?? (await capturePoster(file, media, signal)), note: "" };
   } catch {
     signal.throwIfAborted();
     return {
-      file, media, previewUrl, posterUrl: await capturePoster(file, media, signal),
+      file, media, previewUrl, posterUrl: await posterFor(file, media, previewUrl, signal),
       note: "Preview could not be prepared for this file, but captions and export still work.",
     };
   }

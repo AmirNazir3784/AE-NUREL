@@ -175,12 +175,12 @@
 .shell[data-generating] .grid.grid.grid{grid-template-areas:'preview'!important;grid-template-columns:minmax(0,1fr)!important}
 .shell[data-generating] :is(.rail,[data-inspector],[data-transcript],[data-workspace-header],.banner){display:none!important}
 .shell[data-generating] :global(#aenural-timeline){display:none!important}
-.genStage{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px 18px;background:linear-gradient(180deg,#f5f3fe,#eef0fd);box-sizing:border-box;text-align:center;overflow:auto}
+.genStage{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 26px;background:linear-gradient(180deg,#f5f3fe,#eef0fd);box-sizing:border-box;text-align:center;overflow:auto}
 .genStage::before{content:"";position:absolute;inset:14px;border:1.5px dashed #b9aef2;border-radius:16px;pointer-events:none}
-.genCard{position:relative;height:min(330px,54dvh);max-width:88%;border-radius:14px;overflow:hidden;background:#2a2440;box-shadow:0 18px 44px rgba(43,32,110,.32);flex:none}
+.genCard{position:relative;width:min(100%,calc(64dvh*var(--gen-ratio,1.7778)));height:auto;max-width:100%;border-radius:14px;overflow:hidden;background:#2a2440;box-shadow:0 18px 44px rgba(43,32,110,.32);flex:none}
 .genCard .genThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .genCard .genThumbFallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(160deg,#4c3fa3,#241d4d);color:#cfc6ff}
-.genCard .genShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,14,44,.18),rgba(18,14,44,.55))}
+.genCard .genShade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(18,14,44,.55))}
 .genCard .genRing{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:132px;height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)}
 .genCard .genRing::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#7c6cf5 calc(var(--gen-p,0)*1%),rgba(255,255,255,.32) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px));mask:radial-gradient(farthest-side,transparent calc(100% - 11px),#000 calc(100% - 10px))}
 .genCard .genRing span{font:600 13px StudioDM,system-ui,sans-serif}
@@ -198,7 +198,7 @@
 .genStage .protoBrowse{border:0;background:none;padding:0;font:inherit;color:#5b4bc4;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .genStage .protoBrowse:disabled{opacity:.5;cursor:default}
 @media(max-width:480px){
-.genCard{height:min(280px,50dvh)}
+.genCard{width:min(100%,calc(56dvh*var(--gen-ratio,1.7778)))}
 .genCard .genRing{width:112px;height:112px}
 }
 
