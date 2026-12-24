@@ -238,15 +238,9 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   return <div className={ui.styleWorkspace}>
       {section !== "customize" && <section className={gallery.presetPanel} aria-label="Caption presets">
         <div className={gallery.heading}><h3>Caption Styles</h3><span>{visiblePresets.length} presets</span></div>
-        {(() => { const sel = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0]; const sample = PRESET_SAMPLES[sel.preset];
+        {(() => { const sel = STUDIO_PRESETS.find(item => item.preset === style.preset) ?? STUDIO_PRESETS[0];
           const hexRow = (label: string, key: ColorKey, extra?: ReactNode) => { const value = colorDraft[key] ?? style[key]; return <div className={gallery.detailRow}><span>{label}</span><label className={gallery.hexPill}><input type="color" aria-label={label + " colour"} value={value} disabled={disabled} onChange={e => scheduleColor(key, { [key]: e.target.value, ...(key === "wordColor" ? { wordHighlight: true } : key === "highlight" ? { background: true } : key === "outlineColor" && !style.outline ? { outline: 6 } : {}) })} onBlur={flushColor} /><i style={{ background: value }} /><code>{value.toUpperCase()}</code></label>{extra}</div>; };
           return <div className={gallery.detailCard} aria-label={"Selected preset " + sel.preset}>
-            <div className={gallery.detailPreview} data-preset={sel.preset}>
-              <span className={gallery.detailSpecimen} style={{ fontFamily: studioFontStack(sel.font, k => `var(${k}, ${sel.font})`), fontWeight: sel.weight, color: style.color, WebkitTextStroke: style.outline ? `${style.outline / 6}px ${style.outlineColor}` : undefined, textShadow: "0 3px 10px rgba(0,0,0,.55)", backgroundColor: style.background ? `${style.highlight}${Math.round(style.backgroundOpacity * 255).toString(16).padStart(2, "0")}` : undefined, borderRadius: style.radius / 5, padding: style.background ? "6px 14px" : undefined }}>
-                {(sample?.lines ?? [[["Make it "], ["yours", "hl"]]]).map((line, i) => <span key={i} className={gallery.specLine}>{line.map(([text, kind], j) => <span key={j} style={kind === "hl" ? { color: style.wordColor, backgroundColor: style.wordBackground ? style.wordBackgroundColor : undefined, borderRadius: 6, padding: style.wordBackground ? "0 6px" : undefined } : undefined}>{text}</span>)}</span>)}
-              </span>
-              <span className={gallery.selectedCheck} aria-hidden="true">✓</span>
-            </div>
             <div className={gallery.detailHead}><strong>{sel.preset}</strong>{PRESET_BADGES[sel.preset] && <em className={gallery.presetBadge}>{PRESET_BADGES[sel.preset]}</em>}</div>
             {hexRow("Color", "wordColor", <button type="button" className={gallery.gradientBtn} aria-pressed={style.gradient} disabled={disabled} onClick={() => onChange({ gradient: !style.gradient })}><i style={{ background: `linear-gradient(90deg, ${style.templateColor}, ${style.gradientColor})` }} />{style.gradient ? "Gradient on" : "+ Gradient"}</button>)}
             {hexRow("Font", "color")}

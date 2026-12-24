@@ -262,3 +262,29 @@
 .detailCard .rowX{color:#9db4d4}
 .detailCard .rowX:hover{background:#1d3355;color:#fff}
 }
+
+/* Selected preset detail: exact reference card (2026-12-24).
+   Header with badge, hairline, label left / controls right rows. */
+.detailCard{padding:0;border:1px solid #e4e7ec;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(16,24,40,.06);overflow:hidden}
+.detailHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:15px 18px 13px;border-bottom:1px solid #eaecf0}
+.detailHead strong{font-size:17px;font-weight:800;color:#101828}
+.detailHead .presetBadge{margin-left:auto;padding:4px 10px;border:1px solid #bfd7fb;border-radius:999px;background:#eef4ff;color:#2456d6;font-size:10px;letter-spacing:.08em}
+.detailCard .detailRow{display:flex;align-items:center;gap:8px;min-height:0;margin:0 18px;padding:13px 0;border-top:0;border-bottom:1px solid #eaecf0}
+.detailCard .detailRow:last-child{border-bottom:0;padding-bottom:16px}
+.detailCard .detailRow>span:first-child{margin-right:auto;font-size:14px;font-weight:500;color:#667085;white-space:nowrap}
+.detailCard .hexPill{flex:none;justify-self:auto;width:104px;height:38px;padding:0 9px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.detailCard .hexPill i{width:16px;height:16px}
+.detailCard .hexPill code{font-size:12px;font-weight:600;color:#344054}
+.detailCard .gradientBtn{flex:none;justify-self:auto;width:104px;height:38px;padding:0 9px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05);font-size:12.5px;font-weight:650;color:#1d2939}
+.detailCard .gradientBtn i{width:15px;height:15px}
+.detailCard .addBtn{flex:none;justify-self:auto;width:38px;height:38px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.05);font-size:19px;color:#475467}
+.detailCard .rowX{flex:none;justify-self:auto;width:38px;height:38px}
+@media (max-width:380px){.detailCard .detailRow{margin:0 14px}.detailHead{padding:14px 14px 12px}.detailCard .hexPill,.detailCard .gradientBtn{width:98px}}
+@media (prefers-color-scheme:dark){
+.detailCard{background:#0f1d33;border-color:#22385c;box-shadow:none}
+.detailHead{border-bottom-color:#22385c}
+.detailHead .presetBadge{background:#16263f;border-color:#33507c;color:#9db9ff}
+.detailCard .detailRow{border-bottom-color:#22385c}
+.detailCard .hexPill,.detailCard .gradientBtn,.detailCard .addBtn{background:#16263f;border-color:#33507c;box-shadow:none}
+.detailCard .gradientBtn{color:#e8eefb}
+}
