@@ -1,7 +1,7 @@
-import { captionDocument, type AsrProgress } from "../local-asr/asr-core.ts";
+import { captionDocument, type AsrProgress, type TimedText } from "../local-asr/asr-core.ts";
 import { validateSpokenLanguage, validateTranscriptionQuality, accurateDeviceReason, type TranscriptionQuality } from "../local-asr/subtitle-capabilities.ts";
 import type { AsrClient } from "../local-asr/asr-client.ts";
-import { extractStudioSamples } from "./studio-audio.ts";
+import { streamStudioSampleChunks } from "./studio-audio.ts";
 import { withProcessingLease } from "../local-asr/processing-lease.ts";
 
 export type DeviceTranscription = { language: string; quality: TranscriptionQuality };
@@ -13,17 +13,57 @@ export function validateDeviceTranscription(options: DeviceTranscription, durati
   if (reason) throw new Error(reason);
 }
 
-// Explicit device mode only. Reuses the existing pinned worker/cache/decoding;
-// server mode never calls this as a fallback. No recognition substitutions.
+const CHUNK_SECONDS = 55;
+
+/** Offset one piece's word timings onto the full timeline. Pure; unit-tested. */
+export function offsetWords(words: readonly TimedText[], offsetSeconds: number, duration: number): TimedText[] {
+  const out: TimedText[] = [];
+  for (const word of words) {
+    const [start, end] = word.timestamp;
+    if (start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end)) continue;
+    const a = Math.max(0, start + offsetSeconds), b = Math.min(duration, end + offsetSeconds);
+    if (b > a && word.text.trim()) out.push({ text: word.text, timestamp: [a, b] });
+  }
+  return out.sort((x, y) => (x.timestamp[0] ?? 0) - (y.timestamp[0] ?? 0));
+}
+
+// Explicit device mode only. Audio is decoded and recognised in 55-second
+// pieces, so a long video never loads all samples (or one giant inference)
+// into memory at once. Server/Gemini mode never calls this as a fallback.
 export async function transcribeStudioOnDevice(file: File, duration: number, options: DeviceTranscription, client: AsrClient, signal: AbortSignal, progress: (value: AsrProgress) => void, memoryGiB?: number) {
   validateDeviceTranscription(options, duration, memoryGiB); signal.throwIfAborted();
   return withProcessingLease(signal, async () => {
     progress({ stage: "preparing" });
-    const samples = await extractStudioSamples(file, duration, signal);
-    const result = await client.run(samples, "auto", signal, progress, { language: options.language, quality: options.quality, multilingual: options.language !== "en", audioKind:"speech",wordTimestamps: true, ...STUDIO_MODEL_REUSE });
+    const words: TimedText[] = [];
+    let detectedLanguage: string | null = null, speechSeconds = 0, done = 0;
+    await streamStudioSampleChunks(file, duration, signal, CHUNK_SECONDS, async (samples, offset) => {
+      signal.throwIfAborted();
+      // Skip digitally silent pieces instead of failing the whole scan.
+      let peak = 0;
+      for (let i = 0; i < samples.length; i += 16) peak = Math.max(peak, Math.abs(samples[i]));
+      if (peak > 0.0005) {
+        try {
+          const result = await client.run(samples, "auto", signal, (p) => {
+            if (p.stage === "download" || p.stage === "loading") progress(p);
+            else progress({ stage: "transcribing", completed: Math.min(99, Math.round(((offset + Math.min(CHUNK_SECONDS, duration - offset) / 2) / duration) * 100)), sections: 100, unit: "sections" });
+          }, { language: detectedLanguage ?? options.language, quality: options.quality, multilingual: options.language !== "en", audioKind: "speech", wordTimestamps: true, ...STUDIO_MODEL_REUSE });
+          detectedLanguage = detectedLanguage ?? result.language ?? null;
+          speechSeconds += result.speechActivity?.speechSeconds ?? 0;
+          words.push(...offsetWords(result.chunks, offset, duration));
+        } catch (failure) {
+          if (signal.aborted) throw failure;
+          const message = failure instanceof Error ? failure.message : "";
+          // A quiet/music-only piece must not kill captions for the rest.
+          if (!/no (timed )?speech|silence|no readable audio/i.test(message)) throw failure;
+        }
+      }
+      done = Math.min(duration, offset + CHUNK_SECONDS);
+      progress({ stage: "transcribing", completed: Math.min(99, Math.round((done / duration) * 100)), sections: 100, unit: "sections" });
+    });
     signal.throwIfAborted(); progress({ stage: "building" });
-    const document = captionDocument(result.chunks, duration, file.name, true);
+    const sorted = words.sort((a, b) => (a.timestamp[0] ?? 0) - (b.timestamp[0] ?? 0));
+    const document = captionDocument(sorted, duration, file.name, true);
     if (!document.cues.length) throw new Error("No timed speech was found. Try a clearer recording or select the spoken language.");
-    return { document, words: result.chunks, detectedLanguage:result.language??null, speechSeconds:result.speechActivity?.speechSeconds??null };
+    return { document, words: sorted, detectedLanguage, speechSeconds: speechSeconds || null };
   });
 }

@@ -74,12 +74,12 @@ export async function scanStudioEnvelope(file: File, duration: number, signal: A
  * caption without loading all samples at once. onChunk may be async; pieces
  * are delivered in order.
  */
-export async function streamStudioAudioChunks(
+export async function streamStudioSampleChunks(
   file: File,
   duration: number,
   signal: AbortSignal,
   chunkSeconds: number,
-  onChunk: (blob: Blob, offsetSeconds: number) => void | Promise<void>,
+  onChunk: (samples: Float32Array, offsetSeconds: number) => void | Promise<void>,
 ): Promise<number> {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error("This video has no readable duration.");
   signal.throwIfAborted();
@@ -94,7 +94,7 @@ export async function streamStudioAudioChunks(
     while (chunkStart + chunkSeconds <= upToSeconds + 1e-6) {
       const piece = current; current = new Float32Array(chunkSamples);
       const offset = chunkStart; chunkStart += chunkSeconds; chunks++;
-      await onChunk(pcmWave(piece), offset);
+      await onChunk(piece, offset);
       signal.throwIfAborted();
     }
   }
@@ -123,8 +123,20 @@ export async function streamStudioAudioChunks(
     const tailSeconds = Math.min(chunkSeconds, duration - chunkStart);
     if (tailSeconds > 0.05) {
       chunks++;
-      await onChunk(pcmWave(current.subarray(0, Math.ceil(tailSeconds * ASR_SAMPLE_RATE))), chunkStart);
+      await onChunk(current.slice(0, Math.ceil(tailSeconds * ASR_SAMPLE_RATE)), chunkStart);
     }
     return chunks;
   } finally { signal.removeEventListener("abort", abort); input.dispose(); }
+}
+
+export async function streamStudioAudioChunks(
+  file: File,
+  duration: number,
+  signal: AbortSignal,
+  chunkSeconds: number,
+  onChunk: (blob: Blob, offsetSeconds: number) => void | Promise<void>,
+): Promise<number> {
+  return streamStudioSampleChunks(file, duration, signal, chunkSeconds, async (samples, offset) => {
+    await onChunk(pcmWave(samples), offset);
+  });
 }

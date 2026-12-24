@@ -23,9 +23,10 @@ export function useUploadAnalysis(
   const [waveformProgress, setWaveformProgress] = useState<number | null>(null);
   const waveformJob = useRef<AbortController | null>(null),
     speechJob = useRef<AbortController | null>(null);
+  const waveformDone = useRef<Promise<void> | null>(null);
   const [scanNote, setScanNote] = useState("");
   const start = useEffectEvent(() => {
-    void showWaveform(true);
+    waveformDone.current = showWaveform(true);
   });
   useEffect(() => {
     smart.horizontal.set(!!source && source.media.width > source.media.height);
@@ -63,6 +64,11 @@ export function useUploadAnalysis(
     speechJob.current = controller;
     const timer = setTimeout(async () => {
       status("Preparing speech…");
+      // Never decode the same file twice at once: the pause/waveform scan
+      // finishes first, then the speech scan starts. Running both together
+      // made long videos fail both scans.
+      try { await waveformDone.current; } catch { /* pause scan reports itself */ }
+      if (signal.aborted) return;
       const { file, media } = source;
       try {
         const [{ AsrClient }, { transcribeStudioOnDevice }] = await Promise.all(
@@ -105,9 +111,11 @@ export function useUploadAnalysis(
         } finally {
           client.cancel();
         }
-      } catch {
-        if (!signal.aborted)
-          status("Speech scan unavailable. Retry in Captions.");
+      } catch (failure) {
+        if (!signal.aborted) {
+          const reason = failure instanceof Error ? failure.message.replace(/\s+/g, " ").trim() : "";
+          status("Speech scan unavailable" + (reason ? ": " + reason.slice(0, 140) : "") + " Retry in Captions.");
+        }
       } finally {
         if (speechJob.current === controller) speechJob.current = null;
       }
@@ -150,11 +158,18 @@ export function useUploadAnalysis(
       abort.signal.throwIfAborted();
       audioEnvelope.current = envelope;
       setWaveform(envelope);
-      if (workflow === "captions")
-        setPauses(detectPauses(envelope, 10, durationMs, -40, 500, 80));
-    } catch {
-      if (!abort.signal.aborted)
-        setScanNote("No clear pauses. Adjust sensitivity in Audio.");
+      if (workflow === "captions") {
+        const found = detectPauses(envelope, 10, durationMs, -40, 500, 80);
+        setPauses(found);
+        setScanNote(found.length ? "" : "No clear pauses found. Adjust sensitivity in Audio.");
+      }
+    } catch (failure) {
+      if (!abort.signal.aborted) {
+        const reason = failure instanceof Error ? failure.message : "";
+        setScanNote(/threshold|too many pauses/i.test(reason)
+          ? "No clear pauses found. Adjust sensitivity in Audio."
+          : "Pause scan could not read this audio. Try Scan for pauses in Audio.");
+      }
     } finally {
       if (waveformJob.current === abort) {
         waveformJob.current = null;
