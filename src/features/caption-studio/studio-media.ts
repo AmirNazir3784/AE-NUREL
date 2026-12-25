@@ -33,7 +33,10 @@ import {
 import type { EditorDocument } from "@/lib/subtitle-editor";
 import type { StudioAlignment } from "./studio-alignment";
 import { sourceAudioMask, type AudioGap } from "./timeline-audio";
-import { paintStudioWatermark } from "./studio-watermark";
+import {
+  ensureStudioWatermarkLogo,
+  paintStudioWatermark,
+} from "./studio-watermark";
 import { isStudioAudioFile, needsLegacyConversion, studioFileExt } from "./studio-limits";
 
 export type ExportResolution = "original" | "2160" | "1080" | "720";
@@ -408,6 +411,7 @@ export async function exportStudioVideo(
     );
   await loadStudioFonts(style, captions.cues);
   await document.fonts.ready;
+  if (watermark) await ensureStudioWatermarkLogo();
   signal.throwIfAborted();
   const font = studioFont(style),
     reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -657,6 +661,7 @@ export async function exportEditedStudioVideo(
     );
   await loadStudioFonts(style, captions.cues);
   await document.fonts.ready;
+  if (watermark) await ensureStudioWatermarkLogo();
   signal.throwIfAborted();
   const canvas = document.createElement("canvas");
   canvas.width = width;
