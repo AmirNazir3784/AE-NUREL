@@ -236,7 +236,7 @@ export function SrtTranslator() {
 
   return <div className={`srt-converter aen-converter aen-translator ${styles.root}`}>
     <section className="conversion-station" aria-label="SRT translation">
-      <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="SRT only · up to 10 MB · timings stay unchanged" filename={loaded?.filename} fileIcon="srt-translate" detail={loaded ? `SRT · ${total} subtitles · ${(loaded.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={setError} />
+      <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="" limitText="SRT only · up to 10 MB · timings stay unchanged" filename={loaded?.filename} fileIcon="srt-translate" detail={loaded ? `SRT · ${total} subtitles · ${(loaded.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={setError} />
       {loaded && <div className={styles.panel}>
         <div className={styles.toolbar}>
           <label className={styles.field}>Subtitles are in
