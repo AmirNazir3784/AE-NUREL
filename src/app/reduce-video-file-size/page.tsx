@@ -19,7 +19,7 @@ export const metadata = pageMetadata("Reduce Video File Size Online | Video Comp
 export default function ToolPage() {
   return (
     <ToolLayout title="Reduce Video File Size" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero title="Reduce Video File Size Without Cutting Your Clip" description="Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original." kicker="VIDEO TOOLS · REDUCE VIDEO FILE SIZE" />
+      <ToolHero title="Reduce Video File Size" description="Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original." kicker="VIDEO TOOLS · REDUCE VIDEO FILE SIZE" />
       <VideoCompressor profile="reduce" />
       <ToolShowcase ticks={[
   "MP4 or WebM",
