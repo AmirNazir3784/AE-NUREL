@@ -1836,3 +1836,6 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 .aen-tool-page .aen-editor .editor-scratch .button-secondary:focus-visible:not(:disabled) svg {
   color: #fff !important;
 }
+
+/* ASS to SRT: tighter space above the upload icon (Faisal, Dec 25, 2026). */
+.aen-ass-to-srt .upload-zone:not(.has-file) { padding-top: 28px !important; }

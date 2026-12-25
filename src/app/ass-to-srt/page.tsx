@@ -20,7 +20,7 @@ export const metadata = pageMetadata("ASS to SRT converter online for SSA subtit
 export default function ToolPage() {
   return (
     <ToolLayout title="ASS / SSA to SRT Converter" category="Subtitle Tools" categoryHref="/tools">
-      <ToolHero title="ASS to SRT converter for ASS and SSA subtitles" description="ASS to SRT converter online for SSA subtitle files, with Advanced SubStation Alpha to SubRip conversion." kicker="SUBTITLE TOOLS · ASS / SSA TO SRT" />
+      <ToolHero title="ASS to SRT converter" description="ASS to SRT converter online for SSA subtitle files, with Advanced SubStation Alpha to SubRip conversion." kicker="SUBTITLE TOOLS · ASS / SSA TO SRT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="ASS / SSA to SRT Converter"><AssToSrtConverter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert ASS / SSA to SRT online", "Just the dialogue", "Free — no signup"]} />
       <DesignedContent data={content} route="/ass-to-srt" />
