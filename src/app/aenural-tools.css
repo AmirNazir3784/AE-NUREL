@@ -1796,3 +1796,13 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
   box-shadow: none !important;
   padding: 0 !important;
 }
+
+/* Upload heading/subtitle/limit gaps (Faisal, 25 Dec 2026): module
+   .dropzone p { margin-bottom: 23px } was winning on Green Screen/MOV,
+   leaving a large gap above the limit line. Force the reference rhythm
+   on every tool box except Caption Studio: title, 8px, subtitle,
+   6px, limit line, 16px, tags. */
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone) .upload-title { margin: 0 !important; }
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone) .upload-description { margin: 8px 0 16px !important; }
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone):has(> .upload-limit-text, > [class*="limitText"], > [class*="limitNote"]) .upload-description { margin-bottom: 6px !important; }
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone) > :is(.upload-limit-text, [class*="limitText"], [class*="limitNote"]) { margin-top: 0 !important; margin-bottom: 16px !important; }
