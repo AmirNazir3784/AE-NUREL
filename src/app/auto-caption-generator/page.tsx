@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { MoreTools } from "@/components/tools/more-tools";
-import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { Icon } from "@/components/ui/icon";
 import "./editing.css";
 import { CaptionEntry } from "@/features/caption-studio/caption-entry";
@@ -44,6 +43,6 @@ export default async function AutoCaptionGeneratorPage({searchParams}:{searchPar
         <div className="cap-website-trust">{["Editable transcription", "Real word timing", "Video + subtitle exports", "Free Video Editor Online", "TikTok Reels Edit", "Instagram Reels Edit", "YouTube Clips Edit"].map(label => <span key={label}><Icon name="check" size={14} />{label}</span>)}</div>
       </div>
     </div>
-    <div className="aen-wrap cap-content"><ToolContent data={content} route="/auto-caption-generator" /><SourceWindowPromo /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
+    <div className="aen-wrap cap-content"><ToolContent data={content} route="/auto-caption-generator" /><MoreTools title="More caption tools and supporting pages" intro="Continue your caption workflow with the tools closest to this one." tools={relevantRoutes["/auto-caption-generator"].map((href) => tools.find((t) => t.href === href)!)} /></div>
   </main>;
 }

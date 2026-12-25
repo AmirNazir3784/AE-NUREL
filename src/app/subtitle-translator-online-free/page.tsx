@@ -1,6 +1,5 @@
 import { ToolHero, ToolLayout, ToolShowcase, ToolWorkspace } from "@/components/tools/tool-layout";
 import { MoreTools } from "@/components/tools/more-tools";
-import { SourceWindowPromo } from "@/components/tools/source-window-promo";
 import { ToolContent as DesignedContent } from "@/components/tools/tool-content";
 import { SrtTranslator } from "@/features/srt-translator/srt-translator";
 import { tools } from "@/lib/tools";
@@ -21,7 +20,7 @@ export default function ToolPage() {
         <ToolWorkspace label="Subtitle Translator"><SrtTranslator /></ToolWorkspace></div>
       <ToolShowcase ticks={["Translate SRT subtitles online", "Timings stay unchanged", "Free — no signup"]} />
       <DesignedContent data={content} route="/subtitle-translator-online-free" />
-      <SourceWindowPromo currentTool="subtitle-translator" /><MoreTools title="More subtitle tools and supporting pages"
+      <MoreTools title="More subtitle tools and supporting pages"
         intro="Continue your subtitle workflow with the tools closest to this one."
         tools={(relevantRoutes["/subtitle-translator-online-free"] ?? []).map((href) => tools.find((t) => t.href === href)!)} />
     </ToolLayout>
