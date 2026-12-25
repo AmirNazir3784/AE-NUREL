@@ -40,6 +40,25 @@ export function toolJsonLd(tool: Tool) {
   };
 }
 
+// VideoObject data for the homepage hero video, matching the video and
+// poster rendered by HomeVideo so Google can identify and index the video.
+export function heroVideoJsonLd() {
+  const origin = siteOrigin();
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name: "AENural AI Caption Generator Studio introduction",
+    description:
+      "Create and style auto captions, cut dead air, and remove filler words online with AENural AI Caption Generator Studio. Free video, audio & subtitle tools online for editors.",
+    thumbnailUrl: [origin + "/videos/source-window-poster.jpg"],
+    uploadDate: "2026-12-25T08:31:21Z",
+    duration: "PT21S",
+    contentUrl: origin + "/videos/source-window.mp4",
+    embedUrl: origin + "/",
+    publisher: { "@id": origin + "/#organization" },
+  };
+}
+
 // FAQPage data for a tool page's visible FAQ section, so the questions and
 // answers shown on the page are also available to search engines as data.
 export function faqJsonLd(href: string, items: readonly FaqItem[]) {
