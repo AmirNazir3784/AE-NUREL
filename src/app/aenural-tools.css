@@ -1601,3 +1601,22 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
   box-shadow: 0 14px 26px -12px rgba(10, 16, 32, .6);
 }
 .aen-tool-page .upload-zone:not(.drag-invalid) .upload-icon .icon-accent { stroke: #fff; }
+
+/* Format tags on every tool (Faisal, 25 Dec 2026): rounded rectangle
+   like the AI Caption Generator Studio entry tags, smooth black hover. */
+.aen-tool-page .upload-formats span {
+  display: inline-flex; align-items: center;
+  border: 1px solid #d7e2f2; border-radius: 8px;
+  background: #fff; color: #35455c;
+  padding: 4px 10px; font-size: 12px; font-weight: 600; line-height: 1.45;
+  white-space: nowrap;
+  transition: background-color .34s ease, color .34s ease, border-color .34s ease;
+}
+.aen-tool-page .upload-formats span:hover { background: #0a1020; border-color: #0a1020; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  .aen-tool-page .upload-formats span { background: #0f172a; border-color: #334155; color: #cbd5e1; }
+  .aen-tool-page .upload-formats span:hover { background: #fff; border-color: #fff; color: #000; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aen-tool-page .upload-formats span { transition: none; }
+}
