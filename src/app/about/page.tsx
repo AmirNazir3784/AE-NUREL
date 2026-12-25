@@ -31,7 +31,7 @@ export default function AboutPage() {
           <img src="/about/amir-nazir-founder.webp" alt="Amir Nazir, founder of AENural" width={800} height={668} />
           <p className={styles.founderName}>Amir Nazir <span>Founder, AENural</span></p>
         </div>
-        <p>Amir Nazir founded AENural after years in video editing, animation and production, where adding accurate captions by hand was always the slowest part of finishing a video. AENural is developed by Pentium Solutions in Pakistan and built for creators everywhere — especially for the languages many caption tools handle poorly. It works in 101 languages, including right-to-left and native-script languages such as Urdu, Arabic and Hindi, so a creator in Karachi, Delhi or Dubai gets captions that read correctly, not just captions that exist.</p>
+        <p>Amir Nazir founded AENural after years in video editing, animation and production, where adding accurate captions by hand was always the slowest part of finishing a video. AENural is developed by Pentium Solutions in Pakistan and built for creators everywhere, especially for the languages many caption tools handle poorly. It works in 101 languages, including right-to-left and native-script languages such as Urdu, Arabic and Hindi, so a creator in Karachi, Delhi or Dubai gets captions that read correctly, not just captions that exist.</p>
         <p>Everything runs in the browser and is free to start, with no account required: generate and style captions, translate an SRT file, transcribe audio to text, or fix a subtitle file before you publish.</p>
         <details className={styles.languages}>
           <summary>Subtitle Translator languages (101)</summary>
