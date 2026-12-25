@@ -14,6 +14,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Auto Caption Generator indexing resumed with its new content
     // (Faisal, Dec 11, 2026).
     "/auto-caption-generator",
+    // Subtitle Translator is also in the tools registry below; listed
+    // explicitly so it can never drop out of the sitemap (deduped).
+    "/subtitle-translator-online-free",
     "/about",
     "/help",
     "/privacy",
@@ -21,10 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Tool/static pages carry the date of their last real content update so
-  // Google knows when to recrawl (Dec 14, 2026 redesign/slug/All Tools
-  // bundle). Bump this constant only when page content actually changes —
-  // never a daily-changing date.
-  const CONTENT_UPDATED = "2026-12-14";
+  // Google knows when to recrawl (Dec 25, 2026 homepage/tool content,
+  // keyword and design bundle). Bump this constant only when page content
+  // actually changes — never a daily-changing date.
+  const CONTENT_UPDATED = "2026-12-25";
   // Unpublished guides (registry UNPUBLISHED_BLOG_SLUGS) are already
   // excluded by publishedPosts().
   const posts = publishedPosts();
