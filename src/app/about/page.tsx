@@ -112,7 +112,6 @@ export default function AboutPage() {
             <h2 id="support">Contact and Support</h2>
             <p>Visit our <Link href="/help">Help Center</Link> for guidance on supported formats, upload errors and locating downloads. If you have a question, a feature suggestion or a technical issue, contact us at <a href="mailto:support@aenural.com">support@aenural.com</a>.</p>
             <p>When reporting a problem, include the tool name, the file format, your browser and the error message if one appears.</p>
-            <Link className={styles.button} href="/auto-caption-generator">Launch AI Caption Generator Studio</Link> <Link className={styles.button} href="/subtitle-translator-online-free">Translate Subtitles</Link> <Link className={styles.button} href="/tools">Explore all tools</Link>
           </article>
           <SourceWindowPromo hideEyebrow />
         </div>
