@@ -25,13 +25,13 @@
     "@types/nodemailer": "8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "better-auth": "1.7.14",
+    "better-auth": "^1.7.32",
     "fflate": "^0.8.3",
     "kysely": "0.28.18",
     "lucide-react": "^1.94.0",
     "mediabunny": "1.61.3",
-    "mysql2": "3.24.6",
-    "next": "16.4.6",
+    "mysql2": "^3.27.0",
+    "next": "^16.5.3",
     "nodemailer": "10.2.1",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
     "react": "19.2.8",
@@ -41,12 +41,15 @@
   },
   "devDependencies": {
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
     "jsdom": "30.1.2"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.8"
-    }
+    },
+    "minimatch": "latest",
+    "typescript-eslint": "latest",
+    "@typescript-eslint/parser": "latest",
+    "@typescript-eslint/eslint-plugin": "latest"
   }
 }
