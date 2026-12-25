@@ -377,12 +377,12 @@ export const content: ToolContentData = {
   "faqHeading": "Frequently Asked Questions",
   "faq": [
     {"q": "What is AENural?", "a": [["AENural makes captions, subtitles and transcripts for video. It works in your browser in 101 languages, with no install and no account required to start."]]},
-    {"q": "How do I transcribe a video to text for free?", "a": [["Extract the video's audio, upload it above, generate the transcript, review the text, then download it as TXT, SRT or VTT. For captions directly on video, use the AI Caption Generator Studio."]]},
-    {"q": "Can I convert MP3 audio to text online?", "a": [["Yes. Upload an MP3 or other supported audio file and AENural turns the speech into editable text."]]},
-    {"q": "Which video and audio formats are supported?", "a": [["This page accepts MP3, WAV, M4A, AAC, FLAC and OGG audio. For MP4, MOV, MKV or WebM video, extract the soundtrack first or use the AI Caption Generator Studio."]]},
-    {"q": "Can I generate subtitles from a video automatically?", "a": [["Yes. Use the AI Caption Generator Studio to create timed auto captions on your video, edit them, and download SRT or VTT."]]},
-    {"q": "How accurate is the AI transcription?", "a": [["Accuracy is high for clear speech, but names, numbers, accents and technical terms should be reviewed against the recording."]]},
-    {"q": "Can I translate the transcript or subtitles?", "a": [["Yes. Download the SRT file and translate it into 101 languages with the Subtitle Translator, with every timing kept the same."]]},
+    {"q": "How do I transcribe a video to text for free?", "a": [["Upload your video to the AI Caption Generator Studio, generate word-timed captions, review the transcript, then download it as TXT, SRT or VTT."]]},
+    {"q": "Can I convert MP3 audio to text online?", "a": [["Yes. Upload an MP3 or other audio file and AENural turns the speech into editable, word-timed text."]]},
+    {"q": "Which video and audio formats are supported?", "a": [["MP4, MKV, MOV, WebM, MP3, WAV and other common formats are supported in the browser."]]},
+    {"q": "Can I generate subtitles from a video automatically?", "a": [["Yes. AENural creates styled, word-timed auto captions that you can edit, translate and export with your video or download as SRT and VTT."]]},
+    {"q": "How accurate is the AI transcription?", "a": [["AENural uses advanced AI speech recognition to create word-timed transcripts. Clear audio gives the best results, and names, numbers and technical terms can be reviewed and edited before download."]]},
+    {"q": "Can I translate the transcript or subtitles?", "a": [["Yes. Translate captions inside the Studio, or download the SRT file and translate it with the Subtitle Translator."]]},
     {"q": "Do I need to install software or create an account?", "a": [["No. AENural works in your browser, and you can start without an account."]]},
     {"q": "Can I paste a YouTube link to transcribe it?", "a": [["No. Download the video or audio first, then upload the file to AENural."]]}
   ]
