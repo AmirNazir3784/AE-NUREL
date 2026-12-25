@@ -19,7 +19,7 @@ export const metadata = pageMetadata("Video Cropper Online Free MP4 MOV WebM Tik
 export default function ToolPage() {
   return (
     <ToolLayout title="Video Cropper" category="Video Tools" categoryHref="/tools#video-tools">
-      <header className="aen-tool-hero aen-tool-hero-compact"><span className="aen-tool-kicker">VIDEO TOOLS · VIDEO CROPPER</span><h1>Video <span className="aen-hero-accent">Cropper</span></h1><p className="aen-hero-subhead">Crop and Reframe Videos Online</p><p>Video Cropper online free: crop MP4, MOV and WebM to 9:16, 1:1 or 4:5, with sound and without watermark.</p></header>
+      <header className="aen-tool-hero aen-tool-hero-compact"><span className="aen-tool-kicker">AENural</span><h1>Video <span className="aen-hero-accent">Cropper</span></h1><p className="aen-hero-subhead">Crop and Reframe Videos Online</p><p>Video Cropper online free: crop MP4, MOV and WebM to 9:16, 1:1 or 4:5, with sound and without watermark.</p></header>
       <VideoCropper />
       <ToolShowcase ticks={[
   "Exact pixel controls",

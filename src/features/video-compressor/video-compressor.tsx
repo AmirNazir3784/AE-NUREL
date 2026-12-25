@@ -7,7 +7,7 @@ import {
   type CompressionMedia, type CompressionMode, type CompressionSettings, type PlanCompressionLimits,
 } from "./compression-core";
 import { usePlanTier } from "@/features/membership/plan-client";
-import { VIDEO_FREE_DAILY_LIMIT, dailyRemaining, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
+import { VIDEO_FREE_DAILY_LIMIT, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 import type { CompressionProgress } from "./compression-media";
 import styles from "./video-compressor.module.css";
 import { compressorProfiles, validateProfileInput, type CompressorProfile } from "./compressor-profiles";
@@ -44,7 +44,7 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
   const [dragging, setDragging] = useState(false);
   const { tier, limitsApply } = usePlanTier();
   const tierLimits: PlanCompressionLimits | null = limitsApply ? planCompressionLimits(tier) : null;
-  const [videosUsed, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "video"));
+  const [, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "video"));
   const [limitHit, setLimitHit] = useState(false);
 
   // When the plan resolves to Free, drop the Premium-only quality mode.
@@ -176,11 +176,10 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
       {!file ? <div className={`${styles.dropzone} upload-zone ${dragging ? styles.dragging : ""}`} role="region" aria-label="Video file drop area" onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <span className={`${styles.uploadIcon} upload-icon`}><Icon name="upload" size={29} /></span>
         <h2 className="upload-title">Drop your video file here</h2>
-        <p className={`upload-description ${profile === "whatsapp" || profile === "mov" ? styles.description : ""}`}>or click to select file from your device</p>
-        {(profile === "whatsapp" || profile === "mov") && <p className={styles.limitText}>{limitsApply && tier === "free" ? "Up to 100 MB · 20 minutes" : "Up to 500 MB · 20 minutes"}</p>}
+        <p className={`upload-description ${styles.description}`}>or click to select file from your device</p>
+        <p className={`${styles.limitText} upload-limit-text`}>{limitsApply && tier === "free" ? "Up to 100 MB · 20 minutes" : "Up to 500 MB · 20 minutes"}</p>
         <div className="upload-formats">{(preset ? preset.accept.split(",") : [".mp4", ".mov", ".m4v", ".webm", ".mkv"]).map(format => <span key={format}>{format.replace(".", "").toUpperCase()}</span>)}</div>
         <button className={`${styles.primary} button button-primary`} type="button" onClick={() => fileInput.current?.click()}>Upload Video File <Icon name="upload" size={18} /></button>
-        {profile !== "whatsapp" && profile !== "mov" && <small className="upload-note">{limitsApply && tier === "free" ? `Up to 100 MB · 20 minutes · 1080p input · ${dailyRemaining(VIDEO_FREE_DAILY_LIMIT, videosUsed)} of 3 free videos left today` : "Up to 500 MB · 20 minutes · 4K input"}</small>}
       </div> : <>
         <div className={styles.fileRow}><div><strong title={file.name}>{file.name}</strong><span>{formatVideoBytes(file.size)} · {media ? durationLabel(media.duration) : ""}</span></div><button type="button" className={styles.textButton} onClick={() => fileInput.current?.click()}>Change video</button><button type="button" className={styles.iconButton} aria-label="Remove video" onClick={reset}><Icon name="close" size={18} /></button></div>
         <div className={styles.previewToolbar}><div role="group" aria-label="Video preview"><button type="button" aria-pressed={preview === "original"} onClick={() => setPreview("original")}>Original</button><button type="button" disabled={!result} aria-pressed={preview === "compressed"} onClick={() => setPreview("compressed")}>Compressed</button></div><span>{preview === "compressed" && result ? `${result.width} × ${result.height}` : media ? `${media.width} × ${media.height}` : ""}</span></div>

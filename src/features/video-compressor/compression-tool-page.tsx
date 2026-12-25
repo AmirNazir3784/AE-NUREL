@@ -22,7 +22,7 @@ export function MediaToolPage({ name, description, label, image = false, ticks, 
 }) {
   const tool = tools.find(tool => tool.title === name)!;
   const related = (relevantRoutes[tool.href] ?? []).map(href => tools.find(tool => tool.href === href)!);
-  const kicker = `${image ? "IMAGE TOOLS" : "VIDEO TOOLS"} · ${name.replace(/^Free /, "").toUpperCase()}`;
+  const kicker = "AENural";
   return <ToolLayout title={name} category={image ? "Image Tools" : "Video Tools"} categoryHref={image ? "/tools#image-tools" : "/tools#video-tools"}>
     <ToolHero title={name} description={description} kicker={kicker} />
     {children}

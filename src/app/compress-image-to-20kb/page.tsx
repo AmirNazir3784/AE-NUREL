@@ -26,7 +26,7 @@ export default function Page() {
       <section className={styles.heroSection} aria-labelledby="compress-20kb-heading">
         <div className={styles.wrap}>
           <header className={styles.hero} id="compressor">
-            <span className={styles.kicker}>Image Tools · 20 KB Target</span>
+            <span className={`${styles.kicker} aen-tool-kicker`}>AENural</span>
             <h1 id="compress-20kb-heading">Compress Image to 20KB</h1>
             <p>Compress image to 20KB online for photo and signature uploads. JPG, PNG, JPEG, free tool, file size.</p>
           </header>

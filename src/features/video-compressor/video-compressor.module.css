@@ -139,3 +139,14 @@
 .workspace .dropzone .description { margin-bottom: 6px !important; }
 .limitText { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
 @media (max-width: 720px) { .workspace[data-profile="whatsapp"] .dropzone { margin-top: 18px; } }
+
+/* Standard clean upload box (Faisal, 25 Dec 2026): 920px x 330px,
+   solid animated outline from the global rule, white inside, no outer
+   card/padding; limit sits under the subtitle with no bottom strip. */
+.compact[data-empty] { width: 100%; max-width: 920px; margin-inline: auto; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.compact[data-empty] .mainPanel { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.compact[data-empty] .dropzone { width: 100%; max-width: 920px; min-height: 330px; margin: 0 auto; padding: 44px 24px 28px; background: #fff; border: 2px solid transparent; border-style: solid; border-radius: 16px; box-shadow: none; }
+.compact[data-empty] .primary { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; align-self: center; margin-inline: auto; white-space: nowrap; }
+.compact[data-empty] .primary svg { flex: none; display: block; }
+@media (prefers-color-scheme: dark) { .compact[data-empty] .dropzone { background: var(--surface); } }
+@media (max-width: 640px) { .compact[data-empty] .dropzone { min-height: 280px; padding: 32px 16px 22px; } }
