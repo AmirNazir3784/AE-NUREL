@@ -356,8 +356,8 @@
 .faqList { max-width: 920px; margin: 0 auto; text-align: left; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 24px; padding: 10px 28px; box-shadow: 0 24px 60px -36px rgba(16,24,50,.35); }
 .faqItem { border-bottom: 1px solid var(--border); }
 .faqItem:last-child { border-bottom: 0; }
-.faqItem summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 4px; cursor: pointer; list-style: none; }
-.faqItem summary::-webkit-details-marker { display: none; }
+.faqQuestionButton { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; padding: 20px 4px; cursor: pointer; }
+.faqQuestionButton:focus-visible { outline: 2px solid var(--srt-accent-strong); outline-offset: 2px; border-radius: 4px; }
 /* Question numbers sit inside light-blue filled circles. */
 .faqQuestion { font-family: var(--font-heading); font-size: 16.5px; font-weight: 700; line-height: 1.5; }
 /* Toggles sit inside light-blue circles. The open toggle is a filled blue
@@ -365,9 +365,16 @@
 .faqToggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .faqToggle::before { content: "+"; font-size: 18px; line-height: 1; }
 
-.faqItem[open] .faqToggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
-.faqItem[open] .faqToggle::before { content: "\2212"; }
-.faqAnswer { padding: 0 4px 22px; max-width: 68ch; font-size: 15.5px; line-height: 1.65; animation: faqIn .38s cubic-bezier(.4,0,.2,1) both; }
+.faqItemOpen .faqToggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.faqItemOpen .faqToggle::before { content: "\2212"; }
+/* Same smooth opening as the homepage FAQ: expanding height, fade and
+   answer rise over .38s (Faisal, Dec 25, 2026). */
+.faqAnswerWrap { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .38s; }
+.faqAnswerWrapOpen { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, visibility 0s; }
+.faqAnswerInner { overflow: hidden; min-height: 0; }
+.faqAnswer { padding: 0 4px 22px; max-width: 68ch; font-size: 15.5px; line-height: 1.65; transform: translateY(-6px); transition: transform .38s cubic-bezier(.4,0,.2,1); }
+.faqAnswerWrapOpen .faqAnswer { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .faqAnswerWrap, .faqAnswerWrapOpen, .faqAnswer, .faqToggle { transition: none; } }
 .faqAnswer p { margin: 0; }
 @keyframes faqIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -432,14 +439,14 @@
   .session, .unsaved { padding: 20px; }
   .compareContext { grid-template-columns: 1fr; }
   .faqList { padding: 6px 18px; border-radius: 18px; }
-  .faqItem summary { padding: 18px 2px; }
+  .faqQuestionButton { padding: 18px 2px; }
   .faqQuestion { font-size: 14.5px; }
   .faqAnswer { padding: 0 2px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jsReady .reveal { opacity: 1; transform: none; transition: none; }
   .playhead { animation: none; }
-  .faqAnswer { animation: none; }
+  
   .stepIcon, .context, .metric, .capabilityItem, .issue, .faqToggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 }
 

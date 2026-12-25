@@ -6,6 +6,7 @@ import styles from "./editorial-draft.module.css";
 import { EditorialIllustration } from "./editorial-illustration";
 import { questionsForSlug } from "@/content/blog/faqs";
 import { ArticleDiagram } from "./article-diagram";
+import { FaqAccordion } from "./faq-accordion";
 
 // A small trusted-content vocabulary, not HTML/MDX execution. Strings remain
 // React text; links allow HTTPS or internal paths and never interpret raw HTML.
@@ -32,7 +33,7 @@ function Block({ block }: { block: DraftBlock }) {
     case "table": return <div className={styles.table} role="region" aria-label={`${block.caption} — scroll horizontally if needed`} tabIndex={0}><table><caption>{block.caption}</caption><thead><tr>{block.headers.map(header => <th scope="col" key={header}>{header}</th>)}</tr></thead><tbody>{block.rows.map((row, i) => <tr key={i}>{row.map((cell, j) => j === 0 ? <th scope="row" key={j}><Inline text={cell} /></th> : <td key={j}><Inline text={cell} /></td>)}</tr>)}</tbody></table></div>;
     case "decisions": return <dl className={styles.decisions}>{block.items.map(item => <div key={item.label}><dt>{item.label}</dt><dd><strong>{item.action}</strong><span><Inline text={item.detail} /></span></dd></div>)}</dl>;
     case "flow": return <figure className={styles.flow}><figcaption>{block.label}</figcaption><ol>{block.items.map((item, i) => <li key={i}><span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span><Inline text={item} /></li>)}</ol></figure>;
-    case "faq": return <div className={shared.faq}>{block.items.map((item, index) => <details key={item.question} open={index === 0}><summary><h3>{item.question}</h3></summary><p><Inline text={item.answer} /></p></details>)}</div>;
+    case "faq": return <FaqAccordion items={block.items.map(item => ({ question: item.question, answer: <p><Inline text={item.answer} /></p> }))} />;
   }
 }
 
@@ -41,10 +42,7 @@ export function ArticleFaqs({ slug, id = "reader-questions" }: { slug: string; i
   if (!questions) return null;
   return <section id={id} data-blog-faq={slug} className={shared.section}>
     <h2>{questions.title}</h2>
-    <div className={shared.faq}>{questions.items.map((item, index) => <details key={item.question} open={index === 0}>
-      <summary><h3>{item.question}</h3></summary>
-      <p><Inline text={item.answer} /></p>
-    </details>)}</div>
+    <FaqAccordion items={questions.items.map(item => ({ question: item.question, answer: <p><Inline text={item.answer} /></p> }))} />
   </section>;
 }
 

@@ -273,15 +273,20 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page .tool-faq-item { border-bottom: 1px solid var(--border); }
 .aen-tool-page .tool-faq-item:last-child { border-bottom: 0; }
 
-.aen-tool-page .tool-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; cursor: pointer; padding: 20px 4px; font: 700 16.5px/1.5 var(--font-heading); text-align: left; color: var(--foreground); }
-.aen-tool-page .tool-faq-item summary::-webkit-details-marker { display: none; }
+.aen-tool-page .tool-faq-question { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; border: 0; background: transparent; cursor: pointer; padding: 20px 4px; font: 700 16.5px/1.5 var(--font-heading); text-align: left; color: var(--foreground); }
+.aen-tool-page .tool-faq-question:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .aen-tool-page .tool-faq-toggle { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .aen-tool-page .tool-faq-toggle::before { content: "+"; font-size: 18px; line-height: 1; }
-.aen-tool-page .tool-faq-item[open] .tool-faq-toggle { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
-.aen-tool-page .tool-faq-item[open] .tool-faq-toggle::before { content: "\2212"; }
-.aen-tool-page .tool-faq-answer { padding: 0 4px 22px; max-width: 68ch; animation: aen-faq-in .38s cubic-bezier(.4,0,.2,1) both; }
-@keyframes aen-faq-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .aen-tool-page .tool-faq-answer { animation: none; } }
+.aen-tool-page .tool-faq-item-open .tool-faq-toggle { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.aen-tool-page .tool-faq-item-open .tool-faq-toggle::before { content: "\2212"; }
+/* Same smooth opening as the homepage FAQ: expanding height, fade and
+   answer rise over .38s (Faisal, Dec 25, 2026). */
+.aen-tool-page .tool-faq-answer-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .38s; }
+.aen-tool-page .tool-faq-answer-wrap-open { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, visibility 0s; }
+.aen-tool-page .tool-faq-answer-inner { overflow: hidden; min-height: 0; }
+.aen-tool-page .tool-faq-answer { padding: 0 4px 22px; max-width: 68ch; transform: translateY(-6px); transition: transform .38s cubic-bezier(.4,0,.2,1); }
+.aen-tool-page .tool-faq-answer-wrap-open .tool-faq-answer { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .aen-tool-page .tool-faq-answer-wrap, .aen-tool-page .tool-faq-answer-wrap-open, .aen-tool-page .tool-faq-answer { transition: none; } }
 .aen-tool-page .tool-faq-answer p { margin: 0; font-size: 15.5px; line-height: 1.65; color: var(--muted); }
 .aen-tool-page .aen-related { margin-top: 40px; }
 .aen-tool-page .aen-related .v1-related-links a { transition: border-color .25s cubic-bezier(.2,.8,.2,1), background-color .25s cubic-bezier(.2,.8,.2,1), transform .25s cubic-bezier(.2,.8,.2,1); }
@@ -380,7 +385,7 @@ body:has(.aen-tool-page) { background-color: var(--page-surface); }
 .aen-tool-page .tool-faq h2 { margin: 0; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; font-family: var(--font-heading); letter-spacing: -.01em; font-weight: 720; }
 @media (max-width: 900px) {
   .aen-tool-page .tool-faq-list { padding: 6px 18px; border-radius: 18px; }
-  .aen-tool-page .tool-faq-item summary { font-size: 15.5px; padding: 18px 2px; }
+  .aen-tool-page .tool-faq-question { font-size: 15.5px; padding: 18px 2px; }
   .aen-tool-page .tool-faq-answer { padding: 0 2px 20px; }
   .aen-tool-page .aen-merger .editor-panel { padding: 20px; }
 }
@@ -1859,4 +1864,21 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 .aen-eyebrow i, .hero-eyebrow .small-dot { display: none; }
 @media (prefers-color-scheme: dark) {
   .aen-tool-kicker, .aen-tool-page .tool-faq-eyebrow, .aen-eyebrow, .aen-tag, .eyebrow, .hero-eyebrow { color: #7db8ff; }
+}
+
+/* Remaining native FAQ accordions on custom pages get the same homepage
+   smooth height/fade animation where ::details-content is supported
+   (Faisal, Dec 25, 2026). Converted FAQ components above use the exact
+   homepage grid-rows wrapper instead. */
+.faq-item, .aen-faq-item, .cap-faq details { interpolate-size: allow-keywords; }
+.faq-item::details-content, .aen-faq-item::details-content, .cap-faq details::details-content {
+  height: 0; opacity: 0; overflow: hidden;
+  transition: height .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, content-visibility .38s allow-discrete;
+}
+.faq-item[open]::details-content, .aen-faq-item[open]::details-content, .cap-faq details[open]::details-content {
+  height: auto; opacity: 1;
+  transition: height .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, content-visibility .38s allow-discrete;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item::details-content, .aen-faq-item::details-content, .cap-faq details::details-content { transition: none; }
 }

@@ -1,6 +1,6 @@
 "use client";
 import Link from "@/components/site/page-link";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ToolIcon } from "@/components/ui/icon-tile";
 import { MenuToolTile } from "@/components/site/free-tools-menu";
@@ -66,5 +66,16 @@ export function ToolBenefits({ items }: { items: readonly { icon: ReactNode; tit
 export function ToolWorkspace({ children, label }: { children: ReactNode; label: string }) { return <section className="tool-frame aen-workspace" aria-label={label}>{children}</section>; }
 export function RelatedTools({ title, tools = [] }: { title: string; tools?: readonly Tool[] }) { const seen = new Set<string>(); const shown = tools.filter((tool) => { if (!tool || seen.has(tool.href)) return false; seen.add(tool.href); return true; }).slice(0, 9); if (!shown.length) return null; return <section className="related-section aen-related" aria-labelledby="related-title"><div className="aen-related-head"><h2 id="related-title">{title}</h2><Link href="/tools">View all tools<Icon name="arrow" size={15} /></Link></div><div className="v1-related-links">{shown.map((tool) => <Link key={tool.href} href={tool.href}><MenuToolTile href={tool.href} /><span className="aen-related-text"><span>{tool.title}</span><small>{tool.description}</small></span><Icon name="arrow" size={16} /></Link>)}</div></section>; }
 
-export function ToolFaq({ href, items }: { href: string; items: readonly FaqItem[] }) { if (!items.length) return null; return <section className="v1-support tool-faq" aria-labelledby="tool-faq-title"><header className="tool-faq-head"><span className="tool-faq-eyebrow">FAQ</span><h2 id="tool-faq-title">Frequently asked questions</h2></header><div className="tool-faq-list">{items.map((item, index) => <details className="tool-faq-item" key={item.q} open={index === 0}><summary>{item.q}<span className="tool-faq-toggle" aria-hidden="true" /></summary><div className="tool-faq-answer"><p>{item.a}</p></div></details>)}</div><JsonLd data={faqJsonLd(href, items)} /></section>; }
+export function ToolFaq({ href, items }: { href: string; items: readonly FaqItem[] }) {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  if (!items.length) return null;
+  const faqId = href.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "tool";
+  return <section className="v1-support tool-faq" aria-labelledby="tool-faq-title"><header className="tool-faq-head"><span className="tool-faq-eyebrow">FAQ</span><h2 id="tool-faq-title">Frequently asked questions</h2></header><div className="tool-faq-list">{items.map((item, index) => {
+    const open = openFaq === index;
+    return <div className={`tool-faq-item${open ? " tool-faq-item-open" : ""}`} key={item.q}>
+      <button className="tool-faq-question" type="button" aria-expanded={open} aria-controls={`${faqId}-faq-panel-${index}`} onClick={() => setOpenFaq(open ? null : index)}><span>{item.q}</span><span className="tool-faq-toggle" aria-hidden="true" /></button>
+      <div className={`tool-faq-answer-wrap${open ? " tool-faq-answer-wrap-open" : ""}`} id={`${faqId}-faq-panel-${index}`} aria-hidden={!open} {...(!open ? { inert: true } : {})}><div className="tool-faq-answer-inner"><div className="tool-faq-answer"><p>{item.a}</p></div></div></div>
+    </div>;
+  })}</div><JsonLd data={faqJsonLd(href, items)} /></section>;
+}
 

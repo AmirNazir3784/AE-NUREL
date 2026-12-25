@@ -11,7 +11,7 @@
 // heights so inner panels align on one regular line; scroll-reveal
 // animation on every section. The words come from Faisal's supplied
 // content files, word for word — this component only designs them.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd } from "@/lib/structured-data";
 import { tools } from "@/lib/tools";
@@ -212,6 +212,7 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
     return () => observer.disconnect();
   }, []);
 
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const faqItems = data.faq.map((item) => ({ q: item.q, a: item.a.map(plain).join(" ") }));
 
   return (
@@ -282,21 +283,39 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
                 <h2 id="tool-content-faq-heading">{data.faqHeading}</h2>
               </header>
               <div className={styles.faqList}>
-                {data.faq.map((item, index) => (
-                  <details className={styles.faqItem} key={item.q} open={index === 0}>
-                    <summary>
-                      {item.q}
-                      <span className={styles.faqToggle} aria-hidden="true" />
-                    </summary>
-                    <div className={styles.faqAnswer}>
-                      {item.a.map((paragraph, index) => (
-                        <p key={index}>
-                          <RichText rich={paragraph} />
-                        </p>
-                      ))}
+                {data.faq.map((item, index) => {
+                  const open = openFaq === index;
+                  return (
+                    <div className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`} key={item.q}>
+                      <button
+                        className={styles.faqQuestion}
+                        type="button"
+                        aria-expanded={open}
+                        aria-controls={`tool-content-faq-panel-${index}`}
+                        onClick={() => setOpenFaq(open ? null : index)}
+                      >
+                        <span>{item.q}</span>
+                        <span className={styles.faqToggle} aria-hidden="true" />
+                      </button>
+                      <div
+                        className={`${styles.faqAnswerWrap} ${open ? styles.faqAnswerWrapOpen : ""}`}
+                        id={`tool-content-faq-panel-${index}`}
+                        aria-hidden={!open}
+                        {...(!open ? { inert: true } : {})}
+                      >
+                        <div className={styles.faqAnswerInner}>
+                          <div className={styles.faqAnswer}>
+                            {item.a.map((paragraph, paragraphIndex) => (
+                              <p key={paragraphIndex}>
+                                <RichText rich={paragraph} />
+                              </p>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                  </details>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>

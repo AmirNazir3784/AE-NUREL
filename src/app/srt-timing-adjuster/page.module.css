@@ -297,8 +297,9 @@
 .faqItem.open .faqPlus::before { content: "\2212"; }
 .faqAnswer { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .38s; }
 .faqItem.open .faqAnswer { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, visibility 0s; }
-.faqAnswerInner { overflow: hidden; }
-.faqAnswer p { margin: 0; padding: 0 4px 22px; max-width: 68ch; font-size: 15.5px; line-height: 1.65; }
+.faqAnswerInner { overflow: hidden; min-height: 0; }
+.faqAnswer p { margin: 0; padding: 0 4px 22px; max-width: 68ch; font-size: 15.5px; line-height: 1.65; transform: translateY(-6px); transition: transform .38s cubic-bezier(.4,0,.2,1); }
+.faqItem.open .faqAnswer p { transform: translateY(0); }
 .faqQuestion:focus-visible { outline: 3px solid rgba(37, 99, 235, .28); outline-offset: 4px; border-radius: 8px; }
 
 /* Scroll reveal: content stays visible when JavaScript is disabled — the
@@ -353,7 +354,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .jsReady .reveal { opacity: 1; transform: none; transition: none; }
-  .faqAnswer { transition: none; }
+  .faqAnswer, .faqAnswer p { transition: none; }
   .faqPlus { width: 30px; height: 30px; display: inline-grid; place-items: center; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--srt-muted); flex: none; transition: background .2s ease, color .2s ease, border-color .2s ease; }
   .stagger > * { transition-delay: 0ms; }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd, type FaqItem } from "@/lib/structured-data";
 import styles from "./page.module.css";
@@ -36,6 +36,7 @@ function Icon({ id, className, style }: { id: string; className?: string; style?
 // supplied design: elements stay visible without JavaScript, and the
 // jsReady class is added only when this effect runs.
 export function SrtContent() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
@@ -468,12 +469,22 @@ export function SrtContent() {
           </aside>
 
           <div className={`${styles.faqList} ${styles.reveal} ${styles.delay1}`}>
-            {faqItems.map((item, index) => (
-              <details className={styles.faqItem} key={item.q} open={index === 0}>
-                <summary><span className={styles.faqQuestion}>{item.q}</span><span className={styles.faqToggle} aria-hidden="true" /></summary>
-                <div className={styles.faqAnswer}><p>{item.a}</p></div>
-              </details>
-            ))}
+            {faqItems.map((item, index) => {
+              const open = openFaq === index;
+              return (
+                <div className={`${styles.faqItem} ${open ? styles.faqItemOpen : ""}`} key={item.q}>
+                  <button className={styles.faqQuestionButton} type="button" aria-expanded={open} aria-controls={`srt-editor-faq-panel-${index}`} onClick={() => setOpenFaq(open ? null : index)}>
+                    <span className={styles.faqQuestion}>{item.q}</span>
+                    <span className={styles.faqToggle} aria-hidden="true" />
+                  </button>
+                  <div className={`${styles.faqAnswerWrap} ${open ? styles.faqAnswerWrapOpen : ""}`} id={`srt-editor-faq-panel-${index}`} aria-hidden={!open} {...(!open ? { inert: true } : {})}>
+                    <div className={styles.faqAnswerInner}>
+                      <div className={styles.faqAnswer}><p>{item.a}</p></div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

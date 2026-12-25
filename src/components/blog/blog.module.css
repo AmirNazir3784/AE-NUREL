@@ -55,18 +55,22 @@
 /* FAQ matches the homepage FAQ (Faisal, Dec 11, 2026): white accordion
    cards, plus when closed, minus when open. Blog layout/background kept. */
 .faq { max-width: 920px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 24px; padding: 10px 28px; box-shadow: 0 24px 60px -36px rgba(16,24,50,.35); }
-.faq details { border-bottom: 1px solid var(--border); }
-.faq details:last-child { border-bottom: 0; }
-
-.faq summary { cursor: pointer; padding: 20px 48px 20px 4px; list-style: none; position: relative; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.faq summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); font-size: 18px; line-height: 1; transition: background .2s ease, color .2s ease, border-color .2s ease; }
-.faq details[open] summary::after { content: "\2212"; background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+.faqItem { border-bottom: 1px solid var(--border); }
+.faqItem:last-child { border-bottom: 0; }
 .faq h3 { font-family: var(--font-heading); font-size: 16.5px; font-weight: 700; line-height: 1.5; margin: 0; }
-.faq details p { font-size: 15.5px; line-height: 1.65; padding: 0 4px; margin-bottom: 22px; max-width: 68ch; animation: blogFaqIn .38s cubic-bezier(.4,0,.2,1) both; }
-@keyframes blogFaqIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .faq details p { animation: none; } }
+.faqQuestion { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 20px 48px 20px 4px; position: relative; }
+.faqQuestion:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.faqQuestion::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--surface); color: var(--muted); font-size: 18px; line-height: 1; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+.faqItemOpen .faqQuestion::after { content: "\2212"; background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+/* Same smooth opening as the homepage FAQ: expanding height, fade and
+   answer rise over .38s (Faisal, Dec 25, 2026). */
+.faqAnswerWrap { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease, visibility 0s linear .38s; }
+.faqAnswerWrapOpen { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .38s cubic-bezier(.4,0,.2,1), opacity .3s ease .05s, visibility 0s; }
+.faqAnswerInner { overflow: hidden; min-height: 0; }
+.faqAnswer { transform: translateY(-6px); transition: transform .38s cubic-bezier(.4,0,.2,1); }
+.faqAnswerWrapOpen .faqAnswer { transform: translateY(0); }
+.faqAnswer p { font-size: 15.5px; line-height: 1.65; padding: 0 4px; margin: 0 0 22px; max-width: 68ch; }
+@media (prefers-reduced-motion: reduce) { .faqAnswerWrap, .faqAnswerWrapOpen, .faqAnswer, .faqQuestion::after { transition: none; } }
 .nextStep { padding: 32px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); }
 .nextStep h2 { margin: 14px 0 18px; }
 .nextStep p { font-size: 17px; }
