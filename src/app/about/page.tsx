@@ -17,7 +17,7 @@ export default function AboutPage() {
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.heroText}>
             <p className={styles.eyebrow}>About AENural</p><h1>About <span>AENural</span></h1>
-            <p>AENural is an AI caption generator studio and free subtitle translator built for people who edit. Our caption generator creates auto captions, our subtitle generator and video transcription tools turn speech into editable text, and our silence remover, green screen remover and video compressor help finish the edit in your browser — no install, and no account required to start. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
+            <p>AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company. Our caption generator creates auto captions, our subtitle generator and video transcription tools turn speech into editable text, and our silence remover, green screen remover and video compressor help finish the edit in your browser — no install, and no account required to start. It serves individual creators, professional editors and teams working with digital content.</p>
             <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
           </div>
           <div className={styles.heroCards} aria-hidden="true">
