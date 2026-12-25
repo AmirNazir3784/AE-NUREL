@@ -27,7 +27,7 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [warnings, setWarnings] = useState<string[]>([]);
   const [pending, setPending] = useState<File | "generate" | "reset" | null>(null);
   const { tier, limitsApply } = usePlanTier();
-  const [minutesUsed, setMinutesUsed] = useState(() => audioMinutesUsed(localStorageQuotaStore()));
+  const [, setMinutesUsed] = useState(() => audioMinutesUsed(localStorageQuotaStore()));
   const [limitHit, setLimitHit] = useState(false);
   // When the plan resolves to Free, drop the Premium-only Accurate quality
   // and translation. (Render-phase adjustment, see VideoCompressor.)
@@ -137,7 +137,7 @@ export function SubtitleWorkspace({ transcript = false }: { transcript?: boolean
   const count = progress?.completed, total = progress?.sections;
   const notes = processingReviewNotes(warnings);
   return <div className={styles.workspace}>
-    <FileUpload clean={transcript} formats={transcript ? ["MP3", "WAV", "M4A", "FLAC", "OGG", "AAC", "PCM"] : undefined} accept={SUBTITLE_ACCEPT} title={transcript ? "Drop your audio file here" : "Choose audio for subtitles"} buttonLabel={source ? "Replace recording" : transcript ? "Upload Audio File" : "Choose audio"} description={transcript ? "or click to select file from your device" : "MP3, PCM WAV, M4A, AAC, FLAC or OGG · supported browser codecs"} hint={limitsApply && tier === "free" ? `Up to 5 hours per recording · ${Math.max(0, 30 - minutesUsed).toFixed(1)} of 30 free minutes left today · Fast quality, no translation` : "Up to 5 hours · 4 GiB · mono/stereo at 8–48 kHz"} filename={source?.file.name} detail={source ? `${(source.duration / 60).toFixed(1)} minutes` : undefined} validateFile={validateSubtitleFile} onFile={file => action(file)} onError={setError} />
+    <FileUpload clean={transcript} formats={transcript ? ["MP3", "WAV", "M4A", "FLAC", "OGG", "AAC", "PCM"] : undefined} accept={SUBTITLE_ACCEPT} title={transcript ? "Drop your audio file here" : "Choose audio for subtitles"} buttonLabel={source ? "Replace recording" : transcript ? "Upload Audio File" : "Choose audio"} description={transcript ? "or click to select file from your device" : "MP3, PCM WAV, M4A, AAC, FLAC or OGG · supported browser codecs"} hint="" limitText={limitsApply && tier === "free" ? "Up to 5 hours per recording" : "Up to 5 hours · 4 GiB"} filename={source?.file.name} detail={source ? `${(source.duration / 60).toFixed(1)} minutes` : undefined} validateFile={validateSubtitleFile} onFile={file => action(file)} onError={setError} />
     {source && <>
     <div className={styles.notes}><p>Review and edit your captions before downloading.</p><p className={styles.downloadNote}>First use downloads processing files, then reuses them. Translation adds about 650 MB and needs more free memory.</p></div>
     <div className={styles.actions}>

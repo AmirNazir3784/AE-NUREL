@@ -8,7 +8,7 @@ import type { ConversionSession } from "./use-conversion";
 
 export function ConversionInput({ tool, extensions, name, onFile }: { tool: ConversionSession; extensions: readonly string[]; name: string; onFile?: (file: File) => void }) {
   const { state } = tool;
-  return <><FileUpload clean formats={extensions.map(e => e.toUpperCase())} accept={extensions.map(e => "." + e).join(",")} title={"Drop your " + name + " file here"} description="or click to select file from your device" buttonLabel={"Upload " + name + " File"} hint={name + " · up to 10 MB · 10,000 cues"} filename={state.file?.name} detail={state.result ? state.result.cueCount + " cues · Ready" : undefined} busy={state.busy} validateFile={file => validateConversionFile(file, extensions)} onFile={onFile ?? tool.readFile} onError={tool.reject} /></>;
+  return <><FileUpload clean formats={extensions.map(e => e.toUpperCase())} accept={extensions.map(e => "." + e).join(",")} title={"Drop your " + name + " file here"} description="or click to select file from your device" buttonLabel={"Upload " + name + " File"} hint="" limitText={name + " · up to 10 MB · 10,000 cues"} filename={state.file?.name} detail={state.result ? state.result.cueCount + " cues · Ready" : undefined} busy={state.busy} validateFile={file => validateConversionFile(file, extensions)} onFile={onFile ?? tool.readFile} onError={tool.reject} /></>;
 }
 export function ConversionNotices({ tool }: { tool: ConversionSession }) {
   return <>{tool.state.result?.warnings.map(warning => <StatusMessage key={warning} tone="warning">{warning}</StatusMessage>)}{tool.state.error && <StatusMessage tone="error">{tool.state.error}</StatusMessage>}{tool.state.message && <StatusMessage tone="success">{tool.state.message}</StatusMessage>}</>;

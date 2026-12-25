@@ -62,3 +62,8 @@
 .lyricsWorkspace .card{max-width:none}
 .card { max-width: 960px; margin-inline: auto; width: 100%; }
 .workspace { max-width: 960px; margin-inline: auto; width: 100%; padding-inline: 16px; box-sizing: border-box; }
+
+/* Empty upload state (Faisal, 25 Dec 2026): no white card/padding
+   outside the glowing outline; limit sits under the subtitle. */
+.workspace[data-empty] .card { background:transparent; border:0; box-shadow:none; margin-bottom:0; }
+.workspace[data-empty] .body { padding:0; }

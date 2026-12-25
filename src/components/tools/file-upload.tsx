@@ -129,7 +129,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, limi
         {filename && !multiple ? "Replace file" : buttonLabel}
         <Icon name={filename ? "reset" : "upload"} size={16} />
       </button>
-      {filename || hint ? <span id={`${id}-hint`} className="upload-note">{filename ? multiple ? hint : "Or drop another file to replace it" : hint}</span> : <span id={`${id}-hint`} className="sr-only">{limitText}</span>}
+      {filename || hint ? <span id={`${id}-hint`} className="upload-note">{filename ? multiple && hint ? hint : "Or drop another file to replace it" : hint}</span> : <span id={`${id}-hint`} className="sr-only">{limitText}</span>}
     </div>
   );
 }

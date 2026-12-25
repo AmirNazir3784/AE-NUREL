@@ -44,7 +44,7 @@ export function SrtSplitter() {
   return <>
     <div className="tool-workspace split-workspace v1-split-workspace aen-splitter" ref={workspace}>
       <div className="editor-panel">
-        <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" buttonLabel="Upload SRT File" hint=".srt only · up to 10 MB" description="or click to select file from your device" filename={source?.name} detail={source ? `${source.document.cues.length} subtitles · ${(source.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={showError} />
+        <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" buttonLabel="Upload SRT File" hint="" limitText=".srt only · up to 10 MB" description="or click to select file from your device" filename={source?.name} detail={source ? `${source.document.cues.length} subtitles · ${(source.size / 1024).toFixed(1)} KB · Ready` : undefined} busy={busy} validateFile={validateSrtFile} onFile={readFile} onError={showError} />
         {source && <p className="split-timeline"><Icon name="clock" size={15} />Subtitle timeline: <strong>{formatTimestamp(timeline!)}</strong></p>}
         {error && <StatusMessage tone="error">{error}{source && <span className="retained-file-note">Your current file is still selected.</span>}</StatusMessage>}
         {source && <><SplitControls method={method} value={values[method]} timestamps={timestamps} disabled={!source || busy} error={calculation.error} onMethod={(method) => dispatch({ type: "method", method })} onValue={(value) => dispatch({ type: "value", value })} onTimestamps={(timestamps) => dispatch({ type: "timestamps", timestamps })} />

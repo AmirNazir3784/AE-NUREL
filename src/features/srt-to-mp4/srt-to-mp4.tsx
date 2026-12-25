@@ -8,12 +8,12 @@ import { ConversionNotices } from "@/features/conversion/conversion-controls";
 import { validateConversionFile } from "@/lib/subtitle-conversion";
 import { MAX_VIDEO_DURATION_MS, MAX_VIDEO_DURATION_MS_PREMIUM, openSrtForMp4, prepareSubtitleVideo, type VideoSettings } from "@/lib/subtitle-video";
 import { usePlanTier } from "@/features/membership/plan-client";
-import { SRT_FREE_DAILY_LIMIT, dailyRemaining, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
+import { SRT_FREE_DAILY_LIMIT, dailyUsed, localStorageQuotaStore, recordDailyUse } from "@/lib/plan-limits";
 type RenderedVideo = { id: number; bytes: ArrayBuffer; url: string; playable: boolean };
 export function SrtToMp4Converter() {
   const { tier, limitsApply } = usePlanTier();
   const maxDurationMs = limitsApply && tier === "premium" ? MAX_VIDEO_DURATION_MS_PREMIUM : MAX_VIDEO_DURATION_MS;
-  const [videosUsed, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "srt-to-mp4"));
+  const [, setVideosUsed] = useState(() => dailyUsed(localStorageQuotaStore(), "srt-to-mp4"));
   const [limitHit, setLimitHit] = useState(false);
   const tool = useConversion(["srt"], (file, bytes) => openSrtForMp4(file, bytes, maxDurationMs)), result = tool.state.result;
   const [settings, setSettings] = useState<VideoSettings>({ resolution: "480", background: "black" });
@@ -45,7 +45,7 @@ export function SrtToMp4Converter() {
     finally { if (id === operation.current) setBusy(false); }
   }
   return <div className="aen-file-converter"><section className="aen-conversion-panel aen-video-converter" aria-label="SRT caption video rendering">
-    {busy ? <div><strong>{tool.state.file?.name}</strong><p>Rendering your caption video…</p></div> : <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint={`SRT · up to 10 MB · 500 cues · ${maxDurationMs === MAX_VIDEO_DURATION_MS_PREMIUM ? "5-minute" : "2-minute"} timeline${limitsApply && tier === "free" ? ` · ${dailyRemaining(SRT_FREE_DAILY_LIMIT, videosUsed)} of 1 free video left today` : ""}`} filename={tool.state.file?.name} detail={result ? result.cueCount + " cues · Ready to render" : undefined} busy={tool.state.busy} validateFile={file => validateConversionFile(file, ["srt"])} onFile={file => { clearVideo(); tool.readFile(file); }} onError={text => { clearVideo(); tool.reject(text); }} />}
+    {busy ? <div><strong>{tool.state.file?.name}</strong><p>Rendering your caption video…</p></div> : <FileUpload clean formats={["SRT"]} accept=".srt" title="Drop your SRT file here" description="or click to select file from your device" buttonLabel="Upload SRT File" hint="" limitText={`SRT · up to 10 MB · 500 cues · ${maxDurationMs === MAX_VIDEO_DURATION_MS_PREMIUM ? "5-minute" : "2-minute"} timeline`} filename={tool.state.file?.name} detail={result ? result.cueCount + " cues · Ready to render" : undefined} busy={tool.state.busy} validateFile={file => validateConversionFile(file, ["srt"])} onFile={file => { clearVideo(); tool.readFile(file); }} onError={text => { clearVideo(); tool.reject(text); }} />}
     {plan && <><p>{(plan.durationMs / 1000).toFixed(3)} seconds · From zero to the last cue’s end · No audio</p>
       <div className="aen-video-settings"><label>Resolution<select value={settings.resolution} disabled={busy} onChange={event => { clearVideo(); setSettings({ ...settings, resolution: event.target.value as VideoSettings["resolution"] }); }}><option value="480">480p · 854 × 480</option><option value="720">720p · 1280 × 720</option></select></label>
       <label>Background<select value={settings.background} disabled={busy} onChange={event => { clearVideo(); setSettings({ ...settings, background: event.target.value as VideoSettings["background"] }); }}><option value="black">Black with white text</option><option value="white" disabled={limitsApply && tier === "free"}>White with dark text{limitsApply && tier === "free" ? " · Premium" : ""}</option></select></label></div></>}

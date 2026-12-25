@@ -1783,3 +1783,16 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 @media (prefers-reduced-motion: reduce) {
   .upload-zone:not(.has-file):not(.cap-workbench .upload-zone)::before { animation: none; }
 }
+
+/* Subtitle/audio tool boxes (Faisal, 25 Dec 2026): limit line under the
+   subtitle on every tool, no bottom strip. Podcast renders outside
+   .aen-tool-page, so the limit-text spacing is unscoped here. */
+.upload-zone.upload-zone-clean:not(.has-file):has(.upload-limit-text) .upload-description { margin-bottom: 6px; }
+.upload-zone .upload-limit-text { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
+.aen-merger-layout.is-empty,
+.aen-conversion-panel:has(.upload-zone:not(.has-file)) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
