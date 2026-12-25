@@ -1839,3 +1839,12 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 
 /* ASS to SRT: tighter space above the upload icon (Faisal, Dec 25, 2026). */
 .aen-ass-to-srt .upload-zone:not(.has-file) { padding-top: 28px !important; }
+
+/* Feature pills under every tool match Caption Studio (Faisal, Dec 25, 2026):
+   black pill, white text and tick; hover flips only that pill to white
+   with dark text and a green tick. */
+.aen-tool-showcase .aen-hero-ticks li, .cap-website-trust span { background: #0a1020; color: #fff; border: 1px solid #0a1020; transition: background-color .24s ease, color .24s ease, border-color .24s ease; }
+.aen-tool-showcase .aen-hero-ticks .aen-tick, .cap-website-trust svg { color: #fff; transition: color .24s ease; }
+.aen-tool-showcase .aen-hero-ticks li:hover, .cap-website-trust span:hover { background: #fff; color: #0a1020; border-color: var(--border, #e2e8f0); }
+.aen-tool-showcase .aen-hero-ticks li:hover .aen-tick, .cap-website-trust span:hover svg { color: #16a34a; }
+@media (prefers-reduced-motion: reduce) { .aen-tool-showcase .aen-hero-ticks li, .cap-website-trust span, .aen-tool-showcase .aen-hero-ticks .aen-tick, .cap-website-trust svg { transition: none; } }
