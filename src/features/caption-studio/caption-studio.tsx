@@ -4702,7 +4702,7 @@ function EditorWorkspace({
                 ))}
               {group.id === "export" && (
                 <>
-                  <ToolHeading title="Export" description="Finished video (MP4 or WebM) and caption files (SRT, VTT, TXT) are all here." />
+                  <ToolHeading title="Export" />
                   <div className={ui.aspectGrid} role="group" aria-label="Aspect ratio presets">
                     {([["source", "Original"], ["9:16", "Vertical"], ["4:5", "Portrait"], ["1:1", "Square"], ["16:9", "Wide"]] as const).map(([ratio, label]) => (
                       <button key={ratio} type="button" aria-pressed={framing.ratio === ratio} disabled={locked}
@@ -4803,19 +4803,6 @@ function EditorWorkspace({
                             </select>
                           </label>
                         </div>
-                        {(() => {
-                          const base = social && framing.ratio === "9:16" ? { width: 1080, height: 1920 } : frameSize;
-                          const out = exportSize(base.width, base.height, exportResolution);
-                          const secs = Math.max(0, outputDuration / 1000);
-                          const mb = ((exportBitrate(out.width, out.height, exportFps) + 160000) * secs) / 8 / 1e6;
-                          const work = secs * ((out.width * out.height) / 2073600) * (exportFps / 30);
-                          const fmt = (s: number) => { const total = Math.max(1, Math.round(s)); return total >= 60 ? Math.floor(total / 60) + "m " + (total % 60) + "s" : total + "s"; };
-                          return (
-                            <p className={styles.note} role="status">
-                              Output {out.width} × {out.height} at {exportFps} fps · estimated size ~{mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB · render roughly {fmt(work * 0.4)}–{fmt(work * 1.2)} on this device (actual time depends on your device).
-                            </p>
-                          );
-                        })()}
                         <button
                           type="button"
                           className="button button-primary"
@@ -4873,23 +4860,6 @@ function EditorWorkspace({
                         </a>
                       </div>
                     )}
-                  </div>
-                  <div className={ui.exportCard}>
-                    <div className={ui.exportLabel}>
-                      <div>
-                        <strong>Publish directly</strong>
-                        <small>Direct publishing is not connected yet — no account is linked, so nothing can be posted from here. Download the finished video above and upload it in the app.</small>
-                      </div>
-                    </div>
-                    {([["Instagram Reels"], ["TikTok"], ["YouTube Shorts"]] as const).map(([name]) => (
-                      <div key={name} className={ui.publishRow}>
-                        <span>{name}</span>
-                        <small>Not connected</small>
-                        <button type="button" disabled title="Direct publishing is coming soon">
-                          Connect (coming soon)
-                        </button>
-                      </div>
-                    ))}
                   </div>
                   {downloads}
                   {source && !!document.cues.length && (
