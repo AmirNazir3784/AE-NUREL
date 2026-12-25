@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd, type FaqItem } from "@/lib/structured-data";
 import styles from "./page.module.css";
 
-// The 7 FAQ questions, word for word from the supplied content. The same
+// The FAQ questions, word for word from the supplied content. The same
 // list renders the visible accordion and the FAQPage structured data.
 const faqItems: readonly FaqItem[] = [
   { q: "Can I edit an SRT file without installing software?", a: "Yes. AENural runs in the browser, so you can correct cues and download a copy without installing software or creating an account. This subtitle editor tool is an online subtitle editor and subtitle editor online workspace: use the SRT editor online to edit SRT file cues, or edit subtitles online when you are learning how to edit SRT files. The SRT editor keeps text and timing together while you edit SRT entries." },
@@ -15,6 +15,12 @@ const faqItems: readonly FaqItem[] = [
   { q: "Are my changes saved automatically?", a: "No. AENural says editor changes are held in memory during the session and cleared when you close or refresh the page. Download the edited file before leaving." },
   { q: "Can I edit an SRT file in Notepad or VLC?", a: "Notepad or TextEdit can open an SRT because it is plain text, but preserve its cue numbers, timestamps, and blank-line separators. VLC is a media player for displaying subtitles, not a dedicated subtitle-file editor." },
   { q: "Does editing an SRT file burn captions into the video?", a: "No. An SRT file stores subtitle text and timing separately from the video. A player displays SRT beside the video; hardcoding requires a video export that embeds the captions." },
+  { q: "What is an SRT file?", a: "An SRT caption file is a plain-text caption file that stores numbered subtitle cues, each with a start time, an end time, and the words to display. A short SRT format example is a cue number, a time range such as 00:00:01,000 --> 00:00:03,000, the subtitle text, and then a blank line before the next cue." },
+  { q: "How do I open an SRT file and use it with a video?", a: "You can open SRT file contents here in the browser to check the cues before playback. Knowing how to use a srt file with a video is simple: keep the subtitle file beside the video or upload it to the player or platform, then confirm the first and last lines appear at the right moments." },
+  { q: "How to make a srt file from scratch?", a: "Choose the start-from-scratch option when you want to create SRT file cues yourself instead of editing an existing track. Add each line with its timing, review the order, and download the result; the same steps let you create a srt file for a short clip or create subtitle file tracks for a longer video." },
+  { q: "Is this also a caption editor?", a: "Yes, in the sense that you can edit captions cue by cue: fix wording, split a long line, or correct a timestamp. That caption editing work happens on the subtitle text and timing, not on the video picture itself." },
+  { q: "What subtitle editing jobs can I do here?", a: "Common subtitle editing jobs include fixing typos, repairing line breaks, and retiming a cue that appears too early. SRT editing is easiest when you work through the cues in order, and editing srt files in the browser means you can download a corrected copy without installing desktop software." },
+  { q: "Which subtitle tools do I need for small fixes?", a: "For a small correction you usually need only one of the subtitle tools on this page: load the track, change the line, and export it again. Whether you think of it as a subtitles editor for a quick subtitles edit, or you simply want to edit subtitle online before publishing, keep an untouched copy of the original so you can compare the result. The same subtitle edit online workflow works for a single mistyped word or a whole scene of dialogue." },
 ];
 
 function Icon({ id, className, style }: { id: string; className?: string; style?: CSSProperties }) {

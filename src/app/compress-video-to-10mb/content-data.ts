@@ -16,7 +16,7 @@ export const content: ToolContentData = {
       " before you start."
     ]
       [
-      "This 10MB video compressor and 10MB compressor helps you compress video to 10MB, compress MP4 to 10MB or make video 10MB when an upload limit is strict; use the video compressor to 10MB target and check the actual output size."
+      "This 10MB video compressor is built for strict upload limits: compress MP4 to 10MB or make video 10MB from another supported format, then check the actual output size before you submit it."
     ],
   ],
   "sections": [
@@ -320,6 +320,37 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "describing-a-10mb-limit",
+        "heading": "Other ways people describe a 10 MB limit",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "If a portal asks you to compress file to 10mb, treat 10 MB as a ceiling rather than an exact size. The same job is often described as compress to 10mb, compress video under 10 mb, or compress file to under 10mb — in each case the export should finish at or below the limit, and AENural checks the real byte count."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "For an MP4 source, reduce mp4 to 10 mb by lowering the bitrate the export is allowed to use. You can also reduce to 10mb from a MOV, M4V, WebM or MKV source when your browser supports the codec inside it."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "To change file size to 10mb without changing the duration, lower file size to 10mb through bitrate first. People sometimes say resize video to 10 mb, but resizing the resolution alone does not guarantee a file size; the target-size check is what keeps the export under the cap."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "A 10mb max upload leaves no room for guesswork, so this 10mb file compressor measures the finished file instead of trusting the settings. When you need a video to 10mb export for a form, leave a little headroom if the form encodes the upload or counts the whole request."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently asked questions",
@@ -371,6 +402,38 @@ export const content: ToolContentData = {
           "Download the original if it already meets the limit. Another pass is optional and may reduce quality."
         ]
       ]
+    },
+    {
+        "q": "Can I compress file to 10 mb free?",
+        "a": [
+            [
+                "Yes, within the free limits listed above. The free plan covers inputs up to 100 MB and 1080p, with 3 videos per day across AENural video tools; Premium raises the input limit to 500 MB."
+            ]
+        ]
+    },
+    {
+        "q": "How long is a 10mb video?",
+        "a": [
+            [
+                "It depends on bitrate. At about 80 megabits in total, a 30-second clip can use roughly 2.6 Mbps for video and audio combined, while a 5-minute clip gets only about 0.27 Mbps, so longer videos look softer at the same size."
+            ]
+        ]
+    },
+    {
+        "q": "Is this a 10mb converter or a less than 10mb converter?",
+        "a": [
+            [
+                "It is a compressor, not a general format converter. When people say convert video to 10mb, they usually mean re-encoding a larger clip so the copy fits under 10 MB, which is what this page does; renaming a file or changing only its extension would not reduce its size."
+            ]
+        ]
+    },
+    {
+        "q": "What if I need a 9mb video compressor instead?",
+        "a": [
+            [
+                "Use AENural's general video compressor and enter 9 as the target size in MB. A file that fits under 9 MB also fits a 10 MB limit, but the picture gets slightly less bitrate to work with."
+            ]
+        ]
     }
   ]
 };

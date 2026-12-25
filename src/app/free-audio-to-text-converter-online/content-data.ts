@@ -299,6 +299,78 @@ export const content: ToolContentData = {
           ]
         }
       ]
+    },
+    {
+          "id": "mp3-and-audio-transcription",
+          "heading": "MP3 to Text, Audio to SRT and Speech Transcription",
+          "blocks": [
+                {
+                      "kind": "p",
+                      "text": [
+                            "Most recordings start as MP3 to text work: upload the MP3, choose the spoken language, and review the timed transcript. The same page handles MP3 to SRT when you need timed cues instead of plain reading text."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "An MP3 to SRT converter workflow is useful for interviews and voice notes that will sit under a video. You can also convert MP3 to SRT directly here, then edit each cue before downloading."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Audio to SRT, audio to SRT file output, and an audio to SRT converter all describe timed text from a recording. Choose SRT for editors and players, or VTT for a web player."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "For captions from a recording, audio to captions and audio to caption generator searches lead here too, although this page exports subtitle files rather than a finished video. Audio to subtitle converter and audio to subtitles jobs use the same timed cues."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Speech to text video work usually starts with the soundtrack: extract the audio from your clip, then use video voice to text and voice to text from video transcription here. A video voice to text converter online free workflow still needs a saved audio file, not a video link."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Transcript generator from audio and transcript maker from audio searches fit lectures, meetings and interviews. The transcript stays editable, so names, numbers and technical terms can be corrected before export."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Audio video transcription, video and audio transcription, and audio video text requests all come down to clear speech becoming readable lines. If the source is a video, extract its soundtrack first, then transcribe audio from video speech as an audio file."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Make subtitles out of audio file for free when a podcast clip, lesson or voice memo needs timed text. Audio subtitles and audio caption output can be downloaded as SRT or VTT after review."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "To transcribe audio to text free of charge, keep the recording within the stated limits on this page and check the result. There is no need to retype a long interview by hand when a draft transcript can be searched and corrected."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Online transcript generator and free online transcriber searches suit people who do not want to install software. Transcribe online for free here, in the browser, then download the subtitle file you need."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Audio captions help viewers follow a recording with the sound off, and an audio to caption file keeps each line tied to its moment. Review line breaks so a caption does not disappear before it can be read."
+                      ]
+                }
+          ]
     }
   ],
   "faqId": "faq",
@@ -351,6 +423,10 @@ export const content: ToolContentData = {
           "The uploader currently lists a maximum of five hours and 4 GiB, with mono or stereo audio at 8-48 kHz. Actual codec support and performance can vary by browser, recording, and device."
         ]
       ]
-    }
+    },
+    {"q": "Can I convert MP3 to text and MP3 to captions here?", "a": [["Yes. Upload the MP3 to get an editable transcript, then download SRT or VTT timed cues. MP3 to captions work is exported as a subtitle file, not a rendered video."]]},
+    {"q": "How do I transcribe audio from a video?", "a": [["Extract the soundtrack to MP3, WAV, M4A, AAC, FLAC or OGG first, then upload that audio file. This page does not accept video links."]]},
+    {"q": "Can I use it for podcast transcription?", "a": [["Yes, for a saved podcast recording within the page limits. Review speaker names and technical terms, then use the transcript for show notes or the SRT and VTT files for captions."]]},
+    {"q": "Does it work for interviews and lectures?", "a": [["Yes. Clear, close speech gives the best draft. Overlapping voices, music and strong echo can cause errors, so replay unclear passages before quoting the transcript."]]}
   ]
 };

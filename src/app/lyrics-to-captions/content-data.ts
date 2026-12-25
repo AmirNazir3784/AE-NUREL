@@ -223,7 +223,7 @@ export const content: ToolContentData = {
         {
           "kind": "p",
           "text": [
-            "Some competitors describe lyrics to SRT in three steps and export LRC, TTML, karaoke files, JSON for apps, or After Effects layers; AENural lists SRT and VTT. For Premiere Pro prep work, import SRT, then pick a style, font, colour, karaoke effect, title, artist, position, background, and 9:16, square, or landscape canvas in your editor. Use VTT when a web player requires a native text track."
+            "AENural exports SRT and VTT from this page. Import the file into your editor, then choose the style, font, colour, position and canvas size there. Use VTT when a web player requires a native text track."
           ]
         }
       ]
@@ -294,6 +294,54 @@ export const content: ToolContentData = {
           ]
         }
       ]
+    },
+    {
+          "id": "song-captions-and-lyric-videos",
+          "heading": "Song Captions for Lyric Videos and Social Clips",
+          "blocks": [
+                {
+                      "kind": "p",
+                      "text": [
+                            "Lyrics to captions turns a song recording into timed lines you can review and export as SRT or VTT. If you searched for a lyrics generator caption tool, note the difference: this page times the lyrics you sing or paste, rather than writing a new song for you."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Song captions and caption for songs work best when the lead vocal is clear. Captions about songs, such as a chorus clip for social media, still need each line checked against the final mix."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "A music video caption file can be prepared here, then styled in your editor. People looking for a lyric video creator free tool, a lyric video creator online free service, or an ai lyric video maker should know this page exports timed subtitle files, not a rendered lyric video."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Lyrics video maker free and free ai lyrics video maker searches often mean animated words over a background. AENural's step is the timing underneath: a music video text generator draft in SRT or VTT that your editor can style."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "To generate lyrics from audio free of manual timing, upload MP3 or WAV within the page limits, or paste checked lyrics line by line. Singing is harder to recognise than speech, so listen through repeated choruses and ad-libs."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Video to lyrics and video to lyrics generator searches usually start from a music clip. Extract the song audio first, then use this page to time the words; it does not import a video link."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "For karaoke practice, phrase captions keep each line readable, while word-level timing is a Premium feature on this page. Check that lines appear with the vocal and clear during instrumental breaks."
+                      ]
+                }
+          ]
     }
   ],
   "faqId": "faq",
@@ -343,9 +391,12 @@ export const content: ToolContentData = {
       "q": "What it costs, and what are the limits",
       "a": [
         [
-          "Pricing on the page lists one song per day on the Free plan, with phrase-level captions. Premium provides unlimited songs and word-level captions, but no Premium price is stated. Uploads are limited to five minutes and 30 MiB; automatic recognition may be limited to 30 seconds or unavailable on devices without sufficient memory or compatible acceleration. The live limit above Generate lyrics takes precedence."
+          "Pricing on the page lists one song per day on the Free plan, with phrase-level captions. Premium provides a higher song allowance and word-level captions, but no Premium price is stated. Uploads are limited to five minutes and 30 MiB; automatic recognition may be limited to 30 seconds or unavailable on devices without sufficient memory or compatible acceleration. The live limit above Generate lyrics takes precedence."
         ]
       ]
-    }
+    },
+    {"q": "Can I make song captions for a cover or original track?", "a": [["Yes, if you have the right to publish the recording and lyrics. Upload MP3 or WAV within the stated limits, review the timing, and export SRT or VTT."]]},
+    {"q": "Does it create a finished lyric video?", "a": [["No. It creates timed caption files. Import the SRT or VTT into your editor to add backgrounds, animation and the final video export."]]},
+    {"q": "Can I paste my own lyrics instead of automatic recognition?", "a": [["Yes. Paste one line per caption in performed order, including repeated choruses, then review and correct the timing."]]}
   ]
 };

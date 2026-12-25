@@ -425,6 +425,22 @@ export const content: ToolContentData = {
           "The source lets you compare the exported SRT or create another copy. Keep it until the new file has been checked with the intended video and accepted by the next application."
         ]
       ]
+    },
+    {
+      "q": "Why convert subtitles from SBV to SRT?",
+      "a": [
+        [
+          "Convert subtitles to SRT when your editor or player does not accept the SBV subtitle file format. This srt converter rewrites the caption file with numbered cues and comma-style timestamps, keeping the wording and timing from the original."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitles converter should I use for an SBV caption file?",
+      "a": [
+        [
+          "Among subtitle tools, this subtitles converter and caption converter page is built for sbv to srt conversion. Download the srt file afterwards and test it with your video before deleting the SBV original."
+        ]
+      ]
     }
   ]
 };

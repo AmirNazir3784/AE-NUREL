@@ -43,7 +43,7 @@ export const content: ToolContentData = {
               {
                 "b": "Generate the transcript."
               },
-              " Choose Fast or Accurate processing, then let the tool create timed text from the spoken audio."
+              " The audio is extracted in your browser and sent to Gemini, which creates timed text from the spoken audio; the video picture itself is not sent."
             ],
             [
               {
@@ -124,7 +124,7 @@ export const content: ToolContentData = {
         {
           "kind": "p",
           "text": [
-            "A free video caption generator should give you control over the final result, not just a block of recognized text. AENural includes font, colour, placement and motion controls, with Fast and Accurate transcription options. Use the preview to judge contrast and readability against both bright and dark scenes. For vertical clips, keep each visible phrase short enough to read at a glance; longer videos benefit from full subtitle lines and clear cue timing."
+            "A free video caption generator should give you control over the final result, not just a block of recognized text. AENural includes font, colour, placement and motion controls, with editable timing and style controls. Use the preview to judge contrast and readability against both bright and dark scenes. For vertical clips, keep each visible phrase short enough to read at a glance; longer videos benefit from full subtitle lines and clear cue timing."
           ]
         },
         {
@@ -240,6 +240,132 @@ export const content: ToolContentData = {
           ]
         }
       ]
+    },
+    {
+          "id": "transcribe-video-to-text-and-captions",
+          "heading": "Transcribe Video to Text, Then Style the Captions",
+          "blocks": [
+                {
+                      "kind": "p",
+                      "text": [
+                            "If you need to transcribe video to text, start by uploading the file itself: the Studio works as a transcript generator and a video transcript generator, so one upload covers video transcription from speech to editable, timed lines."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "People describe the same job in different ways — video to transcript, video transcriber, video to text, or simply transcribe video — and each of those searches leads to the same workflow here: upload, review the words, then style or export."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "You can transcribe a video up to 500 MB and 30 minutes, then read the transcript from video output in the editor before you download anything. That makes video to text transcription free to try on a real clip, within those stated limits."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "To generate transcript from video speech, keep the dialogue clear and avoid loud music over the voice. When you create transcript from video audio in the Studio, names, numbers and punctuation stay editable, so a transcript video to text draft can be corrected line by line."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Free video transcription is most useful when the result is not locked: here you can transcribe videos, fix the wording, and export SRT or VTT. If you transcribe a video to text for free, check the preview against the original before publishing."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "An online transcription workflow also helps when you need to transcribe a video for free for notes, quotes or a blog post. You can transcribe a video free of charge within the upload limits, and transcribe videos for free one file at a time rather than sending footage to a transcription service."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "For an MP4 to transcript job, upload the MP4 directly; there is no need to extract audio first. The same applies when you transcribe MP4 to text or need an MP4 transcript generator for a tutorial, review or talking-head clip."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "AI video transcription and video to transcript converter searches usually mean the speaker's words should become readable text with timing. AENural's video transcription generator does that, and its video transcription free workflow keeps the transcript beside the player for checking."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Whether you call it a transcription generator, transcript free output, or a way to get video transcript text, the important checks are the same: correct names, sensible line breaks, and timing that matches the speech."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Captions are the other half of the job. As a caption generator, subtitle generator and subtitles generator, the Studio turns the same transcript into on-screen lines, so auto captions and an auto caption can be styled instead of retyped."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "If you searched for a caption maker, caption creator, video caption generator or video subtitle generator, upload the clip and choose a caption style. A free caption generator and free subtitle generator workflow is built in, with a watermark on exported video."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "To add captions to videos, generate the draft first, then adjust placement so text does not cover faces. People learning how to add captions to a video can add captions to video free of charge here, and add captions to video for free within the 500 MB and 30 minute limits."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "For social clips, an auto caption generator for video free workflow, caption generator for video free searches, and ai caption generator for video searches all point to short, readable phrases. Keep each line brief for Reels, Shorts and TikTok-style vertical video."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Clean-up tools help spoken clips feel tighter: a silence remover can remove silence between phrases, silence remover from audio thinking applies to the soundtrack of your video, and filler word removal can cut hesitations. Use it carefully so natural pauses in interviews are not lost."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Style choices matter as much as words. Dynamic subtitles, burned-in text when you burn subtitles into video exports, and hardcode subtitles options make captions visible even when a platform's subtitle track is off. Preview contrast before you export."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Export is flexible: download transcription files as SRT or VTT, keep a caption file for an editor or player, or render the captioned video. If you need subtitles from video speech for another platform, the SRT and VTT files travel with the same timing."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Closed captions are also supported by the workflow: a free closed caption generator search, closed caption creator needs, and captions for video accessibility all start from the same timed transcript. Add speaker names or meaningful sounds during review when they help understanding."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "For a YouTube upload, a youtube caption generator or youtube subtitle generator search usually means you need a caption file for your own video. Upload your file here, export SRT, then add that file in YouTube Studio; AENural does not import videos from a YouTube link."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "Facebook and Instagram clips work the same way from a saved file: a facebook transcript generator, facebook video transcript generator, instagram video to text job, or transcribe facebook video to text request starts with the video file you already have."
+                      ]
+                },
+                {
+                      "kind": "p",
+                      "text": [
+                            "More ways people phrase it — transcribe my video, transcript this video, how to transcribe video to text, and video to text transcribe — still need the same three checks: clear speech, a reviewed transcript, and timing that matches each line."
+                      ]
+                }
+          ]
     }
   ],
   "faqId": "faq",
@@ -281,7 +407,7 @@ export const content: ToolContentData = {
       "q": "Does it translate the spoken words?",
       "a": [
         [
-          "The page offers Fast and Accurate transcription options, but does not list a caption translation feature or a guaranteed language count. Review the available options in the tool before starting a language-specific project."
+          "Yes. After generating captions, open the Translate tab to translate the caption text into another language, then review the translated lines before exporting SRT or VTT."
         ]
       ]
     },
@@ -289,7 +415,7 @@ export const content: ToolContentData = {
       "q": "Is my original video uploaded?",
       "a": [
         [
-          "AENural's privacy policy says browser-local video captioning keeps the source recording on your device. If you choose Save caption project, caption text, timings, styles, word-alignment data and source-file information are stored on AENural's server; the original video is not uploaded."
+          "Your video picture stays on your device. The Studio extracts the audio in your browser and sends only that audio to Gemini for transcription, so clear speech matters and the original video file is not uploaded."
         ]
       ]
     },
@@ -300,6 +426,12 @@ export const content: ToolContentData = {
           "Video rendering depends on browser encoding support. If your browser cannot render the captioned video, download SRT or VTT and complete the video export in your preferred editor."
         ]
       ]
-    }
+    },
+    {"q": "How do I transcribe video to text online free?", "a": [["Upload an MP4, MOV or WebM file up to 500 MB and 30 minutes. The Studio extracts the audio in your browser and sends only that audio to Gemini for transcription; your video picture is not sent. Review the transcript, then export SRT, VTT or a captioned video with the AENural watermark."]]},
+    {"q": "Can I transcribe a video without uploading the picture?", "a": [["Yes, in the sense that only the extracted audio is sent for transcription. To transcribe video to text online, the words come from the soundtrack, so clear speech gives the clearest transcript."]]},
+    {"q": "Does the Studio remove silence and filler words?", "a": [["Yes. Silence and filler-word clean-up can tighten pauses and hesitations before export. Preview the result so a deliberate pause in an interview or story is not removed by mistake."]]},
+    {"q": "Can I translate captions in the Studio?", "a": [["Yes. Use the Translate tab after generating captions to translate the caption text into another language, then review the translated lines and timing before exporting SRT or VTT. That covers translate video to text needs when the words should be read in another language, and video to text translator or video translate text searches that start from a saved video file."]]},
+    {"q": "What caption styles can I use?", "a": [["Choose from the built-in caption styles and adjust font, colour, placement and motion. Short word groups suit vertical clips, while complete sentences suit longer landscape video."]]},
+    {"q": "Is there a file size or time limit?", "a": [["Yes. Uploads are limited to 500 MB and 30 minutes. Exported videos include an AENural watermark, and SRT and VTT subtitle files can be downloaded for editors and players."]]}
   ]
 };

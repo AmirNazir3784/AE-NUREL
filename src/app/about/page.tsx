@@ -64,7 +64,7 @@ export default function AboutPage() {
         <div className={styles.wrap}>
           <h2 id="mission">The AENural Mission</h2>
           <article className={styles.wideCard}>
-            <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. That is why AENural now centers on one Studio for captions and translation, surrounded by small tools that each fix one editing bottleneck.</p>
+            <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. That is why AENural now centers on one Studio for captions and translation, surrounded by small tools that each fix one editing bottleneck. Whether you need a free caption generator, an ai subtitle generator, automatic captions for a short clip, or a subtitle maker for a longer video, the workflow starts with your own recording and ends with captions you can check and edit.</p>
             <p>We aim to serve a range of workflows, from a student transcribing recorded material to an editor correcting subtitles before delivering a client&apos;s video. Our tools complement existing editing software rather than requiring creators to replace their established production process.</p>
           </article>
         </div>
@@ -73,19 +73,19 @@ export default function AboutPage() {
       <section className={styles.band} aria-labelledby="online-tools">
         <div className={styles.wrap}>
           <h2 id="online-tools">What You Can Do in AENural</h2>
-          <p className={styles.intro}>Start in the Studio, then finish the job with focused browser tools from our <Link href="/tools">tools page</Link>:</p>
+          <p className={styles.intro}>Start in the Studio, then finish the job with focused subtitle tools and free online tools from our <Link href="/tools">tools page</Link>:</p>
           <div className={styles.tableCard}>
             <table className={styles.table}>
               <thead>
                 <tr><th scope="col">Tool category</th><th scope="col">What you can do</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">AI Caption Generator Studio</th><td>Use our ai caption generator to create auto captions, style them, remove silence and filler words, then export an SRT file, VTT or captioned video.</td></tr>
-                <tr><th scope="row">Subtitle Translator</th><td>Translate subtitles in an SRT file into 100+ languages with timings unchanged.</td></tr>
-                <tr><th scope="row">Video transcription</th><td>Transcribe video to text for transcripts, show notes and searchable captions.</td></tr>
-                <tr><th scope="row">Subtitle editor</th><td>Correct text and timing, fix overlaps, merge or split SRT files.</td></tr>
-                <tr><th scope="row">Format conversion</th><td>Convert subtitle files between formats such as SRT, VTT, ASS and SBV.</td></tr>
-                <tr><th scope="row">Video and image tools</th><td>Crop to 9:16 or 1:1, use the video compressor, green screen remover and AI eye contact, or compress images for upload limits.</td></tr>
+                <tr><th scope="row">AI Caption Generator Studio</th><td>Use our ai caption generator and caption maker to create auto captions and closed captions, style them, use the silence remover to remove silence and filler words, then export an SRT file, a VTT file or a captioned video. It also works as an auto subtitle generator when you need subtitles rather than styled captions.</td></tr>
+                <tr><th scope="row">Subtitle Translator</th><td>Use the subtitle translator to translate subtitles in an SRT file into 100+ languages with timings unchanged, so subtitle translation does not mean rebuilding every cue by hand.</td></tr>
+                <tr><th scope="row">Video transcription</th><td>Transcribe video to text, turn video to text for transcripts and show notes, or use audio to text and speech to text to transcribe audio to text from interviews, lectures and voice recordings.</td></tr>
+                <tr><th scope="row">Subtitle editor</th><td>Open the online subtitle editor and SRT editor to correct text and timing, fix overlaps, merge or split SRT files, and check each subtitle before you download it.</td></tr>
+                <tr><th scope="row">Format conversion</th><td>Use the subtitle converter and SRT converter tools to convert subtitle files between formats such as SRT, VTT, ASS and SBV, including SRT to VTT, VTT to SRT and SRT to TXT when you need a readable transcript.</td></tr>
+                <tr><th scope="row">Video and image tools</th><td>Crop video to 9:16 or 1:1 with the video cropper, compress video online with the video compressor online, MP4 compressor or MOV compressor to reduce video file size, use the green screen remover and AI eye contact, add lyrics to captions or podcast to captions, or use the image compressor to compress images for upload limits.</td></tr>
               </tbody>
             </table>
           </div>

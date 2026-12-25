@@ -15,7 +15,7 @@ export const content: ToolContentData = {
       " to see how to add a file, choose settings, and save the result."
     ]
       [
-      "If you are learning how to compress MP4 video to smaller size, this MP4 compressor lets you online compress MP4 files and compress MP4 copies with quality controls."
+      "If you are learning how to compress mp4 video to smaller size, start with a file-size target rather than guessing: this mp4 compressor lets you online compress mp4 files in the browser and compare the copy before downloading."
     ],
   ],
   "sections": [
@@ -290,6 +290,19 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "compressing-one-mp4",
+        "heading": "Compressing one MP4 at a time",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "When you need to compress an mp4 for a single upload, add the file, set a target size in MB or a quality level, and preview the export. The original stays unchanged, so you can try a second pass with different settings if the first copy is still too large or looks too soft."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "troubleshooting-faqs",
   "faqHeading": "Troubleshooting and frequently asked questions",
@@ -341,6 +354,14 @@ export const content: ToolContentData = {
           "The current page describes adding one video and does not advertise batch processing. Use separate runs unless the live interface displays a multi-file option."
         ]
       ]
+    },
+    {
+        "q": "How to shorten an mp4 — will compression do it?",
+        "a": [
+            [
+                "No. Compression reduces the file size, not the duration, so the exported MP4 keeps the full timeline. If you need a shorter clip as well as a smaller file, trim it in an editor first, then compress the trimmed copy here."
+            ]
+        ]
     }
   ]
 };

@@ -16,7 +16,7 @@ export const content: ToolContentData = {
       ", choose quality, size and sound settings, then preview the MP4 before downloading."
     ]
       [
-      "This online MOV compressor and MOV file compressor helps you compress MOV file free workflows stay simple: compress MOV, use MOV file compression controls, then download the smaller copy."
+      "As an online mov compressor, it lets you compress mov recordings in the browser and download a smaller H.264 MP4 copy, with the original file left untouched."
     ],
   ],
   "sections": [
@@ -310,6 +310,25 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "mov-file-compression-in-practice",
+        "heading": "MOV file compression in practice",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "Good mov file compression starts with a size target rather than a guess. When you compress .mov files from a phone or camera, the source bitrate is often far higher than a chat or upload limit allows, so entering a budget in MB lets the export trade bitrate for bytes in a controlled way."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "Compressing a mov does not change its duration or framing; it re-encodes the picture and sound into a smaller MP4. If you only need to compress an mov file for one upload, keep the source resolution first and lower it only if the target cannot be met at acceptable quality."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently Asked Questions",
@@ -353,6 +372,30 @@ export const content: ToolContentData = {
           "No. The result depends on the source codec, quality and resolution. If the MP4 is not smaller, try another setting or keep the original."
         ]
       ]
+    },
+    {
+        "q": "Can I compress mov file free with this tool?",
+        "a": [
+            [
+                "Yes. As a free mov file compressor within the free limits, it supports compatible files up to 100 MB, 1080p and 20 minutes, with no signup. Premium raises the input limit to 500 MB and supports 4K input."
+            ]
+        ]
+    },
+    {
+        "q": "How to compress a mov file on mac without installing software?",
+        "a": [
+            [
+                "Open this page in an updated Mac browser, add the MOV file, and set a target size in MB. The export is an MP4 copy, so check that the receiving app accepts MP4 before you share it."
+            ]
+        ]
+    },
+    {
+        "q": "What does .mov compression change, and what stays the same?",
+        "a": [
+            [
+                "Mov compression lowers the bitrate, and optionally the resolution, so the copy takes fewer bytes. The duration, framing and selected sound stay in place, while the original MOV file is never overwritten."
+            ]
+        ]
     }
   ]
 };

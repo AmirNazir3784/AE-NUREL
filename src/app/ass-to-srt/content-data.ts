@@ -402,6 +402,22 @@ export const content: ToolContentData = {
           "No. Reverse conversion creates a new ASS file with a default style; original fonts, positions and effects cannot be reconstructed from SRT."
         ]
       ]
+    },
+    {
+      "q": "Can I convert .ass to .srt for a player without ASS support?",
+      "a": [
+        [
+          "Yes. Many players and editors accept SRT but not styled ASS, so converting .ass to srt here gives you a widely supported caption file. The convert .ass to .srt result keeps the dialogue and timings while dropping fonts, colours, and positioning that the srt file format cannot store."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitles converter do I need for styled subtitles?",
+      "a": [
+        [
+          "Among subtitle tools, choose this subtitles converter when your source uses ASS or SSA styling and your destination needs plain SRT. As a caption converter it changes the subtitle file format only; for the reverse direction, srt to ass, use AENural's SRT to ASS page instead."
+        ]
+      ]
     }
   ]
 };

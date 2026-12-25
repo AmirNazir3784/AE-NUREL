@@ -15,7 +15,7 @@ export const content: ToolContentData = {
       " to follow the upload, settings, and download process."
     ]
       [
-      "Think of it as a video file size shrinker when you need to reduce video file size, including how to reduce video size for email attachments."
+      "Think of it as a video file size shrinker for the moments an upload or attachment limit gets in the way, including how to reduce video size for email without cutting the clip shorter."
     ],
   ],
   "sections": [
@@ -339,6 +339,19 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "a-quick-video-downsize",
+        "heading": "A quick video downsize for storage and sharing",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "A quick video downsize is often enough for storage: set a target size in MB, keep the source resolution while the detail still matters, and compare the export with the original before you delete or archive anything. If the copy looks soft, raise the target and export again — the source file is never overwritten."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "faq",
   "faqHeading": "Frequently asked questions",
@@ -395,6 +408,14 @@ export const content: ToolContentData = {
           " to prepare a chat-ready copy."
         ]
       ]
+    },
+    {
+        "q": "How to reduce video file size in mac browsers?",
+        "a": [
+            [
+                "Open this page in an updated Mac browser such as Chrome or Edge, add the video, and set a target size in MB. Because the tool runs in the browser, there is nothing to install, but the browser still has to support the codec inside your file."
+            ]
+        ]
     }
   ]
 };

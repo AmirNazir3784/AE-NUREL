@@ -16,7 +16,7 @@ export const content: ToolContentData = {
       " to complete the edit."
     ]
       [
-      "Use this green screen remover and green screen background remover for video background removal when a bg remove video result is needed; video green screen removal works best with even lighting."
+      "Use this green screen remover when your footage was filmed against a solid green backdrop: key out the screen colour, place a new scene behind the subject, and export the finished video."
     ],
   ],
   "sections": [
@@ -355,6 +355,31 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "green-screen-removal-not-general-background-removal",
+        "heading": "Green screen removal, not general background removal",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "As a green screen background remover, the tool keys out one consistent screen colour. That is what video green screen removal means here: even lighting and a plain green backdrop give the cleanest edges, while matching clothing or props can disappear with the screen."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "People searching for a greenscreen remover or a way to green screen remove a backdrop are describing the same chroma-key job. Greenscreen removal works because the backdrop colour is distinct from the subject, so sample the actual screen shade if patches remain."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "If you arrived looking to bg remove video footage, this page can help only when the background is a green screen: it is not a general video bg remover for ordinary rooms, walls or outdoor scenes, and it does not isolate a person automatically."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently asked questions",
@@ -403,6 +428,22 @@ export const content: ToolContentData = {
           " describes subtitle and transcription workflows, not this tool's video-file handling. Check it before uploading confidential footage."
         ]
       ]
+    },
+    {
+        "q": "Is this a background remover for videos without a green screen?",
+        "a": [
+            [
+                "No. Unlike a general background remover video free tools advertise for any scene, this tool needs a reasonably consistent green backdrop to key out. For footage filmed in an ordinary room, use a person-segmentation or AI background remover instead."
+            ]
+        ]
+    },
+    {
+        "q": "How does green screen video removal handle blue screens?",
+        "a": [
+            [
+                "Green screen keying is the free workflow on this page; blue-screen removal is listed as a Premium feature. Either way, the backdrop must be one consistent colour, and the MP4 or WebM export contains your chosen replacement background rather than a transparent video layer."
+            ]
+        ]
     }
   ]
 };

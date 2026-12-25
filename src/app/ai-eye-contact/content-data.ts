@@ -15,7 +15,7 @@ export const content: ToolContentData = {
       " to add a clip and review the correction."
     ]
       [
-      "This eye contact AI tool provides AI eye contact correction when you need eye contact correction to fix eye contact in video recordings."
+      "This eye contact ai tool applies ai eye contact correction to recorded clips, so a presenter who glanced at notes can appear to look back at the lens."
     ],
   ],
   "sections": [
@@ -261,6 +261,25 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "when-eye-contact-correction-helps",
+        "heading": "When eye contact correction helps most",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "The clearest use for ai video eye contact correction is a talking-head recording where the speaker reads from a script beside the camera. A small gaze shift can be redirected toward the lens; a side profile or a face turned fully away cannot be rebuilt into a front-facing shot."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "Think of it as an ai eye fixer for direction, not for delivery: it changes where the eyes appear to look, not head position, lighting or expression. Used gently, an eye direction changer online free workflow like this one keeps the result natural instead of staring."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently Asked Questions",
@@ -304,6 +323,30 @@ export const content: ToolContentData = {
           "Reduce Correction strength and adjust gaze strength in small increments, comparing several frames rather than one still image. Use the manual horizontal and vertical controls, or turn off automatic adjustment to set the offsets yourself."
         ]
       ]
+    },
+    {
+        "q": "Can I fix eye contact in video after recording?",
+        "a": [
+            [
+                "Yes, that is what this page is for. Add the recorded clip, adjust the correction strength, compare frames at full speed, and export a corrected copy; the original recording stays unchanged."
+            ]
+        ]
+    },
+    {
+        "q": "Is this ai eye contact correction online free to use?",
+        "a": [
+            [
+                "AENural lists this correction tool for video as free, and it runs in the browser without installing an editor. As an eye contact ai free option it suits short presenter clips where the face stays clearly visible."
+            ]
+        ]
+    },
+    {
+        "q": "Will eyes to camera ai free correction work on a photo?",
+        "a": [
+            [
+                "No. This tool corrects recorded video and exports a video file; it is not a photo editor. For the most natural result, start with footage where the speaker already faces roughly toward the camera."
+            ]
+        ]
     }
   ]
 };

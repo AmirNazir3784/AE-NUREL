@@ -28,7 +28,7 @@ export default function PrivacyPage() {
         <div className={styles.wrap}>
           <p className={styles.eyebrow}>Privacy</p><h1>Privacy <span>Policy</span></h1>
           <p>This AENural Privacy Policy explains how information is handled when you visit aenural.com, use the AI Caption Generator Studio, Subtitle Translator or other browser tools, create an account or save a caption project. It distinguishes data processed on your device from information handled by our website, servers and service providers.</p>
-          <p>The information involved depends on the feature you use. Most tools, including our caption generator and subtitle translator, work without registration, while account-based features require additional information to operate. <strong>Last updated: 25 December 2026.</strong></p>
+          <p>The information involved depends on the feature you use. Most tools, including our caption generator, free subtitle generator and subtitle translator, work without registration, while account-based features require additional information to operate. This page covers the AI caption generator, video transcription, audio to text, the subtitle editor and the video compressor, and explains which of those workflows stay in your browser. <strong>Last updated: 25 December 2026.</strong></p>
         </div>
       </header>
       <section className={styles.band}>
@@ -59,8 +59,8 @@ export default function PrivacyPage() {
             </article>
             <article className={styles.card}>
               <h2 id="file-privacy">AENural Privacy and File Processing</h2>
-              <p>Free subtitle tools such as the <Link href="/srt-editor-online">subtitle editor</Link> and <Link href="/srt-merger">SRT merger</Link> handle your SRT file within your browser and generate exports locally. Unsaved editing changes are temporary, so download your results before refreshing or closing the page.</p>
-              <p>For AI caption generation and video transcription, your video stays on your device and only the audio is sent through our server to Google Gemini to transcribe speech into auto captions. For subtitle translation, the subtitle text from your SRT file is sent through our server to Google Gemini to translate it; cue numbers and timings stay on your device and are recombined with the translated text in your browser. AENural does not store your video or subtitle file for these features. The silence remover, green screen remover and video compressor process media in your browser.</p>
+              <p>Free subtitle tools such as the <Link href="/srt-editor-online">subtitle editor</Link>, SRT editor and <Link href="/srt-merger">SRT merger</Link> handle your SRT file within your browser and generate exports locally. The same local handling applies when you use a subtitle converter to change an SRT file or VTT file into another subtitle format, or when you fix subtitle timing and overlaps before downloading the result. Unsaved editing changes are temporary, so download your results before refreshing or closing the page.</p>
+              <p>For AI caption generation and video transcription, your video stays on your device and only the audio is sent through our server to Google Gemini to transcribe speech into auto captions. That is the route used when you transcribe video to text in the Studio. For subtitle translation, the subtitle text from your SRT file is sent through our server to Google Gemini to translate it; cue numbers and timings stay on your device and are recombined with the translated text in your browser. AENural does not store your video or subtitle file for these features. The silence remover, green screen remover and video compressor process media in your browser, including when you compress video online to reduce video file size before sharing it.</p>
             </article>
             <article className={styles.card}>
               <h2 id="saved-projects">Saved Caption Projects</h2>
