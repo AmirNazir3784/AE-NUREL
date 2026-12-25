@@ -1657,3 +1657,51 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
   .aen-tool-page .upload-zone:not(.has-file)::before { animation: none; }
   .aen-tool-page .upload-zone:not(.has-file) .button-primary { transition: none; }
 }
+
+/* Tool box size + outline fix (Faisal, 25 Dec 2026): standard
+   920px x 330px box on every tool, limits note inside the box so
+   it cannot cover the animated outline's bottom line, ring above
+   children, navy icon beating the clean-box pale icon rule. */
+.aen-tool-page .upload-zone:not(.has-file),
+.cap-workbench .upload-zone:not(.has-file) {
+  box-sizing: border-box;
+  width: calc(100% - 36px) !important;
+  max-width: 920px !important;
+  min-height: 330px !important;
+  margin-inline: auto !important;
+  margin-bottom: 24px !important;
+  padding: 44px 24px 28px !important;
+}
+.aen-tool-page .upload-zone:not(.has-file)::before,
+.cap-workbench .upload-zone:not(.has-file)::before { z-index: 2; }
+.aen-tool-page .upload-zone:not(.has-file) .upload-note,
+.cap-workbench .upload-zone:not(.has-file) .upload-note {
+  width: 100% !important;
+  margin: 22px 0 0 !important;
+  padding: 14px 0 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  border-top: 1px solid var(--border, #e2e8f0) !important;
+  border-radius: 0 !important;
+  text-align: center;
+}
+.aen-tool-page .upload-zone.upload-zone-clean:not(.drag-invalid) .upload-icon,
+.aen-tool-page .upload-zone:not(.has-file):not(.drag-invalid) .upload-icon,
+.cap-workbench .upload-zone:not(.drag-invalid) .upload-icon {
+  background: linear-gradient(145deg, #0a1020, #1e3a8a) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 14px 26px -12px rgba(10, 16, 32, .6);
+}
+.aen-tool-page .upload-zone:not(.drag-invalid) .upload-icon svg,
+.cap-workbench .upload-zone:not(.drag-invalid) .upload-icon svg { color: #fff; }
+.aen-tool-page .upload-zone:not(.drag-invalid) .upload-icon svg .icon-accent,
+.cap-workbench .upload-zone:not(.drag-invalid) .upload-icon svg .icon-accent { stroke: #fff !important; }
+@media (max-width: 640px) {
+  .aen-tool-page .upload-zone:not(.has-file),
+  .cap-workbench .upload-zone:not(.has-file) {
+    width: calc(100% - 24px) !important;
+    min-height: 280px !important;
+    padding: 32px 16px 22px !important;
+  }
+}
