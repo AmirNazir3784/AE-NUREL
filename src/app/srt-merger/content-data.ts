@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       "."
     ]
+      [
+      "As a subtitle merger, it helps you merge subtitles from separate parts into one ordered file."
+    ],
   ],
   "sections": [
     {

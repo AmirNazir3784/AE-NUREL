@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       ": add a supported file, choose settings, then compare and download the new copy."
     ]
+      [
+      "As a free video compressor online and MP4 compressor, it lets you compress video file online free workflows stay simple: compress video, compare the copy, then download."
+    ],
   ],
   "sections": [
     {

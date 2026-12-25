@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       ", choose resolution and background, render, preview and download. This subtitle video generator does not add your original footage or audio."
     ]
+      [
+      "Use SRT to MP4 when you want to add SRT to MP4, hardcode subtitles or burn subtitles into video; it is a way to add subtitles to video free online and add subtitles to video free without a separate editor."
+    ],
   ],
   "sections": [
     {

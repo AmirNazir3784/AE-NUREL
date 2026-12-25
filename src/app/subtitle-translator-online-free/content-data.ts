@@ -4,6 +4,9 @@ export const content: ToolContentData = {
   intro: [
     ["An SRT translator changes the language of your subtitle text while keeping every cue number and timestamp exactly as it was. Upload an SRT file, choose the language it is in and the language you want, and download a translated SRT that stays in sync with the same video."],
     ["Translation is done by Gemini AI for accuracy: your subtitle text is sent securely to our server and Google Gemini, translated with the surrounding lines as context, and returned with the same cue numbers and timestamps. AENural does not store your file. If you only have a video and no subtitles yet, create them first with the ", { a: "Auto Caption Generator", href: "/auto-caption-generator" }, ", then bring the SRT here."],
+      [
+      "Use this subtitle translator online free when you need to translate subtitles online \u2014 for example, translate subtitles to English or another language. As an AI subtitle translator and online subtitle translator, it can translate SRT file text while keeping the subtitle translation aligned to the original timings."
+    ],
   ],
   sections: [
     {

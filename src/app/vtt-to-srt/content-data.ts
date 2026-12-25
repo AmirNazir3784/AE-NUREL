@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       " to convert a file online free and download the SRT result."
     ]
+      [
+      "Use this VTT to SRT converter when you need to convert VTT to SRT for an editor or player; the same steps show how to convert VTT to SRT and convert WebVTT to SRT without changing cue order."
+    ],
   ],
   "sections": [
     {

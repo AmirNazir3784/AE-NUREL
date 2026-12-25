@@ -8,7 +8,7 @@ import styles from "./page.module.css";
 // The 4 FAQ questions, word for word from the supplied content. The same
 // list renders the visible accordion and the FAQPage structured data.
 const faqItems: readonly FaqItem[] = [
-  { q: "Can I shift by milliseconds?", a: "Yes. AENural accepts three decimal places, down to one millisecond." },
+  { q: "Can I shift by milliseconds?", a: "Yes. AENural accepts three decimal places, down to one millisecond. Use it to adjust SRT file timing when every cue is early or late by the same amount." },
   { q: "Positive or negative?", a: "Use positive when subtitles appear too early; use negative when they appear too late." },
   { q: "Why are subtitles correct at the start but wrong at the end?", a: "That suggests gradual drift, often linked to a different frame rate. Use synchronization or frame-rate correction, not another fixed shift." },
   { q: "How do I fix subtitle delay online?", a: "Compare a spoken line with its SRT timestamp, enter the difference, preview, and download the corrected file." },

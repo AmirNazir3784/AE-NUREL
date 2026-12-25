@@ -23,6 +23,9 @@ export const content: ToolContentData = {
       },
       " below to check the process."
     ]
+      [
+      "This online SRT to VTT converter works as an SRT to VTT converter for web players that prefer WebVTT."
+    ],
   ],
   "sections": [
     {

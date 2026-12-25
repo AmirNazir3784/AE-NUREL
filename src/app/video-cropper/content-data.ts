@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       " to add a video, set the frame, preview the result, and download your cropped copy."
     ]
+      [
+      "This video cropper works as a vid cropper when you need to crop video or crop an MP4 for a different aspect ratio."
+    ],
   ],
   "sections": [
     {
