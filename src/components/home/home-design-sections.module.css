@@ -1295,3 +1295,31 @@
 .capLine::before{content:none;display:none}
 @media(max-width:640px){.capLine{font-size:21px;max-width:90%}}
 @media(prefers-reduced-motion:reduce){.capLine{transform:translate(-50%,-50%)}}
+
+/* Homepage placeholder speed/order match (Faisal, 25 Dec 2026): same
+   1.2s-per-style rotation and same relative order as the caption page
+   entry placeholder (Podcast Pill, Modern SaaS Glass, Kinetic Hook,
+   Hormozi Neon, Sticker Cutout, TikTok, Instagram Reels), with the
+   caption slightly bigger and still centred without clipping. */
+.capLine{font-size:clamp(27px,3.4vw,43px);animation:animCapCenter84 8.4s linear infinite}
+.capLine1{animation-delay:0s;--cap-start:0s}
+.capLine4{animation-delay:1.2s;--cap-start:1.2s}
+.capLine2{animation-delay:2.4s;--cap-start:2.4s}
+.capLine3{animation-delay:3.6s;--cap-start:3.6s}
+.capLine7{animation-delay:4.8s;--cap-start:4.8s}
+.capLine5{animation-delay:6s;--cap-start:6s}
+.capLine6{animation-delay:7.2s;--cap-start:7.2s}
+@keyframes animCapCenter84{0%{opacity:0;transform:translate(-50%,calc(-50% + 10px))}5%,14.285%{opacity:1;transform:translate(-50%,-50%)}19.285%,100%{opacity:0;transform:translate(-50%,calc(-50% - 8px))}}
+.capLine i{animation:capWordKeep84 8.4s linear infinite}
+@keyframes capWordKeep84{0%,2.5%{background:transparent}4%,9%{background:var(--cap-hl);color:var(--cap-hl-text,#fff)}10.5%,100%{background:transparent}}
+.animFontPill{animation:animFontPill84 8.4s linear infinite}
+.animFont1{animation-delay:0s}
+.animFont4{animation-delay:1.2s}
+.animFont2{animation-delay:2.4s}
+.animFont3{animation-delay:3.6s}
+.animFont7{animation-delay:4.8s}
+.animFont5{animation-delay:6s}
+.animFont6{animation-delay:7.2s}
+@keyframes animFontPill84{0%{opacity:0}5%,14.285%{opacity:1}19.285%,100%{opacity:0}}
+@media(max-width:640px){.capLine{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.capLine,.animFontPill{animation:none!important}.capLine{transform:translate(-50%,-50%)}.capLine1,.animFont1{opacity:1}}
