@@ -1732,3 +1732,54 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
    subtitle 6px, limit line, 16px, format tags, button. */
 .aen-tool-page .upload-zone.upload-zone-clean:not(.has-file):has(.upload-limit-text) .upload-description { margin-bottom: 6px; }
 .aen-tool-page .upload-limit-text { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
+
+/* Solid glowing tool box (Faisal, 25 Dec 2026): every tool except
+   Caption Studio (.cap-workbench, untouched). The animated outline is
+   solid, never dashed/dotted; no white card/padding outside it; the
+   inside of the outline is white in light mode. */
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone) {
+  position: relative;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 920px !important;
+  margin-inline: auto !important;
+  background: #fff !important;
+  border: 2px solid transparent !important;
+  border-style: solid !important;
+  box-shadow: none !important;
+}
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone)::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--aen-upload-ring-angle), #db2777, #14b8a6, #2563eb, #7c3aed, #db2777);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude; pointer-events: none; z-index: 2;
+  animation: aen-upload-ring-spin 4s linear infinite;
+}
+.upload-zone.drag-invalid:not(.has-file):not(.cap-workbench .upload-zone)::before {
+  background: var(--error); animation: none;
+}
+.upload-zone:not(.has-file):not(.cap-workbench .upload-zone) > *:not(input) {
+  position: relative; z-index: 1;
+}
+/* Remove the white outer card/padding around the glowing outline. */
+.aen-tool-page .tool-frame:has(.upload-zone:not(.has-file)),
+.aen-tool-page .tool-frame > div:has(.upload-zone:not(.has-file)),
+div:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbench *),
+section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbench *) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.aen-tool-page .tool-frame:has(.upload-zone:not(.has-file)) {
+  max-width: 920px !important;
+}
+@media (prefers-color-scheme: dark) {
+  .upload-zone:not(.has-file):not(.cap-workbench .upload-zone) {
+    background: var(--surface) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upload-zone:not(.has-file):not(.cap-workbench .upload-zone)::before { animation: none; }
+}
