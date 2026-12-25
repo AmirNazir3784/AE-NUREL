@@ -6,7 +6,7 @@ import styles from "./home-design-sections.module.css";
 import { CaptionStyleShowcase } from "@/features/caption-studio/caption-entry";
 import { SUBTITLE_LANGUAGES } from "@/features/local-asr/translation-core";
 import { FLAG_SVG, LANGUAGE_FLAG_COUNTRY } from "@/features/srt-translator/language-flags";
-import { IMG_09ccc7cc, IMG_eyeBefore, IMG_eyeAfter, IMG_63488541, IMG_6660f2f9, IMG_7cc3e034, IMG_a856ef8e, IMG_ca6e87f0, IMG_d60375ed, IMG_f14163b8 } from "./home-v4-images";
+import { IMG_63488541, IMG_a856ef8e } from "./home-v4-images";
 
 const cats = [
  { id:"video", label:"Video", tools:[["Video Compressor","/video-compressor"],["Video Cropper","/video-cropper"],["Compress Video to 10MB","/compress-video-to-10mb"],["Compress MP4","/compress-mp4"],["Reduce Video File Size","/reduce-video-file-size"],["Compress Video for WhatsApp","/compress-video-for-whatsapp"],["MOV Compressor","/mov-compressor"]] },
