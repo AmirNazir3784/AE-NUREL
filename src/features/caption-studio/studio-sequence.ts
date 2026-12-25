@@ -87,8 +87,8 @@ export function projectSequence(edit: SequenceEdit, cuts: readonly TimeRange[] =
   const bySource = [...edit.pieces].sort((a, b) => a.start - b.start);
   const add = <T extends TimeRange>(list: T[], entry: T, same: (old: T) => boolean) => {
     const last = list.at(-1);
-    const lastOutput = (last as KeptRange | undefined)?.output;
-    const entryOutput = (entry as KeptRange).output;
+    const lastOutput = (last as unknown as KeptRange | undefined)?.output;
+    const entryOutput = (entry as unknown as KeptRange).output;
     const outputContiguous =
       lastOutput === undefined || entryOutput === undefined ||
       lastOutput + last!.end - last!.start === entryOutput;
