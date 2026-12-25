@@ -6,7 +6,6 @@ import styles from "./home-design-sections.module.css";
 import { CaptionStyleShowcase } from "@/features/caption-studio/caption-entry";
 import { SUBTITLE_LANGUAGES } from "@/features/local-asr/translation-core";
 import { FLAG_SVG, LANGUAGE_FLAG_COUNTRY } from "@/features/srt-translator/language-flags";
-import { IMG_63488541, IMG_a856ef8e } from "./home-v4-images";
 
 const cats = [
  { id:"video", label:"Video", tools:[["Video Compressor","/video-compressor"],["Video Cropper","/video-cropper"],["Compress Video to 10MB","/compress-video-to-10mb"],["Compress MP4","/compress-mp4"],["Reduce Video File Size","/reduce-video-file-size"],["Compress Video for WhatsApp","/compress-video-for-whatsapp"],["MOV Compressor","/mov-compressor"]] },
@@ -23,44 +22,6 @@ const faqGroups = [
 ] as const;
 
 function Eyebrow({children}:{children:React.ReactNode}){return <span className={styles.eyebrow}>{children}</span>}
-
-function GetStyledSectionBackup(){
- return (
-  <section className={`${styles.section} ${styles.swSection}`}><div className={`${styles.wrap} ${styles.center}`}>
-   <span className={styles.swPill}>AENURAL AI CAPTION GENERATOR STUDIO</span>
-   <h2>Get Styled Captions on Raw Video Footage</h2>
-   <p className={styles.swDesc}>AI captions, silence removal, and filler word cleanup right in your browser — no Premiere Pro, plugins, or sign-up required.</p>
-   <Link className={styles.swBtn} href="/auto-caption-generator">Open AI Caption Generator Studio →</Link>
-   <div className={styles.swMock} data-nosnippet>
-    <div className={styles.swTopBar} aria-hidden="true"><span className={styles.swSpark}><i className={styles.vt9} aria-hidden="true"/></span><div><strong><i className={styles.vt10} aria-hidden="true"/></strong></div></div>
-    <div className={styles.swCols}>
-     <div className={styles.swTranscript} aria-hidden="true">
-      <div className={styles.swColHead}><span className={styles.swDocIcon}><i className={styles.vt11} aria-hidden="true"/></span><strong><i className={styles.vt12} aria-hidden="true"/></strong><span><i className={styles.vt13} aria-hidden="true"/></span><span><i className={styles.vt14} aria-hidden="true"/></span></div>
-      <ul className={styles.swLines}><li><span><i className={styles.vt15} aria-hidden="true"/></span><i className={styles.vt16} aria-hidden="true"/></li><li><span><i className={styles.vt17} aria-hidden="true"/></span><i className={styles.vt18} aria-hidden="true"/></li><li><span><i className={styles.vt19} aria-hidden="true"/></span><i className={styles.vt20} aria-hidden="true"/></li><li className={styles.swLineOn}><span><i className={styles.vt21} aria-hidden="true"/></span><i className={styles.vt22} aria-hidden="true"/></li><li><span><i className={styles.vt23} aria-hidden="true"/></span><i className={styles.vt24} aria-hidden="true"/></li><li><span><i className={styles.vt25} aria-hidden="true"/></span><i className={styles.vt26} aria-hidden="true"/></li><li><span><i className={styles.vt27} aria-hidden="true"/></span><i className={styles.vt28} aria-hidden="true"/></li><li><span><i className={styles.vt29} aria-hidden="true"/></span><i className={styles.vt30} aria-hidden="true"/></li><li><span><i className={styles.vt31} aria-hidden="true"/></span><i className={styles.vt32} aria-hidden="true"/></li><li><span><i className={styles.vt33} aria-hidden="true"/></span><i className={styles.vt34} aria-hidden="true"/></li><li><span><i className={styles.vt35} aria-hidden="true"/></span><i className={styles.vt36} aria-hidden="true"/></li><li><span><i className={styles.vt37} aria-hidden="true"/></span><i className={styles.vt38} aria-hidden="true"/></li><li><span><i className={styles.vt39} aria-hidden="true"/></span><i className={styles.vt40} aria-hidden="true"/></li><li><span><i className={styles.vt41} aria-hidden="true"/></span><i className={styles.vt42} aria-hidden="true"/></li><li><span><i className={styles.vt43} aria-hidden="true"/></span><i className={styles.vt44} aria-hidden="true"/></li></ul>
-      <p className={styles.swHint}><i className={styles.vt45} aria-hidden="true"/></p>
-     </div>
-     <div className={styles.swCenter} aria-hidden="true">
-      <div className={styles.swPortrait}><img src={IMG_63488541} alt=""/><b className={styles.swWordPill}><i className={styles.vt46} aria-hidden="true"/><mark><i className={styles.vt47} aria-hidden="true"/></mark></b>
-       <div className={styles.swPlayer}><span><i className={styles.vt48} aria-hidden="true"/></span><i className={styles.swTrack}><em/></i><span><i className={styles.vt49} aria-hidden="true"/></span></div>
-      </div>
-     </div>
-     <aside className={styles.swPanel}>
-      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><svg className={styles.swCrown} viewBox="0 0 24 24" width="18" height="18" fill="#f5b301" aria-hidden="true"><path d="M3 18h18l-1.5-9L14 13l-2-6-2 6-5.5-4L3 18Zm0 2h18v2H3v-2Z"/></svg><span className={styles.swFeatTitle}><i className={styles.vt50} aria-hidden="true"/></span></strong></div><p><i className={styles.vt51} aria-hidden="true"/></p><div className={styles.swSegment}><span className={styles.swSegOn}><i className={styles.vt52} aria-hidden="true"/></span><span><i className={styles.vt53} aria-hidden="true"/></span><span><i className={styles.vt54} aria-hidden="true"/></span></div><div className={styles.swPreset}><span><i className={styles.vt55} aria-hidden="true"/></span><span className={styles.swDots2}><i className={styles.swDotW}/><i className={styles.swDotY}/><i className={styles.swDotB}/></span></div></div>
-      <div className={styles.swStyles} aria-hidden="true"><div className={styles.swStylesHead}><strong><i className={styles.vt56} aria-hidden="true"/></strong><em><i className={styles.vt57} aria-hidden="true"/></em></div>
-       <div className={styles.swStyleCard}><div className={`${styles.swStylePreview} ${styles.swStylePop}`}><mark><i className={styles.vt58} aria-hidden="true"/></mark></div><div className={styles.swStyleMeta}><strong><i className={styles.vt59} aria-hidden="true"/></strong><em><i className={styles.vt60} aria-hidden="true"/></em></div></div>
-      </div>
-      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}><i className={styles.vt61} aria-hidden="true"/></span><i className={styles.vt62} aria-hidden="true"/></strong></div><em className={`${styles.swBadge} ${styles.swBadgeBlue}`}><i className={styles.vt63} aria-hidden="true"/></em><p><i className={styles.vt64} aria-hidden="true"/></p></div>
-      <div className={styles.swFeat} aria-hidden="true"><div className={styles.swFeatTop}><strong><span className={styles.swFeatIcon}><i className={styles.vt65} aria-hidden="true"/></span><i className={styles.vt66} aria-hidden="true"/></strong></div><div className={styles.swFillers}><span><i className={styles.vt67} aria-hidden="true"/></span><span><i className={styles.vt68} aria-hidden="true"/></span><span><i className={styles.vt69} aria-hidden="true"/></span></div><p><i className={styles.vt70} aria-hidden="true"/></p></div>
-      <Link className={styles.swApply} href="/auto-caption-generator">Try Free in Browser →</Link>
-     </aside>
-    </div>
-   </div>
-   <ol className={styles.swSteps}><li><b>01</b><div><strong>Upload or Drop Your Clip</strong><p>Supports MP4, MOV, and WebM with local browser processing.</p></div></li>
-   <li><b>02</b><div><strong>Edit Transcript &amp; Clean Audio</strong><p>Fix wording live, adjust font/stroke/safe zones, and cut dead air or filler words on a dedicated CC track.</p></div></li>
-   <li><b>03</b><div><strong>Export Video or Subtitles</strong><p>Render burned-in captioned videos (MP4/WebM) or download clean SRT, VTT, and TXT files in one click.</p></div></li></ol>
-  </div></section>
- );
-}
 
 const marqueeTools = [
  ...cats.flatMap(c=>c.tools.map(([title,href])=>({title,href,cat:c.label}))),
@@ -171,25 +132,9 @@ function ToolsMarquee(){
  </div></div></section>;
 }
 
-function ToolDirectorySectionBackup(){
- const [cat,setCat]=useState("video"); const [q,setQ]=useState("");
- const active=cats.find(c=>c.id===cat) ?? cats[0];
- const shown=useMemo(()=>active.tools.filter(([t])=>t.toLowerCase().includes(q.toLowerCase())),[active,q]);
- return (
-  <section className={`${styles.section} ${styles.dirSection}`}><div className={styles.wrap}>
-   <div className={styles.headSplit}><div><Eyebrow>Free Video Editing Toolkit</Eyebrow><h2>Search a Tool for your Next Edit</h2><p>AENural’s free tools grouped by task:</p></div>
-   <label className={styles.search}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a tool..."/></label></div>
-   <div className={styles.directory}><div className={styles.tabs}>{cats.map(c=><button key={c.id} className={cat===c.id?styles.tabOn:""} onClick={()=>setCat(c.id)}>{c.label}</button>)}</div>
-    <div className={styles.dirBody}><div className={styles.dirFeature}><img src={IMG_a856ef8e} alt="Humpback whale in deep blue water"/><span className={styles.cropBox}/><Eyebrow>EXAMPLE</Eyebrow><h3>Reframe or shrink a clip</h3><p>The same coastal shot becomes a vertical cut or a smaller shareable file.</p><Link href="/video-cropper">Try Video Cropper ↗</Link></div>
-    <div><h3>{active.label}</h3><div className={styles.toolGrid}>{shown.map(([t,h])=><Link key={h} href={h}>{t}<span>↗</span></Link>)}</div></div></div></div>
-  </div></section>
- );
-}
-
 export function HomeDesignSections(){
  const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
  return <div className={styles.root}>
-  {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
    </div>
@@ -226,7 +171,6 @@ export function HomeDesignSections(){
    </div>
   </div></section>
 
-  {/* Search a Tool directory section removed; code kept in ToolDirectorySectionBackup above for restore */}
 
 
   <section className={`${styles.section} ${styles.flagsSection}`}><div className={`${styles.wrap} ${styles.center}`}>
