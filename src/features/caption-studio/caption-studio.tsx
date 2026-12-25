@@ -16,9 +16,6 @@ import { signature } from "./object-track";
 import { useAppearance } from "./appearance";
 import skin from "./appearance.module.css";
 import {
-  Heart,
-  MessageCircle,
-  Share2,
   AudioLines as AudioIcon,
   ScanFace,
   RectangleVertical,
@@ -445,7 +442,6 @@ function EditorWorkspace({
   const [skipPreview, setSkipPreview] = useState(true),
     [scanProgress, setScanProgress] = useState<number | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
-  const [guides, setGuides] = useState(false);
   const [replacement, setReplacement] = useState<{
     title?: string;
     message: string;
@@ -572,7 +568,6 @@ function EditorWorkspace({
   const [collapsed, collapse] = useDomain(activeToolTab.collapsed),
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false);
-  const [zone, setZone] = useState("Shorts");
   const [review, setReview] = useState<"silence" | "filler" | "manual">(
     "silence",
   );
@@ -1334,7 +1329,6 @@ function EditorWorkspace({
       forward([]);
       setGeneratedCaptions(false);
       setSearch("");
-      setGuides(false);
       dockOpen(false);
       waveformJob.current?.abort();
       waveformJob.current = null;
@@ -2464,7 +2458,6 @@ function EditorWorkspace({
     manual,
     pauses,
     fillers,
-    guides,
     skipPreview,
     social,
   };
@@ -2556,7 +2549,6 @@ function EditorWorkspace({
     (redo ? back : forward)((v) => [...v, snapshot]);
     setSelectedCuts(old.selectedCuts);
     setFraming(old.framing);
-    setGuides(old.guides);
     setSkipPreview(old.skipPreview);
     setManual(old.manual);
     setPauses(old.pauses ?? pauses);
@@ -3437,25 +3429,6 @@ function EditorWorkspace({
                     }
                   }}
                 />
-                        {guides && frameSize.height > frameSize.width && (
-                          <div aria-hidden="true" className={skin.platform}>
-                            <Heart />
-                            <MessageCircle />
-                            <Share2 />
-                          </div>
-                        )}
-                        {guides && frameSize.height > frameSize.width && (
-                          <div aria-hidden="true" className={skin.safeZones}>
-                            {([["TikTok","TikTok Safe Zone","10% 21% 23% 7%"],["Reels","Instagram Reels Overlay","12% 16% 24% 7%"],["Shorts","YouTube Shorts UI","10% 17% 20% 8%"]] as const).map(([id,label,inset]) => (
-                              <div key={id} className={skin.safeZone} data-active={zone===id||undefined} style={{inset}}>
-                                <span className={skin.safeZoneLabel}>{label}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {guides && frameSize.height <= frameSize.width && (
-                          <div className={styles.safeFrameGuide} aria-hidden="true"><span>{zone} guide</span></div>
-                        )}
                         {fx.mask &&
                           !tracks.V2 &&
                           !tracks.V2Lock &&
@@ -3746,8 +3719,6 @@ function EditorWorkspace({
                         hasAudio={!!source.media.audioTracks}
                         fullscreen={fullscreen}
                         onToggleFullscreen={() => void toggleFullscreen()}
-                        guides={guides}
-                        onToggleGuides={() => setGuides((value) => !value)}
                         status={
                           videoGaps.length || audioGaps.length || mappedOutput
                             ? "Sequence edits active"
@@ -3755,23 +3726,6 @@ function EditorWorkspace({
                         }
                       />
                       </div>
-                      {guides && frameSize.height > frameSize.width && (
-                        <div
-                          className={skin.zones}
-                          role="group"
-                          aria-label="Approximate safe areas"
-                        >
-                          {["Shorts", "Reels", "TikTok"].map((n) => (
-                            <button type="button"
-                              key={n}
-                              aria-pressed={zone === n}
-                              onClick={() => setZone(n)}
-                            >
-                              {n}
-                            </button>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   );
                 }}
@@ -4246,7 +4200,6 @@ function EditorWorkspace({
                             onChange={(value) => {
                               if (value.ratio !== "9:16") setSocial(false);
                               setFraming(value);
-                              setGuides(value.ratio === "9:16");
                               invalidate();
                             }}
                             disabled={locked}
@@ -4754,14 +4707,13 @@ function EditorWorkspace({
                     {([["source", "Original"], ["9:16", "Vertical"], ["4:5", "Portrait"], ["1:1", "Square"], ["16:9", "Wide"]] as const).map(([ratio, label]) => (
                       <button key={ratio} type="button" aria-pressed={framing.ratio === ratio} disabled={locked}
                         title={ratio === "9:16" ? "Reels & Shorts · 9:16 · MP4" : undefined}
-                        onClick={() => { setFraming({ ...framing, ratio, fit: ratio === "source" ? framing.fit : "cover" }); setGuides(ratio === "9:16"); setSocial(ratio === "9:16"); if (ratio === "9:16") setFormat("mp4"); invalidate(); }}>
+                        onClick={() => { setFraming({ ...framing, ratio, fit: ratio === "source" ? framing.fit : "cover" }); setSocial(ratio === "9:16"); if (ratio === "9:16") setFormat("mp4"); invalidate(); }}>
                         <i data-ratio={ratio} aria-hidden="true" />
                         {ratio === "source" ? "Original" : ratio}
                         <small>{ratio === "9:16" ? "Reels & Shorts" : label}</small>
                       </button>
                     ))}
                   </div>
-                  {framing.ratio === "9:16" && <p className={styles.note}>Safe-zone guides for TikTok, Reels and Shorts are shown on the preview. Keep captions inside the guide.</p>}
                   <div className={ui.exportCard}>
                     <div className={ui.exportLabel}>
                       <span data-detail className={ui.toolIcon}>

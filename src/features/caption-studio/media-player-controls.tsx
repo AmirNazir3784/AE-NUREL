@@ -3,14 +3,13 @@ import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 
 import css from "./media-player-controls.module.css";
 
 type Level = { volume: number; muted: boolean };
-type Glyph = "play" | "pause" | "back" | "forward" | "volume" | "mute" | "full" | "exit" | "down" | "guides";
+type Glyph = "play" | "pause" | "back" | "forward" | "volume" | "mute" | "full" | "exit" | "down";
 const glyphs: Record<Glyph, string> = {
   play: "M8 5.5 19 12 8 18.5Z", pause: "M9 6v12m6-12v12",
   back: "M15 18 9 12l6-6M5 6v12", forward: "m9 18 6-6-6-6m10 0v12",
   volume: "M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10",
   mute: "M11 5 6 9H3v6h3l5 4V5Zm4 4 6 6m0-6-6 6",
   full: "M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4",
-  guides: "M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4m5-4h6m-3-3v6",
   exit: "M4 8h4V4m12 4h-4V4M4 16h4v4m12-4h-4v4", down: "m6 9 6 6 6-6",
 };
 
@@ -27,12 +26,11 @@ function stamp(seconds: number) {
 }
 const speeds = [.5, .75, 1, 1.25, 1.5, 2] as const;
 
-export function MediaPlayerControls({ time, duration, playing, disabled, onSeek, onTogglePlay, videoRef, audio, onAudioChange, hasAudio, fullscreen, onToggleFullscreen, status, guides, onToggleGuides }: {
+export function MediaPlayerControls({ time, duration, playing, disabled, onSeek, onTogglePlay, videoRef, audio, onAudioChange, hasAudio, fullscreen, onToggleFullscreen, status }: {
   time: number; duration: number; playing: boolean; disabled: boolean;
   onSeek: (seconds: number) => void; onTogglePlay: () => void; videoRef: RefObject<HTMLVideoElement | null>;
   audio: Level; onAudioChange: (next: Level) => void; hasAudio: boolean;
   fullscreen: boolean; onToggleFullscreen: () => void; status?: string;
-  guides?: boolean; onToggleGuides?: () => void;
 }) {
   const [speed, setSpeed] = useState(1);
   const [visible, setVisible] = useState(true);
@@ -175,8 +173,6 @@ export function MediaPlayerControls({ time, duration, playing, disabled, onSeek,
             aria-label="Preview volume" aria-valuetext={silent ? "Muted" : `${percent} percent`}
             style={{ "--range-progress": `${silent ? 0 : percent}%` } as CSSProperties} onChange={e => changeVolume(Number(e.currentTarget.value))} />
         </div>
-        {onToggleGuides && <button className={css.guideToggle} type="button" aria-pressed={!!guides} aria-label="Safe area guides"
-          title="Show preview-only placement guides" onClick={onToggleGuides}><GlyphIcon name="guides" /></button>}
         <button className={css.fullscreen} type="button" aria-label={fullscreenLabel} title={fullscreenLabel} onClick={onToggleFullscreen}><GlyphIcon name={fullscreen ? "exit" : "full"} /></button>
       </div>
     </div>
