@@ -12,7 +12,7 @@ import ui from "./workbench.module.css";
 import type { CaptionAccess } from "../membership/caption-policy";
 import { Icon } from "@/components/ui/icon";
 import { Pipette } from "lucide-react";
-type NumericKey = { [K in keyof StudioStyle]: StudioStyle[K] extends number ? K : never }[keyof StudioStyle];
+type NumericKey = { [K in keyof StudioStyle]-?: StudioStyle[K] extends number ? K : never }[keyof StudioStyle];
 const PRESET_BADGES: Record<string, string> = { Spotlight: "POPULAR", "Word Fill": "VIBRANT", "Read Along": "NEW" };
 const PRESET_NOTES: Record<string, string> = {
   "Spotlight": "Cyan spoken word, bold stroke", "Word Fill": "Vibrant filled spoken word", "Read Along": "Calm read-along highlight",
