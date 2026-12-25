@@ -13,7 +13,7 @@ export const content: ToolContentData = {
         "href": "#how-to-compress-mp4"
       },
       " to see how to add a file, choose settings, and save the result."
-    ]
+    ],
       [
       "If you are learning how to compress mp4 video to smaller size, start with a file-size target rather than guessing: this mp4 compressor lets you online compress mp4 files in the browser and compare the copy before downloading."
     ],

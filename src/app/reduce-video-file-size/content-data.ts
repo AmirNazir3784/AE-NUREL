@@ -13,7 +13,7 @@ export const content: ToolContentData = {
         "href": "#how-to-reduce-video-file-size-online"
       },
       " to follow the upload, settings, and download process."
-    ]
+    ],
       [
       "Think of it as a video file size shrinker for the moments an upload or attachment limit gets in the way, including how to reduce video size for email without cutting the clip shorter."
     ],

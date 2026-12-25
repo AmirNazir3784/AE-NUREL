@@ -19,7 +19,7 @@ export const content: ToolContentData = {
     ],
     [
       "Keep an untouched copy. Note each cue's existing start time separately from the moment its matching speech begins, and choose lines with a clear start after a pause rather than overlapping voices or indistinct sounds."
-    ]
+    ],
       [
       "If the whole track drifts, you can resync subs here before checking individual cues."
     ],

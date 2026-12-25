@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#using-aenurals-tool"
       },
       ": add a supported file, choose settings, then compare and download the new copy."
-    ]
+    ],
       [
       "Use it as a free video compressor online when a clip is too large to upload, email or store: set a target size in MB, compare the smaller copy with the original, then download it."
     ],

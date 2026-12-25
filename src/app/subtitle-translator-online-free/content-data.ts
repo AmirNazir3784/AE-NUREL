@@ -42,7 +42,7 @@ export const content: ToolContentData = {
         { kind: "p", text: ["The translator supports 100 languages, including Urdu, Hindi, Arabic, Spanish, French, German and Chinese. Quality is best between widely used languages and weaker for rare pairs, slang and technical terms. Always read the result before publishing, and polish it in the ", { a: "SRT Editor", href: "/srt-editor-online" }, " if a line needs fixing."] },
         { kind: "p", text: ["Files of up to 3,000 subtitles and 10 MB are accepted. Subtitles are translated in context-aware batches, so names, tone and idioms stay consistent, and formatting tags and line breaks inside cues are preserved."] },
       ],
-    },,
+    },
     {
           "id": "translate-subtitles-online",
           "heading": "Translate Subtitles Online Without Changing the Timing",
@@ -147,7 +147,7 @@ export const content: ToolContentData = {
     { q: "Is my SRT file uploaded to a server?", a: [["Yes. For accurate translation, your subtitle text is sent securely to our server and Google Gemini and the translated text is returned to your browser. AENural does not store your file."]] },
     { q: "Which languages can I translate between?", a: [["100 languages are supported, including Urdu, Hindi, Arabic, Spanish, French, German, Russian and Chinese. Pick any source and target pair in the tool."]] },
     { q: "Can I translate one file into several languages?", a: [["Yes. Press TRANSLATE on each language you want. Two languages translate at the same time and the rest wait in a queue; finished DOWNLOAD buttons stay ready."]] },
-    { q: "Is it free, and do I need an account?", a: [["Yes, it is free and no account or signup is needed."]] },,
+    { q: "Is it free, and do I need an account?", a: [["Yes, it is free and no account or signup is needed."]] },
     {"q": "Can I translate subtitles to English for free?", "a": [["Yes. Upload the SRT, choose English as the target language, and download the translated file. You can also translate srt free of charge into the other supported languages, within the file limits on this page."]]},
     {"q": "Does it translate video captions automatically?", "a": [["It translates caption text saved in an SRT file. If you only have a video, generate captions first in the Auto Caption Generator, export SRT, then bring that file here to translate video captions."]]},
     {"q": "Can I translate one SRT into several languages?", "a": [["Yes. Run the same file for each target language and download each translated SRT separately. Timings and cue numbers stay the same in every version."]]},

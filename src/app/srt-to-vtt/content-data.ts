@@ -22,7 +22,7 @@ export const content: ToolContentData = {
         "href": "#how-to-convert-srt-to-vtt"
       },
       " below to check the process."
-    ]
+    ],
       [
       "This online SRT to VTT converter works as an SRT to VTT converter for web players that prefer WebVTT."
     ],

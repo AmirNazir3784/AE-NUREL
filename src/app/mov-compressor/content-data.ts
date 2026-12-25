@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-use-the-mov-compressor"
       },
       ", choose quality, size and sound settings, then preview the MP4 before downloading."
-    ]
+    ],
       [
       "As an online mov compressor, it lets you compress mov recordings in the browser and download a smaller H.264 MP4 copy, with the original file left untouched."
     ],

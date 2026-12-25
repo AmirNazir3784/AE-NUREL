@@ -13,7 +13,7 @@ export const content: ToolContentData = {
         "href": "#use-the-tool"
       },
       " to add a clip and review the correction."
-    ]
+    ],
       [
       "This eye contact ai tool applies ai eye contact correction to recorded clips, so a presenter who glanced at notes can appear to look back at the lens."
     ],

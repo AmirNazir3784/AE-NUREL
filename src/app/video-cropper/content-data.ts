@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-use-aenurals-video-cropper"
       },
       " to add a video, set the frame, preview the result, and download your cropped copy."
-    ]
+    ],
       [
       "Use this vid cropper when you need to crop an mp4 or another supported format to a different aspect ratio, such as 9:16 for vertical video or 1:1 for a square post."
     ],

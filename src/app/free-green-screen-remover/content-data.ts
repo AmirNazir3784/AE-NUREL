@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#use-free-green-screen-remover"
       },
       " to complete the edit."
-    ]
+    ],
       [
       "Use this green screen remover when your footage was filmed against a solid green backdrop: key out the screen colour, place a new scene behind the subject, and export the finished video."
     ],

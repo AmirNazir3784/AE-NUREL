@@ -22,7 +22,7 @@ export const content: ToolContentData = {
         "href": "#how-to-convert-vtt-to-txt"
       },
       " to review and save it."
-    ]
+    ],
       [
       "This VTT to TXT converter can convert VTT to TXT when you need VTT to text output, or convert VTT to text for notes and review."
     ],

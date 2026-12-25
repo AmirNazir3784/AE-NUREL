@@ -30,7 +30,7 @@ export const content: ToolContentData = {
         "href": "#how-to-convert-srt-to-txt"
       },
       "."
-    ]
+    ],
       [
       "This SRT to TXT converter lets you convert SRT to TXT or convert SRT file to text when you only need the words. If you are checking how to change SRT to TXT, convert SRT to text file output and review the plain transcript before sharing."
     ],

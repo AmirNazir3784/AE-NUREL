@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-convert-audio"
       },
       " to prepare and review your result."
-    ]
+    ],
       [
       "People use it for MP3 to text, video audio to text and video voice to text jobs, and to transcribe audio from video when the recording is saved as a media file. It works as a transcript generator for audio transcription, although speech to text video results still need a quick review for names and numbers."
     ],

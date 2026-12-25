@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-use-the-srt-merger"
       },
       "."
-    ]
+    ],
       [
       "As a subtitle merger, it helps you merge subtitles from separate parts into one ordered file."
     ],

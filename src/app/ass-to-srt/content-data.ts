@@ -22,7 +22,7 @@ export const content: ToolContentData = {
         "href": "#convert-ass-ssa-file"
       },
       "."
-    ]
+    ],
       [
       "Use it to convert ASS to SRT when a player or editor needs the simpler SRT format."
     ],

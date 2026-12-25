@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-compress-video-to-10mb"
       },
       " before you start."
-    ]
+    ],
       [
       "This 10MB video compressor is built for strict upload limits: compress MP4 to 10MB or make video 10MB from another supported format, then check the actual output size before you submit it."
     ],

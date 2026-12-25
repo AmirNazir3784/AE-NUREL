@@ -14,7 +14,7 @@ export const content: ToolContentData = {
         "href": "#how-to-use-an-auto-caption-generator"
       },
       "."
-    ]
+    ],
       [
       "Whether you searched for an AI caption generator, a caption maker or a subtitle maker, the workflow is the same: this free AI caption generator creates auto captions and AI captions from speech, so a video caption generator, subtitle generator or free caption generator is not a separate step when you are learning how to add captions to a video."
     ],
