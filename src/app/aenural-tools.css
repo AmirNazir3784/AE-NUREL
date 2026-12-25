@@ -1822,3 +1822,17 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
   align-self: center !important;
   margin-inline: auto !important;
 }
+
+/* SRT Editor Start from scratch hover (Faisal, 25 Dec 2026): a shared
+   hover rule turned the background white while the text stayed white.
+   Force the standard black hover with white text/icon. */
+.aen-tool-page .aen-editor .editor-scratch .button-secondary:hover:not(:disabled),
+.aen-tool-page .aen-editor .editor-scratch .button-secondary:focus-visible:not(:disabled) {
+  background: #0a1020 !important;
+  color: #fff !important;
+  border-color: #0a1020 !important;
+}
+.aen-tool-page .aen-editor .editor-scratch .button-secondary:hover:not(:disabled) svg,
+.aen-tool-page .aen-editor .editor-scratch .button-secondary:focus-visible:not(:disabled) svg {
+  color: #fff !important;
+}
