@@ -1620,3 +1620,40 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 @media (prefers-reduced-motion: reduce) {
   .aen-tool-page .upload-formats span { transition: none; }
 }
+
+/* Clean tool box on every tool (Faisal, 25 Dec 2026): animated
+   perimeter outline like the AI Caption Generator Studio entry,
+   navy upload icon and format tags above, black Choose button.
+   Box geometry, limits strip and drag-drop stay exactly as they are. */
+@property --aen-upload-ring-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes aen-upload-ring-spin { to { --aen-upload-ring-angle: 360deg; } }
+.aen-tool-page .upload-zone:not(.has-file) {
+  position: relative; border: 1px solid transparent; background: var(--surface);
+}
+.aen-tool-page .upload-zone:not(.has-file)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--aen-upload-ring-angle), #db2777, #14b8a6, #2563eb, #7c3aed, #db2777);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude; pointer-events: none;
+  animation: aen-upload-ring-spin 4s linear infinite;
+}
+.aen-tool-page .upload-zone:not(.has-file) > *:not(input) { position: relative; z-index: 1; }
+.aen-tool-page .upload-zone.drag-invalid:not(.has-file)::before { background: var(--error); animation: none; }
+.aen-tool-page .upload-zone:not(.has-file) .button-primary:not(:disabled) {
+  background: #0a1020; border: 1px solid #0a1020; color: #fff;
+  transition: background-color .34s ease, color .34s ease, border-color .34s ease;
+}
+.aen-tool-page .upload-zone:not(.has-file) .button-primary:not(:disabled):is(:hover, :focus-visible) {
+  background: #fff; border-color: #0a1020; color: #000;
+}
+@media (prefers-color-scheme: dark) {
+  .aen-tool-page .upload-zone:not(.has-file) .button-primary:not(:disabled) { border-color: #fff; }
+  .aen-tool-page .upload-zone:not(.has-file) .button-primary:not(:disabled):is(:hover, :focus-visible) {
+    background: #fff; border-color: #fff; color: #000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aen-tool-page .upload-zone:not(.has-file)::before { animation: none; }
+  .aen-tool-page .upload-zone:not(.has-file) .button-primary { transition: none; }
+}
