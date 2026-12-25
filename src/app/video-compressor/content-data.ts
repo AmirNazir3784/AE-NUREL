@@ -16,7 +16,7 @@ export const content: ToolContentData = {
       ": add a supported file, choose settings, then compare and download the new copy."
     ]
       [
-      "As a free video compressor online and MP4 compressor, it lets you compress video file online free workflows stay simple: compress video, compare the copy, then download."
+      "Use it as a free video compressor online when a clip is too large to upload, email or store: set a target size in MB, compare the smaller copy with the original, then download it."
     ],
   ],
   "sections": [
@@ -310,6 +310,31 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "common-video-compression-jobs",
+        "heading": "Common video compression jobs",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "Because it runs in your browser, AENural also works as an online file compressor for supported video files. It is a video tool, not a general compressor for documents, archives or images, so check the format and codec notes above before you start."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "For messaging apps with strict upload caps, compress video for text message delivery by entering a target size in MB instead of guessing a quality level. If you are working out how to send video to text message threads without the upload failing, export the smaller copy first, preview it, and send that file."
+                ]
+            },
+            {
+                "kind": "p",
+                "text": [
+                    "The same approach covers how to shrink movie files for storage: lower the bitrate through a size target first, keep the source resolution while detail still matters, and only reduce resolution if the file still will not fit."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently asked questions",
@@ -354,6 +379,22 @@ export const content: ToolContentData = {
           "AENural states that exports have no watermark. Its privacy page describes subtitle tools and saved caption projects, but not the video tool’s file-transfer path. Review the current policy before uploading confidential footage; browser-based does not necessarily mean local-only."
         ]
       ]
+    },
+    {
+        "q": "Can I compress video file online free?",
+        "a": [
+            [
+                "Yes, within the free limits listed above: 3 videos per day across AENural video tools, up to 100 MB per input and 1080p. Premium raises the input limit to 500 MB and allows 4K."
+            ]
+        ]
+    },
+    {
+        "q": "What if I need an extreme video compressor for a very small target?",
+        "a": [
+            [
+                "Set a small target size in MB and preview the result carefully. Very small targets mean a much lower bitrate, so detail and burned-in text can soften; if the clip cannot fit at acceptable quality, the tool explains what to change instead of calling an oversized export a success."
+            ]
+        ]
     }
   ]
 };

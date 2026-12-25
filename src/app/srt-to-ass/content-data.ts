@@ -441,6 +441,22 @@ export const content: ToolContentData = {
           " subtitle file. Use a compatible player to display it as a track, or use a video editor or FFmpeg to render it into a video export."
         ]
       ]
+    },
+    {
+      "q": "Why convert subtitles from SRT to ASS?",
+      "a": [
+        [
+          "Convert subtitles to ASS when you want a styled subtitle file format that an ASS editor can restyle with fonts, colours, and positioning. This srt converter reads the plain srt file and writes an ASS caption file with a default style you can adjust afterwards."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitles converter handles the reverse direction?",
+      "a": [
+        [
+          "Among subtitle tools, this subtitles converter and caption converter page handles srt to ass only. For ass to srt, use AENural's ASS to SRT converter so styled cues are flattened back into plain SubRip text."
+        ]
+      ]
     }
   ]
 };

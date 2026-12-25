@@ -514,6 +514,22 @@ export const content: ToolContentData = {
           "The tool page lists an input limit of 10 MB and 10,000 subtitle cues. These are AENural limits, not universal limits of the SBV format. If your file exceeds either limit, split or shorten a working copy before conversion."
         ]
       ]
+    },
+    {
+      "q": "Why convert subtitles from SRT to SBV?",
+      "a": [
+        [
+          "Convert subtitles to SBV when a platform asks for that subtitle file format instead of SubRip. This srt converter rewrites the caption file with SBV-style timestamps while keeping the cue wording and timing from the srt file."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitles converter handles the reverse direction?",
+      "a": [
+        [
+          "Among subtitle tools, this subtitles converter and caption converter page writes SBV from SRT. For sbv to srt, use AENural's SBV to SRT converter instead."
+        ]
+      ]
     }
   ]
 };

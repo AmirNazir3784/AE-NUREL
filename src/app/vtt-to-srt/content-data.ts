@@ -495,6 +495,22 @@ export const content: ToolContentData = {
           "AENural's VTT to SRT tool is free and does not require signup. Its privacy policy says free subtitle utilities process files in the browser, with session files held in memory until the page is closed or refreshed."
         ]
       ]
+    },
+    {
+      "q": "Can I convert .vtt to srt for an editor that rejects WebVTT?",
+      "a": [
+        [
+          "Yes. When an editor or player will not accept a vtt file, convert .vtt to srt here and use the resulting srt file instead. The caption file keeps its cue text and timings, rewritten in the subtitle file format those tools expect."
+        ]
+      ]
+    },
+    {
+      "q": "Why use a subtitles converter for this change?",
+      "a": [
+        [
+          "A subtitles converter rewrites the file structure for you instead of asking you to retype cues by hand. Among subtitle tools, this caption converter is the right one when you need to convert subtitles from WebVTT to SubRip for wider player support."
+        ]
+      ]
     }
   ]
 };

@@ -526,6 +526,22 @@ export const content: ToolContentData = {
           "Do not assume that. Another tool may use different field names, time units, or array nesting. Check the destination's data contract and map the fields before importing a complete project."
         ]
       ]
+    },
+    {
+      "q": "Why convert subtitles to JSON instead of another subtitle file format?",
+      "a": [
+        [
+          "Convert subtitles to JSON when an app, script, or database needs each cue as structured data rather than a playable caption file. This srt converter reads the srt file and writes one JSON object per cue with its number, timecodes, and text."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitles converter do I need, and can it go json to srt?",
+      "a": [
+        [
+          "Among subtitle tools, this subtitles converter and caption converter page writes JSON from SRT. It does not run json to srt in reverse, so keep the original srt file if you may need a playable subtitle track again."
+        ]
+      ]
     }
   ]
 };

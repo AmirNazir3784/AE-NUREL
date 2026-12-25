@@ -16,7 +16,7 @@ export const content: ToolContentData = {
       " to add a video, set the frame, preview the result, and download your cropped copy."
     ]
       [
-      "This video cropper works as a vid cropper when you need to crop video or crop an MP4 for a different aspect ratio."
+      "Use this vid cropper when you need to crop an mp4 or another supported format to a different aspect ratio, such as 9:16 for vertical video or 1:1 for a square post."
     ],
   ],
   "sections": [
@@ -410,6 +410,19 @@ export const content: ToolContentData = {
         }
       ]
     }
+,
+    {
+        "id": "crop-for-the-frame-you-need",
+        "heading": "Crop for the frame you need",
+        "blocks": [
+            {
+                "kind": "p",
+                "text": [
+                    "Cropping changes what appears inside the frame, while resizing changes the pixel dimensions of the whole picture. Choose a preset ratio first, position the frame over the subject, and check faces, captions and product details near the edges before exporting."
+                ]
+            }
+        ]
+    }
   ],
   "faqId": "frequently-asked-questions",
   "faqHeading": "Frequently asked questions",
@@ -461,6 +474,14 @@ export const content: ToolContentData = {
           "The page does not explicitly promise local processing or no uploads. For privacy and security, confirm current handling details before using confidential footage."
         ]
       ]
+    },
+    {
+        "q": "Does cropping also trim or shorten my video?",
+        "a": [
+            [
+                "No. This tool crops the picture area and keeps the full duration; it does not trim, clip or shorten the timeline. If a clip is also too long, trim it in an editor first, then crop the trimmed copy here."
+            ]
+        ]
     }
   ]
 };

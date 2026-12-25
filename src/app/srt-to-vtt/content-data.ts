@@ -454,6 +454,22 @@ export const content: ToolContentData = {
           "YouTube accepts basic SRT uploads in plain UTF-8, so conversion is not necessary when SRT is accepted by your upload workflow. Use VTT for an HTML5 video track or another web destination that specifically requires WebVTT."
         ]
       ]
+    },
+    {
+      "q": "What is the difference in a VTT vs SRT comparison?",
+      "a": [
+        [
+          "In a vtt vs srt comparison, WebVTT is the subtitle file format built for HTML5 video players, while SRT is the older plain-text format many editors and players accept. Converting srt to webvtt here rewrites the caption file with the WEBVTT header and dot-style timestamps a browser track expects."
+        ]
+      ]
+    },
+    {
+      "q": "When do I need an SRT WebVTT conversion?",
+      "a": [
+        [
+          "You need an srt webvtt conversion when your captions exist as an srt file but your web player asks for a vtt file. Among subtitle tools, this subtitles converter handles that one change of format; as a caption converter it keeps the wording and timing while changing the file structure."
+        ]
+      ]
     }
   ]
 };

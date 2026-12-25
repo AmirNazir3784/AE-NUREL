@@ -333,6 +333,22 @@ export const content: ToolContentData = {
           "The tool page asks for a subtitle file and reference times, not a video upload. Keep the final video open in a player to identify the correct moments."
         ]
       ]
+    },
+    {
+      "q": "Is a subtitle shift enough, or do I need two-point sync?",
+      "a": [
+        [
+          "A single subtitle shift moves every cue by one fixed amount, which suits a track that is early or late by the same gap throughout. If you need to adjust srt file timing because the gap grows over time, two-point sync here stretches or compresses the track between two reference lines instead. An SRT time shift alone cannot repair that kind of drift."
+        ]
+      ]
+    },
+    {
+      "q": "Which subtitle tools should I try first for out-of-sync captions?",
+      "a": [
+        [
+          "Among subtitle tools, start by checking whether the offset is constant or growing. Use this fixer for drift in an srt file or vtt file, and keep the original caption file untouched until you have previewed the corrected timings against the final video."
+        ]
+      ]
     }
   ]
 };

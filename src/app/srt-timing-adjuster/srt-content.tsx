@@ -5,13 +5,16 @@ import { JsonLd } from "@/components/site/json-ld";
 import { faqJsonLd, type FaqItem } from "@/lib/structured-data";
 import styles from "./page.module.css";
 
-// The 4 FAQ questions, word for word from the supplied content. The same
+// The FAQ questions, word for word from the supplied content. The same
 // list renders the visible accordion and the FAQPage structured data.
 const faqItems: readonly FaqItem[] = [
   { q: "Can I shift by milliseconds?", a: "Yes. AENural accepts three decimal places, down to one millisecond. Use it to adjust SRT file timing when every cue is early or late by the same amount." },
   { q: "Positive or negative?", a: "Use positive when subtitles appear too early; use negative when they appear too late." },
   { q: "Why are subtitles correct at the start but wrong at the end?", a: "That suggests gradual drift, often linked to a different frame rate. Use synchronization or frame-rate correction, not another fixed shift." },
   { q: "How do I fix subtitle delay online?", a: "Compare a spoken line with its SRT timestamp, enter the difference, preview, and download the corrected file." },
+  { q: "Can I resync subs that are all early or late by the same amount?", a: "Yes. That constant offset is exactly what this page fixes: enter one SRT time shift and every cue moves by the same amount. A single subtitle shift works when the gap stays steady from the first line to the last; if the gap keeps growing, use the Subtitle Sync Fixer instead." },
+  { q: "Why does the file structure matter when I shift timings?", a: "The SubRip srt format sequence number timecode blank line pattern is what players read to know when each cue appears. Shifting the timecodes while keeping that structure intact means the downloaded srt file stays readable in the same players as the original." },
+  { q: "Where does this fit among subtitle tools?", a: "Among subtitle tools, a timing adjuster is the quick fix for a track that is consistently ahead of or behind the dialogue. Correct the offset here first, then check individual lines in the editor if a few cues still feel wrong." },
 ];
 
 function Icon({ id, className, style }: { id: string; className?: string; style?: CSSProperties }) {

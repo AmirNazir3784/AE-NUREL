@@ -488,6 +488,30 @@ export const content: ToolContentData = {
           " if the destination requests SRT."
         ]
       ]
+    },
+    {
+      "q": "Can I export .vtt to txt for a readable transcript?",
+      "a": [
+        [
+          "Yes. Exporting .vtt to txt removes the WebVTT header, cue timings, and settings, leaving the spoken words in order. The same .vtt to text result works for notes, quotes, or a searchable transcript of the video."
+        ]
+      ]
+    },
+    {
+      "q": "When should I convert subtitles to plain text instead of SRT?",
+      "a": [
+        [
+          "Convert subtitles to plain text when you only need to read or search the words; choose an srt file when a player still needs timings. Among subtitle tools, this subtitles converter and caption converter page is for the reading copy: it turns the caption file into text and leaves the original subtitle file format untouched."
+        ]
+      ]
+    },
+    {
+      "q": "What does subtitle to text conversion remove?",
+      "a": [
+        [
+          "A subtitle to text conversion removes start and end times, cue numbers, and positioning data. Keep the source vtt file if you may later need to show the captions in a player again."
+        ]
+      ]
     }
   ]
 };

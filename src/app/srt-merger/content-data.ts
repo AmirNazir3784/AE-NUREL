@@ -507,6 +507,22 @@ export const content: ToolContentData = {
           "Yes. The free plan does not require signup."
         ]
       ]
+    },
+    {
+      "q": "Can I merge MP4 and SRT into one video file here?",
+      "a": [
+        [
+          "No. This page joins subtitle files only, so it cannot merge mp4 and srt tracks into a finished video, and it cannot combine mp4 and srt files or combine srt and mp4 files either. Merge the caption parts here first, then add the finished srt file to your video in your player or editor."
+        ]
+      ]
+    },
+    {
+      "q": "When should I merge subtitles instead of editing one file?",
+      "a": [
+        [
+          "Merge subtitles when a film or lesson was split into parts and each part has its own caption file. Among subtitle tools, a merger is the right choice when the pieces belong in sequence and you want one continuous track with renumbered cues."
+        ]
+      ]
     }
   ]
 };

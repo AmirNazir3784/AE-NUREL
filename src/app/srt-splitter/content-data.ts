@@ -365,6 +365,14 @@ export const content: ToolContentData = {
           "No. The page accepts one SRT file per run, so repeat the steps for the next file."
         ]
       ]
+    },
+    {
+      "q": "When is splitting the right choice among subtitle tools?",
+      "a": [
+        [
+          "Among subtitle tools, a splitter suits a long caption file that must match several shorter clips. Split the srt file at the same boundaries as the video parts, then check the first cue of each piece against its clip before publishing."
+        ]
+      ]
     }
   ]
 };

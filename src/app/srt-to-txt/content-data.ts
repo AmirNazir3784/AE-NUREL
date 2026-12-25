@@ -449,6 +449,22 @@ export const content: ToolContentData = {
           "The page presents a file-upload and text-download workflow. If you need unattended processing or large batches, choose a converter with documented batch or API support rather than assuming this page provides those features."
         ]
       ]
+    },
+    {
+      "q": "Can I turn .srt to text for notes or a transcript?",
+      "a": [
+        [
+          "Yes. Turning .srt to text gives you the spoken words without cue numbers and timecodes, which suits notes, quotes, and searchable transcripts. The .srt to .txt export keeps the line order from the original srt file, so the reading flow matches the video."
+        ]
+      ]
+    },
+    {
+      "q": "Is this the right subtitles converter for a plain-text copy?",
+      "a": [
+        [
+          "If you need subtitle to text output rather than another timed subtitle file format, this caption converter is the right choice among subtitle tools. It reads the caption file and writes a clean text copy; keep the original if you may need the timings again, because this srt converter output has no timecodes to restore."
+        ]
+      ]
     }
   ]
 };

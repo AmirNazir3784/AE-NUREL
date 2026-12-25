@@ -481,6 +481,46 @@ export const content: ToolContentData = {
           "The Free plan needs no signup and allows one video per day, 500 cues and a two-minute timeline. Premium allows unlimited videos and a five-minute timeline."
         ]
       ]
+    },
+    {
+      "q": "How to add srt file to mp4 output here?",
+      "a": [
+        [
+          "If you are working out how to add srt file to mp4 output, upload the srt file above, choose a background and resolution, and render. The tool does not insert srt into mp4 footage you already have; it creates a new silent MP4 with the captions visible on a solid background, which is how to put srt file into mp4 form as a caption-only video."
+        ]
+      ]
+    },
+    {
+      "q": "Can I merge MP4 and SRT files into my existing video?",
+      "a": [
+        [
+          "Not on this page. It cannot merge mp4 and srt files, combine mp4 and srt files, or combine srt and mp4 files into your original footage. Use a video editor for that job, or render the caption video here and place it over your footage in the editor; keeping mp4 and srt sources separate until that step preserves your originals."
+        ]
+      ]
+    },
+    {
+      "q": "How to apply srt to mp4 when I need visible captions?",
+      "a": [
+        [
+          "Knowing how to apply srt to mp4 captions here means rendering each cue as visible text so you can add srt subtitles to mp4 output that plays anywhere. That is the practical way to burn in captions for a caption-only clip, rather than relying on a player to load a separate subtitle track."
+        ]
+      ]
+    },
+    {
+      "q": "How to add captions to a video for free with this tool?",
+      "a": [
+        [
+          "People asking how to add captions to a video often need a shareable clip where the words cannot be switched off. You can add captions here, add captions to videos you prepare as caption-only exports, and add captions to video free of charge within the plan limits. The same workflow lets you add captions to videos free, add captions to video for free, or simply add captions free when a separate caption file would be lost in sharing."
+        ]
+      ]
+    },
+    {
+      "q": "When is adding subtitles to video free here the right choice?",
+      "a": [
+        [
+          "Adding subtitles to video free here suits previews, social clips, and checking cue timing on a plain background. If you want to add subtitles to videos free as finished footage, render this caption video first and composite it over your original in an editor. Among subtitle tools, this subtitles converter and caption converter page is the one that turns a caption file in SRT subtitle file format into video; use it to convert subtitles when a playable file matters more than a selectable track, and keep the srt converter output beside the source srt file."
+        ]
+      ]
     }
   ]
 };

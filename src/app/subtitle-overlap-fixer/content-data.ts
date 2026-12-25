@@ -322,6 +322,14 @@ export const content: ToolContentData = {
           "The cues may be positioned in the same screen area, or the player may stack simultaneous cues differently. That is a visual layout issue; adjust cue position or line breaks instead of changing correct timestamps."
         ]
       ]
+    },
+    {
+      "q": "Which subtitle tools fix colliding cues?",
+      "a": [
+        [
+          "Among subtitle tools, an overlap fixer is the one that checks whether one cue starts before the previous cue ends. Load the srt file or vtt file here, review each flagged pair in the caption file, and keep intentional simultaneous lines, such as two speakers, if your player displays them correctly."
+        ]
+      ]
     }
   ]
 };
