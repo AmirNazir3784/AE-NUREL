@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useId, useRef, useState, type DragEvent } from "react";
-import { Icon } from "@/components/ui/icon";
+import { Icon, type IconName } from "@/components/ui/icon";
 
 type Props = {
   accept: string;
@@ -10,6 +10,7 @@ type Props = {
   buttonLabel: string;
   hint: string;
   filename?: string;
+  fileIcon?: IconName;
   detail?: string;
   busy?: boolean;
   clean?: boolean;
@@ -26,7 +27,7 @@ type UploadProps = Omit<Props, "onFile"> & (
 
 type DragFeedback = { state: "ready" | "invalid"; message: string } | null;
 
-export function FileUpload({ accept, description, title, buttonLabel, hint, filename, detail, busy, clean, formats, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
+export function FileUpload({ accept, description, title, buttonLabel, hint, filename, fileIcon, detail, busy, clean, formats, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
   const input = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const id = useId();
@@ -109,7 +110,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, file
         disabled={busy}
         onChange={(event) => { select(event.target.files); event.target.value = ""; }}
       />
-      <div className="upload-icon"><Icon name={drag?.state === "invalid" ? "close" : drag ? "upload" : filename ? "file" : "upload"} size={27} /></div>
+      <div className="upload-icon"><Icon name={drag?.state === "invalid" ? "close" : drag ? "upload" : filename ? fileIcon ?? "file" : "upload"} size={27} /></div>
       <div aria-live="polite" aria-atomic="true">
         <p className="upload-title">{busy ? multiple ? "Reading your files…" : "Reading your file…" : drag?.message || filename || title}</p>
         <p className="upload-description">{busy ? "Checking your file. Please wait a moment." : drag ? drag.state === "ready" ? multiple ? "Release to add these files." : "Release to use this file." : "Choose a supported file to continue." : filename ? detail : description}</p>

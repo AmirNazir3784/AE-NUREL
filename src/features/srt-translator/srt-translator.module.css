@@ -152,3 +152,14 @@
   .flagFallback { background: rgba(148, 163, 184, .25); color: #e2e8f0; }
   .action:focus-visible, .cancel:focus-visible, .select:focus-visible, .search:focus-visible { outline-color: #7db8ff; }
 }
+
+/* Uploaded file card: clean white surface with the original black dropdown tool icon. */
+.root :global(.upload-zone.has-file) { background: #fff; }
+.root :global(.upload-zone.has-file .upload-icon) {
+  background: #0a1020; color: #fff; border-radius: 9px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 18px -10px rgba(10,16,32,.65);
+}
+@media (prefers-color-scheme: dark) {
+  .root :global(.upload-zone.has-file) { background: #0d1526; }
+}
+.root :global(.upload-zone.has-file .upload-icon svg .icon-accent) { stroke: #fff; }
