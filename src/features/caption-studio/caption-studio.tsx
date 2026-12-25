@@ -4906,23 +4906,6 @@ function EditorWorkspace({
                     </>
                   )}
 
-                  {source && !!document.cues.length && (
-                    <details className={styles.details}>
-                      <summary>Video and export details</summary>
-                      <p>
-                        {source.media.width} × {source.media.height} ·{" "}
-                        {audioSettings.music
-                          ? "Music is mixed into the video export"
-                          : source.media.audioTracks
-                            ? "Source audio included in video export"
-                            : "This source has no audio track"}
-                        . Encoding support is checked on export. Video exports
-                        include your framing, overlays and audio settings;
-                        SRT/VTT contain only text and timing.
-                      </p>
-                      <p>Download before leaving.</p>
-                    </details>
-                  )}
                 </>
               )}
             </section>
