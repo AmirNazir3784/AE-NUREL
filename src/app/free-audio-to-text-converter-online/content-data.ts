@@ -376,14 +376,57 @@ export const content: ToolContentData = {
   "faqId": "faq",
   "faqHeading": "Frequently Asked Questions",
   "faq": [
-    {"q": "What is AENural?", "a": [["AENural makes captions, subtitles and transcripts for video. It works in your browser in 101 languages, with no install and no account required to start."]]},
-    {"q": "How do I transcribe a video to text for free?", "a": [["Upload your video to the AI Caption Generator Studio, generate word-timed captions, review the transcript, then download it as TXT, SRT or VTT."]]},
-    {"q": "Can I convert MP3 audio to text online?", "a": [["Yes. Upload an MP3 or other audio file and AENural turns the speech into editable, word-timed text."]]},
-    {"q": "Which video and audio formats are supported?", "a": [["MP4, MKV, MOV, WebM, MP3, WAV and other common formats are supported in the browser."]]},
-    {"q": "Can I generate subtitles from a video automatically?", "a": [["Yes. AENural creates styled, word-timed auto captions that you can edit, translate and export with your video or download as SRT and VTT."]]},
-    {"q": "How accurate is the AI transcription?", "a": [["AENural uses advanced AI speech recognition to create word-timed transcripts. Clear audio gives the best results, and names, numbers and technical terms can be reviewed and edited before download."]]},
-    {"q": "Can I translate the transcript or subtitles?", "a": [["Yes. Translate captions inside the Studio, or download the SRT file and translate it with the Subtitle Translator."]]},
-    {"q": "Do I need to install software or create an account?", "a": [["No. AENural works in your browser, and you can start without an account."]]},
-    {"q": "Can I paste a YouTube link to transcribe it?", "a": [["No. Download the video or audio first, then upload the file to AENural."]]}
+    {
+      "q": "Which audio formats can I use?",
+      "a": [
+        [
+          "The uploader lists MP3, PCM WAV, M4A, AAC, FLAC, and OGG. Codec support can vary by browser and device, so a familiar extension does not guarantee that a file will load."
+        ]
+      ]
+    },
+    {
+      "q": "Can I use the free audio to text converter online with an MP4 video?",
+      "a": [
+        [
+          "The audio uploader lists audio formats, not MP4 video. Extract the video's soundtrack to a supported audio format before starting transcription."
+        ]
+      ]
+    },
+    {
+      "q": "Does the tool translate speech?",
+      "a": [
+        [
+          "Yes. Choose a different Text Language for translated text. Keep the original spoken language selected, and review translated cues because wording may be rearranged within the source timing."
+        ]
+      ]
+    },
+    {
+      "q": "Is the transcript always accurate?",
+      "a": [
+        [
+          "No automated transcript is guaranteed to be error-free. Noise, accents, overlapping speakers, and unfamiliar names can cause mistakes, so check important wording against the recording."
+        ]
+      ]
+    },
+    {
+      "q": "Is my recording uploaded or stored?",
+      "a": [
+        [
+          "AENural states that audio is processed locally in the browser and is not saved. The browser still downloads model and runtime resources, and ordinary request metadata may be visible to asset hosts."
+        ]
+      ]
+    },
+    {
+      "q": "How long can one recording be?",
+      "a": [
+        [
+          "The uploader currently lists a maximum of five hours and 4 GiB, with mono or stereo audio at 8-48 kHz. Actual codec support and performance can vary by browser, recording, and device."
+        ]
+      ]
+    },
+    {"q": "Can I convert MP3 to text and MP3 to captions here?", "a": [["Yes. Upload the MP3 to get an editable transcript, then download SRT or VTT timed cues. MP3 to captions work is exported as a subtitle file, not a rendered video."]]},
+    {"q": "How do I transcribe audio from a video?", "a": [["Extract the soundtrack to MP3, WAV, M4A, AAC, FLAC or OGG first, then upload that audio file. This page does not accept video links."]]},
+    {"q": "Can I use it for podcast transcription?", "a": [["Yes, for a saved podcast recording within the page limits. Review speaker names and technical terms, then use the transcript for show notes or the SRT and VTT files for captions."]]},
+    {"q": "Does it work for interviews and lectures?", "a": [["Yes. Clear, close speech gives the best draft. Overlapping voices, music and strong echo can cause errors, so replay unclear passages before quoting the transcript."]]}
   ]
 };

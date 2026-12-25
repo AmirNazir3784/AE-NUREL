@@ -16,9 +16,9 @@ const cats = [
 ] as const;
 
 const faqGroups = [
- { id:"files", n:"01", title:"Files & limits", meta:"MP4 / MOV / WEBM", items:[["Is AENural free?","Online tools marked free have no paid plan requirement; each page lists its current limits."],["Which formats work?","The caption tool accepts MP4, MOV and WebM files your browser can decode."],["How long can a clip be?","Up to 2 minutes, 200 MiB and 4K."]] },
- { id:"captions", n:"02", title:"Captions & text", meta:"SPEECH · SUBTITLES", items:[["Can I make plain text from a video?","The browser tool creates timed captions. For plain text, extract the audio and use Audio to Text."],["Does it read text inside the picture?","No. It transcribes speech, not words embedded in frames."],["Will the transcript be perfect?","Yes. But we still recommend to review names, numbers, accents, overlapping voices and technical terms against the recording."]] },
- { id:"export", n:"03", title:"Export & Premiere", meta:"SRT / VTT / WINDOWS", items:[["Can I paste a YouTube link?","The current caption tool lists file upload, not URL import."],["Can I download subtitles?","Yes. Export SRT or VTT, or render a captioned video where browser encoding is supported."]] },
+ { id:"files", n:"01", title:"Files & limits", meta:"MP4 / MOV / WEBM", items:[["What is AENural?","AENural makes captions, subtitles and transcripts for video. It works in your browser in 101 languages, with no install and no account required to start."],["Which video and audio formats are supported?","MP4, MKV, MOV, WebM, MP3, WAV and other common formats are supported in the browser."],["Can I paste a YouTube link to transcribe it?","No. Download the video or audio first, then upload the file to AENural."]] },
+ { id:"captions", n:"02", title:"Captions & text", meta:"SPEECH · SUBTITLES", items:[["How do I transcribe a video to text for free?","Upload your video to the AI Caption Generator Studio, generate word-timed captions, review the transcript, then download it as TXT, SRT or VTT."],["Can I convert MP3 audio to text online?","Yes. Upload an MP3 or other audio file and AENural turns the speech into editable, word-timed text."],["Can I generate subtitles from a video automatically?","Yes. AENural creates styled, word-timed auto captions that you can edit, translate and export with your video or download as SRT and VTT."],["How accurate is the AI transcription?","AENural uses advanced AI speech recognition to create word-timed transcripts. Clear audio gives the best results, and names, numbers and technical terms can be reviewed and edited before download."]] },
+ { id:"export", n:"03", title:"Export", meta:"SRT / VTT / TXT", items:[["Can I translate the transcript or subtitles?","Yes. Translate captions inside the Studio, or download the SRT file and translate it with the Subtitle Translator."],["Do I need to install software or create an account?","No. AENural works in your browser, and you can start without an account."]] },
 ] as const;
 
 function Eyebrow({children}:{children:React.ReactNode}){return <span className={styles.eyebrow}>{children}</span>}
@@ -133,7 +133,7 @@ function ToolsMarquee(){
 }
 
 export function HomeDesignSections(){
- const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
+ const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("What is AENural?");
  return <div className={styles.root}>
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
    <div className={styles.headSplit}><div><Eyebrow>VIDEO EDITING TOOLS</Eyebrow><h2>Free Online Video Editing Tools</h2></div>
