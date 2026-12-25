@@ -130,3 +130,12 @@
 @media(max-width:720px) { .page { width:calc(100% - 32px); padding-top:22px; } .breadcrumb { margin-bottom:25px; } .hero { margin-bottom:25px; } .hero h1 { font-size:36px; } .hero p { font-size:13px; } .trust { gap:12px; font-size:10px; } .workspace { grid-template-columns:1fr; border-radius:13px; } .settingsPanel { border-left:0; border-top:1px solid var(--border); padding:24px; } .dropzone { min-height:310px; margin:18px; } .dropzone h2 { font-size:20px; } .settingsHeading h2 { font-size:23px; } .modes button { min-height:75px; padding:13px; } .modes button > span { font-size:12px; } .modes button > small { font-size:10px; } .selects label { font-size:12px; } .selects select { font-size:12px; } .hint,.privateNote { font-size:10px; } .audio { font-size:12px; } .audio small { font-size:10px; } .estimate > span { font-size:9px; } .estimate > small { font-size:10px; } .explainer { grid-template-columns:1fr; gap:25px; padding:35px 0; } .explainer h2 { margin-top:8px; } .faq { grid-template-columns:1fr; gap:10px; padding-top:35px; } .faq h2 { font-size:26px; } .panelHead { padding-inline:18px; } .fileRow { padding-inline:18px; } .previewToolbar { margin-inline:18px; } .videoStage { margin-inline:18px; } .mediaFacts { gap:15px; } .result { padding:20px; } }
 @media(max-width:380px) { .hero h1 { font-size:31px; } .panelHead { flex-wrap:wrap; } .localBadge { font-size:9px; } .fileRow { flex-wrap:wrap; } .fileRow > div { flex-basis:65%; } .dropzone h2 { font-size:18px; } .dropzone p { font-size:11px; } .resultHeading { align-items:flex-start; flex-direction:column; gap:9px; } .downloadRow { flex-wrap:wrap; } }
 @media(prefers-reduced-motion:reduce) { .page *, .page *::before, .page *::after { scroll-behavior:auto; transition:none; animation:none; } }
+
+/* WhatsApp upload box (Faisal, 25 Dec 2026): outer white padding at the
+   top matches the other tools (18px, not 24px); limits sit under the
+   subtitle at the marked arrow position, no bottom strip. Balanced gaps:
+   subtitle 6px, limit line, 16px, format tags, button. */
+.workspace[data-profile="whatsapp"] .dropzone { margin-top: 18px; }
+.workspace .dropzone .description { margin-bottom: 6px !important; }
+.limitText { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
+@media (max-width: 720px) { .workspace[data-profile="whatsapp"] .dropzone { margin-top: 18px; } }

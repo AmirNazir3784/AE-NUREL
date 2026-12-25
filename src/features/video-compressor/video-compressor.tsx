@@ -169,17 +169,18 @@ export function VideoCompressor({ tenMB = false, profile, minimal = false }: { t
   const saved = file && result ? (1 - result.blob.size / file.size) * 100 : 0;
   const stage = busy === "inspecting" ? "Checking your video…" : progress?.phase === "preparing" ? "Preparing your video…" : progress?.phase === "finishing" ? "Finishing and checking the file…" : "Compressing, please wait…";
 
-  return <section className={`${styles.workspace}${compact ? " " + styles.compact : ""}`} data-empty={compact && !file || undefined} aria-label="Video compressor workspace" aria-busy={!!busy}>
+  return <section data-profile={profile} className={`${styles.workspace}${compact ? " " + styles.compact : ""}`} data-empty={compact && !file || undefined} aria-label="Video compressor workspace" aria-busy={!!busy}>
     <input ref={fileInput} className={styles.fileInput} type="file" accept={preset?.accept ?? ".mp4,.m4v,.mov,.webm,.mkv"} aria-label="Choose video file" onChange={onFileChange} />
     <div className={styles.mainPanel}>
       {file && <div className={styles.panelHead}><span><Icon name="video" size={18} /> Your video</span><span className={styles.localBadge}><i /> Original preserved</span></div>}
       {!file ? <div className={`${styles.dropzone} upload-zone ${dragging ? styles.dragging : ""}`} role="region" aria-label="Video file drop area" onDragOver={event => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
         <span className={`${styles.uploadIcon} upload-icon`}><Icon name="upload" size={29} /></span>
         <h2 className="upload-title">Drop your video file here</h2>
-        <p className="upload-description">or click to select file from your device</p>
+        <p className={`upload-description ${profile === "whatsapp" ? styles.description : ""}`}>or click to select file from your device</p>
+        {profile === "whatsapp" && <p className={styles.limitText}>{limitsApply && tier === "free" ? "Up to 100 MB · 20 minutes" : "Up to 500 MB · 20 minutes"}</p>}
         <div className="upload-formats">{(preset ? preset.accept.split(",") : [".mp4", ".mov", ".m4v", ".webm", ".mkv"]).map(format => <span key={format}>{format.replace(".", "").toUpperCase()}</span>)}</div>
         <button className={`${styles.primary} button button-primary`} type="button" onClick={() => fileInput.current?.click()}>Upload Video File <Icon name="upload" size={18} /></button>
-        <small className="upload-note">{limitsApply && tier === "free" ? `Up to 100 MB · 20 minutes · 1080p input · ${dailyRemaining(VIDEO_FREE_DAILY_LIMIT, videosUsed)} of 3 free videos left today` : "Up to 500 MB · 20 minutes · 4K input"}</small>
+        {profile !== "whatsapp" && <small className="upload-note">{limitsApply && tier === "free" ? `Up to 100 MB · 20 minutes · 1080p input · ${dailyRemaining(VIDEO_FREE_DAILY_LIMIT, videosUsed)} of 3 free videos left today` : "Up to 500 MB · 20 minutes · 4K input"}</small>}
       </div> : <>
         <div className={styles.fileRow}><div><strong title={file.name}>{file.name}</strong><span>{formatVideoBytes(file.size)} · {media ? durationLabel(media.duration) : ""}</span></div><button type="button" className={styles.textButton} onClick={() => fileInput.current?.click()}>Change video</button><button type="button" className={styles.iconButton} aria-label="Remove video" onClick={reset}><Icon name="close" size={18} /></button></div>
         <div className={styles.previewToolbar}><div role="group" aria-label="Video preview"><button type="button" aria-pressed={preview === "original"} onClick={() => setPreview("original")}>Original</button><button type="button" disabled={!result} aria-pressed={preview === "compressed"} onClick={() => setPreview("compressed")}>Compressed</button></div><span>{preview === "compressed" && result ? `${result.width} × ${result.height}` : media ? `${media.width} × ${media.height}` : ""}</span></div>
