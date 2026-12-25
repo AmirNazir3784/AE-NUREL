@@ -1,12 +1,16 @@
 .root :global(.upload-zone) { max-width: 920px; margin-inline: auto; }
 .panel { display: grid; gap: 18px; width: 100%; padding: 8px 0 4px; text-align: left; }
 .toolbar { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
-.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; flex: 1 1 220px; max-width: 340px; }
+.field { display: grid; gap: 8px; font-size: 13px; font-weight: 650; color: #0a1020; flex: 1 1 220px; max-width: 340px; }
 .select, .search {
-  padding: 11px 14px; border-radius: 999px; width: 100%;
-  border: 1px solid var(--border-strong, #cbd5e1);
-  background: var(--surface, #fff); color: inherit; font-size: 15px;
+  box-sizing: border-box; height: 52px; padding: 0 16px; border-radius: 12px; width: 100%;
+  border: 1px solid #d9e1ec; outline: none;
+  background: #fff; color: #0a1020; font-size: 15px; font-weight: 500;
+  box-shadow: 0 1px 2px rgba(10, 16, 32, .04);
+  transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
 }
+.select { padding-right: 40px; cursor: pointer; }
+.search::placeholder { color: #7c8aa0; font-weight: 400; }
 .changeFile {
   display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
   padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 600;
@@ -61,7 +65,9 @@
 }
 @media (prefers-color-scheme: dark) {
   .card { background: #0d1526; border-color: rgba(148, 163, 184, .28); }
-  .select, .search { background: #0d1526; border-color: rgba(148, 163, 184, .4); }
+  .field { color: #e2e8f0; }
+  .select, .search { background: #0d1526; border-color: rgba(148, 163, 184, .4); color: #fff; box-shadow: none; }
+  .search::placeholder { color: #94a3b8; }
   .changeFile { background: #2563eb; border-color: #2563eb; }
   .changeFile:hover:not(:disabled), .changeFile:focus-visible:not(:disabled) { background: #fff; color: #000; border-color: #fff; }
   .sourceAction { background: rgba(148, 163, 184, .25); color: #cbd5e1; }
@@ -70,7 +76,7 @@
   .rowDone { color: #4ade80; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .action, .changeFile, .progressBar { transition: none; }
+  .action, .changeFile, .progressBar, .select, .search { transition: none; }
 }
 .queuedAction { background: #e2e8f0; color: #475569; cursor: wait; }
 /* Uploaded-file bar: keep icon, filename and button in separate columns. */
@@ -145,12 +151,12 @@
   .changeFile { flex: 1 1 100%; justify-content: center; }
   .card { padding: 12px 14px; }
 }
-.action:focus-visible, .cancel:focus-visible, .select:focus-visible, .search:focus-visible {
+.action:focus-visible, .cancel:focus-visible {
   outline: 2px solid #2456d6; outline-offset: 2px;
 }
 @media (prefers-color-scheme: dark) {
   .flagFallback { background: rgba(148, 163, 184, .25); color: #e2e8f0; }
-  .action:focus-visible, .cancel:focus-visible, .select:focus-visible, .search:focus-visible { outline-color: #7db8ff; }
+  .action:focus-visible, .cancel:focus-visible { outline-color: #7db8ff; }
 }
 
 /* Uploaded file card: clean white surface with the original black dropdown tool icon. */
@@ -164,15 +170,21 @@
 }
 .root :global(.upload-zone.has-file .upload-icon svg .icon-accent) { stroke: #fff; }
 
-/* No blue focus ring (Faisal, 25 Dec 2026): black outline in light
-   mode, white in dark mode, on hover and focus. */
-.select:is(:hover, :focus, :focus-visible), .search:is(:hover, :focus, :focus-visible) {
-  outline: 2px solid #000; outline-offset: 2px; border-color: #000; box-shadow: none;
+/* Clean single-border boxes (Faisal, 25 Dec 2026): no outline ring
+   at all, so hover/focus can never double up with the border. The
+   border itself turns black, with an inset shadow making it one
+   solid 2px line. White in dark mode. */
+.root .select:is(:hover, :focus, :focus-visible),
+.root .search:is(:hover, :focus, :focus-visible) {
+  outline: none !important; border-color: #0a1020;
+  box-shadow: inset 0 0 0 1px #0a1020;
 }
 .action:focus-visible, .cancel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
-  .select:is(:hover, :focus, :focus-visible), .search:is(:hover, :focus, :focus-visible) {
-    outline-color: #fff; border-color: #fff;
+  .root .select:is(:hover, :focus, :focus-visible),
+  .root .search:is(:hover, :focus, :focus-visible) {
+    outline: none !important; border-color: #fff;
+    box-shadow: inset 0 0 0 1px #fff;
   }
   .action:focus-visible, .cancel:focus-visible { outline-color: #fff; }
 }
