@@ -1882,3 +1882,9 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 @media (prefers-reduced-motion: reduce) {
   .faq-item::details-content, .aen-faq-item::details-content, .cap-faq details::details-content { transition: none; }
 }
+
+/* Comfortable gap between tool-box border and feature pills
+   (Faisal, 25 Dec 2026). Shared ToolShowcase only; Caption Studio
+   uses .cap-website-trust and is intentionally untouched. */
+.aen-tool-page .aen-tool-showcase { margin-top: 30px; }
+.aen-tool-showcase .aen-hero-ticks { margin-top: 0; }

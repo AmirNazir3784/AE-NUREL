@@ -938,7 +938,7 @@
 .kicker { display: inline-block; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none; color: #2456d6; font: 700 .72rem/1.4 ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 18px; }
 .toolStage { width: 100%; max-width: 920px; margin-inline: auto; background: transparent; border: 0; box-shadow: none; padding: 0; }
 .toolStage > section { box-shadow: none; }
-.trustStrip { gap: 12px; }
+.trustStrip { gap: 12px; margin-top: 30px; }
 .trustStrip li { background: #0a1020; color: #fff; border: 1px solid #0a1020; border-radius: 999px; padding: 9px 16px; transition: background-color .24s ease, color .24s ease, border-color .24s ease; }
 .trustStrip li:hover { background: #fff; color: #0a1020; border-color: var(--border, #e2e8f0); }
 .trustTick { background: transparent; color: #fff; width: auto; height: auto; transition: color .24s ease; }
