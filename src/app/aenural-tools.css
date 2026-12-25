@@ -1705,3 +1705,24 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
     padding: 32px 16px 22px !important;
   }
 }
+
+/* Upload icon audit (Faisal, 25 Dec 2026): some tools render outside
+   .aen-tool-page (Podcast, WhatsApp compressor, custom layouts) or use a
+   CSS-module uploadIcon class, so the scoped navy rule above missed them
+   and the old pale icon showed. This unscoped rule is last in the global
+   stylesheet (imported after globals.css and aenural.css in the root
+   layout) and uses !important so it beats every module pale rule:
+   shared FileUpload (.upload-icon), video compressor / cropper / green
+   screen / image compressor (module uploadIcon), audio-captions,
+   translator, caption workbench. Drag-invalid keeps its error colour. */
+.upload-zone:not(.drag-invalid) .upload-icon,
+.upload-zone:not(.drag-invalid) [class*="uploadIcon"] {
+  background: linear-gradient(145deg, #0a1020, #1e3a8a) !important;
+  color: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 14px 26px -12px rgba(10, 16, 32, .6) !important;
+}
+.upload-zone:not(.drag-invalid) .upload-icon svg,
+.upload-zone:not(.drag-invalid) [class*="uploadIcon"] svg { color: #fff !important; }
+.upload-zone:not(.drag-invalid) .upload-icon svg .icon-accent,
+.upload-zone:not(.drag-invalid) [class*="uploadIcon"] svg .icon-accent { stroke: #fff !important; }
