@@ -1280,3 +1280,18 @@
 @keyframes animFontPill21{0%{opacity:0}1.8%,12.4%{opacity:1}14.3%,100%{opacity:0}}
 @media(max-width:640px){.capLine{font-size:22px;padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.capLine{animation:none!important;transform:translate(-50%,-50%)}.capLine1{opacity:1}.animFontPill{animation:none!important}.animFont1{opacity:1}}
+
+/* Placeholder caption centre fix (Faisal, 25 Dec 2026): the caption layer
+   had bottom:auto with height:auto, so it collapsed to zero height and
+   top:50% landed on the frame's top edge, clipping the caption. Pin the
+   layer to the full scene and centre every caption line in it, exactly
+   like the caption tool entry style box. Frame stays clean and static:
+   no outline/perimeter animation. */
+.animEditor{animation:none;border:1px solid #6d4bd8;box-shadow:none}
+.animEditor::before,.animEditor::after{content:none;animation:none}
+.animScene{animation:none}
+.animCaption{position:absolute;inset:0;height:auto;pointer-events:none}
+.capLine{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:max-content;max-width:88%;max-height:calc(100% - 56px);white-space:normal;text-wrap:balance;text-align:center;font-size:clamp(24px,3vw,38px);line-height:1.18}
+.capLine::before{content:none;display:none}
+@media(max-width:640px){.capLine{font-size:21px;max-width:90%}}
+@media(prefers-reduced-motion:reduce){.capLine{transform:translate(-50%,-50%)}}
