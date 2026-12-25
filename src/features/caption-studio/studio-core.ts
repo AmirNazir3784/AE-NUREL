@@ -1213,18 +1213,27 @@ export function paintStudioCaptions(
       style.position === "bottom" && width > height
         ? height * 0.915 - halfHeight
         : (height * style.y) / 100;
-    const y = Math.min(
-      height - margin - halfHeight,
-      Math.max(margin + halfHeight, desiredY),
-    );
+    // Manual (custom) placement is free: the user can drag the caption
+    // right down to the bottom edge, just above the player timeline,
+    // with no margin clamp holding it up. Only the frame edge itself
+    // bounds the centre, so preview and export paint the same spot.
+    const freeY = style.position === "custom";
+    const y = freeY
+      ? Math.min(height, Math.max(0, desiredY))
+      : Math.min(
+          height - margin - halfHeight,
+          Math.max(margin + halfHeight, desiredY),
+        );
     const safeX = Math.min(
       width - margin - halfWidth,
       Math.max(margin + halfWidth, x + motion.x * size),
     );
-    const safeY = Math.min(
-      height - margin - halfHeight,
-      Math.max(margin + halfHeight, y + motion.y * size),
-    );
+    const safeY = freeY
+      ? Math.min(height, Math.max(0, y + motion.y * size))
+      : Math.min(
+          height - margin - halfHeight,
+          Math.max(margin + halfHeight, y + motion.y * size),
+        );
     if (
       typeof HTMLCanvasElement !== "undefined" &&
       ctx.canvas instanceof HTMLCanvasElement &&

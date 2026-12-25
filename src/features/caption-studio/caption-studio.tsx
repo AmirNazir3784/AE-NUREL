@@ -3661,12 +3661,10 @@ function EditorWorkspace({
                                       0,
                                       Math.min(
                                         100,
-                                        d.top +
-                                          (dy * 100) /
-                                            rect.height /
-                                            (+stage.style.getPropertyValue(
-                                              "--area",
-                                            ) || 1),
+                                        // 1:1 with the pointer: dragging to
+                                        // the bottom of the stage takes the
+                                        // caption to the bottom edge.
+                                        d.top + (dy * 100) / rect.height,
                                       ),
                                     ),
                                   });
