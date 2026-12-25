@@ -28,25 +28,18 @@ export type ToolShowcaseProps = {
   visual?: ReactNode;
 };
 
-// Kicker pill (new tool-page order): "CATEGORY · SHORT NAME", derived from the
-// tools registry when the caller does not pass one explicitly.
-function heroKicker(title: string): string | null {
-  const tool = tools.find((t) => t.title === title);
-  if (!tool) return null;
-  const short = title.replace(/ Converter$/, "").replace(/^Free /, "");
-  return `${tool.category.toUpperCase()} · ${short.toUpperCase()}`;
-}
-
-export function ToolHero({ title, description, kicker }: { title: string; description: string; kicker?: string } & ToolShowcaseProps) {
+// Hero tag (Faisal, Dec 25, 2026): only "AENural" — no tool category and
+// no repeated tool name. The kicker prop stays so existing callers keep
+// working, but its value is no longer shown.
+export function ToolHero({ title, description }: { title: string; description: string; kicker?: string } & ToolShowcaseProps) {
   const colon = title.indexOf(": ");
   const main = colon > 0 ? title.slice(0, colon) : title;
   const subhead = colon > 0 ? title.slice(colon + 2) : null;
   const words = main.split(" ");
   const last = words.length > 1 ? words[words.length - 1] : null;
   const head = last ? words.slice(0, -1).join(" ") : main;
-  const pill = kicker ?? heroKicker(title);
   return <header className="aen-tool-hero aen-tool-hero-compact">
-    {pill ? <span className="aen-tool-kicker">{pill}</span> : null}
+    <span className="aen-tool-kicker">AENural</span>
     <h1>{head}{last ? <> <span className="aen-hero-accent">{last}</span></> : null}</h1>
     {subhead ? <p className="aen-hero-subhead">{subhead}</p> : null}
     <p>{description}</p>
