@@ -187,8 +187,6 @@ function ToolDirectorySectionBackup(){
 
 export function HomeDesignSections(){
  const [faq,setFaq]=useState("all"); const [openFaq,setOpenFaq]=useState("Is AENural free?");
- const whatVideoRef=useRef<HTMLVideoElement>(null);
- useEffect(()=>{const v=whatVideoRef.current;if(v&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();}},[]);
  return <div className={styles.root}>
   {/* Get Styled Captions section removed temporarily; code kept in GetStyledSectionBackup above for restore */}
   <section className={`${styles.section} ${styles.videoSection}`}><div className={styles.wrap}>
@@ -215,7 +213,8 @@ export function HomeDesignSections(){
   <section className={`${styles.section} ${styles.whatSection}`}><div className={styles.wrap}>
    <div className={`${styles.split} ${styles.whatSplit}`}><div><span className={styles.whatPill}><i aria-hidden="true"/>AENURAL CAPTION STUDIO</span><h2>What does AENural's <span className={styles.whatBlue}>AI Caption</span> Generator Studio Do?</h2><p>AENural brings free auto caption generator studio that helps video editors around the world with video to text, captions and free online video editing right to your browser, no sign-up required. Drop in your video and use the studio as a video transcript generator to turn spoken audio into editable captions. Fix wording and timing, style captions, preview, translate subtitles and export SRT, VTT, or captioned video.</p><Link className={styles.whatBtn} href="/auto-caption-generator">Try AI Caption Generator Studio →</Link></div>
    <div className={styles.animEditor} aria-hidden="true" data-nosnippet>
-    <div className={styles.animScene}><video ref={whatVideoRef} className={styles.animVideo} src="/home/caption-studio-demo.mp4" autoPlay muted loop playsInline preload="metadata" tabIndex={-1}/>
+    <div className={styles.animScene}><div className={styles.animPlaceholder}/>
+     <span className={`${styles.animFontPill} ${styles.animFont1}`}>Inter</span><span className={`${styles.animFontPill} ${styles.animFont2}`}>Montserrat</span><span className={`${styles.animFontPill} ${styles.animFont3}`}>Montserrat</span><span className={`${styles.animFontPill} ${styles.animFont4}`}>Inter</span><span className={`${styles.animFontPill} ${styles.animFont5}`}>Rubik</span><span className={`${styles.animFontPill} ${styles.animFont6}`}>Inter</span><span className={`${styles.animFontPill} ${styles.animFont7}`}>Montserrat</span>
      <div className={styles.animCaption}><span className={`${styles.capLine} ${styles.capLine1} ${styles.presetBeast}`}><i>Captions</i> <i>in</i> <i>seconds</i></span><span className={`${styles.capLine} ${styles.capLine2} ${styles.presetWarm}`}><i>Style</i> <i>every</i> <i>word</i></span><span className={`${styles.capLine} ${styles.capLine3} ${styles.presetBold}`}><i>Word</i> <i>by</i> <i>word</i></span><span className={`${styles.capLine} ${styles.capLine4} ${styles.presetPodcast}`}><i>Ready</i> <i>to</i> <i>post</i></span><span className={`${styles.capLine} ${styles.capLine5} ${styles.presetMarker}`}><i>Style</i> <i>your</i> <i>captions</i></span><span className={`${styles.capLine} ${styles.capLine6} ${styles.presetTypewriter}`}><i>Podcast</i> <i>ready</i> <i>now</i></span><span className={`${styles.capLine} ${styles.capLine7} ${styles.presetPop}`}><i>Make</i> <i>it</i> <i>pop</i></span></div>
     </div>
    </div></div>
