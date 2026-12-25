@@ -2,10 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Dev-only: let tunnel previews (localtunnel / Cloudflare Tunnel) load the
+  // Dev-only: let tunnel previews (localtunnel / Cloudflare Tunnel / Serveo) load the
   // dev CSS/JS/HMR assets. Without this, Next 16 blocks cross-origin dev
   // resources and the page renders unstyled on another PC. No production effect.
-  allowedDevOrigins: ["*.loca.lt", "*.trycloudflare.com"],
+  allowedDevOrigins: ["*.loca.lt", "*.trycloudflare.com", "*.serveousercontent.com"],
   serverExternalPackages: ["better-auth", "mysql2", "nodemailer", "kysely"],
   outputFileTracingExcludes: { "/*": ["./.aenural-local/**/*", "./artifacts/**/*", "./references/Audio/**/*", "./references/audio/**/*"] },
   // Avoid repeated multi-second cache compactions on the owner's Windows disk.
