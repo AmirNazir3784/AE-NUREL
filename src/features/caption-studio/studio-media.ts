@@ -487,6 +487,7 @@ export async function exportStudioVideo(
         quality,
         width,
         height,
+        fit: "fill",
         frameRate: settings.fps ?? 30,
         processedWidth: width,
         processedHeight: height,
