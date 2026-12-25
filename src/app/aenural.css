@@ -9,7 +9,7 @@
 .aen-brand { color: #fff; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-family: var(--font-heading); font-weight: 800; font-size: 27px; line-height: 1; white-space: nowrap; letter-spacing: -.02em; }
 .aen-brand-mark { width: 44px; height: 26px; flex: none; display: block; }
 .aen-brand-divider { width: 1px; height: 24px; flex: none; background: rgba(255,255,255,.22); margin-inline: 7px; }
-.aen-brand-tagline { font-family: var(--font-platform); font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: 0; color: #cbd5e1; white-space: nowrap; }
+.aen-brand-tagline { font-family: var(--font-platform); font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: 0; color: #fff; white-space: nowrap; }
 /* Header only: slightly larger AE mark; icon, wordmark and tagline share one centre line. */
 .aen-nav .aen-brand { align-items: center; }
 .aen-nav .aen-brand-mark { width: 52px; height: 31px; align-self: center; }
@@ -24,7 +24,7 @@
 .aen-nav { position: sticky; top: 0; z-index: 60; background: #0a1020; border-bottom: 1px solid rgba(255,255,255,.08); color: #fff; }
 .aen-nav-inner { position:relative; display: flex; align-items: center; gap: 26px; min-height: 72px; }
 .aen-nav-links { display: flex; align-items: center; gap: 2px; margin-left: auto; }
-.aen-nav-links > a, .aen-tools-menu > summary { color: #e2e8f0; font-size: 14.5px; font-weight: 500; font-family: var(--font-platform); padding: 8px 13px; border-radius: 9px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; transition: color .18s,background .18s; cursor: pointer; white-space: nowrap; }
+.aen-nav-links > a, .aen-tools-menu > summary { color: #fff; font-size: 14.5px; font-weight: 600; font-family: var(--font-platform); padding: 8px 13px; border-radius: 9px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; transition: color .18s,background .18s; cursor: pointer; white-space: nowrap; }
 .aen-nav-links > a:hover, .aen-tools-menu > summary:hover, .aen-nav-links > a[aria-current="page"] { color: #fff; background: rgba(255,255,255,.08); }
 .aen-tools-menu { position: relative; }
 .aen-tools-menu > summary { list-style: none; }
