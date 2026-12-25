@@ -163,3 +163,24 @@
   .root :global(.upload-zone.has-file) { background: #0d1526; }
 }
 .root :global(.upload-zone.has-file .upload-icon svg .icon-accent) { stroke: #fff; }
+
+/* No blue focus ring (Faisal, 25 Dec 2026): black outline in light
+   mode, white in dark mode, on hover and focus. */
+.select:is(:hover, :focus, :focus-visible), .search:is(:hover, :focus, :focus-visible) {
+  outline: 2px solid #000; outline-offset: 2px; border-color: #000; box-shadow: none;
+}
+.action:focus-visible, .cancel:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .select:is(:hover, :focus, :focus-visible), .search:is(:hover, :focus, :focus-visible) {
+    outline-color: #fff; border-color: #fff;
+  }
+  .action:focus-visible, .cancel:focus-visible { outline-color: #fff; }
+}
+
+/* Upload icon: navy gradient with white glyph, like the AI Caption
+   Generator Studio entry (empty and uploaded-file states). */
+.root :global(.upload-zone:not(.drag-invalid) .upload-icon) {
+  background: linear-gradient(145deg, #0a1020, #1e3a8a); color: #fff;
+  box-shadow: 0 14px 26px -12px rgba(10, 16, 32, .6);
+}
+.root :global(.upload-zone:not(.drag-invalid) .upload-icon svg .icon-accent) { stroke: #fff; }
