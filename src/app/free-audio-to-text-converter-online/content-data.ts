@@ -376,7 +376,7 @@ export const content: ToolContentData = {
   "faqId": "faq",
   "faqHeading": "Frequently Asked Questions",
   "faq": [
-    {"q": "What is AENural?", "a": [["AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company."]]},
+    {"q": "What is AENural?", "a": [["AENural makes captions, subtitles and transcripts for video. It works in your browser in 101 languages, with no install and no account required to start."]]},
     {"q": "How do I transcribe a video to text for free?", "a": [["Extract the video's audio, upload it above, generate the transcript, review the text, then download it as TXT, SRT or VTT. For captions directly on video, use the AI Caption Generator Studio."]]},
     {"q": "Can I convert MP3 audio to text online?", "a": [["Yes. Upload an MP3 or other supported audio file and AENural turns the speech into editable text."]]},
     {"q": "Which video and audio formats are supported?", "a": [["This page accepts MP3, WAV, M4A, AAC, FLAC and OGG audio. For MP4, MOV, MKV or WebM video, extract the soundtrack first or use the AI Caption Generator Studio."]]},
