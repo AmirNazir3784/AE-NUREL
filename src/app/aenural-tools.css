@@ -1848,3 +1848,15 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 .aen-tool-showcase .aen-hero-ticks li:hover, .cap-website-trust span:hover { background: #fff; color: #0a1020; border-color: var(--border, #e2e8f0); }
 .aen-tool-showcase .aen-hero-ticks li:hover .aen-tick, .cap-website-trust span:hover svg { color: #16a34a; }
 @media (prefers-reduced-motion: reduce) { .aen-tool-showcase .aen-hero-ticks li, .cap-website-trust span, .aen-tool-showcase .aen-hero-ticks .aen-tick, .cap-website-trust svg { transition: none; } }
+
+/* Wording tags on every page match the homepage eyebrow (QUICK START):
+   plain blue mono, uppercase, no pill border/background (Faisal, Dec 25, 2026). */
+.aen-tool-kicker, .aen-tool-page .tool-faq-eyebrow, .aen-eyebrow, .aen-tag, .eyebrow, .hero-eyebrow {
+  display: inline-block; background: none; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+  color: #2456d6; font: 700 .72rem/1.4 ui-monospace, monospace;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.aen-eyebrow i, .hero-eyebrow .small-dot { display: none; }
+@media (prefers-color-scheme: dark) {
+  .aen-tool-kicker, .aen-tool-page .tool-faq-eyebrow, .aen-eyebrow, .aen-tag, .eyebrow, .hero-eyebrow { color: #7db8ff; }
+}

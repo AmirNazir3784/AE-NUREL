@@ -110,7 +110,6 @@ function Block({ block }: { block: ContentBlock }) {
       <ol className={styles.steps}>
         {block.items.map((item, index) => (
           <li className={styles.step} key={index}>
-            <span className={styles.stepNum}>{String(index + 1).padStart(2, "0")}</span>
             <p>
               <RichText rich={item} />
             </p>
@@ -249,7 +248,6 @@ export function ToolContent({ data, route }: { data: ToolContentData; route: str
         >
           <div className={styles.container}>
             <div className={`${styles.sectionHead} ${styles.reveal}`} data-reveal>
-              <span className={styles.eyebrow}>{String(index + 1).padStart(2, "0")}</span>
               <h2 id={`${section.id}-heading`}>{section.heading}</h2>
             </div>
             <div className={`${styles.sectionBody} ${styles.reveal}`} data-reveal>
