@@ -13,12 +13,12 @@ export const metadata = pageMetadata("SRT Translator Online — Translate Subtit
 
 export default function ToolPage() {
   return (
-    <ToolLayout title="SRT Translator" category="Subtitle Tools" categoryHref="/tools">
-      <ToolHero title="SRT Translator: Translate Subtitles Into Another Language"
+    <ToolLayout title="Subtitle Translator" category="Subtitle Tools" categoryHref="/tools">
+      <ToolHero title="Subtitle Translator: Translate Subtitles Into Another Language"
         description="Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, translated accurately with Gemini AI."
-        kicker="SUBTITLE TOOLS · SRT TRANSLATOR" />
+        kicker="SUBTITLE TOOLS · SUBTITLE TRANSLATOR" />
       <div style={{ maxWidth: 1180, marginInline: "auto", width: "100%" }}>
-        <ToolWorkspace label="SRT Translator"><SrtTranslator /></ToolWorkspace></div>
+        <ToolWorkspace label="Subtitle Translator"><SrtTranslator /></ToolWorkspace></div>
       <ToolShowcase ticks={["Translate SRT subtitles online", "Timings stay unchanged", "Free — no signup"]} />
       <DesignedContent data={content} route="/subtitle-translator-online-free" />
       <SourceWindowPromo currentTool="subtitle-translator" /><MoreTools title="More subtitle tools and supporting pages"
