@@ -1806,3 +1806,19 @@ section:has(> .upload-zone:not(.has-file)):not(.cap-workbench):not(.cap-workbenc
 .upload-zone:not(.has-file):not(.cap-workbench .upload-zone) .upload-description { margin: 8px 0 16px !important; }
 .upload-zone:not(.has-file):not(.cap-workbench .upload-zone):has(> .upload-limit-text, > [class*="limitText"], > [class*="limitNote"]) .upload-description { margin-bottom: 6px !important; }
 .upload-zone:not(.has-file):not(.cap-workbench .upload-zone) > :is(.upload-limit-text, [class*="limitText"], [class*="limitNote"]) { margin-top: 0 !important; margin-bottom: 16px !important; }
+
+/* Podcast upload button exactly centred (Faisal, 25 Dec 2026): Podcast
+   renders outside .aen-tool-page, so the scoped clean-box flex centring
+   never reached it and the button sat left of centre. Unscoped rule,
+   Caption Studio untouched. */
+.upload-zone.upload-zone-clean:not(.has-file):not(.cap-workbench .upload-zone) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+.upload-zone.upload-zone-clean:not(.has-file):not(.cap-workbench .upload-zone) > .button {
+  align-self: center !important;
+  margin-inline: auto !important;
+}
