@@ -19,7 +19,7 @@ export const metadata = pageMetadata("free audio to text converter online | AENu
 export default function ToolPage() {
   return (
     <ToolLayout title="Free Audio to Text Converter Online" category="Caption Tools" categoryHref="/tools">
-      <ToolHero title="Free Audio to Text Converter Online for Editable Subtitles" description="free audio to text converter online for MP3, WAV, M4A, AAC, FLAC and OGG. Edit and export SRT or VTT." kicker="CAPTION TOOLS · AUDIO TO TEXT" />
+      <ToolHero title="Free Audio to Text Converter Online" description="free audio to text converter online for MP3, WAV, M4A, AAC, FLAC and OGG. Edit and export SRT or VTT." kicker="CAPTION TOOLS · AUDIO TO TEXT" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="Free Audio to Text Converter Online"><SubtitleWorkspace transcript /></ToolWorkspace></div>
       <ToolShowcase ticks={[
   "MP3, WAV, M4A, AAC, FLAC, OGG",
