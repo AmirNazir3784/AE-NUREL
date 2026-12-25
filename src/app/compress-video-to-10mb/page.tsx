@@ -19,7 +19,7 @@ export const metadata = pageMetadata("Compress Video to 10MB", "Compress video t
 export default function ToolPage() {
   return (
     <ToolLayout title="Compress to 10MB" category="Video Tools" categoryHref="/tools#video-tools">
-      <ToolHero title="Compress Video to 10MB Online with AENural" description="Compress video to 10MB with AENural. Choose settings, preview quality, and download a checked file." kicker="VIDEO TOOLS · COMPRESS TO 10MB" />
+      <ToolHero title="Compress Video to 10MB" description="Compress video to 10MB with AENural. Choose settings, preview quality, and download a checked file." kicker="VIDEO TOOLS · COMPRESS TO 10MB" />
       <VideoCompressor tenMB />
       <ToolShowcase ticks={[
   "Size checked",
