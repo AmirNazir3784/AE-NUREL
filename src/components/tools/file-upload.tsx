@@ -9,6 +9,7 @@ type Props = {
   title: string;
   buttonLabel: string;
   hint: string;
+  limitText?: string;
   filename?: string;
   fileIcon?: IconName;
   detail?: string;
@@ -27,7 +28,7 @@ type UploadProps = Omit<Props, "onFile"> & (
 
 type DragFeedback = { state: "ready" | "invalid"; message: string } | null;
 
-export function FileUpload({ accept, description, title, buttonLabel, hint, filename, fileIcon, detail, busy, clean, formats, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
+export function FileUpload({ accept, description, title, buttonLabel, hint, limitText, filename, fileIcon, detail, busy, clean, formats, validateFile, onFile, onFiles, onError, multiple = false }: UploadProps) {
   const input = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const id = useId();
@@ -114,6 +115,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, file
       <div aria-live="polite" aria-atomic="true">
         <p className="upload-title">{busy ? multiple ? "Reading your files…" : "Reading your file…" : drag?.message || filename || title}</p>
         <p className="upload-description">{busy ? "Checking your file. Please wait a moment." : drag ? drag.state === "ready" ? multiple ? "Release to add these files." : "Release to use this file." : "Choose a supported file to continue." : filename ? detail : description}</p>
+        {limitText && !filename && !busy && !drag ? <p className="upload-limit-text">{limitText}</p> : null}
         {clean && formats && !filename ? <div className="upload-formats">{formats.map((format) => <span key={format}>{format}</span>)}</div> : null}
       </div>
       <button
@@ -127,7 +129,7 @@ export function FileUpload({ accept, description, title, buttonLabel, hint, file
         {filename && !multiple ? "Replace file" : buttonLabel}
         <Icon name={filename ? "reset" : "upload"} size={16} />
       </button>
-      <span id={`${id}-hint`} className="upload-note">{filename ? multiple ? hint : "Or drop another file to replace it" : hint}</span>
+      {filename || hint ? <span id={`${id}-hint`} className="upload-note">{filename ? multiple ? hint : "Or drop another file to replace it" : hint}</span> : <span id={`${id}-hint`} className="sr-only">{limitText}</span>}
     </div>
   );
 }

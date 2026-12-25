@@ -1726,3 +1726,9 @@ body:has(.aen-tool-page) { background-image: radial-gradient(700px 420px at 12% 
 .upload-zone:not(.drag-invalid) [class*="uploadIcon"] svg { color: #fff !important; }
 .upload-zone:not(.drag-invalid) .upload-icon svg .icon-accent,
 .upload-zone:not(.drag-invalid) [class*="uploadIcon"] svg .icon-accent { stroke: #fff !important; }
+
+/* Lyrics upload (Faisal, 25 Dec 2026): limits sit under the subtitle at the
+   marked arrow position; no top label bar and no bottom strip. Balanced gaps:
+   subtitle 6px, limit line, 16px, format tags, button. */
+.aen-tool-page .upload-zone.upload-zone-clean:not(.has-file):has(.upload-limit-text) .upload-description { margin-bottom: 6px; }
+.aen-tool-page .upload-limit-text { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; line-height: 1.5; text-align: center; }
