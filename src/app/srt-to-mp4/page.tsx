@@ -20,7 +20,7 @@ export const metadata = pageMetadata("SRT to MP4 converter online silent caption
 export default function ToolPage() {
   return (
     <ToolLayout title="SRT to MP4 Converter" category="Subtitle Tools" categoryHref="/tools">
-      <ToolHero title="SRT to MP4 converter for silent caption videos" description="SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues." kicker="SUBTITLE TOOLS · SRT TO MP4" />
+      <ToolHero title="SRT to MP4 converter" description="SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues." kicker="SUBTITLE TOOLS · SRT TO MP4" />
       <div style={{ maxWidth: 960, marginInline: "auto", width: "100%" }}><ToolWorkspace label="SRT to MP4 Converter"><SrtToMp4Converter /></ToolWorkspace></div>
       <ToolShowcase ticks={["Convert SRT to MP4 online", "A silent caption video", "Free — no signup"]} />
       <DesignedContent data={content} route="/srt-to-mp4" />
