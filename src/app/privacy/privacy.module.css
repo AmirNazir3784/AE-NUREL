@@ -33,3 +33,4 @@
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 @media (max-width:1023px){.band{padding:32px 0}.hero{padding:32px 0}}
 @media (max-width:900px){.layout{grid-template-columns:1fr}.toc{position:static}.band{padding:28px 0}.card{padding:24px}.hero{padding:28px 0}}
+.eyebrow{color:#2456d6;font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}

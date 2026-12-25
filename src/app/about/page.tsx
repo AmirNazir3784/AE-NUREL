@@ -16,9 +16,9 @@ export default function AboutPage() {
       <header className={styles.hero}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.heroText}>
-            <h1>About <span>AENural</span></h1>
+            <p className={styles.eyebrow}>About AENural</p><h1>About <span>AENural</span></h1>
             <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
-            <p>AENural is a digital toolkit for video editing, audio transcription, caption creation, subtitle management and media preparation. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
+            <p>AENural is an AI caption generator and free subtitle translator for people who edit. Our caption generator creates auto captions, our subtitle generator and video transcription tools turn speech into editable text, and our silence remover, green screen remover and video compressor help finish the edit in your browser — no install, and no account required to start. Founded by Amir Nazir and developed by Pentium Solutions, it serves individual creators, professional editors and teams working with digital content.</p>
           </div>
           <div className={styles.heroCards} aria-hidden="true">
             <article className={styles.heroCard}>
@@ -33,13 +33,13 @@ export default function AboutPage() {
             </article>
             <article className={styles.heroCard}>
               <span className={`${styles.heroIcon} ${styles.iconCaption}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.4 2.4 0 1 0 0 3.6M17.5 10.2a2.4 2.4 0 1 0 0 3.6"/></svg></span>
-              <h2>Caption Studio</h2>
-              <p>Auto-captions &amp; word timing</p>
+              <h2>AI Caption Generator Studio</h2>
+              <p>Auto captions, styling &amp; silence removal</p>
             </article>
             <article className={styles.heroCard}>
               <span className={`${styles.heroIcon} ${styles.iconSubtitle}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
-              <h2>Subtitle Utilities</h2>
-              <p>Sync, shift &amp; convert formats</p>
+              <h2>Subtitle Translator</h2>
+              <p>Translate an SRT file into 100+ languages</p>
             </article>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function AboutPage() {
         <div className={styles.wrap}>
           <h2 id="mission">The AENural Mission</h2>
           <article className={styles.wideCard}>
-            <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. Instead of requiring users to learn a complicated application for every small adjustment, we bring dedicated utilities together in one place.</p>
+            <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. That is why AENural now centers on one Studio for captions and translation, surrounded by small tools that each fix one editing bottleneck.</p>
             <p>We aim to serve a range of workflows, from a student transcribing recorded material to an editor correcting subtitles before delivering a client&apos;s video. Our tools complement existing editing software rather than requiring creators to replace their established production process.</p>
           </article>
         </div>
@@ -72,21 +72,24 @@ export default function AboutPage() {
 
       <section className={styles.band} aria-labelledby="online-tools">
         <div className={styles.wrap}>
-          <h2 id="online-tools">Free Online Tools</h2>
-          <p className={styles.intro}>The <Link href="/tools">online tools directory</Link> organizes utilities around the work you need to complete, including:</p>
+          <h2 id="online-tools">What You Can Do in AENural</h2>
+          <p className={styles.intro}>Start in the Studio, then finish the job with focused browser tools from our <Link href="/tools">tools page</Link>:</p>
           <div className={styles.tableCard}>
             <table className={styles.table}>
               <thead>
                 <tr><th scope="col">Tool category</th><th scope="col">What you can do</th></tr>
               </thead>
               <tbody>
-                <tr><th scope="row">Captions and transcription</th><td>Create timed captions or convert speech into editable text.</td></tr>
-                <tr><th scope="row">Subtitle editing</th><td>Correct text and timing, fix overlaps, merge or split SRT files.</td></tr>
+                <tr><th scope="row">AI Caption Generator Studio</th><td>Use our ai caption generator to create auto captions, style them, remove silence and filler words, then export an SRT file, VTT or captioned video.</td></tr>
+                <tr><th scope="row">Subtitle Translator</th><td>Translate subtitles in an SRT file into 100+ languages with timings unchanged.</td></tr>
+                <tr><th scope="row">Video transcription</th><td>Transcribe video to text for transcripts, show notes and searchable captions.</td></tr>
+                <tr><th scope="row">Subtitle editor</th><td>Correct text and timing, fix overlaps, merge or split SRT files.</td></tr>
                 <tr><th scope="row">Format conversion</th><td>Convert subtitle files between formats such as SRT, VTT, ASS and SBV.</td></tr>
-                <tr><th scope="row">Video and image preparation</th><td>Crop footage, compress media or prepare different versions for sharing.</td></tr>
+                <tr><th scope="row">Video and image tools</th><td>Crop to 9:16 or 1:1, use the video compressor, green screen remover and AI eye contact, or compress images for upload limits.</td></tr>
               </tbody>
             </table>
           </div>
+          <p className={styles.intro}><strong>Subtitle Translator languages (101):</strong> Afrikaans, Albanian, Amharic, Arabic, Armenian, Asturian, Azerbaijani, Bangla, Bashkir, Belarusian, Bosnian, Breton, Bulgarian, Burmese, Catalan, Cebuano, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Fula, Galician, Ganda, Georgian, German, Greek, Gujarati, Haitian Creole, Hausa, Hebrew, Hindi, Hinglish (Hindi in English letters), Hungarian, Icelandic, Igbo, Iloko, Indonesian, Irish, Italian, Japanese, Javanese, Kannada, Kazakh, Khmer, Korean, Lao, Latvian, Lingala, Lithuanian, Luxembourgish, Macedonian, Malagasy, Malay, Malayalam, Marathi, Mongolian, Nepali, Northern Sotho, Norwegian, Occitan, Odia, Pashto, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Scottish Gaelic, Serbian, Sindhi, Sinhala, Slovak, Slovenian, Somali, Spanish, Sundanese, Swahili, Swati, Swedish, Tagalog, Tamil, Thai, Tswana, Turkish, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh, Western Frisian, Wolof, Xhosa, Yiddish, Yoruba, Zulu.</p>
           <p className={styles.intro}>A constant subtitle delay and gradually increasing timing drift are different problems. We provide separate tools for these adjustments so editors can choose the correction that fits their file.</p>
         </div>
       </section>
@@ -96,12 +99,8 @@ export default function AboutPage() {
           <div className={styles.grid}>
             <article className={styles.card}>
               <h2 id="privacy">Privacy and Creative Control</h2>
-              <p>About AENural: Our approach to file handling starts with giving users control over their work. Free subtitle utilities process files in the browser, and the resulting downloads are generated on the device.</p>
-              <p>Some editing sessions keep unsaved changes in memory, so downloading your work before closing or refreshing the page is essential. Account features and saved caption projects have separate data-handling requirements described in our <Link href="/privacy">privacy information page</Link>.</p>
-            </article>
-            <article className={styles.card}>
-              <h2 id="premiere-pro-extension">Premiere Pro Extension and Product Development</h2>
-              <p>Our Auto Caption Generator for Premiere Pro forms part of our work on editing software integrations, with a focus on captioning and preparation tasks for video editors. Development plans and product availability may change, so we encourage users to check the extension&apos;s current status rather than assume that an announced feature is ready to use.</p>
+              <p>Your files stay under your control. Free subtitle tools process files in your browser where the tool page says so; caption generation sends audio only, and subtitle translation sends subtitle text, to Google Gemini to create your captions or translation.</p>
+              <p>In the Studio, export or download your work before closing or refreshing the tab — unsaved in-browser edits can be lost. Account features and saved caption projects have separate data-handling requirements described in our <Link href="/privacy">privacy information page</Link>.</p>
             </article>
           </div>
         </div>
@@ -111,9 +110,9 @@ export default function AboutPage() {
         <div className={styles.wrap}>
           <article className={styles.helpCard}>
             <h2 id="support">Contact and Support</h2>
-            <p>Visit our <Link href="/help">file support center</Link> for guidance on supported formats, upload errors and locating downloads. If you have a question, a feature suggestion or a technical issue, contact us at <a href="mailto:support@aenural.com">support@aenural.com</a>.</p>
+            <p>Visit our <Link href="/help">Help Center</Link> for guidance on supported formats, upload errors and locating downloads. If you have a question, a feature suggestion or a technical issue, contact us at <a href="mailto:support@aenural.com">support@aenural.com</a>.</p>
             <p>When reporting a problem, include the tool name, the file format, your browser and the error message if one appears.</p>
-            <Link className={styles.button} href="/tools">Explore our tools</Link>
+            <Link className={styles.button} href="/auto-caption-generator">Launch AI Caption Generator Studio</Link> <Link className={styles.button} href="/subtitle-translator-online-free">Translate Subtitles</Link> <Link className={styles.button} href="/tools">Explore all tools</Link>
           </article>
           <SourceWindowPromo hideEyebrow />
         </div>

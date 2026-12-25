@@ -26,9 +26,9 @@ export default function PrivacyPage() {
     <main id="main-content" className={styles.page}>
       <header className={styles.hero}>
         <div className={styles.wrap}>
-          <h1>Privacy <span>Policy</span></h1>
-          <p>This AENural Privacy Policy explains how information is handled when you visit aenural.com, use our online utilities, register an account or save a caption project. It distinguishes data processed on your device from information handled by our website, servers and service providers.</p>
-          <p>The information involved depends on the feature you use. Our free subtitle utilities work without registration, while account-based features require additional information to operate. Explore our <Link href="/tools">online tools directory</Link> to find the relevant service.</p>
+          <p className={styles.eyebrow}>Privacy</p><h1>Privacy <span>Policy</span></h1>
+          <p>This AENural Privacy Policy explains how information is handled when you visit aenural.com, use the AI Caption Generator Studio, Subtitle Translator or other browser tools, create an account or save a caption project. It distinguishes data processed on your device from information handled by our website, servers and service providers.</p>
+          <p>The information involved depends on the feature you use. Most tools, including our caption generator and subtitle translator, work without registration, while account-based features require additional information to operate. <strong>Last updated: 25 December 2026.</strong></p>
         </div>
       </header>
       <section className={styles.band}>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
                     <tr><td>Name, email address and verification status</td><td>Account registration, verification and management</td></tr>
                     <tr><td>Password hash</td><td>Authentication</td></tr>
                     <tr><td>IP address and browser details</td><td>Website delivery, security and rate limiting</td></tr>
-                    <tr><td>Purchase records and access status</td><td>Managing purchased packages</td></tr>
+                    <tr><td>Purchase records and access status, if paid packages are offered</td><td>Managing access to any paid package</td></tr>
                     <tr><td>Information you provide in a support request</td><td>Understanding and responding to your enquiry</td></tr>
                   </tbody>
                 </table>
@@ -59,8 +59,8 @@ export default function PrivacyPage() {
             </article>
             <article className={styles.card}>
               <h2 id="file-privacy">AENural Privacy and File Processing</h2>
-              <p>The free subtitle utilities, including the <Link href="/srt-merger">SRT merger tool</Link>, handle subtitle content within your browser and generate exports locally. Unsaved editing changes are temporary, so download your results before refreshing or closing the page.</p>
-              <p>Browser-based audio transcription and caption generation process recordings on your device. Speech recognition models and related resources may be downloaded and cached locally, which is separate from transferring your original recording.</p>
+              <p>Free subtitle tools such as the <Link href="/srt-editor-online">subtitle editor</Link> and <Link href="/srt-merger">SRT merger</Link> handle your SRT file within your browser and generate exports locally. Unsaved editing changes are temporary, so download your results before refreshing or closing the page.</p>
+              <p>For AI caption generation and video transcription, your video stays on your device and only the audio is sent through our server to Google Gemini to transcribe speech into auto captions. For subtitle translation, the subtitle text from your SRT file is sent through our server to Google Gemini to translate it; cue numbers and timings stay on your device and are recombined with the translated text in your browser. AENural does not store your video or subtitle file for these features. The silence remover, green screen remover and video compressor process media in your browser.</p>
             </article>
             <article className={styles.card}>
               <h2 id="saved-projects">Saved Caption Projects</h2>
@@ -70,12 +70,12 @@ export default function PrivacyPage() {
             <article className={styles.card}>
               <h2 id="cookies">Cookies and Browser Preferences</h2>
               <p>Session cookies maintain your sign-in state. Free caption allowances use a signed browser cookie linked to anonymous usage records on the server; clearing that cookie or switching browsers creates a different anonymous identity.</p>
-              <p>Theme choices are retained in local storage without keeping subtitle content or file names in that preference.</p>
+              <p>Caption style, language and editor preferences may be retained in local storage, without keeping subtitle content or file names in those preferences.</p>
               <p>Google Tag Manager is present on the website. Depending on the configured tags, website activity may be measured and cookies may be used. You can manage cookies through browser settings, although disabling essential cookies may affect sign-in and other functions.</p>
             </article>
             <article className={styles.card}>
               <h2 id="third-party-services">Third-Party Services and Payments</h2>
-              <p>Website hosting, account emails and hosted payment checkout involve external service providers. Your payment card information is entered through the checkout provider rather than stored by AENural.</p>
+              <p>AENural tools are currently free and no account is required to start. Website hosting, account emails and Google Gemini caption generation and subtitle translation involve external service providers. If paid packages are offered in future, payment card information would be entered through a hosted checkout provider rather than stored by AENural.</p>
               <p>Providers handle information under their respective privacy terms. Hosting and resource requests may disclose ordinary connection details to the relevant provider.</p>
             </article>
             <article className={styles.card}>
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
             </article>
             <article className={styles.card}>
               <h2 id="contact">Contact and Support</h2>
-              <p>For privacy enquiries, information about data handling or requests relating to your personal information, email <a href="mailto:support@aenural.com">support@aenural.com</a>. For technical assistance with files and downloads, visit our <Link href="/help">file support center</Link>.</p>
+              <p>For privacy enquiries, information about data handling or requests relating to your personal information, email <a href="mailto:support@aenural.com">support@aenural.com</a>. For technical assistance with files and downloads, visit our <Link href="/help">Help Center</Link>.</p>
               <p>Please avoid including passwords or unnecessary confidential material when contacting support.</p>
             </article>
           </div>

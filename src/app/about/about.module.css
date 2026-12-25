@@ -102,3 +102,4 @@
 .heroIcon svg{width:23px;height:23px}
 .heroIcon svg *{stroke-width:1.4}
 @media(prefers-color-scheme:dark){.heroIcon{background:#17181d;border:1px solid rgba(255,255,255,.09);box-shadow:0 0 20px -6px rgba(96,165,250,.55)}}
+.eyebrow{color:#2456d6;font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
