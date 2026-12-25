@@ -1774,7 +1774,7 @@ function EditorWorkspace({
       const exportStyle = accessEnabled
         ? accessibleStyle(style, policy.premium)
         : style;
-      const blob = hasEnhancements || exportResolution !== "original" || exportFps !== 30
+      const blob = hasEnhancements
         ? await exportEditedStudioVideo(
             source.file,
             source.media,
@@ -1818,11 +1818,14 @@ function EditorWorkspace({
           "The project changed during export. Export again to include your changes.",
         );
       setNeedsRender(false);
+      // Exact track preservation may require MKV when the requested
+      // container cannot hold the original audio/subtitle tracks.
+      const outputFormat = blob.type.includes("matroska") ? "mkv" : format;
       setOutput({
         url: URL.createObjectURL(blob),
         name: edited.document.cues.length
-          ? studioFilename(outputTitle + ".mp4", format)
-          : outputTitle + `-edited.${format}`,
+          ? studioFilename(outputTitle + ".mp4", outputFormat)
+          : outputTitle + `-edited.${outputFormat}`,
       });
     } catch (failure) {
       if (!abort.signal.aborted)

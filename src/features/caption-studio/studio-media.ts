@@ -14,6 +14,7 @@ import { paintStudioScene, type StudioVisualOptions } from "./studio-visual";
 import {
   createStudioAudioProcessor,
   DEFAULT_STUDIO_AUDIO,
+  hasStudioAudioEdits,
   type StudioAudioSettings,
 } from "./studio-audio-mix";
 import {
@@ -190,11 +191,16 @@ async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (val
 // Legacy containers (AVI/WMV/FLV/MPEG/VOB...) are converted with
 // ffmpeg.wasm, downloaded only when such a file is chosen. Stream copy is
 // tried first (fast, lossless); re-encode is the fallback.
-async function convertLegacyToMp4(
-  file: File,
-  signal: AbortSignal,
-  onProgress: (value: number) => void,
-): Promise<File> {
+type StudioFfmpeg = {
+  load: (opts: Record<string, string>) => Promise<void>;
+  on: (event: string, cb: (e: { progress: number }) => void) => void;
+  writeFile: (name: string, data: Uint8Array) => Promise<void>;
+  readFile: (name: string) => Promise<Uint8Array>;
+  exec: (args: string[]) => Promise<number>;
+  terminate: () => void;
+};
+
+async function loadStudioFfmpeg(signal: AbortSignal) {
   const base = "https://cdn.jsdelivr.net/npm";
   const load = (url: string) =>
     (Function("u", "return import(u)") as (u: string) => Promise<Record<string, unknown>>)(url);
@@ -202,26 +208,88 @@ async function convertLegacyToMp4(
     load(`${base}/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js`),
     load(`${base}/@ffmpeg/util@0.12.2/dist/esm/index.js`),
   ]) as [
-    { FFmpeg: new () => {
-        load: (opts: Record<string, string>) => Promise<void>;
-        on: (event: string, cb: (e: { progress: number }) => void) => void;
-        writeFile: (name: string, data: Uint8Array) => Promise<void>;
-        readFile: (name: string) => Promise<Uint8Array>;
-        exec: (args: string[]) => Promise<number>;
-        terminate: () => void;
-      } },
-    { fetchFile: (f: File) => Promise<Uint8Array>; toBlobURL: (url: string, type: string) => Promise<string> },
+    { FFmpeg: new () => StudioFfmpeg },
+    { fetchFile: (f: Blob) => Promise<Uint8Array>; toBlobURL: (url: string, type: string) => Promise<string> },
   ];
   const ffmpeg = new FFmpeg();
   const abort = () => ffmpeg.terminate();
   signal.addEventListener("abort", abort, { once: true });
   try {
-    onProgress(1);
     await ffmpeg.load({
       coreURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js`, "text/javascript"),
       wasmURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm`, "application/wasm"),
     });
     signal.throwIfAborted();
+    return { ffmpeg, fetchFile, dispose: () => signal.removeEventListener("abort", abort) };
+  } catch (error) {
+    signal.removeEventListener("abort", abort);
+    ffmpeg.terminate();
+    throw error;
+  }
+}
+
+/** Mux the newly rendered captioned video with EVERY non-video track from
+ * the original file using packet copy only. Audio, subtitles, data and
+ * attachment tracks (plus stream metadata, dispositions, chapters and
+ * global metadata) are never decoded, converted, resampled or discarded;
+ * only the video stream carries the burned captions and watermark. If the
+ * requested container cannot hold the original tracks exactly (for
+ * example DTS audio or ASS subtitles in MP4), the same packet copy is
+ * written as MKV instead of altering any track. */
+async function muxOriginalTracks(
+  captioned: Blob,
+  original: File,
+  format: "mp4" | "webm",
+  signal: AbortSignal,
+  onProgress: (value: number) => void,
+): Promise<Blob> {
+  const { ffmpeg, fetchFile, dispose } = await loadStudioFfmpeg(signal);
+  try {
+    ffmpeg.on("progress", ({ progress }) =>
+      onProgress(Math.max(92, Math.min(99, 92 + Math.floor(progress * 7)))));
+    const captionedName = `captioned.${format}`;
+    const originalName = `original.${studioFileExt(original.name) || "mkv"}`;
+    await ffmpeg.writeFile(captionedName, await fetchFile(captioned));
+    signal.throwIfAborted();
+    await ffmpeg.writeFile(originalName, await fetchFile(original));
+    signal.throwIfAborted();
+    const attempts: { ext: string; type: string }[] = [
+      { ext: format, type: format === "mp4" ? "video/mp4" : "video/webm" },
+      { ext: "mkv", type: "video/x-matroska" },
+    ];
+    for (const attempt of attempts) {
+      const outputName = `output.${attempt.ext}`;
+      const code = await ffmpeg.exec([
+        "-y", "-i", captionedName, "-i", originalName,
+        "-map", "0:v:0", "-map", "1", "-map", "-1:v",
+        "-map_metadata", "1", "-map_chapters", "1",
+        "-c", "copy",
+        ...(attempt.ext === "mp4" ? ["-movflags", "+faststart"] : []),
+        outputName,
+      ]);
+      signal.throwIfAborted();
+      if (code === 0) {
+        const data = await ffmpeg.readFile(outputName);
+        if (data.byteLength) return new Blob([data as BlobPart], { type: attempt.type });
+      }
+    }
+    throw new Error(
+      "The original audio and subtitle tracks could not be preserved exactly in your browser. No altered export was created; download SRT/VTT instead.",
+    );
+  } finally {
+    dispose();
+    ffmpeg.terminate();
+  }
+}
+
+async function convertLegacyToMp4(
+  file: File,
+  signal: AbortSignal,
+  onProgress: (value: number) => void,
+): Promise<File> {
+  const { ffmpeg, fetchFile, dispose } = await loadStudioFfmpeg(signal);
+  try {
+    onProgress(1);
     ffmpeg.on("progress", ({ progress }) =>
       onProgress(Math.max(1, Math.min(99, Math.floor(progress * 100)))));
     const inputName = `input.${studioFileExt(file.name) || "video"}`;
@@ -240,7 +308,7 @@ async function convertLegacyToMp4(
     const name = file.name.replace(/\.[^.]+$/, "") + ".mp4";
     return new File([data as BlobPart], name, { type: "video/mp4" });
   } finally {
-    signal.removeEventListener("abort", abort);
+    dispose();
     ffmpeg.terminate();
   }
 }
@@ -396,7 +464,6 @@ export async function exportStudioVideo(
   const {
     Input,
     BlobSource,
-    BufferSource,
     ALL_FORMATS,
     Output,
     BufferTarget,
@@ -479,15 +546,6 @@ export async function exportStudioVideo(
           "The exported video is too large for this browser to finish. Try exporting captions (SRT/VTT) instead.",
         );
     });
-    // Some Chromium builds decode AAC but cannot encode it; the packaged
-    // software encoder makes MP4 audio transcoding work there too.
-    if (format === "mp4" && media.audioTracks) {
-      try {
-        const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
-        registerAacEncoder();
-      } catch { /* native encoder may still work */ }
-      signal.throwIfAborted();
-    }
     conversion = await Conversion.init({
       input,
       output,
@@ -528,35 +586,33 @@ export async function exportStudioVideo(
           return canvas;
         },
       },
-      // Always transcode the selected audio track to a codec the output
-      // format supports. Copying packets fails for common MKV audio
-      // (DTS/TrueHD/5.1 AAC) and used to abort the whole export.
-      // Extra audio/subtitle tracks are intentionally discarded; only the
-      // primary video + selected audio track must survive.
-      audio: (track, n) => n - 1 !== media.selectedAudioTrack ? { discard: true } : ({
-        codec: format === "mp4" ? "aac" : "opus",
-        forceTranscode: true,
-        sampleRate: 48000,
-        numberOfChannels: Math.min(2, Math.max(1, track.numberOfChannels || 2)),
-        bitrate: 160_000,
-      }),
+      // Intermediate render is video-only (captions + watermark). Every
+      // original audio/subtitle/data/attachment track is packet-copied
+      // back in by muxOriginalTracks below, exactly as it was.
+      audio: { discard: true },
     });
     signal.throwIfAborted();
-    if (
-      !conversion.isValid ||
-      conversion.utilizedTracks.length < 1 + (media.audioTracks ? 1 : 0)
-    )
+    if (!conversion.isValid || conversion.utilizedTracks.length < 1)
       throw new Error(
-        "This file's audio could not be converted in your browser. Try the other export format, or download SRT/VTT.",
+        "This video could not be rendered in your browser. Try the other export format, or download SRT/VTT.",
       );
     conversion.onProgress = (value) =>
-      onProgress(Math.min(99, Math.floor(value * 100)));
+      onProgress(Math.min(90, Math.floor(value * 90)));
     await conversion.execute();
     signal.throwIfAborted();
     if (!target.buffer?.byteLength)
       throw new Error("The encoder returned an empty video.");
+    onProgress(92);
+    const muxed = await muxOriginalTracks(
+      new Blob([target.buffer], { type: format === "mp4" ? "video/mp4" : "video/webm" }),
+      file,
+      format,
+      signal,
+      onProgress,
+    );
+    signal.throwIfAborted();
     const check = new Input({
-      source: new BufferSource(target.buffer),
+      source: new BlobSource(muxed),
       formats: ALL_FORMATS,
     });
     try {
@@ -566,19 +622,17 @@ export async function exportStudioVideo(
         !video ||
         video.displayWidth !== width ||
         video.displayHeight !== height ||
-        audio.length !== (media.audioTracks ? 1 : 0) ||
+        audio.length !== media.audioTracks ||
         Math.abs((await check.computeDuration()) - media.duration) > 0.15
       )
         throw new Error(
-          "The exported video failed its dimension, audio or duration check. No successful export was reported.",
+          "The exported video failed its dimension, audio track or duration check. No successful export was reported.",
         );
     } finally {
       check.dispose();
     }
     onProgress(100);
-    return new Blob([target.buffer], {
-      type: format === "mp4" ? "video/mp4" : "video/webm",
-    });
+    return muxed;
   } catch (error) {
     await stop().catch(() => {});
     signal.throwIfAborted();
@@ -648,7 +702,6 @@ export async function exportEditedStudioVideo(
   const {
     Input,
     BlobSource,
-    BufferSource,
     ALL_FORMATS,
     Output,
     BufferTarget,
@@ -728,11 +781,22 @@ export async function exportEditedStudioVideo(
     output.addVideoTrack(videoSource);
     // Chromium variants can decode AAC but not encode it. Load the packaged
     // software encoder only if MP4 needs it, keeping WebM and native AAC lean.
+    // Visual-only enhancements on the full, uncut timeline keep every
+    // original track exact: render video-only, then packet-copy mux.
+    // Cuts, gaps or explicit audio edits necessarily rebuild audio.
+    const preserveOriginalTracks =
+      kept.length === 1 &&
+      kept[0].start <= 1 &&
+      kept[0].output <= 1 &&
+      Math.abs(total - media.duration * 1000) <= 150 &&
+      !options.audioGaps?.length &&
+      !videoGaps.length &&
+      !(options.audio && hasStudioAudioEdits(options.audio));
     const tracks: {
       track: (typeof audioTracks)[number] | null;
       sampleRate: number;
       numberOfChannels: number;
-    }[] = audioTracks[media.selectedAudioTrack] ? [{
+    }[] = preserveOriginalTracks ? [] : audioTracks[media.selectedAudioTrack] ? [{
       track: audioTracks[media.selectedAudioTrack],
       sampleRate: audioTracks[media.selectedAudioTrack].sampleRate,
       numberOfChannels: audioTracks[media.selectedAudioTrack].numberOfChannels,
@@ -780,7 +844,7 @@ export async function exportEditedStudioVideo(
       progress[index] = Math.max(progress[index], Math.min(ms, total));
       const value =
         progress.reduce((a, b) => a + b, 0) / progress.length / total;
-      onProgress(Math.min(99, Math.floor(value * 100)));
+      onProgress(Math.min(preserveOriginalTracks ? 90 : 99, Math.floor(value * (preserveOriginalTracks ? 90 : 100))));
     };
     const renderVideo = async () => {
       const sink = new VideoSampleSink(videoTrack),
@@ -1102,8 +1166,15 @@ export async function exportEditedStudioVideo(
     check();
     if (!target.buffer?.byteLength)
       throw new Error("The encoder returned an empty video.");
+    const rendered = new Blob([target.buffer], {
+      type: format === "mp4" ? "video/mp4" : "video/webm",
+    });
+    const finalBlob = preserveOriginalTracks
+      ? await muxOriginalTracks(rendered, file, format, signal, onProgress)
+      : rendered;
+    check();
     const verified = new Input({
-      source: new BufferSource(target.buffer),
+      source: new BlobSource(finalBlob),
       formats: ALL_FORMATS,
     });
     try {
@@ -1114,7 +1185,7 @@ export async function exportEditedStudioVideo(
         !video ||
         video.displayWidth !== width ||
         video.displayHeight !== height ||
-        audio.length !== tracks.length ||
+        audio.length !== (preserveOriginalTracks ? media.audioTracks : tracks.length) ||
         Math.abs(duration - total / 1000) > 0.15
       )
         throw new Error(
@@ -1131,9 +1202,7 @@ export async function exportEditedStudioVideo(
     }
     check();
     onProgress(100);
-    return new Blob([target.buffer], {
-      type: format === "mp4" ? "video/mp4" : "video/webm",
-    });
+    return finalBlob;
   } catch (error) {
     stop();
     await Promise.allSettled(jobs);
