@@ -17,7 +17,7 @@ export default function AboutPage() {
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.heroText}>
             <p className={styles.eyebrow}>About AENural</p><h1>About <span>AENural</span></h1>
-            <p>AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company. Our caption generator creates auto captions, our subtitle generator and video transcription tools turn speech into editable text, and our silence remover, green screen remover and video compressor help finish the edit in your browser — no install, and no account required to start. It serves individual creators, professional editors and teams working with digital content.</p>
+            <p>AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company.</p>
             <p>What matters most about AENural is our focus on the everyday tasks that interrupt creative work, from adjusting subtitle timing to preparing a video for sharing. We want editors to spend more time on the material they create and less time managing the files behind it.</p>
           </div>
           <div className={styles.heroCards} aria-hidden="true">
@@ -64,33 +64,28 @@ export default function AboutPage() {
         <div className={styles.wrap}>
           <h2 id="mission">The AENural Mission</h2>
           <article className={styles.wideCard}>
-            <p>Our mission is to make common editing tasks accessible through focused, easy-to-understand tools. That is why AENural now centers on one Studio for captions and translation, surrounded by small tools that each fix one editing bottleneck. Whether you need a free caption generator, an ai subtitle generator, automatic captions for a short clip, or a subtitle maker for a longer video, the workflow starts with your own recording and ends with captions you can check and edit.</p>
+            <p>Our mission is simple: make the everyday editing tasks that interrupt creative work fast and easy, right in your browser. No install, and no account required to start.</p>
             <p>We aim to serve a range of workflows, from a student transcribing recorded material to an editor correcting subtitles before delivering a client&apos;s video. Our tools complement existing editing software rather than requiring creators to replace their established production process.</p>
           </article>
         </div>
       </section>
 
-      <section className={styles.band} aria-labelledby="online-tools">
+      <section className={styles.band} aria-labelledby="what-we-make">
         <div className={styles.wrap}>
-          <h2 id="online-tools">What You Can Do in AENural</h2>
-          <p className={styles.intro}>Start in the Studio, then finish the job with focused subtitle tools and free online tools from our <Link href="/tools">tools page</Link>:</p>
-          <div className={styles.tableCard}>
-            <table className={styles.table}>
-              <thead>
-                <tr><th scope="col">Tool category</th><th scope="col">What you can do</th></tr>
-              </thead>
-              <tbody>
-                <tr><th scope="row">AI Caption Generator Studio</th><td>Use our ai caption generator and caption maker to create auto captions and closed captions, style them, use the silence remover to remove silence and filler words, then export an SRT file, a VTT file or a captioned video. It also works as an auto subtitle generator when you need subtitles rather than styled captions.</td></tr>
-                <tr><th scope="row">Subtitle Translator</th><td>Use the subtitle translator to translate subtitles in an SRT file into 100+ languages with timings unchanged, so subtitle translation does not mean rebuilding every cue by hand.</td></tr>
-                <tr><th scope="row">Video transcription</th><td>Transcribe video to text, turn video to text for transcripts and show notes, or use audio to text and speech to text to transcribe audio to text from interviews, lectures and voice recordings.</td></tr>
-                <tr><th scope="row">Subtitle editor</th><td>Open the online subtitle editor and SRT editor to correct text and timing, fix overlaps, merge or split SRT files, and check each subtitle before you download it.</td></tr>
-                <tr><th scope="row">Format conversion</th><td>Use the subtitle converter and SRT converter tools to convert subtitle files between formats such as SRT, VTT, ASS and SBV, including SRT to VTT, VTT to SRT and SRT to TXT when you need a readable transcript.</td></tr>
-                <tr><th scope="row">Video and image tools</th><td>Crop video to 9:16 or 1:1 with the video cropper, compress video online with the video compressor online, MP4 compressor or MOV compressor to reduce video file size, use the green screen remover and AI eye contact, add lyrics to captions or podcast to captions, or use the image compressor to compress images for upload limits.</td></tr>
-              </tbody>
-            </table>
+          <p className={styles.eyebrow}>What we make</p>
+          <h2 id="what-we-make">Tools for people who edit</h2>
+          <div className={styles.productGrid}>
+            <Link href="/auto-caption-generator" className={styles.productCard}><h3>AI Caption Generator Studio</h3><p>Create and style auto captions, remove silence and filler words, and export SRT, VTT or captioned video.</p><span>Open →</span></Link>
+            <Link href="/subtitle-translator-online-free" className={styles.productCard}><h3>Subtitle Translator</h3><p>Translate an SRT file into 101 languages with every timing kept exactly the same.</p><span>Open →</span></Link>
+            <Link href="/free-audio-to-text-converter-online" className={styles.productCard}><h3>Audio to Text</h3><p>Turn speech from audio and video into editable text, SRT and VTT.</p><span>Open →</span></Link>
+            <Link href="/srt-editor-online" className={styles.productCard}><h3>Subtitle Editor & Converters</h3><p>Edit, time, merge, split and convert subtitle files between SRT, VTT, ASS, SBV and TXT.</p><span>Open →</span></Link>
+            <Link href="/tools" className={styles.productCard}><h3>Video Tools</h3><p>Crop, compress, remove green screen, fix eye contact and prepare video for sharing.</p><span>Open →</span></Link>
+            <Link href="/compress-image-to-20kb" className={styles.productCard}><h3>Image Compressor</h3><p>Compress images to 20KB for upload limits and forms.</p><span>Open →</span></Link>
           </div>
-          <p className={styles.intro}><strong>Subtitle Translator languages (101):</strong> Afrikaans, Albanian, Amharic, Arabic, Armenian, Asturian, Azerbaijani, Bangla, Bashkir, Belarusian, Bosnian, Breton, Bulgarian, Burmese, Catalan, Cebuano, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Fula, Galician, Ganda, Georgian, German, Greek, Gujarati, Haitian Creole, Hausa, Hebrew, Hindi, Hinglish (Hindi in English letters), Hungarian, Icelandic, Igbo, Iloko, Indonesian, Irish, Italian, Japanese, Javanese, Kannada, Kazakh, Khmer, Korean, Lao, Latvian, Lingala, Lithuanian, Luxembourgish, Macedonian, Malagasy, Malay, Malayalam, Marathi, Mongolian, Nepali, Northern Sotho, Norwegian, Occitan, Odia, Pashto, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Scottish Gaelic, Serbian, Sindhi, Sinhala, Slovak, Slovenian, Somali, Spanish, Sundanese, Swahili, Swati, Swedish, Tagalog, Tamil, Thai, Tswana, Turkish, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh, Western Frisian, Wolof, Xhosa, Yiddish, Yoruba, Zulu.</p>
-          <p className={styles.intro}>A constant subtitle delay and gradually increasing timing drift are different problems. We provide separate tools for these adjustments so editors can choose the correction that fits their file.</p>
+          <details className={styles.languages}>
+            <summary>Subtitle Translator languages (101)</summary>
+            <p>Afrikaans, Albanian, Amharic, Arabic, Armenian, Asturian, Azerbaijani, Bangla, Bashkir, Belarusian, Bosnian, Breton, Bulgarian, Burmese, Catalan, Cebuano, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Fula, Galician, Ganda, Georgian, German, Greek, Gujarati, Haitian Creole, Hausa, Hebrew, Hindi, Hinglish (Hindi in English letters), Hungarian, Icelandic, Igbo, Iloko, Indonesian, Irish, Italian, Japanese, Javanese, Kannada, Kazakh, Khmer, Korean, Lao, Latvian, Lingala, Lithuanian, Luxembourgish, Macedonian, Malagasy, Malay, Malayalam, Marathi, Mongolian, Nepali, Northern Sotho, Norwegian, Occitan, Odia, Pashto, Persian, Polish, Portuguese, Punjabi, Romanian, Russian, Scottish Gaelic, Serbian, Sindhi, Sinhala, Slovak, Slovenian, Somali, Spanish, Sundanese, Swahili, Swati, Swedish, Tagalog, Tamil, Thai, Tswana, Turkish, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh, Western Frisian, Wolof, Xhosa, Yiddish, Yoruba, Zulu.</p>
+          </details>
         </div>
       </section>
 
