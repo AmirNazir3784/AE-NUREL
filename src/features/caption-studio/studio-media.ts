@@ -168,7 +168,11 @@ async function remuxPreviewMp4(file: File, signal: AbortSignal, onProgress: (val
   const cancel = () => { input.dispose(); void output.cancel().catch(() => {}); };
   signal.addEventListener("abort", cancel, { once: true });
   try {
-    const conversion = await Conversion.init({ input, output, tracks: "all", audio: (_track: unknown, n: number) => n - 1 === selectedAudioTrack ? {} : { discard: true } });
+    try {
+      const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
+      registerAacEncoder();
+    } catch { /* native encoder may still work */ }
+    const conversion = await Conversion.init({ input, output, tracks: "all", audio: (track: { codec?: string | null; numberOfChannels?: number }, n: number) => n - 1 !== selectedAudioTrack ? { discard: true } : track.codec === "aac" ? {} : { codec: "aac" as const, forceTranscode: true, sampleRate: 48000, numberOfChannels: Math.min(2, Math.max(1, track.numberOfChannels || 2)), bitrate: 160_000 } });
     if (!conversion.isValid)
       throw new Error(conversion.discardedTracks[0]?.reason ?? "remux not possible");
     conversion.onProgress = (progress: number) =>
@@ -475,6 +479,15 @@ export async function exportStudioVideo(
           "The exported video is too large for this browser to finish. Try exporting captions (SRT/VTT) instead.",
         );
     });
+    // Some Chromium builds decode AAC but cannot encode it; the packaged
+    // software encoder makes MP4 audio transcoding work there too.
+    if (format === "mp4" && media.audioTracks) {
+      try {
+        const { registerAacEncoder } = await import("@mediabunny/aac-encoder");
+        registerAacEncoder();
+      } catch { /* native encoder may still work */ }
+      signal.throwIfAborted();
+    }
     conversion = await Conversion.init({
       input,
       output,
@@ -515,24 +528,26 @@ export async function exportStudioVideo(
           return canvas;
         },
       },
-      // Preserve the original packets when compatible; otherwise transcode audio,
-      // never silently discard it. Conversion performs runtime encoder checks.
+      // Always transcode the selected audio track to a codec the output
+      // format supports. Copying packets fails for common MKV audio
+      // (DTS/TrueHD/5.1 AAC) and used to abort the whole export.
+      // Extra audio/subtitle tracks are intentionally discarded; only the
+      // primary video + selected audio track must survive.
       audio: (track, n) => n - 1 !== media.selectedAudioTrack ? { discard: true } : ({
-        codec: output.format.getSupportedAudioCodecs().includes(track.codec!)
-          ? track.codec!
-          : format === "mp4"
-            ? "aac"
-            : "opus",
+        codec: format === "mp4" ? "aac" : "opus",
+        forceTranscode: true,
+        sampleRate: 48000,
+        numberOfChannels: Math.min(2, Math.max(1, track.numberOfChannels || 2)),
+        bitrate: 160_000,
       }),
     });
     signal.throwIfAborted();
     if (
       !conversion.isValid ||
-      conversion.discardedTracks.length ||
-      conversion.utilizedTracks.length !== 1 + (media.audioTracks ? 1 : 0)
+      conversion.utilizedTracks.length < 1 + (media.audioTracks ? 1 : 0)
     )
       throw new Error(
-        "This browser cannot preserve all video/audio tracks in that format. Try the other format.",
+        "This file's audio could not be converted in your browser. Try the other export format, or download SRT/VTT.",
       );
     conversion.onProgress = (value) =>
       onProgress(Math.min(99, Math.floor(value * 100)));
