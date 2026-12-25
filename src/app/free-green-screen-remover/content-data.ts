@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       " to complete the edit."
     ]
+      [
+      "Use this green screen remover and green screen background remover for video background removal when a bg remove video result is needed; video green screen removal works best with even lighting."
+    ],
   ],
   "sections": [
     {

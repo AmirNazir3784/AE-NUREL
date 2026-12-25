@@ -14,6 +14,9 @@ export const content: ToolContentData = {
       },
       " to follow the upload, settings, and download process."
     ]
+      [
+      "Think of it as a video file size shrinker when you need to reduce video file size, including how to reduce video size for email attachments."
+    ],
   ],
   "sections": [
     {

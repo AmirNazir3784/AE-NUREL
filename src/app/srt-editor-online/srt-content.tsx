@@ -8,7 +8,7 @@ import styles from "./page.module.css";
 // The 7 FAQ questions, word for word from the supplied content. The same
 // list renders the visible accordion and the FAQPage structured data.
 const faqItems: readonly FaqItem[] = [
-  { q: "Can I edit an SRT file without installing software?", a: "Yes. AENural runs in the browser, so you can correct cues and download a copy without installing software or creating an account." },
+  { q: "Can I edit an SRT file without installing software?", a: "Yes. AENural runs in the browser, so you can correct cues and download a copy without installing software or creating an account. This subtitle editor tool is an online subtitle editor and subtitle editor online workspace: use the SRT editor online to edit SRT file cues, or edit subtitles online when you are learning how to edit SRT files. The SRT editor keeps text and timing together while you edit SRT entries." },
   { q: "Can I edit VTT files too?", a: "Yes. AENural lists both SRT and VTT as supported formats. Keep the output format appropriate for the player or platform where you will use the captions." },
   { q: "Can I create a subtitle file from scratch?", a: "Yes. Choose the start-from-scratch option, then add subtitle text and timing in the empty file. Review the exported cues before pairing the file with your video." },
   { q: "Does the editor translate subtitles or generate captions from audio?", a: "Those features are not listed on AENural's current SRT editor page. The tool focuses on editing existing SRT or VTT text and timing, with an option to start a file from scratch." },

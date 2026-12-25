@@ -14,6 +14,9 @@ export const content: ToolContentData = {
       },
       " to add a clip and review the correction."
     ]
+      [
+      "This eye contact AI tool provides AI eye contact correction when you need eye contact correction to fix eye contact in video recordings."
+    ],
   ],
   "sections": [
     {

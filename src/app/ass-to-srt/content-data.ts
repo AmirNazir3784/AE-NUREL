@@ -23,6 +23,9 @@ export const content: ToolContentData = {
       },
       "."
     ]
+      [
+      "Use it to convert ASS to SRT when a player or editor needs the simpler SRT format."
+    ],
   ],
   "sections": [
     {

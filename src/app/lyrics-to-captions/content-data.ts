@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       " below to see how Lyrics to Captions handles an upload, language choice, draft generation, review, and export."
     ]
+      [
+      "If you came looking for a lyrics generator caption tool, this page turns timed song captions into a downloadable file, so lyrics to captions stays a review-and-export workflow rather than manual timing."
+    ],
   ],
   "sections": [
     {

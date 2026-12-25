@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       ", choose quality, size and sound settings, then preview the MP4 before downloading."
     ]
+      [
+      "This online MOV compressor and MOV file compressor helps you compress MOV file free workflows stay simple: compress MOV, use MOV file compression controls, then download the smaller copy."
+    ],
   ],
   "sections": [
     {

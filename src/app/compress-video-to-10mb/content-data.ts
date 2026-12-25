@@ -15,6 +15,9 @@ export const content: ToolContentData = {
       },
       " before you start."
     ]
+      [
+      "This 10MB video compressor and 10MB compressor helps you compress video to 10MB, compress MP4 to 10MB or make video 10MB when an upload limit is strict; use the video compressor to 10MB target and check the actual output size."
+    ],
   ],
   "sections": [
     {

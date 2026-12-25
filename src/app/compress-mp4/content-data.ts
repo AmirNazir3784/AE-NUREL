@@ -14,6 +14,9 @@ export const content: ToolContentData = {
       },
       " to see how to add a file, choose settings, and save the result."
     ]
+      [
+      "If you are learning how to compress MP4 video to smaller size, this MP4 compressor lets you online compress MP4 files and compress MP4 copies with quality controls."
+    ],
   ],
   "sections": [
     {
