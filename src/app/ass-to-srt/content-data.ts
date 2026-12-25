@@ -418,6 +418,8 @@ export const content: ToolContentData = {
           "Among subtitle tools, choose this subtitles converter when your source uses ASS or SSA styling and your destination needs plain SRT. As a caption converter it changes the subtitle file format only; for the reverse direction, srt to ass, use AENural's SRT to ASS page instead."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can turn styled ASS or SSA cues into a plain SRT track; keep the original file until the downloaded result has been checked with your video."]]},
+    {"q": "Is this a video to script converter?", "a": [["Not by itself: this page works on a subtitle file that already exists. If you need a video to script converter workflow, first generate the transcript in the AI Caption Generator Studio, export the SRT, and then bring that file here for this step. That keeps the spoken words, timings and cue order intact."]]},
   ]
 };

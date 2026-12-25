@@ -373,6 +373,7 @@ export const content: ToolContentData = {
           "Among subtitle tools, a splitter suits a long caption file that must match several shorter clips. Split the srt file at the same boundaries as the video parts, then check the first cue of each piece against its clip before publishing."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can split one subtitle track into smaller parts; keep the original file until the downloaded result has been checked with your video."]]},
   ]
 };

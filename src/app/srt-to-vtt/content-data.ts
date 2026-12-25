@@ -470,6 +470,8 @@ export const content: ToolContentData = {
           "You need an srt webvtt conversion when your captions exist as an srt file but your web player asks for a vtt file. Among subtitle tools, this subtitles converter handles that one change of format; as a caption converter it keeps the wording and timing while changing the file structure."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can convert the cues for a web player that expects WebVTT; keep the original file until the downloaded result has been checked with your video."]]},
+    {"q": "Is this a video to script converter?", "a": [["Not by itself: this page works on a subtitle file that already exists. If you need a video to script converter workflow, first generate the transcript in the AI Caption Generator Studio, export the SRT, and then bring that file here for this step. That keeps the spoken words, timings and cue order intact."]]},
   ]
 };

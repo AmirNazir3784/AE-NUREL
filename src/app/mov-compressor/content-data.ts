@@ -396,6 +396,7 @@ export const content: ToolContentData = {
                 "Mov compression lowers the bitrate, and optionally the resolution, so the copy takes fewer bytes. The duration, framing and selected sound stay in place, while the original MOV file is never overwritten."
             ]
         ]
-    }
+    },
+    {"q": "Can I shorten video file size here?", "a": [["Yes, if by shorten video you mean make the file smaller in MB: turn a large MOV into a smaller shareable copy. Compression reduces bitrate and file size, but it does not trim the duration or remove scenes, so the video stays the same length."]]},
   ]
 };

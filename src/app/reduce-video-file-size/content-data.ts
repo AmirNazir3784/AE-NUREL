@@ -416,6 +416,7 @@ export const content: ToolContentData = {
                 "Open this page in an updated Mac browser such as Chrome or Edge, add the video, and set a target size in MB. Because the tool runs in the browser, there is nothing to install, but the browser still has to support the codec inside your file."
             ]
         ]
-    }
+    },
+    {"q": "Can I shorten video file size here?", "a": [["Yes, if by shorten video you mean make the file smaller in MB: choose a smaller file size without cutting the clip. Compression reduces bitrate and file size, but it does not trim the duration or remove scenes, so the video stays the same length."]]},
   ]
 };

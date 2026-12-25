@@ -511,6 +511,8 @@ export const content: ToolContentData = {
           "A subtitles converter rewrites the file structure for you instead of asking you to retype cues by hand. Among subtitle tools, this caption converter is the right one when you need to convert subtitles from WebVTT to SubRip for wider player support."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can convert WebVTT cues into the numbered SubRip layout; keep the original file until the downloaded result has been checked with your video."]]},
+    {"q": "Is this a video to script converter?", "a": [["Not by itself: this page works on a subtitle file that already exists. If you need a video to script converter workflow, first generate the transcript in the AI Caption Generator Studio, export the SRT, and then bring that file here for this step. That keeps the spoken words, timings and cue order intact."]]},
   ]
 };

@@ -395,6 +395,7 @@ export const content: ToolContentData = {
                 "Set a small target size in MB and preview the result carefully. Very small targets mean a much lower bitrate, so detail and burned-in text can soften; if the clip cannot fit at acceptable quality, the tool explains what to change instead of calling an oversized export a success."
             ]
         ]
-    }
+    },
+    {"q": "Can I shorten video file size here?", "a": [["Yes, if by shorten video you mean make the file smaller in MB: set a target size in MB and preview the smaller copy. Compression reduces bitrate and file size, but it does not trim the duration or remove scenes, so the video stays the same length."]]},
   ]
 };

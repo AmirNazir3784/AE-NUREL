@@ -523,6 +523,7 @@ export const content: ToolContentData = {
           "Merge subtitles when a film or lesson was split into parts and each part has its own caption file. Among subtitle tools, a merger is the right choice when the pieces belong in sequence and you want one continuous track with renumbered cues."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can join subtitle parts into one continuous track; keep the original file until the downloaded result has been checked with your video."]]},
   ]
 };

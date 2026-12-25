@@ -521,6 +521,8 @@ export const content: ToolContentData = {
           "Adding subtitles to video free here suits previews, social clips, and checking cue timing on a plain background. If you want to add subtitles to videos free as finished footage, render this caption video first and composite it over your original in an editor. Among subtitle tools, this subtitles converter and caption converter page is the one that turns a caption file in SRT subtitle file format into video; use it to convert subtitles when a playable file matters more than a selectable track, and keep the srt converter output beside the source srt file."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can render the captions as a silent caption-only MP4; keep the original file until the downloaded result has been checked with your video."]]},
+    {"q": "Is this a video to script converter?", "a": [["Not by itself: this page works on a subtitle file that already exists. If you need a video to script converter workflow, first generate the transcript in the AI Caption Generator Studio, export the SRT, and then bring that file here for this step. That keeps the spoken words, timings and cue order intact."]]},
   ]
 };

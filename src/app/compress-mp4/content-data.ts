@@ -362,6 +362,7 @@ export const content: ToolContentData = {
                 "No. Compression reduces the file size, not the duration, so the exported MP4 keeps the full timeline. If you need a shorter clip as well as a smaller file, trim it in an editor first, then compress the trimmed copy here."
             ]
         ]
-    }
+    },
+    {"q": "Can I shorten video file size here?", "a": [["Yes, if by shorten video you mean make the file smaller in MB: reduce an MP4 while keeping the full timeline. Compression reduces bitrate and file size, but it does not trim the duration or remove scenes, so the video stays the same length."]]},
   ]
 };

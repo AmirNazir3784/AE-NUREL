@@ -330,6 +330,7 @@ export const content: ToolContentData = {
           "Among subtitle tools, an overlap fixer is the one that checks whether one cue starts before the previous cue ends. Load the srt file or vtt file here, review each flagged pair in the caption file, and keep intentional simultaneous lines, such as two speakers, if your player displays them correctly."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can find and repair captions that overlap in time; keep the original file until the downloaded result has been checked with your video."]]},
   ]
 };

@@ -434,6 +434,7 @@ export const content: ToolContentData = {
                 "Use AENural's general video compressor and enter 9 as the target size in MB. A file that fits under 9 MB also fits a 10 MB limit, but the picture gets slightly less bitrate to work with."
             ]
         ]
-    }
+    },
+    {"q": "Can I shorten video file size here?", "a": [["Yes, if by shorten video you mean make the file smaller in MB: aim for a copy at or under 10 MB for sharing limits. Compression reduces bitrate and file size, but it does not trim the duration or remove scenes, so the video stays the same length."]]},
   ]
 };

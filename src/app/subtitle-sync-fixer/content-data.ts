@@ -349,6 +349,7 @@ export const content: ToolContentData = {
           "Among subtitle tools, start by checking whether the offset is constant or growing. Use this fixer for drift in an srt file or vtt file, and keep the original caption file untouched until you have previewed the corrected timings against the final video."
         ]
       ]
-    }
+    },
+    {"q": "What is an SRT file, and how does it differ from a VTT file?", "a": [["If you are asking what is srt file structure, what are srt files used for, or what is srt format in practice: an srt file is a plain-text subtitle file with numbered cues, start and end times, and the words to display. A vtt file does a similar job for web players and begins with WEBVTT. On this page you can correct gradual timing drift with two reference times; keep the original file until the downloaded result has been checked with your video."]]},
   ]
 };
