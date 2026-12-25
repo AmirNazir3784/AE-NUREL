@@ -1020,7 +1020,7 @@ function EditorWorkspace({
           ctx!,
           overlay!.width,
           overlay!.height,
-          accessEnabled && access.watermark,
+          true,
         );
         setLayoutHint((previous) => (previous ? "" : previous));
       } catch (failure) {
@@ -1791,7 +1791,7 @@ function EditorWorkspace({
             abort.signal,
             (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
             edited.alignment,
-            accessEnabled && policy.watermark,
+            true,
             {
               finish: tracks.V2 ? { ...fx, mask: undefined, insert: undefined } : fx,
               slots: sequenceView.slots,
@@ -1815,7 +1815,7 @@ function EditorWorkspace({
             abort.signal,
             (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
             usableAlignment,
-            accessEnabled && policy.watermark,
+            true,
             { resolution: exportResolution, fps: exportFps },
           );
       abort.signal.throwIfAborted();
@@ -2264,8 +2264,8 @@ function EditorWorkspace({
               : access.signedIn
                 ? access.premium
                   ? workflow === "burn"
-                    ? "All caption styles and watermark-free video export are unlocked."
-                    : "All caption styles, caption generation and watermark-free video export are unlocked."
+                    ? "All caption styles are unlocked. Exported videos include the AENural watermark."
+                    : "All caption styles and caption generation are unlocked. Exported videos include the AENural watermark."
                   : `${access.remaining} of 3 available today · up to 60 seconds · AENural watermark on video exports.`
                 : "Sign in with a verified email to use your daily allowance and save projects."}
           </p>
@@ -3818,7 +3818,7 @@ function EditorWorkspace({
                   title="Start with your video"
                   description={STUDIO_FORMAT_LABEL + ". Older formats convert in your browser."}
                   buttonLabel="Choose video"
-                  hint="Video or audio, any size"
+                  hint="Video or audio · Up to 500 MB · Up to 30 minutes"
                   busy={!!busy}
                   validateFile={validateStudioFile}
                   onFile={(file) => void loadVideo(file)}
@@ -5049,9 +5049,9 @@ function EditorWorkspace({
             {[
               "Check each line on the left. Press Enter to split a caption, or Backspace at the start to join it with the previous one.",
               "Your captions appear on the video as you edit. Drag the caption on the preview to move its position.",
-              "Choose from the Templates and Style presets on the right — colour, gradient and font are all free, with no watermark. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can choose Hinglish (Hindi in English letters) in the spoken-language menu or the Translate tab.",
+              "Choose from the Templates and Style presets on the right — colour, gradient and font are all free. The AENural watermark stays in the top-left corner. Caption language stays Original unless you translate it in the Translate tab; for Hindi audio you can choose Hinglish (Hindi in English letters) in the spoken-language menu or the Translate tab.",
               "Use the Style controls on the right: vertical and horizontal position sliders, Top / Middle / Bottom, Left / Center / Right, and Caption Size %.",
-              "Export the captioned video with the Export button at the top, or download the SRT file beside it — free, no watermark. Use Restart tour in the transcript footer to see this tour again.",
+              "Export the captioned video with the Export button at the top, or download the SRT file beside it. Exported videos include the AENural watermark in the top-left corner. Use Restart tour in the transcript footer to see this tour again.",
             ][tourStep - 1]}
           </p>
           <div className={g.tourActions}>

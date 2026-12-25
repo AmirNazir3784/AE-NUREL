@@ -438,7 +438,7 @@ export function validateStudioMedia(media: StudioMedia) {
   )
     throw new Error("This video has invalid dimensions or duration.");
   if (media.duration > STUDIO_LIMITS.seconds)
-    throw new Error("This studio currently supports videos up to 60 minutes.");
+    throw new Error("This video is longer than 30 minutes. Choose a video up to 30 minutes.");
   if (
     media.width * media.height > STUDIO_LIMITS.pixels ||
     Math.max(media.width, media.height) > 4096

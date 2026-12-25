@@ -265,7 +265,7 @@ export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = f
           <span className={css.uploadIcon}><Icon name="upload" size={21} /></span>
           <div className={css.dropText}>
             <h2>{captions ? "Upload a video or audio" : "Upload a video to add subtitles"}</h2>
-            <p id={`${uid}-hint`}>Drop a clip here, or choose a file from your device.</p>
+            <p id={`${uid}-hint`}>Drop a clip here, or choose a file from your device. Up to 500 MB · Up to 30 minutes.</p>
           </div>
           <ul className={css.formats} aria-label="Accepted formats">
             {["MP4", "MKV", "MOV", "WEBM", "AVI", "WMV", "FLV", "MPEG", "TS", "MP3"].map(format => <li key={format}>{format}</li>)}

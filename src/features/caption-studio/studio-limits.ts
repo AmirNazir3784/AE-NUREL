@@ -1,9 +1,7 @@
 // Keep the upload entry independent of the editor, painter and media codecs.
-// No user-facing upload limits: any file size, duration or resolution is
-// accepted (format check only). Audio is extracted and sent in pieces, so
-// long videos do not need to fit in memory at once. Practical ceiling is
-// the browser/device itself, not an AENural cap.
-export const STUDIO_LIMITS = { bytes: Number.POSITIVE_INFINITY, seconds: Number.POSITIVE_INFINITY, pixels: Number.POSITIVE_INFINITY, cues: 100000, outputBytes: Number.POSITIVE_INFINITY } as const;
+// Upload limits shown to users before they choose a file.
+export const STUDIO_LIMITS = { bytes: 500 * 1024 * 1024, seconds: 30 * 60, pixels: Number.POSITIVE_INFINITY, cues: 100000, outputBytes: Number.POSITIVE_INFINITY } as const;
+export const STUDIO_LIMIT_LABEL = "Up to 500 MB · Up to 30 minutes";
 
 // Containers the in-browser engine (mediabunny/WebCodecs) reads directly.
 export const STUDIO_NATIVE_VIDEO_EXTS = ["mp4", "m4v", "mov", "mkv", "webm", "ts", "mts", "m2ts", "ogv", "3gp", "3gpp"] as const;
@@ -33,6 +31,8 @@ export function needsLegacyConversion(file: Pick<File, "name">) {
 }
 export function validateStudioFile(file: Pick<File, "size" | "name" | "type">) {
   if (!file.size) throw new Error("This file is empty.");
+  if (file.size > STUDIO_LIMITS.bytes)
+    throw new Error("This file is larger than 500 MB. Choose a video up to 500 MB.");
   const ext = studioFileExt(file.name);
   const known =
     (STUDIO_VIDEO_EXTS as readonly string[]).includes(ext) ||

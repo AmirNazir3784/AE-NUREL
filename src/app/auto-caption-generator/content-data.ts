@@ -8,7 +8,7 @@ export const content: ToolContentData = {
       "AENural's auto caption generator turns speech in a short video into timed, editable captions you can style before sharing. Upload a supported clip, review the transcript, and prepare a captioned video or subtitle file for your editing workflow."
     ],
     [
-      "Upload an MP4, MOV or WebM file of any size or length, generate captions, refine the words and timing, then export MP4 or WebM, SRT or VTT. ",
+      "Upload an MP4, MOV or WebM file up to 500 MB and 30 minutes, generate captions, refine the words and timing, then export MP4 or WebM, SRT or VTT. ",
       {
         "a": "Follow the three-step workflow",
         "href": "#how-to-use-an-auto-caption-generator"
@@ -34,7 +34,7 @@ export const content: ToolContentData = {
               {
                 "b": "Choose your video."
               },
-              " Upload an MP4, MOV or WebM file with a codec your browser can decode. There is no upload size or duration limit."
+              " Upload an MP4, MOV or WebM file with a codec your browser can decode. Maximum upload size is 500 MB and maximum duration is 30 minutes."
             ],
             [
               {
@@ -246,7 +246,7 @@ export const content: ToolContentData = {
       "q": "Is AENural's video caption generator free?",
       "a": [
         [
-          "Yes. Caption styles and advanced controls are free to use, with no account or purchase required. Exports do not include an AENural watermark."
+          "Yes. Caption styles and advanced controls are free to use, with no account or purchase required. Exported videos include a clean AENural watermark in the top-left corner."
         ]
       ]
     },
@@ -254,7 +254,7 @@ export const content: ToolContentData = {
       "q": "Which video formats can I upload?",
       "a": [
         [
-          "The tool accepts MP4, MOV and WebM files when the codec can be decoded by your browser, with no upload size or duration limit."
+          "The tool accepts MP4, MOV and WebM files when the codec can be decoded by your browser, up to 500 MB and 30 minutes."
         ]
       ]
     },
