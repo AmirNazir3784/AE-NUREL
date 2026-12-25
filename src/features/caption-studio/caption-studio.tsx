@@ -2009,7 +2009,7 @@ function EditorWorkspace({
         try {
           const el = video.current;
           if (el && el.videoWidth > 0) {
-            const c = document.createElement("canvas");
+            const c = window.document.createElement("canvas");
             c.width = 48; c.height = 27;
             const cx = c.getContext("2d", { willReadFrequently: true });
             if (cx) {
@@ -4384,7 +4384,7 @@ function EditorWorkspace({
                     </div>
                     <div className={styles.cxSaveRow}>
                       <button type="button" className={styles.cxSavePreset} disabled={!!busy}
-                        onClick={() => { const name = window.prompt("Preset name", chosenStyle.preset === "Custom" ? cxSelectedPreset + " custom" : chosenStyle.preset)?.trim().slice(0, 40); if (!name) return; const saved = { ...chosenStyle, preset: name, basePreset: chosenStyle.basePreset ?? cxSelectedPreset }; const blob = new Blob([JSON.stringify({ version: 1, style: saved }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell(`Preset "${name}" saved as a file — load it anytime from Style.`); }}>
+                        onClick={() => { const name = window.prompt("Preset name", chosenStyle.preset === "Custom" ? cxSelectedPreset + " custom" : chosenStyle.preset)?.trim().slice(0, 40); if (!name) return; const saved = { ...chosenStyle, preset: name, basePreset: chosenStyle.basePreset ?? cxSelectedPreset }; const blob = new Blob([JSON.stringify({ version: 1, style: saved }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = window.document.createElement("a"); a.href = url; a.download = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-caption-preset.json"; a.click(); URL.revokeObjectURL(url); tell(`Preset "${name}" saved as a file — load it anytime from Style.`); }}>
                         <Plus size={14} aria-hidden="true" /> Save as preset
                       </button>
                     </div>

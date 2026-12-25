@@ -1485,8 +1485,7 @@ export function CaptionTimeline({
                 ) : (
                   <div className={ui.clipGroup} role="group" aria-label="Adjust clip">
                     <span className={ui.clipGroupLabel} aria-hidden="true">Adjust</span>
-                    {target !== "linked" &&
-                      (["start", "end"] as const).map((edge) => (
+                    {(["start", "end"] as const).map((edge) => (
                         <button
                           key={edge}
                           type="button"

@@ -166,7 +166,7 @@ export function StyleControls({ style, disabled, access, wordTimingAvailable = f
   }, [paddingOpen]);
   const galleryId = useId();
   const advancedLocked = !!access && !access.advanced;
-  const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked })} /></label>;
+  const toggle = (label: string, key: "background" | "shadow" | "wordHighlight" | "wordBackground" | "italic" | "underline" | "strikethrough" | "fit" | "gradient" | "removePunctuation" | "removeFillerWords" | "closeGaps", blocked = false) => <label className={ui.switchLabel}><span>{label}</span><input type="checkbox" checked={!!style[key]} disabled={blocked} onChange={e => onChange({ [key]: e.target.checked } as Partial<StudioStyle>)} /></label>;
   function slider(label: string, key: NumericKey, min: number, max: number, step = 1, unit = "", ratio = false) {
     return <label className={ui.rangeControl}><span>{label}<output>{ratio ? Math.round(style[key] * 100) : Number(style[key].toFixed(2))}{unit}</output></span><input type="range" min={min} max={max} step={step} value={style[key]} onChange={event => onChange({ [key]: Number(event.target.value) })} /></label>;
   }
