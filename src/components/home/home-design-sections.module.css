@@ -1323,3 +1323,11 @@
 @keyframes animFontPill84{0%{opacity:0}5%,14.285%{opacity:1}19.285%,100%{opacity:0}}
 @media(max-width:640px){.capLine{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.capLine,.animFontPill{animation:none!important}.capLine{transform:translate(-50%,-50%)}.capLine1,.animFont1{opacity:1}}
+
+/* Homepage What-does uses the exact CaptionStyleShowcase component from
+   the caption entry page. Only its placement/size in this section is set
+   here; shape, gradient, font pill, caption size/centre, speed, order
+   and animation all come from the entry component itself. */
+.whatShowcase{width:min(100%,660px);justify-self:end;align-self:center;min-width:0}
+.whatShowcase figure{width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+@media(max-width:1023px){.whatShowcase{justify-self:center}}

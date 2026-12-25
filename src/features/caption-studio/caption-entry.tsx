@@ -103,13 +103,10 @@ function entrySpecimenFontCqi(card: StyleCard): number {
 }
 
 
-export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = false, workflow = "captions" }: {
-  projectId?: string; accessEnabled?: boolean; freeFeatures?: boolean; workflow?: Workflow;
-}) {
-  const [editor, setEditor] = useState<{ View: ComponentType<EditorProps>; file: File; framing?: VideoFraming }>();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
+// Shared exact entry placeholder (Faisal, 25 Dec 2026): homepage What-does
+// reuses this same component so shape, gradient, font pill, caption
+// size/centre, speed, order and animation are identical, not a copy.
+export function CaptionStyleShowcase() {
   const [styleIndex, setStyleIndex] = useState(0);
   const [previousStyleIndex, setPreviousStyleIndex] = useState<number | null>(null);
 
@@ -143,48 +140,7 @@ export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = f
     document.addEventListener("visibilitychange", restart);
     return () => document.removeEventListener("visibilitychange", restart);
   }, []);
-  const opening = useRef(false);
-  const depth = useRef(0);
-  const uid = useId();
-
-  async function openVideo(file: File, framing?: VideoFraming) {
-    if (opening.current) return;
-    opening.current = true;
-    setLoading(true);
-    setError("");
-    try {
-      const { CaptionStudio } = await import("./caption-studio");
-      setEditor({ View: CaptionStudio, file, framing });
-    } catch {
-      setError("Couldn’t open the editor. Choose your video to try again.");
-    } finally {
-      opening.current = false;
-      setLoading(false);
-    }
-  }
-
-  function select(files: FileList | null) {
-    if (opening.current) return;
-    if (!files?.length) return;
-    if (files.length !== 1) { setError("Choose one video at a time."); return; }
-    try {
-      validateStudioFile(files[0]);
-      void openVideo(files[0]);
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Choose a supported video.");
-    }
-  }
-
-  if (editor) {
-    const { View, file, framing } = editor;
-    return <View embedded initialFile={file} initialFraming={framing}
-      accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled ? projectId : undefined} workflow={workflow} />;
-  }
-
-  const captions = workflow === "captions";
   return (
-    <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
-      <div className={css.card}>
         <figure className={`${css.demo} ${css.stylesDemo}`} data-nosnippet aria-label="Caption Styles">
           {(() => {
             const renderStyle = (index: number, layerClass: string) => {
@@ -232,6 +188,59 @@ export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = f
             </>;
           })()}
         </figure>
+  );
+}
+
+export function CaptionEntry({ projectId, accessEnabled = true, freeFeatures = false, workflow = "captions" }: {
+  projectId?: string; accessEnabled?: boolean; freeFeatures?: boolean; workflow?: Workflow;
+}) {
+  const [editor, setEditor] = useState<{ View: ComponentType<EditorProps>; file: File; framing?: VideoFraming }>();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const opening = useRef(false);
+  const depth = useRef(0);
+  const uid = useId();
+
+  async function openVideo(file: File, framing?: VideoFraming) {
+    if (opening.current) return;
+    opening.current = true;
+    setLoading(true);
+    setError("");
+    try {
+      const { CaptionStudio } = await import("./caption-studio");
+      setEditor({ View: CaptionStudio, file, framing });
+    } catch {
+      setError("Couldn’t open the editor. Choose your video to try again.");
+    } finally {
+      opening.current = false;
+      setLoading(false);
+    }
+  }
+
+  function select(files: FileList | null) {
+    if (opening.current) return;
+    if (!files?.length) return;
+    if (files.length !== 1) { setError("Choose one video at a time."); return; }
+    try {
+      validateStudioFile(files[0]);
+      void openVideo(files[0]);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Choose a supported video.");
+    }
+  }
+
+  if (editor) {
+    const { View, file, framing } = editor;
+    return <View embedded initialFile={file} initialFraming={framing}
+      accessEnabled={accessEnabled} freeFeatures={freeFeatures} initialProjectId={accessEnabled ? projectId : undefined} workflow={workflow} />;
+  }
+
+  const captions = workflow === "captions";
+  return (
+    <section className={css.front} aria-label={captions ? "Caption Studio" : "Burn subtitles"}>
+      <div className={css.card}>
+        <CaptionStyleShowcase />
 
         <div className={css.drop}
           data-dragging={dragging || undefined}
