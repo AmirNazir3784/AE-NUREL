@@ -69,3 +69,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The owner explicitly authorized finishing production work and making AI Eye Contact and Lyrics to Captions live. Release the checked implementation to both repositories using the existing Hostinger-connected `main` workflow. This supersedes the local-only hold for these two tools; preserve all unrelated preview/access restrictions.
 - Both tools use browser GPU processing with bounded CPU recovery. Do not restore automatic public Hostinger inference or upload media as an incidental fallback. No paid processing services are authorized.
 - Read `docs/lyrics-hostinger-decision.md` and `docs/media-tools-release-checkpoint.md` for actual capabilities, model delivery, browser results and limitations. Do not promise perfect singing recognition, universal device support or thousand-user load capacity.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
