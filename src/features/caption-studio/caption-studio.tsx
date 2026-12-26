@@ -177,7 +177,7 @@ import { FramingControls } from "./framing-controls";
 import { LongVideoClipMaker } from "./long-video-clip-maker";
 import { TranslationTools } from "./translation-tools";
 import { translateCaptionDocument, CaptionTranslationError, CaptionTranslationPausedError, spokenScriptMismatch, detectCaptionSource, type PartialCaptionTranslation } from "./caption-translate";
-import { needsTranslation } from "../local-asr/translation-core";
+import { needsTranslation, translationCode } from "../local-asr/translation-core";
 import { ChapterTools } from "./chapter-tools";
 import { SpeakerControls } from "./speaker-controls";
 import { emptySpeakerState, prefixSpeakerNames } from "./studio-speakers";
@@ -1907,7 +1907,7 @@ function EditorWorkspace({
           { completeDialogue },
         );
         words = result.words;
-        if (result.language) detectedLanguage = result.language;
+        if (result.language) detectedLanguage = translationCode(result.language);
         smartInsightsState.language.set(
           detectedLanguage && detectedLanguage !== "auto" ? detectedLanguage : null,
         );

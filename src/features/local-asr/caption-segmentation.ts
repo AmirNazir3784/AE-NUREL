@@ -48,7 +48,7 @@ const LIKELY_DIALOGUE_END = new Set([
   "ہے", "ہیں", "تھا", "تھی", "تھے", "ہوگا", "ہوگی", "ہوں گے", "گا", "گی", "گے", "نہیں", "چاہیے", "سکتا", "سکتی", "سکتے", "دیا", "دی", "لیا", "لی", "گیا", "گئی", "گئے", "رہا", "رہی", "رہے",
   "है", "हैं", "था", "थी", "थे", "होगा", "होगी", "गा", "गी", "गे", "नहीं", "चाहिए", "सकता", "सकती", "सकते", "दिया", "दी", "लिया", "ली", "गया", "गई", "गए", "रहा", "रही", "रहे",
 ]);
-const ABBREVIATION_END = new Set(["mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "etc", "e.g", "i.e"]);
+const ABBREVIATION_END = new Set(["mr", "mrs", "ms", "dr", "prof", "sr", "jr", "st", "vs", "etc", "e.g", "i.e", "rs", "no", "fig", "approx", "dept", "govt", "capt", "lt", "gen", "sen", "rep", "ph.d", "m.d", "u.s", "u.k", "a.m", "p.m"]);
 function isSentenceEndToken(value: string): boolean {
   if (!SENTENCE_END.test(value)) return false;
   const core = bareWord(value);
@@ -131,6 +131,15 @@ export function normalizeNames(words: TimedWord[], names: readonly string[] = []
     for (const name of single) {
       const nameCore = stripPunct(name);
       if (!nameCore || core === nameCore) continue;
+      // Never rewrite an ordinary lowercase word into a name: supplied
+      // "Ali" must not turn the common word "all" into "Ali", and
+      // "Sara" must not swallow "sare". A near-miss is only corrected
+      // when the recognised word itself looks like a proper name
+      // (capitalised, or a script without case) or matches exactly
+      // apart from capitalisation.
+      const cased = /\p{Lu}|\p{Ll}/u.test(core);
+      const properLooking = !cased || /^\p{Lu}/u.test(core);
+      if (!properLooking && core.toLowerCase() !== nameCore.toLowerCase()) continue;
       const limit = nameCore.length >= 7 ? 2 : 1;
       if (core[0].toLowerCase() === nameCore[0].toLowerCase()
         && Math.abs(core.length - nameCore.length) <= limit
@@ -149,7 +158,9 @@ export function normalizeNames(words: TimedWord[], names: readonly string[] = []
         const core = stripPunct(out[i + j].text);
         score += editDistance(core.toLowerCase(), stripPunct(parts[j]).toLowerCase());
       }
-      if (score > 0 && score <= 2) {
+      const firstCore = stripPunct(out[i].text);
+      const properRun = !/\p{Lu}|\p{Ll}/u.test(firstCore) || /^\p{Lu}/u.test(firstCore);
+      if (score > 0 && score <= 2 && properRun) {
         for (let j = 0; j < parts.length; j++) {
           const core = stripPunct(out[i + j].text);
           if (core) out[i + j] = { ...out[i + j], text: out[i + j].text.replace(core, stripPunct(parts[j])) };
@@ -201,13 +212,13 @@ export function restoreDialoguePunctuation(text: string): string {
     QUESTION_START.test(flat) ||
     /^(क्या|क्यों|कैसे|کیا|کیوں|کیسے|هل|ما|من|كيف|لماذا|آیا|چرا|چگونه|কী|কেন|কীভাবে|என்ன|ஏன்|எப்படி|ఏమి|ఎందుకు|ఎలా|무엇|왜|어떻게|kim|ne|neden|nasıl|apa|mengapa|bagaimana|gì|tại sao|อะไร|ทำไม|ποιος|τι|γιατί|מי|מה|למה|kto|co|dlaczego|wie|wat|waarom|chi|cosa|perché|wer|was|wie|warum|quem|como|porque|кто|что|как|почему|хто|що|як|чому)/iu.test(flat) ||
     /(کیا|क्या|吗|嗎|呢|か|까)\s*$/u.test(flat) ||
-    /(?:^|\s)(کیا|کیوں|کیسے|کب|کہاں|کون|کس|کتنا|کتنی|क्या|क्यों|कैसे|कब|कहाँ|कौन|किस|कितना|कितनी|هل|لماذا|كيف|متى|أين|من)(?:\s|$)/u.test(flat);
-  const urduScript = /[ےھٹڈڑںۓ]/u.test(flat);
+    false; // a question word mid-sentence ("مجھے نہیں معلوم کیا ہوا") is a statement, not a question
+  const urduScript = /[ےھٹڈڑںۓټډړڼېۍٽڊڙڻڀٺ]/u.test(flat);
   const terminator = urduScript
     ? (question ? "\u061F" : "\u06D4")
     : /[\u0600-\u06FF\u0750-\u077F]/u.test(flat)
       ? (question ? "\u061F" : ".")
-      : /[\u0900-\u097F]/u.test(flat)
+      : /[\u0900-\u097F\u0980-\u09FF\u0B00-\u0B7F]/u.test(flat)
         ? (question ? "?" : "\u0964")
         : /[\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF]/u.test(flat)
           ? (question ? "\uFF1F" : "\u3002")
@@ -440,8 +451,24 @@ export function resegmentCues<T extends { text: string; start: number | null; en
     const text = cue.text.replace(/\s+/gu, " ").trim();
     // One complete dialogue per appearance: a cue holding two finished
     // sentences is split at the sentence boundary even when it fits.
-    const sentencePieces = text.match(/[^.!?…。！？؟۔।॥]+[.!?…。！？؟۔।॥][”’"')\]]*|[^.!?…。！？؟۔।॥]+$/gu)
-      ?.map((piece) => piece.trim()).filter(Boolean) ?? [text];
+    // Split finished sentences, but never inside a decimal (3.5), an
+    // abbreviation (Dr. Smith, Rs. 500) or an initial (A. Khan): those
+    // full stops are not dialogue endings.
+    const sentencePieces = (() => {
+      const pieces: string[] = [];
+      const re = /[.!?…。！？؟۔।॥]+[”’"')\]]*(?=\s|$)/gu;
+      let last = 0; let m: RegExpExecArray | null;
+      while ((m = re.exec(text))) {
+        const before = text.slice(last, m.index);
+        const lastWord = bareWord(before.split(/\s+/u).at(-1) ?? "");
+        if (m[0].startsWith(".") && (ABBREVIATION_END.has(lastWord) || /^\p{L}$/u.test(lastWord))) continue;
+        pieces.push(text.slice(last, m.index + m[0].length).trim());
+        last = m.index + m[0].length;
+      }
+      const tail = text.slice(last).trim();
+      if (tail) pieces.push(tail);
+      return pieces.filter(Boolean).length ? pieces.filter(Boolean) : [text];
+    })();
     if ((text.length <= limits.cueChars && sentencePieces.length < 2) || cue.start === null || cue.end === null || cue.end <= cue.start) {
       out.push({ ...cue, text: balanceLines(text, completeDialogue) });
       continue;

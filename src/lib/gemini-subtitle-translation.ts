@@ -79,7 +79,8 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     "- Infer speaker tone, relationships, pronouns and grammatical gender from scene context. Keep dialogue speakable and readable at subtitle speed; do not add or remove meaning.",
     "- Decide ONE consistent target rendering for every recurring character name, place, organization, invented term and catchphrase, and use it identically in every cue.",
     "- Before returning, silently proofread your own translation against the source: fix mistranslations, wrong pronouns/gender, spelling/grammar, unnatural idioms and inconsistent names. Return only the corrected final cues.",
-    "- Preserve names, numbers, URLs, placeholders, formatting tags (such as <i>...</i>), and intentional line breaks inside each cue.",
+    "- Preserve names, numbers, URLs, placeholders, formatting tags (such as <i>...</i>), and intentional line breaks inside each cue. Numbers, dates, times, prices and percentages must keep the exact same digits and value — never round, convert, spell out, drop or invent a number.",
+    "- Use the target language's own punctuation (for example Urdu ۔ and ؟, Hindi ।, Spanish ¿ ¡, French « », Chinese/Japanese 。！？). Do not leave English punctuation habits in a non-English cue, and do not add a speaker label, dash or quotation marks that were not in the source.",
     ...(req.names?.length ? [`- These names/keywords must keep ONE exact consistent rendering in every cue, never translated by meaning: ${JSON.stringify(req.names)}. If the target script differs, use one consistent native-script transliteration of each name everywhere.`] : []),
     "- Keep repeated lines translated consistently.",
     "- If a cue has no linguistic content (music symbols, numbers, punctuation), copy it unchanged.",
@@ -319,6 +320,39 @@ export function scriptIssue(translations: TranslationCueInput[], req: Translatio
   if (neighbour) for (const cue of translations)
     if (neighbour.test(cue.text.replace(/<[^>]*>/g, " ")))
       return `Cue ${cue.index} used letters from a neighbouring language instead of ${languageName(req.target)}. Rewrite EVERY cue in correct ${languageName(req.target)} spelling only.`;
+  // Numbers and supplied names are word-mistake checks too: a changed
+  // digit or a differently-spelled name is a wrong subtitle even when
+  // the script is right. Digit systems are normalised (Arabic-Indic,
+  // Devanagari, Bengali etc. digits count as the same value), and
+  // decimal/thousands separators are ignored, so 1,000 = 1000 = ١٠٠٠.
+  const digitsOf = (text: string) => {
+    const zeroBases = [0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66, 0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90, 0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xA9F0, 0xAA50, 0xABF0, 0xFF10];
+    const normalized = [...text].map((ch) => {
+      const cp = ch.codePointAt(0) ?? 0;
+      for (const base of zeroBases) if (cp >= base && cp <= base + 9) return String(cp - base);
+      return ch;
+    }).join("");
+    return (normalized.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/[.,](?=\d{3}\b)/g, "").replace(",", "."));
+  };
+  const sourceByIndex = new Map(req.cues.map((cue) => [cue.index, cue.text]));
+  for (const cue of translations) {
+    const source = sourceByIndex.get(cue.index);
+    if (source === undefined) continue;
+    const want = digitsOf(source.replace(/<[^>]*>/g, " "));
+    const got = digitsOf(cue.text.replace(/<[^>]*>/g, " "));
+    if (want.length && want.join("|") !== got.join("|"))
+      return `Cue ${cue.index} changed a number. Rewrite EVERY cue keeping every number, date, time and price exactly as in the source (same digits and value).`;
+    // Supplied names must keep their exact spelling when the target uses
+    // Latin letters (incl. Hinglish); in another script the prompt asks
+    // for one consistent transliteration, which cannot be string-checked.
+    if (req.names?.length && targetScript(req.target).scripts.includes("Latin")) {
+      for (const name of req.names) {
+        if (name.length >= 2 && source.toLowerCase().includes(name.toLowerCase()) &&
+            !cue.text.toLowerCase().includes(name.toLowerCase()))
+          return `Cue ${cue.index} changed the name "${name}". Rewrite EVERY cue keeping supplied names spelled exactly that way.`;
+      }
+    }
+  }
   const script = targetScript(req.target);
   const latinTarget = script.scripts.includes("Latin");
   for (const cue of translations) {

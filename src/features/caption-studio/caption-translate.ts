@@ -40,150 +40,170 @@ export class CaptionTranslationPausedError extends CaptionTranslationError {
 // "Auto-detect", guess from the script of the captions (Latin defaults to
 // English); the user can always pick the exact source in the From select.
 export function detectCaptionSource(text: string): string {
-  const sample = text.slice(0, 4000);
+  const sample = text.slice(0, 8000);
+  const count = (re: RegExp) => (sample.match(re) ?? []).length;
+  // Shared scripts are split by their distinctive letters/common words:
+  // Arabic script alone cannot tell Urdu from Arabic/Persian/Pashto/
+  // Sindhi, Cyrillic cannot tell Russian from Ukrainian/Belarusian, and
+  // Devanagari cannot tell Hindi from Marathi/Nepali. Guessing the wrong
+  // one fed the on-device translator the wrong source language.
+  const arabic = count(/\p{Script=Arabic}/gu);
+  const latin = count(/\p{Script=Latin}/gu);
+  if (arabic > 0 && arabic >= latin * 0.5) {
+    if (/[ټډړڼېۍګ]/u.test(sample) || /(^|\s)(دی|په|کې|او|نه|چې)(\s|$)/u.test(sample)) return "ps";
+    if (/[ٽڊڙڻڀٺ۾]/u.test(sample)) return "sd";
+    if (/[ےھٹڈڑںۓ]/u.test(sample) || /(^|\s)(ہے|ہیں|میں|نہیں|اور|کیا|یہ|وہ)(\s|$)/u.test(sample)) return "ur";
+    if (/[گچپژ]/u.test(sample) || /(^|\s)(است|می‌شود|نمی|اگر|برای|این|که)(\s|$)/u.test(sample)) return "fa";
+    if (/(^|\s)(في|من|إلى|على|الذي|هذا|لا|ما)(\s|$)/u.test(sample)) return "ar";
+    return "ur";
+  }
+  const cyrillic = count(/\p{Script=Cyrillic}/gu);
+  if (cyrillic > 0 && cyrillic >= latin * 0.5) {
+    if (/[їєґЇЄҐ]/u.test(sample)) return "uk"; // і alone is shared with Belarusian
+    if (/[ўЎ]/u.test(sample)) return "be";
+    if (/[ѓќѕЃЌЅ]/u.test(sample)) return "mk";
+    if (/[ђћџљњЂЋЏЉЊ]/u.test(sample)) return "sr";
+    if (/[әғқңөұүһӘҒҚҢӨҰҮҺ]/u.test(sample)) return "kk";
+    if (/[өүӨҮ]/u.test(sample) && !/[ыэёщЫЭЁЩ]/u.test(sample)) return "mn";
+    return "ru";
+  }
+  if (count(/\p{Script=Devanagari}/gu) > 0 && count(/\p{Script=Devanagari}/gu) >= latin * 0.5) {
+    if (/ळ/u.test(sample) || /(^|\s)(आहे|आहेत|नाही|आणि|मी|तुम्ही)(\s|$)/u.test(sample)) return "mr";
+    if (/(^|\s)(छ|छन्|हो|होइन|म|तिमी|र)(\s|$)/u.test(sample) && !/(^|\s)(है|हैं|नहीं|और|मैं|तुम)(\s|$)/u.test(sample)) return "ne";
+    return "hi";
+  }
   const scripts: Array<[RegExp, string]> = [
-    [/[\u0900-\u097F]/u, "hi"], [/[\u0600-\u06FF]/u, "ur"],
-    [/[\u0980-\u09FF]/u, "bn"], [/[\u0A00-\u0A7F]/u, "pa"],
-    [/[\u0A80-\u0AFF]/u, "gu"], [/[\u0B80-\u0BFF]/u, "ta"],
-    [/[\u0C00-\u0C7F]/u, "te"], [/[\u0C80-\u0CFF]/u, "kn"],
-    [/[\u0D00-\u0D7F]/u, "ml"], [/[\u0400-\u04FF]/u, "ru"],
-    [/[\u0370-\u03FF]/u, "el"], [/[\u0590-\u05FF]/u, "he"],
-    [/[\u3040-\u30FF]/u, "ja"], [/[\uAC00-\uD7AF]/u, "ko"],
-    [/[\u4E00-\u9FFF]/u, "zh"], [/[\u0E00-\u0E7F]/u, "th"],
+    [/\p{Script=Bengali}/gu, "bn"], [/\p{Script=Gurmukhi}/gu, "pa"],
+    [/\p{Script=Gujarati}/gu, "gu"], [/\p{Script=Tamil}/gu, "ta"],
+    [/\p{Script=Telugu}/gu, "te"], [/\p{Script=Kannada}/gu, "kn"],
+    [/\p{Script=Malayalam}/gu, "ml"], [/\p{Script=Oriya}/gu, "or"],
+    [/\p{Script=Sinhala}/gu, "si"], [/\p{Script=Greek}/gu, "el"],
+    [/\p{Script=Hebrew}/gu, "he"], [/\p{Script=Armenian}/gu, "hy"],
+    [/\p{Script=Georgian}/gu, "ka"], [/\p{Script=Ethiopic}/gu, "am"],
+    [/\p{Script=Khmer}/gu, "km"], [/\p{Script=Myanmar}/gu, "my"],
+    [/\p{Script=Lao}/gu, "lo"], [/\p{Script=Tibetan}/gu, "bo"],
+    [/\p{Script=Thai}/gu, "th"], [/\p{Script=Hangul}/gu, "ko"],
+    [/\p{Script=Hiragana}/gu, "ja"], [/\p{Script=Katakana}/gu, "ja"],
+    [/\p{Script=Han}/gu, "zh"], [/\p{Script=Adlam}/gu, "ff"],
   ];
   let best = "en"; let bestCount = 0;
   for (const [pattern, code] of scripts) {
-    const count = (sample.match(new RegExp(pattern.source, "gu")) ?? []).length;
-    if (count > bestCount) { bestCount = count; best = code; }
+    const n = count(pattern);
+    if (n > bestCount) { bestCount = n; best = code; }
   }
-  return best;
+  return bestCount >= latin * 0.5 ? best : "en";
 }
 
 
-// Script families for spoken-language enforcement. When the user explicitly
-// selects a spoken language (e.g. Urdu) the captions must come out in that
-// language's script — Gemini can return Hindi/Devanagari for Hindi audio
-// even with languageCodes set, so the output script is checked and, on a
-// mismatch, cues are converted to the selected spoken language.
-const SCRIPT_FAMILIES: Array<{ key: string; languages: string[]; pattern: RegExp }> = [
-  { key: "arabic", languages: ["ur", "ar", "fa", "ps", "sd"], pattern: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/gu },
-  { key: "devanagari", languages: ["hi", "mr", "ne", "sa"], pattern: /[\u0900-\u097F]/gu },
-  { key: "bengali", languages: ["bn", "as"], pattern: /[\u0980-\u09FF]/gu },
-  { key: "gurmukhi", languages: ["pa"], pattern: /[\u0A00-\u0A7F]/gu },
-  { key: "gujarati", languages: ["gu"], pattern: /[\u0A80-\u0AFF]/gu },
-  { key: "tamil", languages: ["ta"], pattern: /[\u0B80-\u0BFF]/gu },
-  { key: "telugu", languages: ["te"], pattern: /[\u0C00-\u0C7F]/gu },
-  { key: "kannada", languages: ["kn"], pattern: /[\u0C80-\u0CFF]/gu },
-  { key: "malayalam", languages: ["ml"], pattern: /[\u0D00-\u0D7F]/gu },
-  { key: "cyrillic", languages: ["ru", "uk", "bg", "be", "mk", "sr", "kk", "mn", "tg", "tt", "ba"], pattern: /[\u0400-\u04FF]/gu },
-  { key: "greek", languages: ["el"], pattern: /[\u0370-\u03FF]/gu },
-  { key: "hebrew", languages: ["he", "yi"], pattern: /[\u0590-\u05FF]/gu },
-  { key: "japanese", languages: ["ja"], pattern: /[\u3040-\u30FF]/gu },
-  { key: "hangul", languages: ["ko"], pattern: /[\uAC00-\uD7AF\u1100-\u11FF]/gu },
-  { key: "han", languages: ["zh"], pattern: /[\u4E00-\u9FFF]/gu },
-  { key: "thai", languages: ["th"], pattern: /[\u0E00-\u0E7F]/gu },
-  { key: "oriya", languages: ["or"], pattern: /[\u0B00-\u0B7F]/gu },
-  { key: "sinhala", languages: ["si"], pattern: /[\u0D80-\u0DFF]/gu },
-  { key: "myanmar", languages: ["my"], pattern: /[\u1000-\u109F]/gu },
-  { key: "khmer", languages: ["km"], pattern: /[\u1780-\u17FF]/gu },
-  { key: "lao", languages: ["lo"], pattern: /[\u0E80-\u0EFF]/gu },
-  { key: "ethiopic", languages: ["am"], pattern: /[\u1200-\u137F]/gu },
-  { key: "georgian", languages: ["ka"], pattern: /[\u10A0-\u10FF]/gu },
-  { key: "armenian", languages: ["hy"], pattern: /[\u0530-\u058F]/gu },
-  { key: "tibetan", languages: ["bo"], pattern: /[\u0F00-\u0FFF]/gu },
-];
-// Zero-tolerance per-cue script validation, shared by BOTH engines.
-// A cue is bad when any single word carries 2+ letters from a foreign
-// script family (e.g. Devanagari words inside an Urdu cue, Urdu words
-// inside a Hindi/English cue). Majority-script aggregate checks let
-// exactly that mixed cue through, so every cue is checked on its own
-// and a bad cue is retried/corrected — never applied mixed.
-const FAMILY_DEFAULT_LANGUAGE: Record<string, string> = {
-  latin: "en",
-  arabic: "ur", devanagari: "hi", bengali: "bn", gurmukhi: "pa",
-  gujarati: "gu", tamil: "ta", telugu: "te", kannada: "kn",
-  malayalam: "ml", cyrillic: "ru", greek: "el", hebrew: "he",
-  japanese: "ja", hangul: "ko", han: "zh", thai: "th", oriya: "or",
-  sinhala: "si", myanmar: "my", khmer: "km", lao: "lo",
-  ethiopic: "am", georgian: "ka", armenian: "hy", tibetan: "bo",
+// Script enforcement for spoken-language captions and BOTH translation
+// engines. Unicode Script properties (not fixed code-point ranges) so
+// extension blocks, presentation forms and less-common scripts (Adlam
+// for Fula, Syriac, Thaana, Nko, Cherokee...) are all recognised: a
+// foreign-script word can no longer slip through because its block was
+// missing from a hand-written range list.
+const TARGET_SCRIPTS: Record<string, string[]> = {
+  ur: ["Arabic"], ar: ["Arabic"], fa: ["Arabic"], ps: ["Arabic"], sd: ["Arabic"],
+  hi: ["Devanagari"], mr: ["Devanagari"], ne: ["Devanagari"], sa: ["Devanagari"],
+  bn: ["Bengali"], as: ["Bengali"], pa: ["Gurmukhi"], gu: ["Gujarati"],
+  or: ["Oriya"], ta: ["Tamil"], te: ["Telugu"], kn: ["Kannada"], ml: ["Malayalam"],
+  si: ["Sinhala"], th: ["Thai"], lo: ["Lao"], bo: ["Tibetan"], km: ["Khmer"],
+  my: ["Myanmar"], am: ["Ethiopic"], he: ["Hebrew"], yi: ["Hebrew"],
+  el: ["Greek"], hy: ["Armenian"], ka: ["Georgian"],
+  ru: ["Cyrillic"], uk: ["Cyrillic"], bg: ["Cyrillic"], be: ["Cyrillic"],
+  mk: ["Cyrillic"], kk: ["Cyrillic"], mn: ["Cyrillic"], tg: ["Cyrillic"],
+  tt: ["Cyrillic"], ba: ["Cyrillic"],
+  // Serbian is legitimately written in both Cyrillic and Latin.
+  sr: ["Cyrillic", "Latin"],
+  ko: ["Hangul", "Han"], zh: ["Han"], ja: ["Hiragana", "Katakana", "Han"],
 };
-function familyOfLetter(ch: string): string | null {
-  for (const f of SCRIPT_FAMILIES) {
-    f.pattern.lastIndex = 0;
-    if (f.pattern.test(ch)) return f.key;
+const ALL_SCRIPTS = [
+  "Latin", "Arabic", "Devanagari", "Bengali", "Gurmukhi", "Gujarati", "Oriya",
+  "Tamil", "Telugu", "Kannada", "Malayalam", "Sinhala", "Thai", "Lao",
+  "Tibetan", "Khmer", "Myanmar", "Ethiopic", "Hebrew", "Greek", "Cyrillic",
+  "Armenian", "Georgian", "Hangul", "Han", "Hiragana", "Katakana", "Adlam",
+  "Syriac", "Thaana", "Nko", "Cherokee", "Mongolian", "Tifinagh", "Vai",
+  "Bopomofo", "Yi", "Runic", "Ogham", "Glagolitic", "Coptic", "Gothic",
+];
+const scriptTests = new Map<string, RegExp>();
+const charScriptCache = new Map<string, string | null>();
+function scriptOfLetter(ch: string): string | null {
+  const cached = charScriptCache.get(ch);
+  if (cached !== undefined) return cached;
+  let found: string | null = null;
+  for (const name of ALL_SCRIPTS) {
+    let test = scriptTests.get(name);
+    if (!test) { test = new RegExp(`\\p{Script=${name}}`, "u"); scriptTests.set(name, test); }
+    if (test.test(ch)) { found = name; break; }
   }
-  return null;
+  charScriptCache.set(ch, found);
+  return found;
 }
+// Same-script neighbour languages: Russian letters inside Belarusian or
+// Ukrainian (and vice versa) mean the wrong language, not just a wrong
+// script, so they are rejected for correction too.
+const NEIGHBOUR_LETTERS: Record<string, RegExp> = {
+  be: /[ищъИЩЪ]/u, uk: /[ыэъёўЫЭЪЁЎ]/u, ru: /[іїєґўІЇЄҐЎ]/u,
+  bg: /[іїєґўђћџљњІЇЄҐЎЂЋЏЉЊ]/u, mk: /[ыэъёіїєґўЫЭЪЁІЇЄҐЎ]/u,
+};
+// Zero-tolerance per-cue script validation, shared by BOTH engines.
+// A purely foreign-script word rejects at ANY length: Hindi "है" is one
+// letter plus a vowel sign, and the old "2+ foreign letters" rule let
+// exactly those short Hindi words through inside Urdu captions (and
+// short Urdu words inside Hindi). Latin names/brands/URLs may stay in
+// Latin inside a non-Latin cue, but a cue that is mostly Latin when the
+// target is not Latin is transliteration, not the target script.
 export function cueScriptIssue(text: string, target: string): { foreignFamily: string } | null {
   if (!target || target === "same" || target === "auto") return null;
-  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(target));
-  const clean = text.replace(/<[^>]*>/g, " ");
-  if (family && target !== "sr") {
-    // Latin is a script too: an Urdu/Hindi/etc. cue that came back mostly
-    // in English letters is the wrong script, even though no listed
-    // foreign family appears in it. A Latin proper name inside a cue
-    // that is otherwise in the target script stays allowed (Latin must
-    // outnumber the target-script letters). Serbian Latin is standard,
-    // so "sr" is exempt. Japanese kanji count as target letters.
-    let familyLetters = (clean.match(new RegExp(family.pattern.source, "gu")) ?? []).length;
-    if (family.key === "japanese")
-      familyLetters += (clean.match(/[\u4E00-\u9FFF]/gu) ?? []).length;
-    const latinLetters = (clean.match(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/gu) ?? []).length;
-    if (latinLetters >= 4 && latinLetters > familyLetters)
-      return { foreignFamily: "latin" };
-  }
-  // Words = letter/mark runs, so combining vowel signs stay with their word.
-  for (const word of clean.split(/[^\p{L}\p{M}]+/u)) {
+  const clean = text.replace(/<[^>]*>/g, " ").normalize("NFC");
+  const neighbour = NEIGHBOUR_LETTERS[target];
+  if (neighbour?.test(clean)) return { foreignFamily: "cyrillic-neighbour" };
+  const expectedScripts = TARGET_SCRIPTS[target] ?? ["Latin"];
+  const latinTarget = expectedScripts.includes("Latin") && expectedScripts.length === 1;
+  let expected = 0, latin = 0;
+  for (const word of clean.split(/[^\p{L}\p{M}\u200C\u200D]+/u)) {
     if (!word) continue;
-    const foreignByFamily = new Map<string, number>();
+    let wordExpected = 0, wordForeign = 0, wordLatin = 0, wordLetters = 0;
+    let foreignScript = "";
     for (const ch of word) {
       if (!/\p{L}/u.test(ch)) continue;
-      const fam = familyOfLetter(ch);
-      if (family) {
-        // Japanese legitimately mixes kanji (han) with kana.
-        if (fam && fam !== family.key && !(family.key === "japanese" && fam === "han"))
-          foreignByFamily.set(fam, (foreignByFamily.get(fam) ?? 0) + 1);
-      } else if (fam) {
-        // Latin-script target: any non-Latin script word is foreign.
-        foreignByFamily.set(fam, (foreignByFamily.get(fam) ?? 0) + 1);
-      }
+      wordLetters++;
+      const script = scriptOfLetter(ch);
+      if (!script || script === "Common" || script === "Inherited") continue;
+      if (expectedScripts.includes(script)) { wordExpected++; expected++; }
+      else if (script === "Latin" && !latinTarget) { wordLatin++; latin++; }
+      else { wordForeign++; foreignScript = script; }
     }
-    for (const [fam, count] of foreignByFamily)
-      // One han/kana/hangul character is already a whole word/syllable,
-      // so a single one in a foreign-script cue is a mixed cue.
-      if (count >= 2 || ((fam === "han" || fam === "japanese" || fam === "hangul") && count >= 1))
-        return { foreignFamily: fam };
+    if (wordForeign >= 1 && (wordForeign === wordLetters || wordForeign >= 2 || wordExpected >= 1))
+      return { foreignFamily: foreignScript.toLowerCase() };
+  }
+  if (!latinTarget && expectedScripts[0] !== "Latin") {
+    // Mostly-Latin cue for a non-Latin target = Roman transliteration.
+    // A short cue that is only a proper name/brand stays allowed.
+    const words = clean.trim().split(/\s+/u).filter(Boolean);
+    const nameOnly = words.length <= 2 && words.every((w) => /^[\p{Lu}\p{N}][\p{L}\p{N}'’.-]*$/u.test(w));
+    if (latin >= 4 && latin > expected && !nameOnly)
+      return { foreignFamily: "latin" };
   }
   return null;
 }
+const SCRIPT_DEFAULT_LANGUAGE: Record<string, string> = {
+  latin: "en", arabic: "ur", devanagari: "hi", bengali: "bn", gurmukhi: "pa",
+  gujarati: "gu", oriya: "or", tamil: "ta", telugu: "te", kannada: "kn",
+  malayalam: "ml", sinhala: "si", thai: "th", lao: "lo", tibetan: "bo",
+  khmer: "km", myanmar: "my", ethiopic: "am", hebrew: "he", greek: "el",
+  cyrillic: "ru", armenian: "hy", georgian: "ka", hangul: "ko", han: "zh",
+  hiragana: "ja", katakana: "ja", adlam: "ff",
+};
 export function spokenScriptMismatch(text: string, spokenLanguage: string): { mismatch: boolean; detectedSource: string } {
   const detectedSource = detectCaptionSource(text);
   // Zero tolerance: even one foreign-script word in otherwise matching
   // captions is a mismatch (majority Urdu + Hindi words must convert).
   const issue = cueScriptIssue(text, spokenLanguage);
   if (issue) {
-    const foreignLanguage = FAMILY_DEFAULT_LANGUAGE[issue.foreignFamily] ?? detectedSource;
+    const foreignLanguage = SCRIPT_DEFAULT_LANGUAGE[issue.foreignFamily] ?? detectedSource;
     return { mismatch: true, detectedSource: foreignLanguage === spokenLanguage ? detectedSource : foreignLanguage };
   }
-  const family = SCRIPT_FAMILIES.find((f) => f.languages.includes(spokenLanguage));
-  if (!family) {
-    const sample = text.slice(0, 20000);
-    let foreign = 0;
-    for (const f of SCRIPT_FAMILIES) foreign += (sample.match(f.pattern) ?? []).length;
-    const latin = (sample.match(/[A-Za-z\u00C0-\u024F]/gu) ?? []).length;
-    return { mismatch: foreign > 20 && foreign > latin, detectedSource };
-  }
-  const sample = text.slice(0, 20000);
-  let expected = 0, foreign = 0;
-  for (const f of SCRIPT_FAMILIES) {
-    const count = (sample.match(f.pattern) ?? []).length;
-    if (f.key === family.key) expected += count; else foreign += count;
-  }
-  if (family.key === "japanese") {
-    const han = (sample.match(/[\u4E00-\u9FFF]/gu) ?? []).length;
-    if (expected > 0) { expected += han; foreign -= han; }
-  }
-  return { mismatch: foreign > 20 && foreign > expected, detectedSource };
+  return { mismatch: false, detectedSource };
 }
 
 export type TranslationProgress = (percent: number, label?: string) => void;

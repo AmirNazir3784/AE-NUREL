@@ -31,7 +31,7 @@ function attachSegmentPunctuation(words: GeminiWord[], segmentText: string) {
     let match = -1;
     for (let i = cursor; i < Math.min(words.length, cursor + 5); i++) {
       const candidate = wordCore(words[i].text);
-      if (candidate === core || (candidate.length > 2 && core.length > 2 && (candidate.includes(core) || core.includes(candidate)))) {
+      if (candidate === core || (candidate.length > 3 && core.length > 3 && Math.abs(candidate.length - core.length) <= 1 && (candidate.startsWith(core) || core.startsWith(candidate)))) {
         match = i;
         break;
       }
@@ -98,6 +98,18 @@ const BCP47: Record<string, string> = {
   te: "te-IN", kn: "kn-IN", ml: "ml-IN", mr: "mr-IN", gu: "gu-IN", pa: "pa-IN",
   or: "or-IN", si: "si-LK", my: "my-MM", km: "km-KH", lo: "lo-LA", am: "am-ET",
   ka: "ka-GE", hy: "hy-AM", pt: "pt-BR", es: "es-ES", en: "en-US",
+  de: "de-DE", fr: "fr-FR", it: "it-IT", nl: "nl-NL", pl: "pl-PL", tr: "tr-TR",
+  id: "id-ID", ms: "ms-MY", vi: "vi-VN", sv: "sv-SE", da: "da-DK", no: "nb-NO",
+  nn: "nn-NO", fi: "fi-FI", cs: "cs-CZ", ro: "ro-RO", hu: "hu-HU", hr: "hr-HR",
+  lt: "lt-LT", lv: "lv-LV", et: "et-EE", sk: "sk-SK", sl: "sl-SI", bs: "bs-BA",
+  mk: "mk-MK", be: "be-BY", kk: "kk-KZ", az: "az-Latn-AZ", uz: "uz-Latn-UZ",
+  tg: "tg-TJ", tt: "tt-RU", ba: "ba-RU", mn: "mn-Cyrl-MN", ne: "ne-NP",
+  sa: "sa-IN", as: "as-IN", yi: "yi-IL", bo: "bo-CN", cy: "cy-GB",
+  ca: "ca-ES", gl: "gl-ES", eu: "eu-ES", br: "br-FR", oc: "oc-FR",
+  la: "la", mi: "mi-NZ", haw: "haw-US", fo: "fo-FO", mt: "mt-MT",
+  lb: "lb-LU", sw: "sw-KE", so: "so-SO", sn: "sn-ZW", yo: "yo-NG",
+  ha: "ha-NG", ln: "ln-CD", mg: "mg-MG", su: "su-ID", jw: "jv-ID",
+  tk: "tk-TM", sq: "sq-AL", ht: "ht-HT",
 };
 export function buildTranscribeBody(base64: string, mimeType: string, diarization: boolean, language?: string, vocabulary: string[] = []) {
   return {

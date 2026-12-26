@@ -50,13 +50,22 @@ export const TRANSLATION_CODES = "af am ar ast az ba be bg bn br bs ca ceb cs cy
 // conversion itself runs on Gemini (no on-device model for it).
 export const HINGLISH_LANGUAGE = { code: "hi-Latn", name: "Hinglish (Hindi in English letters)" };
 export const SUBTITLE_LANGUAGES = [...TRANSLATION_CODES.map(code => ({ code, name: LANGUAGE_NAMES[code] ?? code })), HINGLISH_LANGUAGE].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
-export const translationCode = (code: string) => code === "jw" ? "jv" : code;
+// Detected languages arrive as BCP-47 tags (ur-PK, en-US, zh-Hans,
+// pt-BR). Comparing them raw against the selected code ("ur") made
+// Urdu captions look like a different language and started a bogus
+// ur-PK -> ur translation, which the server then rejected.
+export const translationCode = (code: string) => {
+  const clean = (code ?? "").trim();
+  if (clean === "hi-Latn") return clean;
+  const base = clean.split(/[-_]/)[0].toLowerCase();
+  return base === "jw" ? "jv" : base;
+};
 export function needsTranslation(source: string, target: string) {
   // "Same as original" (and auto/empty) means NEVER translate, whatever
   // the spoken or detected language is. Only an explicit, different
   // caption language starts translation.
   if (!target || target === "same" || target === "auto") return false;
-  return translationCode(source) !== target;
+  return translationCode(source) !== translationCode(target);
 }
 export function validateTranslationPair(source: string, target: string) {
   if (target === "hi-Latn" || source === "hi-Latn") throw new Error("Hinglish conversion needs the Gemini AI engine — choose Gemini AI above, or pick another language for on-device translation.");
