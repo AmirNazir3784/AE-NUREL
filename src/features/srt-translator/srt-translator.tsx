@@ -42,6 +42,10 @@ export function SrtTranslator() {
   }, [loaded, preselected]);
   const [error, setError] = useState("");
   const controllers = useRef(new Map<string, AbortController>());
+  // Finished batches are kept per language so RETRY resumes only the cues
+  // that failed instead of retranslating (and re-spending quota on) the
+  // whole file. Cleared whenever the file or source language changes.
+  const completedBatches = useRef(new Map<string, { fileId: number; source: string; results: Map<number, string> }>());
   const queue = useRef<Job[]>([]);
   const running = useRef(0);
   const request = useRef(0);
@@ -62,7 +66,7 @@ export function SrtTranslator() {
 
   async function readFile(file: File) {
     const id = ++request.current;
-    cancelAll();
+    cancelAll(); completedBatches.current.clear();
     setError(""); setStates({}); setPreviewCode(null); setQuery(""); 
     try {
       validateSrtFile(file);
@@ -84,7 +88,7 @@ export function SrtTranslator() {
 
   function reset() {
     request.current++;
-    cancelAll();
+    cancelAll(); completedBatches.current.clear();
     setLoaded(null); setStates({}); setPreviewCode(null); setError(""); setQuery(""); 
   }
 
@@ -129,24 +133,29 @@ export function SrtTranslator() {
     const controller = new AbortController();
     controllers.current.set(target, controller);
     const cues = job.loaded.document.cues;
-    const out: TranslatedCue[] = cues.map((cue) => ({
+    const cached = completedBatches.current.get(target);
+    const resume = cached && cached.fileId === fileId && cached.source === job.source ? cached.results : new Map<number, string>();
+    completedBatches.current.set(target, { fileId, source: job.source, results: resume });
+    const out: TranslatedCue[] = cues.map((cue, index) => ({
       number: cue.number, start: cue.start, end: cue.end,
-      source: cuePlainText(cue.text), text: cue.text,
+      source: cuePlainText(cue.text), text: resume.get(index) ?? cue.text,
     }));
-    // Batches of up to 50 cues: large batches made Urdu/Hindi script
-    // validation reject whole files and risked truncated JSON.
-    // Movie files run up to 2 batches in parallel per language (2 languages
-    // at a time), which keeps Gemini quota/rate-limit failures down.
+    // Batches of up to 25 cues: large batches made script validation reject
+    // whole files, risked truncated JSON, and hit quota/token limits harder
+    // (Belarusian and other languages failed generically at 50). Only cues
+    // missing from the resume cache are batched. One batch per language at
+    // a time (2 languages in parallel) keeps concurrent Gemini calls low.
     const batches: number[][] = [];
     let batch: number[] = []; let chars = 0;
     cues.forEach((cue, index) => {
-      if (batch.length && (batch.length >= 50 || chars + cue.text.length > 12000)) { batches.push(batch); batch = []; chars = 0; }
+      if (resume.has(index)) return;
+      if (batch.length && (batch.length >= 25 || chars + cue.text.length > 8000)) { batches.push(batch); batch = []; chars = 0; }
       batch.push(index); chars += cue.text.length;
     });
     if (batch.length) batches.push(batch);
-    let done = 0;
+    let done = resume.size;
     const inFlight = new Map<number, { size: number; started: number }>();
-    let shownPercent = 1; // float, only ever moves forward
+    let shownPercent = Math.max(1, (done / Math.max(1, cues.length)) * 100); // float, only ever moves forward
     const showProgress = () => {
       if (request.current !== fileId) return;
       let estimated = done;
@@ -187,24 +196,33 @@ export function SrtTranslator() {
             });
           } catch (e) {
             if (controller.signal.aborted) throw new DOMException("Cancelled", "AbortError");
-            // Network drop or our 180s timeout: retry the same batch twice
-            // with backoff instead of failing the whole language.
-            if (attempt < 2) { await waitRetry(3000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
+            // Network drop or our 180s timeout: retry the same batch with
+            // growing backoff instead of failing the whole language.
+            if (attempt < 3) { await waitRetry(3000 * 2 ** attempt); return translateBatch(indexes, attempt + 1); }
             throw new Error("Could not reach the translation service. Press RETRY.");
           }
           const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
           if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-            if ((response.status === 413 || data?.code === "script" || data?.code === "response" || data?.code === "request") && indexes.length > 1) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
-            // Quota / temporary service failure: wait and retry the same
-            // batch instead of showing a generic failure straight away.
-            if ((response.status === 429 || response.status >= 500 || data?.code === "quota" || data?.code === "service") && attempt < 2) { await waitRetry(4000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
+            const transient = response.status === 429 || response.status >= 500 || data?.code === "quota" || data?.code === "service";
+            // Quota / temporary service failure: wait longer each time and
+            // retry the same batch; the server already hops models, so the
+            // client wait is what lets a per-minute quota window reset.
+            if (transient && attempt < 3) { await waitRetry(5000 * 3 ** attempt + Math.random() * 1000); return translateBatch(indexes, attempt + 1); }
+            // Still failing (or wrong script / malformed / model / request):
+            // split smaller and retry each half — one stubborn cue or a
+            // token-heavy batch must not fail the whole language.
+            if ((transient || response.status === 413 || !data?.translations || data.translations.length !== indexes.length || ["script", "response", "request", "model"].includes(data?.code ?? "")) && indexes.length > 1) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
             throw new Error(data?.error || "Translation failed. Please try again.");
           }
           const seen = new Set<number>();
           for (const item of data.translations) {
-            if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string") throw new Error("Translation returned an invalid cue. Press RETRY.");
+            if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string") {
+              if (indexes.length > 1) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+              throw new Error("Translation returned an invalid cue. Press RETRY.");
+            }
             seen.add(item.index);
             out[item.index] = { ...out[item.index], text: item.text };
+            resume.set(item.index, item.text);
           }
           done += indexes.length;
         } finally {
@@ -219,7 +237,7 @@ export function SrtTranslator() {
           await translateBatch(indexes);
         }
       };
-      await Promise.all(Array.from({ length: Math.min(2, batches.length) }, () => worker()));
+      await worker(); // one batch at a time per language: fewer quota failures
       if (request.current !== fileId) return;
       setLang(target, { status: "working", done, percent: 100, message: "Translating… 100%" });
       setLang(target, { status: "done", result: out });
@@ -254,7 +272,7 @@ export function SrtTranslator() {
         <div className={styles.toolbar}>
           <label className={styles.field}>Subtitles are in
             <select aria-label="Source language" className={styles.select} value={source} disabled={busy}
-              onChange={(e) => { request.current++; cancelAll(); setSource(e.target.value); setStates({}); setPreviewCode(null); }}>
+              onChange={(e) => { request.current++; cancelAll(); completedBatches.current.clear(); setSource(e.target.value); setStates({}); setPreviewCode(null); }}>
               <option value="auto">Auto-detect language</option>
               {SUBTITLE_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
             </select>
@@ -297,8 +315,8 @@ export function SrtTranslator() {
               </>}
               {state.status === "queued" && <div className={styles.rowStatus}><span role="status">Waiting in queue — two languages translate at a time.</span>
                 <button type="button" className={styles.cancel} onClick={() => cancelLanguage(lang.code)}>Cancel</button></div>}
-              {state.status === "error" && <p className={styles.rowError} role="alert">{state.message}</p>}
-              {state.status === "done" && <p className={styles.rowDone}>{translatedFilename(loaded.filename, lang.code)} · timings unchanged</p>}
+              {state.status === "error" && <p className={styles.rowError} role="alert">Failed</p>}
+              {state.status === "done" && <p className={styles.rowDone} role="status">Completed</p>}
             </div>;
           })}
         </div>

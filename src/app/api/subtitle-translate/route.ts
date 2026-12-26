@@ -46,7 +46,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
   for (let round = 0; round < 2; round++) {
   if (round > 0) {
     if (!transient || attempts >= MAX_ATTEMPTS) break;
-    const wait = Math.min(20000, Math.max(retryAfterMs, 2500) + Math.random() * 1000);
+    const wait = Math.min(45000, Math.max(retryAfterMs, 2500) + Math.random() * 1000);
     console.error("[subtitle-translate] transient failure, backoff retry", { waitMs: Math.round(wait), attempts });
     await sleep(wait);
     transient = false; retryAfterMs = 0;
@@ -64,7 +64,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
         response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(45_000),
+          signal: AbortSignal.timeout(35_000),
           body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
         });
       } catch (error) {
@@ -113,7 +113,8 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
       const classified = classifyGeminiHttpError(response.status, body);
       lastFailure = new GeminiFailure(classified.message, classified.category);
 
-      if (classified.category === "key") throw lastFailure;
+      // A 401/403 can be per-model access on this key, not a dead key:
+      // fall through to the next model instead of failing every language.
       if (response.status === 429 || response.status >= 500) {
         transient = true;
         const ra = Number(response.headers.get("retry-after"));
@@ -149,7 +150,10 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
     // request is usually one cue or an over-large batch. Split and retry
     // each half through the full model + script-conversion chain, keeping
     // the original indexes, down to a single cue.
-    if (!["script", "response", "request"].includes(failure.category) || req.cues.length <= 1) throw error;
+    if (!["script", "response", "request", "model", "service", "quota"].includes(failure.category) || req.cues.length <= 1) throw error;
+    // Quota failures split only while the batch is still largish, so a
+    // rate limit is not made worse by many tiny calls.
+    if (failure.category === "quota" && req.cues.length <= 5) throw error;
     const mid = Math.ceil(req.cues.length / 2);
     console.error("[subtitle-translate] splitting batch after failure", { category: failure.category, target: req.target, cues: req.cues.length });
     const left = await callGemini({ ...req, cues: req.cues.slice(0, mid) }, apiKey, models, promptOverride);
@@ -178,6 +182,7 @@ export async function POST(request: Request) {
     const translations = await callGemini(parsed, apiKey, models);
     return NextResponse.json({ translations });
   } catch (error) {
+    if (!(error instanceof GeminiFailure)) console.error("[subtitle-translate] unexpected failure", { target: parsed.target, cues: parsed.cues.length, message: error instanceof Error ? error.message : "unknown" });
     const failure = error instanceof GeminiFailure ? error : new GeminiFailure("Translation failed. Please try again.", "service");
     return NextResponse.json({ error: failure.message, code: failure.category }, { status: failure.category === "quota" ? 429 : 502 });
   }

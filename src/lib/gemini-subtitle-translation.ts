@@ -70,6 +70,8 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     scriptPrompt(req.target),
     req.target === "ur" ? "Urdu script check: every Urdu word must look like this example: یہ اردو ہے۔ Convert any Hindi/Devanagari or Roman Urdu word into Urdu script before returning." : "",
     req.target === "hi" ? "Hindi script check: every Hindi word must look like this example: यह हिन्दी है। Convert any Urdu/Arabic-script or Roman Hindi word into Devanagari before returning." : "",
+    req.target === "be" ? "Belarusian check: write real Belarusian, not Russian or Ukrainian. Use і and ў; never use и, щ or ъ, which are not Belarusian letters." : "",
+    req.target === "uk" ? "Ukrainian check: write real Ukrainian, not Russian. Use і, ї, є and ґ; never use ы, э, ъ or ё, which are not Ukrainian letters." : "",
     "Rules:",
     "- Return exactly one translation for every input index, in the same order. Never merge, split, skip, or add cues.",
     "- Use the surrounding context to resolve pronouns, tone, idioms, and ambiguous words, but do not translate the context lines.",
@@ -194,7 +196,7 @@ export function classifyGeminiHttpError(status: number, body: string): { categor
   if (status === 400 && /api key|api_key|invalid.*key|key.*invalid/.test(text))
     return { category: "key", message: "The Gemini API key was rejected. Check the key in .env.local (local) or hPanel (live), then restart and press RETRY.", trySimpler: false, tryNextModel: false };
   if (status === 401 || status === 403)
-    return { category: "key", message: "Gemini rejected the API key or this key cannot use the selected model. Check the key restrictions/model access, then press RETRY.", trySimpler: false, tryNextModel: false };
+    return { category: "key", message: "Gemini rejected the API key or this key cannot use the selected model. Check the key restrictions/model access, then press RETRY.", trySimpler: false, tryNextModel: true };
   if (status === 429 || /quota|rate limit|resource_exhausted/.test(text))
     return { category: "quota", message: "Gemini quota/rate limit reached for this key. Wait a moment or check the key quota, then press RETRY.", trySimpler: false, tryNextModel: true };
   if (status === 404 || /model.*(not found|not supported|unavailable)|not found.*model/.test(text))
@@ -309,6 +311,14 @@ function inScript(ch: string, script: string): boolean {
 }
 // Returns a correction note when translated text uses the wrong script or garbled chars, else null.
 export function scriptIssue(translations: TranslationCueInput[], req: TranslationBatchRequest): string | null {
+  // Same-script neighbour languages: Russian letters inside Belarusian or
+  // Ukrainian mean the model translated into the wrong language, which the
+  // script check alone cannot see. Reject for a correction retry.
+  const neighbourLetters: Record<string, RegExp> = { be: /[ищъИЩЪ]/, uk: /[ыэъёЫЭЪЁ]/, ru: /[іїєґўІЇЄҐЎ]/ };
+  const neighbour = neighbourLetters[req.target];
+  if (neighbour) for (const cue of translations)
+    if (neighbour.test(cue.text.replace(/<[^>]*>/g, " ")))
+      return `Cue ${cue.index} used letters from a neighbouring language instead of ${languageName(req.target)}. Rewrite EVERY cue in correct ${languageName(req.target)} spelling only.`;
   const script = targetScript(req.target);
   const latinTarget = script.scripts.includes("Latin");
   for (const cue of translations) {

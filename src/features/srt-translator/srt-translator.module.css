@@ -50,8 +50,8 @@
 .progressBar { height: 100%; background: #f5b921; border-radius: 999px; transition: width .3s ease; }
 .rowStatus { display: flex; gap: 10px; align-items: start; justify-content: space-between; font-size: 13px; line-height: 1.5; color: var(--muted, #475569); }
 .cancel { flex: none; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-weight: 700; color: #b91c1c; }
-.rowError { margin: 0; font-size: 13px; line-height: 1.5; color: #b91c1c; }
-.rowDone { margin: 0; font-size: 13px; color: #07854b; overflow-wrap: anywhere; }
+.rowError { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 700; color: #b91c1c; }
+.rowDone { margin: 0; font-size: 13px; font-weight: 700; color: #07854b; }
 .preview { display: grid; gap: 14px; border-top: 1px solid var(--border, #e2e8f0); padding-top: 18px; }
 .previewHead { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .previewHead h2 { margin: 0; font-size: 22px; }
