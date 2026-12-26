@@ -1319,3 +1319,12 @@
 .aspectButton:hover:not(:disabled),.aspectButton:focus-visible:not(:disabled){background:#0a1020;border-color:#0a1020;color:#fff;outline:none}
 .aspectButton:disabled{cursor:default;opacity:.55}
 @media(prefers-reduced-motion:reduce){.aspectButton{transition:none}}
+
+/* Header error 2026-12-26: the no-audio message must not push the
+   Auto-detect / Generate Captions buttons left. Take it out of flow,
+   place it to the right of the buttons and truncate to one line
+   (full text stays in the title tooltip). */
+.captionBar[data-header-captions] .captionTools{position:relative;overflow:visible}
+.captionBar[data-header-captions] .captionBlocked{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);flex:none;width:max-content;max-width:min(440px,36vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+@media(max-width:1100px){.captionBar[data-header-captions] .captionBlocked{max-width:28vw}}
+@media(max-width:760px){.captionBar[data-header-captions] .captionBlocked{max-width:22vw}}
