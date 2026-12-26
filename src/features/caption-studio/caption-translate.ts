@@ -242,6 +242,31 @@ function sanitizePartial(
   return translated;
 }
 
+
+// Cues already written in the target script need no translation. Without
+// this, ONE Hindi-mixed cue inside otherwise-Urdu captions sent the whole
+// document back through Gemini as hi->ur; a quota stop then showed
+// "Gemini stopped at 0%" under finished Urdu captions. Keep those cues,
+// translate only the foreign/mixed ones, and progress/percent stay true.
+function keepAlreadyTargetScript(
+  document: EditorDocument, target: string,
+  translated: Array<{ id: string; text: string } | undefined>,
+): void {
+  const expectedScripts = TARGET_SCRIPTS[target] ?? ["Latin"];
+  document.cues.forEach((cue, i) => {
+    if (translated[i] || cueScriptIssue(cue.text, target)) return;
+    let expected = 0, letters = 0;
+    for (const ch of cue.text.normalize("NFC")) {
+      if (!/\p{L}/u.test(ch)) continue;
+      letters++;
+      const script = scriptOfLetter(ch);
+      if (script && expectedScripts.includes(script)) expected++;
+    }
+    if (expected > 0 && expected >= letters * 0.6)
+      translated[i] = { id: cue.id, text: cue.text.trim() };
+  });
+}
+
 function requireComplete(
   document: EditorDocument,
   translated: Array<{ id: string; text: string } | undefined>,
@@ -373,6 +398,7 @@ async function translateOnDevice(
   // Resuming after a Gemini pause: only the missing cues go on-device,
   // progress continues from the completed % (download fixes preserved).
   const translated = sanitizePartial(document, target, partial);
+  keepAlreadyTargetScript(document, target, translated);
   const indexes = document.cues.map((_, i) => i).filter((i) => !translated[i]);
   if (indexes.length) {
     const alreadyDone = translated.filter(Boolean).length;
@@ -458,6 +484,7 @@ export async function translateCaptionDocument(
   if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
   const cues = document.cues;
   const translated = sanitizePartial(document, target, partial);
+  keepAlreadyTargetScript(document, target, translated);
   let done = translated.filter(Boolean).length;
   const batches: number[][] = [];
   let batch: number[] = []; let chars = 0;

@@ -1862,6 +1862,7 @@ function EditorWorkspace({
     job.current = abort;
     setBusy("transcribing");
     setError("");
+    setPendingCaptionTranslation(null);
     dispatch({ type: "apply", document });
     setTranscriptionProgress(null);
     video.current?.pause();
@@ -3055,7 +3056,7 @@ function EditorWorkspace({
               {error || session.error}
             </p>
           )}
-          {pendingCaptionTranslation && !busy && (() => {
+          {pendingCaptionTranslation && pendingCaptionTranslation.percent < 100 && !busy && (() => {
             const hinglish =
               pendingCaptionTranslation.target === "hi-Latn" ||
               pendingCaptionTranslation.source === "hi-Latn";
