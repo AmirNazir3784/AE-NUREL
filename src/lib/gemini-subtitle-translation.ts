@@ -67,7 +67,7 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
     req.source === "auto"
       ? `You are a professional subtitle translator. First identify the source language of the cues yourself, then translate every cue into ${languageName(req.target)} (${req.target}) with maximum accuracy.`
       : `You are a professional subtitle translator. Translate every cue from ${languageName(req.source)} (${req.source}) into ${languageName(req.target)} (${req.target}) with maximum accuracy.`,
-    `Write ONLY in ${targetScript(req.target).name}. Never use transliteration (Roman letters for ${languageName(req.target)} words) and never use any other script — not even one word. Urdu must contain zero Devanagari/Hindi-script words; Hindi must contain zero Arabic/Urdu-script words. Use correct native spelling, grammar and punctuation; re-read each cue character by character before returning it and rewrite any cue containing a foreign-script word.`,
+    scriptPrompt(req.target),
     req.target === "ur" ? "Urdu script check: every Urdu word must look like this example: یہ اردو ہے۔ Convert any Hindi/Devanagari or Roman Urdu word into Urdu script before returning." : "",
     req.target === "hi" ? "Hindi script check: every Hindi word must look like this example: यह हिन्दी है। Convert any Urdu/Arabic-script or Roman Hindi word into Devanagari before returning." : "",
     "Rules:",
@@ -88,31 +88,73 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
   ].filter(Boolean).join("\n");
 }
 
+export class GeminiResponseError extends Error {
+  indexes: number[];
+  constructor(message: string, indexes: number[] = []) { super(message); this.indexes = indexes; }
+}
+
 export function parseGeminiTranslations(payload: unknown, req: TranslationBatchRequest): TranslationCueInput[] {
-  const root = payload as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-  const text = root?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
-  if (!text) throw new Error("Gemini returned an empty response.");
-  let parsed: unknown;
-  const jsonText = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-  try { parsed = JSON.parse(jsonText); } catch { throw new Error("Gemini returned invalid JSON."); }
-  const list = (parsed as { translations?: unknown })?.translations;
-  if (!Array.isArray(list) || list.length !== req.cues.length) throw new Error("Gemini returned a different number of cues.");
-  const byIndex = new Map<number, string>();
-  for (const item of list) {
-    if (!item || typeof item !== "object") throw new Error("Gemini returned an invalid cue.");
-    const cue = item as Record<string, unknown>;
-    if (!Number.isInteger(cue.index) || typeof cue.text !== "string") throw new Error("Gemini returned an invalid cue.");
-    if (byIndex.has(cue.index as number)) throw new Error("Gemini returned a duplicate cue.");
-    byIndex.set(cue.index as number, cue.text);
+  const root = payload as {
+    candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string }> } }>;
+    promptFeedback?: { blockReason?: string };
+    text?: string;
+  };
+  const candidate = root?.candidates?.[0];
+  const text = candidate?.content?.parts?.map((part) => part.text ?? "").join("") || root?.text || "";
+  const finish = candidate?.finishReason ?? "";
+  if (!text.trim()) {
+    if (root?.promptFeedback?.blockReason || /SAFETY|RECITATION|BLOCK/i.test(finish))
+      throw new GeminiResponseError("Gemini blocked this batch. It will be retried in smaller pieces.", req.cues.map((cue) => cue.index));
+    throw new GeminiResponseError(finish === "MAX_TOKENS" ? "Gemini ran out of output space for this batch." : "Gemini returned an empty response.", req.cues.map((cue) => cue.index));
   }
-  return req.cues.map((cue) => {
+  let parsed: unknown;
+  const stripped = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const jsonStart = Math.min(...["{", "["].map((mark) => { const at = stripped.indexOf(mark); return at < 0 ? Infinity : at; }));
+  const jsonEnd = Math.max(stripped.lastIndexOf("}"), stripped.lastIndexOf("]"));
+  const jsonText = Number.isFinite(jsonStart) && jsonEnd >= jsonStart ? stripped.slice(jsonStart, jsonEnd + 1) : stripped;
+  try { parsed = JSON.parse(jsonText); } catch {
+    throw new GeminiResponseError(finish === "MAX_TOKENS" ? "Gemini ran out of output space for this batch." : "Gemini returned invalid JSON.", req.cues.map((cue) => cue.index));
+  }
+  const container = parsed as Record<string, unknown>;
+  let list: unknown = Array.isArray(parsed) ? parsed : container?.translations ?? container?.cues ?? container?.results ?? container?.items;
+  if (!Array.isArray(list) && list && typeof list === "object")
+    list = Object.entries(list as Record<string, unknown>).map(([index, value]) => ({ index: Number(index), text: value }));
+  if (!Array.isArray(list))
+    throw new GeminiResponseError("Gemini returned translations in an unexpected shape.", req.cues.map((cue) => cue.index));
+  const wanted = new Set(req.cues.map((cue) => cue.index));
+  const byIndex = new Map<number, string>();
+  list.forEach((item, position) => {
+    if (typeof item === "string") {
+      const cue = req.cues[position];
+      if (cue && !byIndex.has(cue.index)) byIndex.set(cue.index, item);
+      return;
+    }
+    if (!item || typeof item !== "object") return;
+    const cue = item as Record<string, unknown>;
+    const rawIndex = cue.index ?? cue.id ?? cue.number;
+    const index = typeof rawIndex === "string" && /^\d+$/.test(rawIndex.trim()) ? Number(rawIndex) : rawIndex;
+    const value = cue.text ?? cue.translation ?? cue.translatedText ?? cue.translated_text ?? cue.value;
+    const targetIndex = Number.isInteger(index) && wanted.has(index as number) ? index as number : req.cues[position]?.index;
+    if (targetIndex !== undefined && typeof value === "string" && !byIndex.has(targetIndex)) byIndex.set(targetIndex, value);
+  });
+  const bad: number[] = [];
+  const out = req.cues.map((cue) => {
     const translated = byIndex.get(cue.index);
-    if (translated === undefined) throw new Error("Gemini missed a cue.");
-    const clean = translated.replace(/\r\n?/g, "\n").trim();
-    if (cue.text.trim() && !clean) throw new Error("Gemini returned an empty cue.");
-    if (/-->|\n\s*\n|[\u0000\uFFFD\uE000-\uF8FF]/.test(clean) || clean.length > Math.max(4000, cue.text.length * 6)) throw new Error("Gemini returned an invalid cue.");
+    if (translated === undefined) { bad.push(cue.index); return cue; }
+    const clean = translated.normalize("NFC").replace(/\r\n?/g, "\n").trim();
+    if ((cue.text.trim() && !clean) || /-->|\n\s*\n|[\u0000\uFFFD\uE000-\uF8FF]/.test(clean) || clean.length > Math.max(8000, cue.text.length * 8 + 500)) {
+      bad.push(cue.index); return cue;
+    }
     return { index: cue.index, text: clean || cue.text };
   });
+  // Missing/empty/invalid cues are retried on their own by the route instead
+  // of failing every cue in the batch (a common generic-failure mode).
+  if (bad.length) {
+    const error = new GeminiResponseError(`Gemini missed or returned invalid text for ${bad.length} cue(s).`, bad);
+    (error as GeminiResponseError & { partial?: TranslationCueInput[] }).partial = out.filter((cue) => !bad.includes(cue.index));
+    throw error;
+  }
+  return out;
 }
 
 export const GEMINI_RESPONSE_SCHEMA = {
@@ -131,7 +173,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
 } as const;
 
 export type GeminiRequestVariant = "schema" | "json" | "plain";
-export type GeminiErrorCategory = "key" | "quota" | "model" | "request" | "service" | "response";
+export type GeminiErrorCategory = "key" | "quota" | "model" | "request" | "service" | "response" | "script";
 
 export function cleanGeminiApiKey(value: string | undefined): string {
   let key = (value ?? "").replace(/^\uFEFF/, "").trim();
@@ -179,33 +221,39 @@ export function buildGeminiRequestBody(req: TranslationBatchRequest, variant: Ge
 }
 
 
-// Native script expected per target language (major non-Latin scripts).
-const SCRIPT_RANGES: Record<string, { name: string; ranges: Array<[number, number]> }> = {
-  arabic: { name: "Arabic script (Urdu/Arabic/Persian letters)", ranges: [[0x0600,0x06ff],[0x0750,0x077f],[0x08a0,0x08ff],[0xfb50,0xfdff],[0xfe70,0xfeff]] },
-  devanagari: { name: "Devanagari script", ranges: [[0x0900,0x097f]] },
-  bengali: { name: "Bengali script", ranges: [[0x0980,0x09ff]] },
-  gurmukhi: { name: "Gurmukhi script", ranges: [[0x0a00,0x0a7f]] },
-  gujarati: { name: "Gujarati script", ranges: [[0x0a80,0x0aff]] },
-  oriya: { name: "Odia script", ranges: [[0x0b00,0x0b7f]] },
-  tamil: { name: "Tamil script", ranges: [[0x0b80,0x0bff]] },
-  malayalam: { name: "Malayalam script", ranges: [[0x0d00,0x0d7f]] },
-  kannada: { name: "Kannada script", ranges: [[0x0c80,0x0cff]] },
-  sinhala: { name: "Sinhala script", ranges: [[0x0d80,0x0dff]] },
-  thai: { name: "Thai script", ranges: [[0x0e00,0x0e7f]] },
-  telugu: { name: "Telugu script", ranges: [[0x0c00,0x0c7f]] },
-  lao: { name: "Lao script", ranges: [[0x0e80,0x0eff]] },
-  tibetan: { name: "Tibetan script", ranges: [[0x0f00,0x0fff]] },
-  khmer: { name: "Khmer script", ranges: [[0x1780,0x17ff]] },
-  myanmar: { name: "Myanmar script", ranges: [[0x1000,0x109f]] },
-  ethiopic: { name: "Ethiopic script", ranges: [[0x1200,0x137f]] },
-  hebrew: { name: "Hebrew script", ranges: [[0x0590,0x05ff]] },
-  greek: { name: "Greek script", ranges: [[0x0370,0x03ff]] },
-  cyrillic: { name: "Cyrillic script", ranges: [[0x0400,0x04ff]] },
-  armenian: { name: "Armenian script", ranges: [[0x0530,0x058f]] },
-  georgian: { name: "Georgian script", ranges: [[0x10a0,0x10ff]] },
-  hangul: { name: "Hangul script", ranges: [[0xac00,0xd7af],[0x1100,0x11ff]] },
-  han: { name: "Chinese Han characters", ranges: [[0x4e00,0x9fff]] },
-  japanese: { name: "Japanese script (hiragana/katakana/kanji)", ranges: [[0x3040,0x30ff],[0x4e00,0x9fff]] },
+// Native script expected per target language. Audited for all 100 model
+// languages plus Hinglish: every code not listed here is written in Latin
+// script in this tool (including Fula, Hausa, Igbo, Yoruba, Vietnamese and
+// Azerbaijani, whose native letters/diacritics must be accepted, not treated
+// as a foreign script). Unicode Script properties cover each script's
+// extension blocks and presentation forms, unlike fixed code-point ranges.
+const SCRIPT_INFO: Record<string, { name: string; scripts: string[]; alsoAllowed?: string[] }> = {
+  latin: { name: "Latin script (Roman letters with native diacritics and special letters)", scripts: ["Latin"] },
+  arabic: { name: "Arabic script (Urdu/Arabic/Persian letters)", scripts: ["Arabic"] },
+  devanagari: { name: "Devanagari script", scripts: ["Devanagari"] },
+  bengali: { name: "Bengali script", scripts: ["Bengali"] },
+  gurmukhi: { name: "Gurmukhi script", scripts: ["Gurmukhi"] },
+  gujarati: { name: "Gujarati script", scripts: ["Gujarati"] },
+  oriya: { name: "Odia script", scripts: ["Oriya"] },
+  tamil: { name: "Tamil script", scripts: ["Tamil"] },
+  malayalam: { name: "Malayalam script", scripts: ["Malayalam"] },
+  kannada: { name: "Kannada script", scripts: ["Kannada"] },
+  sinhala: { name: "Sinhala script", scripts: ["Sinhala"] },
+  thai: { name: "Thai script", scripts: ["Thai"] },
+  telugu: { name: "Telugu script", scripts: ["Telugu"] },
+  lao: { name: "Lao script", scripts: ["Lao"] },
+  tibetan: { name: "Tibetan script", scripts: ["Tibetan"] },
+  khmer: { name: "Khmer script", scripts: ["Khmer"] },
+  myanmar: { name: "Myanmar script", scripts: ["Myanmar"] },
+  ethiopic: { name: "Ethiopic script", scripts: ["Ethiopic"] },
+  hebrew: { name: "Hebrew script", scripts: ["Hebrew"] },
+  greek: { name: "Greek script", scripts: ["Greek"] },
+  cyrillic: { name: "Cyrillic script", scripts: ["Cyrillic"] },
+  armenian: { name: "Armenian script", scripts: ["Armenian"] },
+  georgian: { name: "Georgian script", scripts: ["Georgian"] },
+  hangul: { name: "Hangul script", scripts: ["Hangul"], alsoAllowed: ["Han"] },
+  han: { name: "Chinese Han characters", scripts: ["Han"] },
+  japanese: { name: "Japanese script (hiragana/katakana/kanji)", scripts: ["Hiragana", "Katakana", "Han"] },
 };
 const TARGET_SCRIPT: Record<string, string> = {
   ar:"arabic", fa:"arabic", ps:"arabic", sd:"arabic", ur:"arabic",
@@ -215,39 +263,82 @@ const TARGET_SCRIPT: Record<string, string> = {
   el:"greek", bg:"cyrillic", be:"cyrillic", mk:"cyrillic", ru:"cyrillic", sr:"cyrillic", uk:"cyrillic", kk:"cyrillic",
   hy:"armenian", ka:"georgian", ko:"hangul", zh:"han", ja:"japanese",
 };
-export function targetScript(code: string): { name: string; ranges: Array<[number, number]> } {
-  if (code === "hi-Latn") return { name: "Roman letters (Hinglish)", ranges: [] };
-  const key = TARGET_SCRIPT[code];
-  return key ? SCRIPT_RANGES[key] : { name: `the native script of ${languageName(code)}`, ranges: [] };
+// Native Latin letters that models sometimes strip or replace with another
+// alphabet. Naming them keeps the correct orthography in the output.
+const LATIN_NATIVE_LETTERS: Record<string, string> = {
+  ff: "ɓ, ɗ, ŋ and ƴ (never Adlam or Arabic/Ajami script)",
+  ha: "ɓ, ɗ, ƙ and ƴ (never Arabic/Ajami script)",
+  ig: "ị, ọ, ụ and ṅ with their dots",
+  yo: "ẹ, ọ and ṣ with dots and tone marks",
+  vi: "Vietnamese tone and vowel marks (ă, â, đ, ê, ô, ơ, ư and tones)",
+  az: "ə, ğ, ı, ö, ü, ç and ş",
+  wo: "ŋ and ë",
+  hr: "č, ć, ž, š and đ",
+  bs: "č, ć, ž, š and đ",
+  cs: "č, ď, ě, ň, ř, š, ť, ů and ž",
+  sk: "č, ď, ľ, ĺ, ň, ŕ, š, ť, ž and ä",
+  pl: "ą, ć, ę, ł, ń, ó, ś, ź and ż",
+  tr: "ç, ğ, ı, ö, ş and ü",
+  uz: "oʻ and gʻ",
+  cy: "ŵ and ŷ",
+  lv: "ā, č, ē, ģ, ī, ķ, ļ, ņ, š, ū and ž",
+  lt: "ą, č, ę, ė, į, š, ų, ū and ž",
+  hu: "ő and ű",
+  ro: "ă, â, î, ș and ț",
+  sq: "ç and ë",
+  ht: "è and ò",
+};
+export function targetScript(code: string): { name: string; scripts: string[]; alsoAllowed?: string[] } {
+  if (code === "hi-Latn") return { name: "Roman letters (Hinglish)", scripts: ["Latin"] };
+  return SCRIPT_INFO[TARGET_SCRIPT[code] ?? "latin"];
 }
-function inRanges(cp: number, ranges: Array<[number, number]>): boolean {
-  return ranges.some(([a, b]) => cp >= a && cp <= b);
+export function scriptPrompt(code: string): string {
+  const script = targetScript(code);
+  const language = languageName(code);
+  if (script.scripts.includes("Latin")) {
+    const letters = LATIN_NATIVE_LETTERS[code];
+    return `Write ONLY in ${script.name}: ${language} is written in Roman/Latin letters in this tool, so Roman letters are correct here — never switch to any other alphabet or script. Keep every native diacritic and special letter${letters ? `, especially ${letters}` : ""}; do not strip accents to plain ASCII. Use correct native spelling, grammar and punctuation; re-read each cue character by character before returning it.`;
+  }
+  return `Write ONLY in ${script.name}. Never use transliteration (Roman letters for ${language} words) and never use any other script — not even one word. Urdu must contain zero Devanagari/Hindi-script words; Hindi must contain zero Arabic/Urdu-script words. Use correct native spelling, grammar and punctuation; re-read each cue character by character before returning it and rewrite any cue containing a foreign-script word.`;
+}
+const scriptTestCache = new Map<string, RegExp>();
+function inScript(ch: string, script: string): boolean {
+  let test = scriptTestCache.get(script);
+  if (!test) { test = new RegExp(`\\p{Script=${script}}`, "u"); scriptTestCache.set(script, test); }
+  return test.test(ch);
 }
 // Returns a correction note when translated text uses the wrong script or garbled chars, else null.
 export function scriptIssue(translations: TranslationCueInput[], req: TranslationBatchRequest): string | null {
   const script = targetScript(req.target);
+  const latinTarget = script.scripts.includes("Latin");
   for (const cue of translations) {
     if (/[\uFFFD\uE000-\uF8FF]/.test(cue.text))
       return `Cue ${cue.index} contained garbled characters. Rewrite every cue cleanly in ${script.name} with correct spelling.`;
-    // Zero tolerance, word by word, for every target incl. Latin-script
-    // languages: one word with 2+ foreign-script letters (e.g. Devanagari
-    // words inside an Urdu cue, Urdu words inside an English cue) rejects
-    // the batch for a correction retry instead of reaching the user.
-    // Aggregate ratios let exactly that mixed cue through.
+    // Word by word for every target: one word with 2+ foreign-script letters
+    // (Devanagari inside Urdu, Urdu inside English/Fula/Croatian) rejects the
+    // batch for a correction retry instead of reaching the user. Latin names,
+    // URLs and brands may stay in Latin inside a non-Latin cue; native Latin
+    // diacritics/special letters are Latin script and always pass.
     let expected = 0, foreign = 0;
     for (const word of cue.text.replace(/<[^>]*>/g, " ").split(/[^\p{L}\p{M}]+/u)) {
       if (!word) continue;
-      let wordForeign = 0;
-      for (const ch of word) {
-        const cp = ch.codePointAt(0) ?? 0;
+      let wordForeign = 0, wordLetters = 0;
+      for (const ch of word.normalize("NFC")) {
         if (!/\p{L}/u.test(ch)) continue;
-        if (script.ranges.length && inRanges(cp, script.ranges)) expected++;
-        else if (cp >= 0x0250) { foreign++; wordForeign++; }
+        wordLetters++;
+        if (script.scripts.some((name) => inScript(ch, name))) expected++;
+        else if (script.alsoAllowed?.some((name) => inScript(ch, name))) continue;
+        else if (!latinTarget && inScript(ch, "Latin")) continue;
+        else if (inScript(ch, "Common") || inScript(ch, "Inherited")) continue;
+        else { foreign++; wordForeign++; }
       }
-      if (wordForeign >= 2)
+      // A purely foreign-script word rejects at any length (e.g. Hindi है
+      // inside Urdu); a mixed word needs 2+ foreign letters so one stray
+      // symbol-like letter in a name does not fail the whole batch.
+      if (wordForeign >= 2 || (wordForeign >= 1 && wordForeign === wordLetters))
         return `Cue ${cue.index} mixed another script into ${script.name}. Rewrite EVERY cue only in ${script.name} — every single word, correct native spelling, no other script anywhere.`;
     }
-    if (script.ranges.length && expected === 0 && foreign > 0)
+    if (expected === 0 && foreign > 0)
       return `Cue ${cue.index} was not written in ${script.name}. Rewrite EVERY cue only in ${script.name}.`;
   }
   return null;

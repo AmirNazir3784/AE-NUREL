@@ -135,7 +135,8 @@ export function SrtTranslator() {
     }));
     // Batches of up to 50 cues: large batches made Urdu/Hindi script
     // validation reject whole files and risked truncated JSON.
-    // Movie files run up to 3 batches in parallel.
+    // Movie files run up to 2 batches in parallel per language (2 languages
+    // at a time), which keeps Gemini quota/rate-limit failures down.
     const batches: number[][] = [];
     let batch: number[] = []; let chars = 0;
     cues.forEach((cue, index) => {
@@ -161,7 +162,11 @@ export function SrtTranslator() {
     const timer = setInterval(showProgress, 250);
     try {
       showProgress();
-      const translateBatch = async (indexes: number[]): Promise<void> => {
+      const waitRetry = (ms: number) => new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(resolve, ms);
+        controller.signal.addEventListener("abort", () => { clearTimeout(timer); reject(new DOMException("Cancelled", "AbortError")); }, { once: true });
+      });
+      const translateBatch = async (indexes: number[], attempt = 0): Promise<void> => {
         const flightKey = indexes[0];
         inFlight.set(flightKey, { size: indexes.length, started: Date.now() });
         showProgress();
@@ -172,7 +177,7 @@ export function SrtTranslator() {
             response = await fetch("/api/subtitle-translate", {
               method: "POST",
               headers: { "content-type": "application/json" },
-              signal: controller.signal,
+              signal: typeof AbortSignal.any === "function" ? AbortSignal.any([controller.signal, AbortSignal.timeout(180_000)]) : controller.signal,
               body: JSON.stringify({
                 source: target === "hi-Latn" && job.source === "auto" ? "hi" : job.source, target, totalCues: cues.length,
                 cues: indexes.map((index) => ({ index, text: cues[index].text })),
@@ -181,16 +186,24 @@ export function SrtTranslator() {
               }),
             });
           } catch (e) {
-            if (e instanceof DOMException && e.name === "AbortError") throw e;
+            if (controller.signal.aborted) throw new DOMException("Cancelled", "AbortError");
+            // Network drop or our 180s timeout: retry the same batch twice
+            // with backoff instead of failing the whole language.
+            if (attempt < 2) { await waitRetry(3000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
             throw new Error("Could not reach the translation service. Press RETRY.");
           }
           const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
           if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-            if ((response.status === 413 || data?.code === "script" || data?.code === "response") && indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+            if ((response.status === 413 || data?.code === "script" || data?.code === "response" || data?.code === "request") && indexes.length > 1) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+            // Quota / temporary service failure: wait and retry the same
+            // batch instead of showing a generic failure straight away.
+            if ((response.status === 429 || response.status >= 500 || data?.code === "quota" || data?.code === "service") && attempt < 2) { await waitRetry(4000 * (attempt + 1)); return translateBatch(indexes, attempt + 1); }
             throw new Error(data?.error || "Translation failed. Please try again.");
           }
+          const seen = new Set<number>();
           for (const item of data.translations) {
-            if (!indexes.includes(item.index) || typeof item.text !== "string") throw new Error("Translation returned an invalid cue. Press RETRY.");
+            if (!indexes.includes(item.index) || seen.has(item.index) || typeof item.text !== "string") throw new Error("Translation returned an invalid cue. Press RETRY.");
+            seen.add(item.index);
             out[item.index] = { ...out[item.index], text: item.text };
           }
           done += indexes.length;
@@ -206,7 +219,7 @@ export function SrtTranslator() {
           await translateBatch(indexes);
         }
       };
-      await Promise.all(Array.from({ length: Math.min(3, batches.length) }, () => worker()));
+      await Promise.all(Array.from({ length: Math.min(2, batches.length) }, () => worker()));
       if (request.current !== fileId) return;
       setLang(target, { status: "working", done, percent: 100, message: "Translating… 100%" });
       setLang(target, { status: "done", result: out });

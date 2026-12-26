@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   buildGeminiRequestBody, classifyGeminiHttpError, cleanGeminiApiKey,
-  geminiModelCandidates, parseGeminiTranslations, scriptIssue,
+  geminiModelCandidates, GeminiResponseError, parseGeminiTranslations, scriptIssue,
   TranslationRequestError, validateSubtitleApiRequest,
   type GeminiRequestVariant, type TranslationBatchRequest,
 } from "@/lib/gemini-subtitle-translation";
@@ -22,7 +22,11 @@ function rateLimited(request: Request): boolean {
 
 class GeminiFailure extends Error {
   category: string;
-  constructor(message: string, category: string) { super(message); this.category = category; }
+  indexes: number[];
+  partial: ReturnType<typeof parseGeminiTranslations>;
+  constructor(message: string, category: string, indexes: number[] = [], partial: ReturnType<typeof parseGeminiTranslations> = []) {
+    super(message); this.category = category; this.indexes = indexes; this.partial = partial;
+  }
 }
 
 async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string) {
@@ -32,7 +36,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
   const variants: GeminiRequestVariant[] = ["schema", "json", "plain"];
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
   let attempts = 0;
-  const MAX_ATTEMPTS = 12;
+  const MAX_ATTEMPTS = 18;
   // Transient 429/5xx/timeout: after one pass over the model chain, wait and
   // retry the whole chain once (parallel caption batches can briefly
   // overload a model; an instant model hop hits the same overload).
@@ -42,7 +46,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
   for (let round = 0; round < 2; round++) {
   if (round > 0) {
     if (!transient || attempts >= MAX_ATTEMPTS) break;
-    const wait = Math.min(8000, Math.max(retryAfterMs, 2500) + Math.random() * 1000);
+    const wait = Math.min(20000, Math.max(retryAfterMs, 2500) + Math.random() * 1000);
     console.error("[subtitle-translate] transient failure, backoff retry", { waitMs: Math.round(wait), attempts });
     await sleep(wait);
     transient = false; retryAfterMs = 0;
@@ -60,7 +64,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
         response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          signal: AbortSignal.timeout(30_000),
+          signal: AbortSignal.timeout(45_000),
           body: JSON.stringify(buildGeminiRequestBody(req, variant, correction, promptOverride)),
         });
       } catch (error) {
@@ -76,7 +80,12 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
           translations = parseGeminiTranslations(await response.json(), req);
         } catch (error) {
           console.error("[subtitle-translate] Gemini invalid response", { model, variant, message: error instanceof Error ? error.message : "unknown" });
-          lastFailure = new GeminiFailure("Gemini returned an invalid translation response. Press RETRY.", "response");
+          const responseError = error instanceof GeminiResponseError ? error : null;
+          const partial = (responseError as (GeminiResponseError & { partial?: ReturnType<typeof parseGeminiTranslations> }) | null)?.partial ?? [];
+          lastFailure = new GeminiFailure("Gemini returned an incomplete translation response. Press RETRY.", "response", responseError?.indexes ?? [], partial);
+          // Missing/invalid cues only: keep the good cues and let the wrapper
+          // retry just the bad indexes instead of failing the whole batch.
+          if (partial.length && responseError?.indexes.length && responseError.indexes.length < req.cues.length) break;
           if (variant !== "plain") { variantIndex++; continue; } // simpler JSON mode
           break; // next model
         }
@@ -84,7 +93,7 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
         if (issue && correctionsUsed < 2) {
           console.error("[subtitle-translate] wrong-script output, conversion retry", { model, variant, issue, correctionsUsed });
           correctionsUsed++;
-          correction = `${issue} This is a script-conversion pass: keep the same meaning and cue indexes, but rewrite every word in the target native script only. Do not return Roman transliteration.`;
+          correction = `${issue} This is a script-conversion pass: keep the same meaning and cue indexes, but rewrite every word in the target native script only, keeping native diacritics and special letters.`;
           continue;
         }
         // Still wrong script on this model: try the next model instead of
@@ -109,6 +118,8 @@ async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, mode
         transient = true;
         const ra = Number(response.headers.get("retry-after"));
         if (Number.isFinite(ra) && ra > 0) retryAfterMs = Math.max(retryAfterMs, ra * 1000);
+        const delay = body.match(/retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s/i);
+        if (delay) retryAfterMs = Math.max(retryAfterMs, Number(delay[1]) * 1000);
       }
       // Schema fallback ONLY on explicit 400 request-format errors.
       if (response.status === 400 && classified.trySimpler && variant !== "plain") { variantIndex++; continue; }
@@ -125,11 +136,20 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
     return await callGeminiOnce(req, apiKey, models, promptOverride);
   } catch (error) {
     const failure = error instanceof GeminiFailure ? error : null;
-    // Wrong script / malformed or truncated JSON is usually one cue or an
-    // over-large batch (Urdu/Hindi batches hit this first). Split and retry
+    if (!failure) throw error;
+    // Some cues came back good and some missing/invalid: retry only the bad
+    // indexes (recursively, so they can split further) and merge by index.
+    if (failure.category === "response" && failure.partial.length && failure.indexes.length && failure.indexes.length < req.cues.length) {
+      const bad = new Set(failure.indexes);
+      const retry = await callGemini({ ...req, cues: req.cues.filter((cue) => bad.has(cue.index)) }, apiKey, models, promptOverride);
+      const byIndex = new Map([...failure.partial, ...retry].map((cue) => [cue.index, cue]));
+      return req.cues.map((cue) => byIndex.get(cue.index)!);
+    }
+    // Wrong script / malformed or truncated JSON / blocked or rejected
+    // request is usually one cue or an over-large batch. Split and retry
     // each half through the full model + script-conversion chain, keeping
-    // the original indexes, down to small batches.
-    if (!failure || (failure.category !== "script" && failure.category !== "response") || req.cues.length <= 5) throw error;
+    // the original indexes, down to a single cue.
+    if (!["script", "response", "request"].includes(failure.category) || req.cues.length <= 1) throw error;
     const mid = Math.ceil(req.cues.length / 2);
     console.error("[subtitle-translate] splitting batch after failure", { category: failure.category, target: req.target, cues: req.cues.length });
     const left = await callGemini({ ...req, cues: req.cues.slice(0, mid) }, apiKey, models, promptOverride);
