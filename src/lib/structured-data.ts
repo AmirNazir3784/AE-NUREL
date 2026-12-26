@@ -50,10 +50,10 @@ export function heroVideoJsonLd() {
     name: "AENural AI Caption Generator Studio introduction",
     description:
       "Create and style auto captions, cut dead air, and remove filler words online with AENural AI Caption Generator Studio. Free video, audio & subtitle tools online for editors.",
-    thumbnailUrl: [origin + "/videos/source-window-poster.jpg"],
+    thumbnailUrl: [origin + "/videos/caption-studio-poster.jpg"],
     uploadDate: "2026-12-25T08:31:21Z",
     duration: "PT21S",
-    contentUrl: origin + "/videos/source-window.mp4",
+    contentUrl: origin + "/videos/caption-studio.mp4",
     embedUrl: origin + "/",
     publisher: { "@id": origin + "/#organization" },
   };

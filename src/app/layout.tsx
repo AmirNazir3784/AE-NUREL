@@ -17,7 +17,7 @@ const inter = localFont({ src: "./fonts/Inter-Variable.woff2", weight: "100 900"
 const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal"], display: "swap", variable: "--font-playfair" });
 
 export const metadata = {
-  ...pageMetadata("Tools for People Who Edit", "AENural Source Window and free online tools for editors.", "/"),
+  ...pageMetadata("Tools for People Who Edit", "AENural AI Caption Generator Studio, Subtitle Translator and free online tools for editors.", "/"),
   verification: { google: "brqYgF8ye20H38M5iyS57eBtuvy2Ucna4Okpnr9owpE" },
   title: { default: "AENural — Tools for People Who Edit", template: "%s | AENural" },
   applicationName: "AENural", icons: {
