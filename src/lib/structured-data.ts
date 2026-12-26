@@ -47,13 +47,13 @@ export function heroVideoJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    name: "AENural AI Caption Generator Studio introduction",
+    name: "What is AENural? AENural introduction",
     description:
-      "Create and style auto captions, cut dead air, and remove filler words online with AENural AI Caption Generator Studio. Free video, audio & subtitle tools online for editors.",
-    thumbnailUrl: [origin + "/videos/source-window-poster.jpg"],
+      "AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company.",
+    thumbnailUrl: [origin + "/videos/aenural-intro-poster.jpg"],
     uploadDate: "2026-12-25T08:31:21Z",
     duration: "PT21S",
-    contentUrl: origin + "/videos/source-window.mp4",
+    contentUrl: origin + "/videos/aenural-intro.mp4",
     embedUrl: origin + "/",
     publisher: { "@id": origin + "/#organization" },
   };

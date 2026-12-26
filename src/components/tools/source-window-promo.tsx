@@ -8,7 +8,7 @@ import styles from "./source-window-promo.module.css";
 // Exact heading, subline and button wording supplied by Faisal.
 export function SourceWindowPromo({ hideEyebrow = false }: { hideEyebrow?: boolean; currentTool?: "auto-caption" | "subtitle-translator" } = {}) {
   return (
-    <section className={styles.wrap} aria-labelledby="source-window-promo-heading">
+    <section className={styles.wrap} aria-labelledby="caption-studio-promo-heading">
       {!hideEyebrow && (
         <div className={styles.divider}>
           <span className={styles.eyebrowPill}>More than a converter</span>
@@ -18,7 +18,7 @@ export function SourceWindowPromo({ hideEyebrow = false }: { hideEyebrow?: boole
         <div className={styles.head}>
           <span className={styles.icon}><Icon name="caption-spark" size={30} /></span>
           <div>
-            <h2 id="source-window-promo-heading">Free AI Caption Generator Studio &amp; Subtitle Translator for Videos</h2>
+            <h2 id="caption-studio-promo-heading">Free AI Caption Generator Studio &amp; Subtitle Translator for Videos</h2>
             <p>Generate captions from dialogue, style, remove silent gaps, and dead air, change audio, resize and get video ready for Tiktok, Instagram and Youtube.</p>
           </div>
         </div>
