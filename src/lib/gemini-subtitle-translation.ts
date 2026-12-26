@@ -68,6 +68,8 @@ export function buildGeminiPrompt(req: TranslationBatchRequest): string {
       ? `You are a professional subtitle translator. First identify the source language of the cues yourself, then translate every cue into ${languageName(req.target)} (${req.target}) with maximum accuracy.`
       : `You are a professional subtitle translator. Translate every cue from ${languageName(req.source)} (${req.source}) into ${languageName(req.target)} (${req.target}) with maximum accuracy.`,
     `Write ONLY in ${targetScript(req.target).name}. Never use transliteration (Roman letters for ${languageName(req.target)} words) and never use any other script — not even one word. Urdu must contain zero Devanagari/Hindi-script words; Hindi must contain zero Arabic/Urdu-script words. Use correct native spelling, grammar and punctuation; re-read each cue character by character before returning it and rewrite any cue containing a foreign-script word.`,
+    req.target === "ur" ? "Urdu script check: every Urdu word must look like this example: یہ اردو ہے۔ Convert any Hindi/Devanagari or Roman Urdu word into Urdu script before returning." : "",
+    req.target === "hi" ? "Hindi script check: every Hindi word must look like this example: यह हिन्दी है। Convert any Urdu/Arabic-script or Roman Hindi word into Devanagari before returning." : "",
     "Rules:",
     "- Return exactly one translation for every input index, in the same order. Never merge, split, skip, or add cues.",
     "- Use the surrounding context to resolve pronouns, tone, idioms, and ambiguous words, but do not translate the context lines.",
@@ -91,7 +93,8 @@ export function parseGeminiTranslations(payload: unknown, req: TranslationBatchR
   const text = root?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
   if (!text) throw new Error("Gemini returned an empty response.");
   let parsed: unknown;
-  try { parsed = JSON.parse(text); } catch { throw new Error("Gemini returned invalid JSON."); }
+  const jsonText = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  try { parsed = JSON.parse(jsonText); } catch { throw new Error("Gemini returned invalid JSON."); }
   const list = (parsed as { translations?: unknown })?.translations;
   if (!Array.isArray(list) || list.length !== req.cues.length) throw new Error("Gemini returned a different number of cues.");
   const byIndex = new Map<number, string>();

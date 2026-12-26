@@ -133,13 +133,13 @@ export function SrtTranslator() {
       number: cue.number, start: cue.start, end: cue.end,
       source: cuePlainText(cue.text), text: cue.text,
     }));
-    // Batches of up to 200 cues: a 50-cue file is ONE Gemini call, and a
-    // 1,000-cue movie is ~5 calls instead of ~13 (quota).
+    // Batches of up to 50 cues: large batches made Urdu/Hindi script
+    // validation reject whole files and risked truncated JSON.
     // Movie files run up to 3 batches in parallel.
     const batches: number[][] = [];
     let batch: number[] = []; let chars = 0;
     cues.forEach((cue, index) => {
-      if (batch.length && (batch.length >= 200 || chars + cue.text.length > 24000)) { batches.push(batch); batch = []; chars = 0; }
+      if (batch.length && (batch.length >= 50 || chars + cue.text.length > 12000)) { batches.push(batch); batch = []; chars = 0; }
       batch.push(index); chars += cue.text.length;
     });
     if (batch.length) batches.push(batch);
@@ -184,9 +184,9 @@ export function SrtTranslator() {
             if (e instanceof DOMException && e.name === "AbortError") throw e;
             throw new Error("Could not reach the translation service. Press RETRY.");
           }
-          const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string } | null;
+          const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
           if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-            if (response.status === 413 && indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
+            if ((response.status === 413 || data?.code === "script" || data?.code === "response") && indexes.length > 5) { const mid = Math.ceil(indexes.length / 2); inFlight.delete(flightKey); await translateBatch(indexes.slice(0, mid)); await translateBatch(indexes.slice(mid)); return; }
             throw new Error(data?.error || "Translation failed. Please try again.");
           }
           for (const item of data.translations) {

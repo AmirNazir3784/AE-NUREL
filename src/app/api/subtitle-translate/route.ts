@@ -25,15 +25,14 @@ class GeminiFailure extends Error {
   constructor(message: string, category: string) { super(message); this.category = category; }
 }
 
-async function callGemini(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string) {
+async function callGeminiOnce(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string) {
   // Bounded attempts: one try per model. Schema fallback only on explicit
   // 400/request-format or invalid-JSON errors; timeout/429/503 go straight
   // to the next model. No same-model retry loops.
   const variants: GeminiRequestVariant[] = ["schema", "json", "plain"];
   let lastFailure = new GeminiFailure("Translation failed. Please try again.", "service");
   let attempts = 0;
-  let correctionsUsed = 0;
-  const MAX_ATTEMPTS = 8;
+  const MAX_ATTEMPTS = 12;
   // Transient 429/5xx/timeout: after one pass over the model chain, wait and
   // retry the whole chain once (parallel caption batches can briefly
   // overload a model; an instant model hop hits the same overload).
@@ -52,6 +51,7 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   for (const model of models) {
     let variantIndex = 0;
     let correction = "";
+    let correctionsUsed = 0;
     while (variantIndex < variants.length && attempts < MAX_ATTEMPTS) {
       const variant = variants[variantIndex];
       attempts++;
@@ -81,16 +81,19 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
           break; // next model
         }
         const issue = scriptIssue(translations, req);
-        if (issue && correctionsUsed < 1) {
-          console.error("[subtitle-translate] wrong-script output, correction retry", { model, variant, issue, correctionsUsed });
+        if (issue && correctionsUsed < 2) {
+          console.error("[subtitle-translate] wrong-script output, conversion retry", { model, variant, issue, correctionsUsed });
           correctionsUsed++;
-          correction = issue;
+          correction = `${issue} This is a script-conversion pass: keep the same meaning and cue indexes, but rewrite every word in the target native script only. Do not return Roman transliteration.`;
           continue;
         }
-        // Still wrong script after one correction: fail fast with a clear
-        // code so the client splits the batch / falls back on-device
-        // instead of looping models and variants on the same batch.
-        if (issue) throw new GeminiFailure("Gemini returned captions in the wrong script. Press RETRY.", "script");
+        // Still wrong script on this model: try the next model instead of
+        // failing the whole file. The wrapper below then splits the batch
+        // so one stubborn cue cannot reject every other cue.
+        if (issue) {
+          lastFailure = new GeminiFailure("Gemini returned captions in the wrong script. Press RETRY.", "script");
+          break;
+        }
         console.log("[subtitle-translate] translated", { model, variant, target: req.target, cues: req.cues.length, attempts });
         return translations;
       }
@@ -115,6 +118,24 @@ async function callGemini(req: TranslationBatchRequest, apiKey: string, models: 
   }
   }
   throw lastFailure;
+}
+
+async function callGemini(req: TranslationBatchRequest, apiKey: string, models: string[], promptOverride?: string): Promise<ReturnType<typeof parseGeminiTranslations>> {
+  try {
+    return await callGeminiOnce(req, apiKey, models, promptOverride);
+  } catch (error) {
+    const failure = error instanceof GeminiFailure ? error : null;
+    // Wrong script / malformed or truncated JSON is usually one cue or an
+    // over-large batch (Urdu/Hindi batches hit this first). Split and retry
+    // each half through the full model + script-conversion chain, keeping
+    // the original indexes, down to small batches.
+    if (!failure || (failure.category !== "script" && failure.category !== "response") || req.cues.length <= 5) throw error;
+    const mid = Math.ceil(req.cues.length / 2);
+    console.error("[subtitle-translate] splitting batch after failure", { category: failure.category, target: req.target, cues: req.cues.length });
+    const left = await callGemini({ ...req, cues: req.cues.slice(0, mid) }, apiKey, models, promptOverride);
+    const right = await callGemini({ ...req, cues: req.cues.slice(mid) }, apiKey, models, promptOverride);
+    return [...left, ...right];
+  }
 }
 
 export async function POST(request: Request) {
