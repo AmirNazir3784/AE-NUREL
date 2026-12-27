@@ -48,11 +48,11 @@ export type ExportSettings = { resolution?: ExportResolution; fps?: ExportFps };
  * side (1080 = 1920x1080 landscape, 1080x1920 vertical). Never upscales
  * past the source frame; dimensions stay even for chroma compatibility. */
 export function exportSize(width: number, height: number, resolution: ExportResolution = "original") {
-  if (resolution === "original") return { width, height };
+  const even = (v: number) => Math.max(2, Math.round(v / 2) * 2);
+  if (resolution === "original") return { width: even(width), height: even(height) };
   const target = Number(resolution), short = Math.min(width, height);
   if (!(target > 0) || short <= target) return { width, height };
   const scale = target / short;
-  const even = (v: number) => Math.max(2, Math.round(v / 2) * 2);
   return { width: even(width * scale), height: even(height * scale) };
 }
 
@@ -511,7 +511,7 @@ export async function exportStudioVideo(
     target,
     format:
       format === "mp4"
-        ? new Mp4OutputFormat({ fastStart: "in-memory" })
+        ? new Mp4OutputFormat()
         : new WebMOutputFormat(),
   });
   let conversion: Awaited<ReturnType<typeof Conversion.init>> | undefined;
@@ -528,8 +528,11 @@ export async function exportStudioVideo(
   signal.addEventListener("abort", cancel, { once: true });
   try {
     // Fail before allocating encoders when any speech interval cannot fit safely.
-    for (let index = 0; index < captions.cues.length; index++) {
-      const cue = captions.cues[index];
+    const preflight = [...captions.cues]
+      .sort((a, b) => (b.text?.length ?? 0) - (a.text?.length ?? 0))
+      .slice(0, 24);
+    for (let index = 0; index < preflight.length; index++) {
+      const cue = preflight[index];
       signal.throwIfAborted();
       paintStudioCaptions(
         ctx,
@@ -570,6 +573,8 @@ export async function exportStudioVideo(
         processedWidth: width,
         processedHeight: height,
         allowTransformationMetadata: false,
+        hardwareAcceleration: "prefer-hardware",
+        keyFrameInterval: 5,
         forceTranscode: true,
         process: (sample) => {
           signal.throwIfAborted();
@@ -784,6 +789,8 @@ export async function exportEditedStudioVideo(
     const videoSource = new CanvasSource(canvas, {
       codec: videoCodec,
       quality,
+      hardwareAcceleration: "prefer-hardware",
+      keyFrameInterval: 5,
     });
     output.addVideoTrack(videoSource);
     // Chromium variants can decode AAC but not encode it. Load the packaged

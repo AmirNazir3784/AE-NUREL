@@ -1792,7 +1792,7 @@ function EditorWorkspace({
             format,
             kept,
             abort.signal,
-            (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
+            (value) => setProgress((previous) => Math.max(previous, Math.max(0, Math.min(100, Math.round(value))))),
             edited.alignment,
             true,
             {
@@ -1816,7 +1816,7 @@ function EditorWorkspace({
             exportStyle,
             format,
             abort.signal,
-            (value) => setProgress(Math.max(0, Math.min(100, Math.round(value)))),
+            (value) => setProgress((previous) => Math.max(previous, Math.max(0, Math.min(100, Math.round(value))))),
             usableAlignment,
             true,
             { resolution: exportResolution, fps: exportFps },
