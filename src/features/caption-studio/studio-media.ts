@@ -260,6 +260,45 @@ async function muxOriginalTracks(
     signal.throwIfAborted();
     await ffmpeg.writeFile(originalName, await fetchFile(original));
     signal.throwIfAborted();
+    // Preserve the ORIGINAL timeline exactly. The captioned video is
+    // rendered on the source timeline (its first frame may start after
+    // 0, e.g. MKV video at 1.521s while audio starts at 0), and the
+    // original tracks are packet-copied with their own start offsets.
+    // Without -copyts, ffmpeg shifts EACH input so its own start_time
+    // becomes 0, moving the video 1.521s earlier than the audio and
+    // breaking A/V sync. -copyts keeps every timestamp as authored;
+    // only a delay shared by ALL tracks is normalized away with one
+    // uniform output shift, which cannot change relative sync.
+    let normalizeOffset = 0;
+    try {
+      const { Input, BlobSource, ALL_FORMATS } = await import("mediabunny");
+      const captionedInput = new Input({
+        source: new BlobSource(captioned),
+        formats: ALL_FORMATS,
+      });
+      const originalInput = new Input({
+        source: new BlobSource(original),
+        formats: ALL_FORMATS,
+      });
+      try {
+        const starts: number[] = [];
+        const captionedVideo = await captionedInput.getPrimaryVideoTrack();
+        if (captionedVideo)
+          starts.push(await captionedVideo.getFirstTimestamp());
+        for (const track of await originalInput.getTracks())
+          if (track.type !== "video")
+            starts.push(await track.getFirstTimestamp());
+        const earliest = Math.min(...starts);
+        if (Number.isFinite(earliest) && earliest > 0.001)
+          normalizeOffset = earliest;
+      } finally {
+        captionedInput.dispose();
+        originalInput.dispose();
+      }
+    } catch {
+      signal.throwIfAborted();
+      normalizeOffset = 0;
+    }
     const attempts: { ext: string; type: string }[] = [
       { ext: format, type: format === "mp4" ? "video/mp4" : "video/webm" },
       { ext: "mkv", type: "video/x-matroska" },
@@ -267,10 +306,13 @@ async function muxOriginalTracks(
     for (const attempt of attempts) {
       const outputName = `output.${attempt.ext}`;
       const code = await ffmpeg.exec([
-        "-y", "-i", captionedName, "-i", originalName,
+        "-y", "-copyts", "-i", captionedName, "-i", originalName,
         "-map", "0:v:0", "-map", "1", "-map", "-1:v",
         "-map_metadata", "1", "-map_chapters", "1",
         "-c", "copy",
+        ...(normalizeOffset
+          ? ["-output_ts_offset", (-normalizeOffset).toFixed(6)]
+          : []),
         ...(attempt.ext === "mp4" ? ["-movflags", "+faststart"] : []),
         outputName,
       ]);
@@ -629,17 +671,56 @@ export async function exportStudioVideo(
     });
     try {
       const video = await check.getPrimaryVideoTrack(),
-        audio = await check.getAudioTracks();
+        audio = await check.getAudioTracks(),
+        originalVideo = await input.getPrimaryVideoTrack(),
+        originalAudio = await input.getAudioTracks();
+      const startsOf = async (
+        tracks: (typeof audio)[number][],
+        primary: typeof video,
+      ) =>
+        primary
+          ? [
+              await primary.getFirstTimestamp(),
+              ...(await Promise.all(
+                tracks.map((track) => track.getFirstTimestamp()),
+              )),
+            ]
+          : [];
+      const outputStarts = await startsOf(audio, video),
+        originalStarts = await startsOf(originalAudio, originalVideo);
+      // Compare timeline SPANS, not raw end timestamps: a delay
+      // shared by every original track is normalized to start at 0
+      // during the mux, which shifts the end by the same amount
+      // without changing duration or sync.
+      const outputSpan =
+          (await check.computeDuration()) - Math.min(0, ...outputStarts),
+        originalSpan =
+          media.duration - Math.min(0, ...originalStarts);
       if (
         !video ||
         video.displayWidth !== width ||
         video.displayHeight !== height ||
         audio.length !== media.audioTracks ||
-        Math.abs((await check.computeDuration()) - media.duration) > 0.15
+        Math.abs(outputSpan - originalSpan) > 0.15
       )
         throw new Error(
           "The exported video failed its dimension, audio track or duration check. No successful export was reported.",
         );
+      // A/V sync check: the offset between the video start and each
+      // audio start must be exactly what it was in the original file
+      // (only captions + watermark were added). A uniform timeline
+      // normalization is fine; a relative shift is not.
+      if (originalVideo && originalAudio.length === audio.length) {
+        for (let index = 0; index < audio.length; index++) {
+          const originalOffset =
+              originalStarts[0] - originalStarts[index + 1],
+            offset = outputStarts[0] - outputStarts[index + 1];
+          if (Math.abs(offset - originalOffset) > 0.15)
+            throw new Error(
+              "The exported video failed its audio/video sync check. No successful export was reported.",
+            );
+        }
+      }
     } finally {
       check.dispose();
     }
@@ -1205,12 +1286,19 @@ export async function exportEditedStudioVideo(
         throw new Error(
           "The edited export did not pass its dimension, audio track and duration checks.",
         );
-      for (const track of [video, ...audio])
+      for (const track of [video, ...audio]) {
+        // A track may legitimately start after 0 (its original start
+        // offset is preserved for A/V sync); what must match the
+        // output timeline is its end timestamp, and it must not
+        // start before the timeline or after it ends.
+        const first = await track.getFirstTimestamp();
         if (
-          Math.abs(await track.getFirstTimestamp()) > 0.15 ||
+          first < -0.15 ||
+          first > total / 1000 + 0.15 ||
           Math.abs((await track.computeDuration()) - total / 1000) > 0.15
         )
           throw new Error("An edited track did not match the output timeline.");
+      }
     } finally {
       verified.dispose();
     }
