@@ -3969,9 +3969,6 @@ function EditorWorkspace({
                     <p className={styles.emptySearch}>No captions match. Try a shorter search.</p>
                   )}
                   <p className={g.transcriptFooter} data-cx-transcript-footer>
-                    Press <kbd>Enter</kbd> to split a caption ·{" "}
-                    <kbd>Backspace</kbd> at the start to join it with the
-                    previous one.
                     <button
                       type="button"
                       className={g.tourRestart}
