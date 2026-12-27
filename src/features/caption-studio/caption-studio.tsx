@@ -459,6 +459,7 @@ function EditorWorkspace({
   );
   const [needsRender, setNeedsRender] = useState(false);
   const exportedVideo = useRef<HTMLVideoElement>(null);
+  const finishedDownload = useRef<HTMLAnchorElement>(null);
   const video = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     player = useRef<HTMLDivElement>(null),
@@ -823,6 +824,13 @@ function EditorWorkspace({
       if (output) URL.revokeObjectURL(output.url);
     };
   }, [output]);
+  useEffect(() => {
+    if (output && busy !== "exporting")
+      finishedDownload.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+  }, [output, busy]);
 
   useEffect(() => {
     const element = video.current,
@@ -1152,7 +1160,7 @@ function EditorWorkspace({
     ++revision.current;
     if (output) setNeedsRender(true);
     exportedVideo.current?.pause();
-    setOutput(null);
+    // Keep the last finished file downloadable until a new export replaces it.
     setError("");
   }
   async function toggleFullscreen() {
@@ -1370,6 +1378,7 @@ function EditorWorkspace({
       styleTouched.current = false;
       if (source) setStyle(STUDIO_PRESETS[0]);
       invalidate();
+      setProgress(100);
       setNeedsRender(false);
       setInspector("style");
       setTool("");
@@ -4814,10 +4823,11 @@ function EditorWorkspace({
                           <Icon name="download" size={17} />
                           {output ? "Render again" : "Create finished video"}
                         </button>
-                        {needsRender && !output && busy !== "exporting" && (
+                        {needsRender && busy !== "exporting" && (
                           <p className={styles.note} role="status">
-                            Your edits changed after the last export. Create a
-                            new video to include them.
+                            Your edits changed after the last export. The
+                            previous finished video is still downloadable
+                            below. Create a new video to include the edits.
                           </p>
                         )}
                         {!!outputIssues.length && (
@@ -4840,6 +4850,20 @@ function EditorWorkspace({
                         </button>
                       </div>
                     )}
+                    {output && busy !== "exporting" && (
+                      <div className={styles.finishedDownload} role="status">
+                        <strong>Export complete</strong>
+                        <a
+                          ref={finishedDownload}
+                          className={`button button-primary ${styles.downloadFinished}`}
+                          href={output.url}
+                          download={output.name}
+                        >
+                          <Icon name="download" size={18} />
+                          Download finished video
+                        </a>
+                      </div>
+                    )}
                     {output && (
                       <div className={styles.result}>
                         <video
@@ -4851,15 +4875,6 @@ function EditorWorkspace({
                           aria-label="Exported captioned video"
                           onPlay={() => video.current?.pause()}
                         />
-                        <a
-                          className="button button-primary"
-                          href={output.url}
-                          download={outputTitle + "." + (output.name.split(".").pop() || format)}
-                        >
-                          {edited.document.cues.length
-                            ? "Download captioned video"
-                            : "Download edited video"}
-                        </a>
                       </div>
                     )}
                   </div>

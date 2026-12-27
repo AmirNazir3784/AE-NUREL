@@ -137,6 +137,10 @@
 .progress { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; font-size:13px; }
 .progress progress { flex:1; min-width:100px; accent-color:var(--accent); }
 .result { margin:16px 0; display:grid; gap:12px; }
+.finishedDownload { display:grid; gap:10px; margin-top:14px; padding:14px; border:1px solid #22c55e; border-radius:12px; background:color-mix(in srgb,#22c55e 12%,var(--surface)); }
+.finishedDownload strong { color:#15803d; font-size:15px; }
+.downloadFinished { width:100%; justify-content:center; background:#15803d!important; border-color:#15803d!important; color:#fff!important; font-weight:700; }
+.downloadFinished:hover,.downloadFinished:focus-visible { background:#166534!important; border-color:#166534!important; color:#fff!important; }
 .result video { width:100%; max-height:240px; background:#f7faff; border-radius:8px; }
 @media(max-width:950px) { .heading h1 { font-size:24px; } }
 @media(max-width:760px) { .previewPanel { position:static; width:100%; padding:12px; } .controls { width:100%; } .heading { align-items:start; } .heading h1 { font-size:22px; } .fileName { display:none; } .upload { margin:24px 0 48px; padding:16px; } .studio { padding-top:16px; } .transport { gap:7px; } .transport button { min-width:40px; padding:6px; } }
