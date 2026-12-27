@@ -17,7 +17,7 @@
     "release:check": "node scripts/membership/release-check.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "4.3.1",
+    "@huggingface/transformers": "4.3.2",
     "@mediabunny/aac-encoder": "1.61.3",
     "@mediapipe/tasks-vision": "1.2.0",
     "@tailwindcss/postcss": "^4",
@@ -34,13 +34,13 @@
     "next": "^16.5.3",
     "nodemailer": "10.2.1",
     "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
   "devDependencies": {
-    "eslint": "^9",
+    "eslint": "^10",
     "jsdom": "30.1.2"
   },
   "overrides": {
