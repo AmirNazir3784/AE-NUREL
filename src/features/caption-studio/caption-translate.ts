@@ -25,9 +25,11 @@ export type PartialCaptionTranslation = {
   percent: number;
 };
 
-// Gemini stopped (quota/timeout/wrong script): NOT an automatic switch.
-// The caller pauses and asks the user first — switch to on-device, retry
-// Gemini, or keep the original captions. Partial work rides along.
+// Gemini stopped (quota/timeout/wrong script) and automatic wait/retry
+// recovery (plus the on-device finish where that engine can do the
+// language) still could not complete it: only then does the caller
+// pause and ask the user — switch engine, retry, or keep the original
+// captions. Partial work rides along so completed captions are kept.
 export class CaptionTranslationPausedError extends CaptionTranslationError {
   partial: PartialCaptionTranslation;
   constructor(message: string, code: string | undefined, partial: PartialCaptionTranslation) {
@@ -253,6 +255,12 @@ function keepAlreadyTargetScript(
   translated: Array<{ id: string; text: string } | undefined>,
 ): void {
   const expectedScripts = TARGET_SCRIPTS[target] ?? ["Latin"];
+  // Script alone cannot prove a Latin cue is already the target
+  // language (English, French, Spanish, Hinglish all share Latin):
+  // keeping those cues silently skipped translation entirely. Only
+  // a distinctive non-Latin script proves "already target" here;
+  // Latin targets always go through translation/recovery.
+  if (expectedScripts.includes("Latin")) return;
   document.cues.forEach((cue, i) => {
     if (translated[i] || cueScriptIssue(cue.text, target)) return;
     let expected = 0, letters = 0;
@@ -462,6 +470,9 @@ export async function translateCaptionDocument(
   partial?: PartialCaptionTranslation,
   names: string[] = [],
   completeDialogue = false,
+  // Internal only: false on the automatic cross-engine recovery call so
+  // Gemini -> on-device -> Gemini can never loop forever.
+  autoRecovery = true,
 ): Promise<EditorDocument> {
   // Hard guard: no explicit target language = no translation, ever.
   if (!target || target === "same" || target === "auto") return document;
@@ -485,25 +496,23 @@ export async function translateCaptionDocument(
     try {
       return await translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
     } catch (failure) {
-      // Essentially complete (>=90%, tiny remainder) but on-device
-      // stopped — e.g. output limit / mixed script on the last cues.
-      // Do not interrupt finished captions with the ask-first
-      // banner/buttons ("On-device translation stopped at 90%. Try
-      // Gemini to finish?"): quietly finish only the missing cues
-      // with Gemini. A major incomplete translation still pauses
-      // and asks first.
-      if (failure instanceof CaptionTranslationPausedError && !signal.aborted &&
-          target !== "hi-Latn" && source !== "hi-Latn") {
-        const missing = document.cues.filter((_, i) => !failure.partial.translated[i]).length;
-        if (missing > 0 && missing <= Math.max(3, Math.ceil(document.cues.length * 0.1)) &&
-            failure.partial.percent >= 90) {
-          return translateCaptionDocument(
-            document, source, target, signal, onPercent,
-            "gemini", failure.partial, names, completeDialogue,
-          );
-        }
-      }
-      throw failure;
+      if (signal.aborted || !autoRecovery ||
+          (failure instanceof CaptionTranslationError && failure.code === "language"))
+        throw failure;
+      // Every language, every percent (not only a >=90% remainder):
+      // on-device stopped, so finish automatically with Gemini
+      // wait/retry recovery instead of interrupting with the
+      // banner/buttons. Completed cues ride along in the partial and
+      // are never retranslated. Only if Gemini recovery also fails
+      // does the paused banner reach the caller. Hinglish never gets
+      // here as a device job (guarded above), and autoRecovery=false
+      // on this call prevents an engine ping-pong loop.
+      const resume = failure instanceof CaptionTranslationPausedError ? failure.partial : partial;
+      onPercent?.(resume?.percent ?? 0, "On-device translation stopped — finishing automatically with Gemini…");
+      return translateCaptionDocument(
+        document, source, target, signal, onPercent,
+        "gemini", resume, names, completeDialogue, false,
+      );
     }
   }
   const cues = document.cues;
@@ -566,7 +575,7 @@ export async function translateCaptionDocument(
     }
     const data = await response.json().catch(() => null) as { translations?: Array<{ index: number; text: string }>; error?: string; code?: string } | null;
     if (!response.ok || !data?.translations || data.translations.length !== indexes.length) {
-      // Quota/key: fail fast so the caller can pause and ask the user.
+      // Quota/key: fail fast into automatic wait/retry recovery below.
       if (data?.code === "key" || data?.code === "key_missing" || data?.code === "quota")
         throw new CaptionTranslationError(data.error || "The translation service is unavailable right now.", data.code);
       if (response.status === 413 && indexes.length > 5) return splitBatch(indexes);
@@ -592,12 +601,12 @@ export async function translateCaptionDocument(
       if (cueScriptIssue(item.text, target)) { bad.push(item.index); continue; }
       translated[item.index] = { id: cues[item.index].id, text: item.text.trim() };
     }
-    done += indexes.length - bad.length;
+    done = translated.filter(Boolean).length;
     report();
     if (bad.length) {
       // Per-cue correction retry (single-cue requests are far less likely
-      // to mix scripts); after 2 rounds pause with good cues preserved so
-      // the user chooses on-device / retry / keep original.
+      // to mix scripts); after 2 rounds the automatic recovery below
+      // keeps retrying the missing cues before any banner.
       if (attempt >= 2)
         throw new CaptionTranslationError(
           `Gemini kept mixing another script into ${bad.length} caption(s). Mixed captions were not applied.`,
@@ -623,77 +632,113 @@ export async function translateCaptionDocument(
   }
   if (geminiFailure) {
     signal.throwIfAborted();
-    // Pause, never auto-switch: preserve every batch Gemini finished and
-    // hand the partial work to the caller, which asks the user first —
-    // switch to on-device, retry Gemini (missing cues only), or keep the
-    // original captions.
-    const missing = cues.map((_, i) => i).filter((i) => !translated[i]);
-    // Essentially complete (e.g. 27/30 Urdu cues done, 3 Hindi-mixed
-    // cues left when quota stops): do not interrupt finished captions
-    // with the ask-first banner/buttons for a tiny remainder. Wait and
-    // retry Gemini once for only those cues; if quota is still closed,
-    // quietly finish just that small remainder on-device. A major
-    // incomplete translation still pauses below and asks first.
-    const smallRemainder = missing.length > 0 && missing.length <= Math.max(3, Math.ceil(cues.length * 0.1)) && translated.filter(Boolean).length / Math.max(1, cues.length) >= 0.9;
-    if (smallRemainder && target !== "hi-Latn" && source !== "hi-Latn") {
-      try {
-        await wait(3000);
-        for (const index of missing) {
-          if (!translated[index]) await translateBatch([index], 0);
-        }
-      } catch (retryFailure) {
-        if (signal.aborted) throw retryFailure;
-        const stillMissing = cues.map((_, i) => i).filter((i) => !translated[i]);
-        if (stillMissing.length) {
-          const kept = translated.filter(Boolean).length;
+    // Automatic recovery for EVERY language and EVERY percent —
+    // including Hinglish stopped at 0% (on-device cannot do Hinglish,
+    // so Gemini wait/retry is the only finish) and a 90% Urdu job with
+    // a few mixed cues left. The old code only auto-finished a >=90%
+    // small remainder and excluded Hinglish, so those jobs fell
+    // straight through to the ask-first banner/buttons. Now: wait and
+    // retry Gemini for only the missing cues in backoff rounds
+    // (completed captions are kept and never retranslated), then —
+    // where the language allows it — quietly finish on-device, then
+    // one last Gemini round. The paused banner is thrown only when
+    // all of that truly cannot finish the job.
+    const missingIndexes = () => cues.map((_, i) => i).filter((i) => !translated[i]);
+    const partialNow = (): PartialCaptionTranslation => {
+      const kept = translated.filter(Boolean).length;
+      return {
+        translated: [...translated],
+        done: kept,
+        percent: Math.floor(kept / Math.max(1, cues.length) * 100),
+      };
+    };
+    let lastFailure: unknown = geminiFailure;
+    const failureCode = () =>
+      lastFailure instanceof CaptionTranslationError ? lastFailure.code : undefined;
+    const waitWithLabel = async (ms: number, round: number, rounds: number) => {
+      const until = Date.now() + ms;
+      while (Date.now() < until) {
+        signal.throwIfAborted();
+        const seconds = Math.ceil((until - Date.now()) / 1000);
+        onPercent?.(
+          Math.max(shown, partialNow().percent),
+          `Gemini stopped — retrying automatically in ${seconds}s (round ${round}/${rounds})…`,
+        );
+        await wait(Math.min(1000, until - Date.now()));
+      }
+    };
+    const retryMissingWithGemini = async (delaysMs: number[]) => {
+      for (let round = 0; round < delaysMs.length && missingIndexes().length; round++) {
+        // A missing/invalid key cannot heal by waiting: that is the
+        // truly-impossible case, so do not burn minutes retrying it.
+        if (failureCode() === "key" || failureCode() === "key_missing") break;
+        await waitWithLabel(delaysMs[round], round + 1, delaysMs.length);
+        // Small sequential chunks only: gentler on a recovering quota
+        // than the original parallel 100-cue batches, and each chunk
+        // that lands is kept even if a later chunk stops again.
+        const missing = missingIndexes();
+        for (let at = 0; at < missing.length; at += 25) {
+          const chunk = missing.slice(at, at + 25).filter((i) => !translated[i]);
+          if (!chunk.length) continue;
           try {
-            return await translateOnDevice(document, source, target, signal, onPercent, {
-              translated: [...translated],
-              done: kept,
-              percent: Math.floor(kept / Math.max(1, cues.length) * 100),
-            }, names, completeDialogue);
-          } catch (deviceFailure) {
-            if (signal.aborted) throw deviceFailure;
-            // The quiet on-device finish itself stopped at ~90%
-            // (output limit / mixed script on the last cues) — that
-            // used to surface the ask-first banner anyway. Keep its
-            // good cues, wait, and retry Gemini once per missing cue
-            // before ever pausing to ask.
-            if (deviceFailure instanceof CaptionTranslationPausedError) {
-              deviceFailure.partial.translated.forEach((cue, i) => {
-                if (cue && !translated[i]) translated[i] = cue;
-              });
-              done = translated.filter(Boolean).length;
-              report();
-              await wait(5000);
-              try {
-                for (const index of cues.map((_, i) => i).filter((i) => !translated[i])) {
-                  await translateBatch([index], 0);
+            await translateBatch(chunk, 0);
+          } catch (failure) {
+            if (signal.aborted) throw failure;
+            lastFailure = failure;
+            // One cue at a time inside a failed chunk: a single bad
+            // cue must not block its neighbours from completing.
+            if (chunk.length > 1) {
+              for (const index of chunk) {
+                if (translated[index]) continue;
+                try { await translateBatch([index], 0); }
+                catch (cueFailure) {
+                  if (signal.aborted) throw cueFailure;
+                  lastFailure = cueFailure;
                 }
-              } catch (geminiRetryFailure) {
-                if (signal.aborted) throw geminiRetryFailure;
-                const keptNow = translated.filter(Boolean).length;
-                throw new CaptionTranslationPausedError(
-                  geminiRetryFailure instanceof Error ? geminiRetryFailure.message : deviceFailure.message,
-                  geminiRetryFailure instanceof CaptionTranslationError ? geminiRetryFailure.code : deviceFailure.code,
-                  { translated: [...translated], done: keptNow, percent: Math.floor(keptNow / Math.max(1, cues.length) * 100) },
-                );
               }
-            } else {
-              throw deviceFailure;
             }
           }
+          done = translated.filter(Boolean).length;
+          report();
         }
       }
+    };
+    // Quota windows are usually per-minute: 5s catches a burst limit,
+    // 15s/30s/60s ride out the rest of the window before any banner.
+    await retryMissingWithGemini([5_000, 15_000, 30_000, 60_000]);
+    if (missingIndexes().length && autoRecovery &&
+        target !== "hi-Latn" && source !== "hi-Latn") {
+      // Gemini still cannot finish: quietly complete only the missing
+      // cues on-device (no banner/buttons). If that also stops, keep
+      // every cue it did finish and give Gemini a final retry round.
+      try {
+        onPercent?.(Math.max(shown, partialNow().percent), "Finishing the remaining captions on-device…");
+        return await translateOnDevice(
+          document, source, target, signal, onPercent,
+          partialNow(), names, completeDialogue,
+        );
+      } catch (deviceFailure) {
+        if (signal.aborted) throw deviceFailure;
+        if (deviceFailure instanceof CaptionTranslationPausedError) {
+          deviceFailure.partial.translated.forEach((cue, i) => {
+            if (cue && !translated[i]) translated[i] = cue;
+          });
+          done = translated.filter(Boolean).length;
+          report();
+        }
+        lastFailure = deviceFailure;
+        await retryMissingWithGemini([10_000, 30_000]);
+      }
     }
-    if (missing.length && cues.some((_, i) => !translated[i])) {
-      const kept = translated.filter(Boolean).length;
-      const percent = Math.floor(kept / Math.max(1, cues.length) * 100);
-      const failure = geminiFailure instanceof CaptionTranslationError ? geminiFailure : null;
+    if (missingIndexes().length) {
+      // Truly impossible after automatic retries: now — and only now —
+      // pause with completed captions preserved for the caller's
+      // banner/buttons (retry / switch / keep original).
+      const failure = lastFailure instanceof CaptionTranslationError ? lastFailure : null;
       throw new CaptionTranslationPausedError(
-        failure?.message || (geminiFailure instanceof Error ? geminiFailure.message : "Gemini translation stopped."),
+        failure?.message || (lastFailure instanceof Error ? lastFailure.message : "Gemini translation stopped."),
         failure?.code,
-        { translated: [...translated], done: kept, percent },
+        partialNow(),
       );
     }
   }
