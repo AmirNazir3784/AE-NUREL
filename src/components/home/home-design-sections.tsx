@@ -51,6 +51,7 @@ function ToolsMarquee(){
   let velocity=0; // px/s, eases back to auto speed after a drag (momentum)
   let dragging=false, hoverPaused=false, focusPaused=false, suppressHover=false, suppressFocus=false;
   let startX=0, startOffset=0, moved=0, lastX=0, lastT=0, dragVelocity=0;
+  let activePointerId:number|null=null, pointerCaptured=false;
   let raf=0, lastFrame=performance.now();
   const wrap=(x:number)=>{ const m=((x%loop)+loop)%loop; return m===0?-loop:m-loop; };
   const autoSpeed=()=>reduced.matches?0:loop/75; // same pace as old 75s CSS loop
@@ -72,27 +73,42 @@ function ToolsMarquee(){
    if(e.pointerType==="mouse"&&e.button!==0) return;
    dragging=true; moved=0; startX=lastX=e.clientX; startOffset=offset;
    lastT=performance.now(); dragVelocity=0; velocity=0;
-   viewport.setPointerCapture(e.pointerId);
-   viewport.dataset.dragging="true";
+   activePointerId=e.pointerId; pointerCaptured=false;
+   // Do NOT capture the pointer yet: capturing on pointerdown retargets
+   // the following click to the viewport, so the card <a href> (including
+   // its Open Tool button) never receives it and the tool page does not
+   // open. Capture only once this turns into a real drag (see onMove).
   };
   const onMove=(e:PointerEvent)=>{
-   if(!dragging) return;
+   if(!dragging||e.pointerId!==activePointerId) return;
    const dx=e.clientX-startX; moved=Math.max(moved,Math.abs(dx));
-   offset=wrap(startOffset+dx); apply();
+   if(moved>6&&!pointerCaptured){
+    try{ viewport.setPointerCapture(e.pointerId); pointerCaptured=true; }catch{ /* pointer already gone */ }
+    viewport.dataset.dragging="true";
+   }
+   // Keep the card still under the pointer until the drag threshold, so a
+   // plain click lands on the same link it started on; after that, drag
+   // follows the pointer (minus the threshold, so there is no jump).
+   if(moved>6) offset=wrap(startOffset+dx-Math.sign(dx)*6);
+   apply();
    const now=performance.now(), dt=(now-lastT)/1000;
    if(dt>0){ dragVelocity=0.75*dragVelocity+0.25*((e.clientX-lastX)/dt); lastX=e.clientX; lastT=now; }
   };
   const endDrag=(cancelled:boolean)=>{
    if(!dragging) return;
    dragging=false; delete viewport.dataset.dragging;
+   if(pointerCaptured&&activePointerId!==null&&viewport.hasPointerCapture(activePointerId)){
+    viewport.releasePointerCapture(activePointerId);
+   }
+   activePointerId=null; pointerCaptured=false;
    if(moved>6) suppressClickUntil.current=performance.now()+350;
    // Resume on release even while still hovering (Faisal, 23 Dec 2026);
    // hover-pause only reapplies after the pointer leaves and re-enters.
    suppressHover=true; hoverPaused=false; suppressFocus=true; focusPaused=false;
    velocity=cancelled||reduced.matches?0:Math.max(-1400,Math.min(1400,dragVelocity));
   };
-  const onUp=()=>endDrag(false);
-  const onCancel=()=>endDrag(true);
+  const onUp=(e:PointerEvent)=>{ if(e.pointerId===activePointerId) endDrag(false); };
+  const onCancel=(e:PointerEvent)=>{ if(e.pointerId===activePointerId) endDrag(true); };
   const onEnter=(e:PointerEvent)=>{ if(e.pointerType==="mouse"&&!dragging&&!suppressHover) hoverPaused=true; };
   const onLeave=()=>{ hoverPaused=false; suppressHover=false; };
   const onFocusIn=()=>{ if(!suppressFocus) focusPaused=true; };
