@@ -460,6 +460,7 @@ function EditorWorkspace({
   const [needsRender, setNeedsRender] = useState(false);
   const exportedVideo = useRef<HTMLVideoElement>(null);
   const finishedDownload = useRef<HTMLAnchorElement>(null);
+  const autoDownloadedOutput = useRef<string | null>(null);
   const video = useRef<HTMLVideoElement>(null),
     canvas = useRef<HTMLCanvasElement>(null),
     player = useRef<HTMLDivElement>(null),
@@ -825,11 +826,15 @@ function EditorWorkspace({
     };
   }, [output]);
   useEffect(() => {
-    if (output && busy !== "exporting")
-      finishedDownload.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
+    if (!output || busy === "exporting") return;
+    finishedDownload.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+    if (autoDownloadedOutput.current !== output.url) {
+      autoDownloadedOutput.current = output.url;
+      finishedDownload.current?.click();
+    }
   }, [output, busy]);
 
   useEffect(() => {
@@ -4860,7 +4865,7 @@ function EditorWorkspace({
                           download={output.name}
                         >
                           <Icon name="download" size={18} />
-                          Download finished video
+                          Download again
                         </a>
                       </div>
                     )}
