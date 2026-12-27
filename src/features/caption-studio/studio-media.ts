@@ -216,6 +216,13 @@ async function loadStudioFfmpeg(signal: AbortSignal) {
   signal.addEventListener("abort", abort, { once: true });
   try {
     await ffmpeg.load({
+      // The class worker MUST be same-origin: browsers refuse to
+      // construct a Worker from the cross-origin jsDelivr script
+      // ("Failed to construct 'Worker': ... cannot be accessed from
+      // origin 'https://aenural.com'"). public/ffmpeg/worker.js is a
+      // self-hosted single-file copy of the @ffmpeg/ffmpeg worker;
+      // core/wasm below still stream from the CDN as blob URLs.
+      classWorkerURL: `${window.location.origin}/ffmpeg/worker.js`,
       coreURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js`, "text/javascript"),
       wasmURL: await toBlobURL(`${base}/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm`, "application/wasm"),
     });

@@ -481,7 +481,31 @@ export async function translateCaptionDocument(
   }
   if (source !== "auto" && source === target)
     throw new CaptionTranslationError("These captions are already in the target language. Choose a different target language.", "language");
-  if (engine === "device") return translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
+  if (engine === "device") {
+    try {
+      return await translateOnDevice(document, source, target, signal, onPercent, partial, names, completeDialogue);
+    } catch (failure) {
+      // Essentially complete (>=90%, tiny remainder) but on-device
+      // stopped — e.g. output limit / mixed script on the last cues.
+      // Do not interrupt finished captions with the ask-first
+      // banner/buttons ("On-device translation stopped at 90%. Try
+      // Gemini to finish?"): quietly finish only the missing cues
+      // with Gemini. A major incomplete translation still pauses
+      // and asks first.
+      if (failure instanceof CaptionTranslationPausedError && !signal.aborted &&
+          target !== "hi-Latn" && source !== "hi-Latn") {
+        const missing = document.cues.filter((_, i) => !failure.partial.translated[i]).length;
+        if (missing > 0 && missing <= Math.max(3, Math.ceil(document.cues.length * 0.1)) &&
+            failure.partial.percent >= 90) {
+          return translateCaptionDocument(
+            document, source, target, signal, onPercent,
+            "gemini", failure.partial, names, completeDialogue,
+          );
+        }
+      }
+      throw failure;
+    }
+  }
   const cues = document.cues;
   const translated = sanitizePartial(document, target, partial);
   keepAlreadyTargetScript(document, target, translated);
@@ -622,11 +646,43 @@ export async function translateCaptionDocument(
         const stillMissing = cues.map((_, i) => i).filter((i) => !translated[i]);
         if (stillMissing.length) {
           const kept = translated.filter(Boolean).length;
-          return translateOnDevice(document, source, target, signal, onPercent, {
-            translated: [...translated],
-            done: kept,
-            percent: Math.floor(kept / Math.max(1, cues.length) * 100),
-          }, names, completeDialogue);
+          try {
+            return await translateOnDevice(document, source, target, signal, onPercent, {
+              translated: [...translated],
+              done: kept,
+              percent: Math.floor(kept / Math.max(1, cues.length) * 100),
+            }, names, completeDialogue);
+          } catch (deviceFailure) {
+            if (signal.aborted) throw deviceFailure;
+            // The quiet on-device finish itself stopped at ~90%
+            // (output limit / mixed script on the last cues) — that
+            // used to surface the ask-first banner anyway. Keep its
+            // good cues, wait, and retry Gemini once per missing cue
+            // before ever pausing to ask.
+            if (deviceFailure instanceof CaptionTranslationPausedError) {
+              deviceFailure.partial.translated.forEach((cue, i) => {
+                if (cue && !translated[i]) translated[i] = cue;
+              });
+              done = translated.filter(Boolean).length;
+              report();
+              await wait(5000);
+              try {
+                for (const index of cues.map((_, i) => i).filter((i) => !translated[i])) {
+                  await translateBatch([index], 0);
+                }
+              } catch (geminiRetryFailure) {
+                if (signal.aborted) throw geminiRetryFailure;
+                const keptNow = translated.filter(Boolean).length;
+                throw new CaptionTranslationPausedError(
+                  geminiRetryFailure instanceof Error ? geminiRetryFailure.message : deviceFailure.message,
+                  geminiRetryFailure instanceof CaptionTranslationError ? geminiRetryFailure.code : deviceFailure.code,
+                  { translated: [...translated], done: keptNow, percent: Math.floor(keptNow / Math.max(1, cues.length) * 100) },
+                );
+              }
+            } else {
+              throw deviceFailure;
+            }
+          }
         }
       }
     }
