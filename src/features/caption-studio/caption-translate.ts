@@ -604,7 +604,33 @@ export async function translateCaptionDocument(
     // switch to on-device, retry Gemini (missing cues only), or keep the
     // original captions.
     const missing = cues.map((_, i) => i).filter((i) => !translated[i]);
-    if (missing.length) {
+    // Essentially complete (e.g. 27/30 Urdu cues done, 3 Hindi-mixed
+    // cues left when quota stops): do not interrupt finished captions
+    // with the ask-first banner/buttons for a tiny remainder. Wait and
+    // retry Gemini once for only those cues; if quota is still closed,
+    // quietly finish just that small remainder on-device. A major
+    // incomplete translation still pauses below and asks first.
+    const smallRemainder = missing.length > 0 && missing.length <= Math.max(3, Math.ceil(cues.length * 0.1)) && translated.filter(Boolean).length / Math.max(1, cues.length) >= 0.9;
+    if (smallRemainder && target !== "hi-Latn" && source !== "hi-Latn") {
+      try {
+        await wait(3000);
+        for (const index of missing) {
+          if (!translated[index]) await translateBatch([index], 0);
+        }
+      } catch (retryFailure) {
+        if (signal.aborted) throw retryFailure;
+        const stillMissing = cues.map((_, i) => i).filter((i) => !translated[i]);
+        if (stillMissing.length) {
+          const kept = translated.filter(Boolean).length;
+          return translateOnDevice(document, source, target, signal, onPercent, {
+            translated: [...translated],
+            done: kept,
+            percent: Math.floor(kept / Math.max(1, cues.length) * 100),
+          }, names, completeDialogue);
+        }
+      }
+    }
+    if (missing.length && cues.some((_, i) => !translated[i])) {
       const kept = translated.filter(Boolean).length;
       const percent = Math.floor(kept / Math.max(1, cues.length) * 100);
       const failure = geminiFailure instanceof CaptionTranslationError ? geminiFailure : null;
