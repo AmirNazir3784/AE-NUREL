@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "@/components/site/page-link";
 import { relatedPosts, type BlogCategory, type BlogPost } from "@/content/blog/registry";
+import { Inline } from "./editorial-draft";
 import styles from "./blog.module.css";
 
 // Listing photos live in public/blog/. One unique photo per guide,
@@ -33,7 +34,7 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
           <div className={styles.heroText}>
             <span className={styles.eyebrow}>{post.category}</span>
             <h1 id="article-title">{post.title}</h1>
-            <p className={styles.lede}>{introduction}</p>
+            {introduction.split(/\n{2,}/).map((paragraph, index) => <p key={index} className={styles.lede}><Inline text={paragraph} /></p>)}
             {(post.author || post.publishedAt) && <div className={styles.meta}>
               {post.author && <span>{post.author.url ? <a href={post.author.url}>{post.author.name}</a> : post.author.name}</span>}
               {post.publishedAt && <time dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))}</time>}
