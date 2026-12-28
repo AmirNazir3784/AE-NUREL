@@ -2,22 +2,6 @@ import { q, type ArticleQuestionSet } from "./model.ts";
 
 export const resolveCapcutQuestions: ArticleQuestionSet[] = [
   {
-    slug: "davinci-resolve-subtitle-export", title: "Resolve captions missing from the final output",
-    verification: ["resolve-manual", "handbrake-subtitles", "aenural-editor"],
-    items: [
-      q("Why are captions visible in Resolve but missing from my rendered video?", "Check the subtitle options in Deliver for that render job. Timeline visibility does not establish whether captions will be burned, exported separately or omitted. Test a short output and reopen it independently before rendering the complete programme.", "resolve-export-missing", "reported-problem"),
-      q("Should I choose a sidecar or Burn into video?", "Use a sidecar when the receiver needs selectable or editable captions in a supported workflow. Burn text into the picture when that fixed presentation is required. Keep a clean master and the reviewed subtitle file either way.", "resolve-export-missing"),
-      q("My SRT loads in VLC, but no captions appear during the short film. Why?", "Open the SRT and compare its first cue with the video's elapsed time. A one-hour timeline offset can place captions outside a short export. Verify the actual mismatch before changing the source or render settings.", "resolve-export-offset", "reported-problem"),
-      q("Why do I see captions in the exported picture and a second set from SRT?", "The player may be loading the sidecar over already burned text. Disable the selectable track to identify each version. Choose one intended presentation for playback while preserving separate masters for future delivery needs.", "mp4-double"),
-      q("Does exporting an SRT preserve the exact Resolve typography?", "Do not expect basic SRT to reproduce every font, position, background or effect. Keep the styling project and an approved reference when appearance matters. Test the caption file in the receiver that will actually render it.", "resolve-style-global"),
-      q("Can I trust a saved render preset to include subtitles every time?", "Check the actual job's subtitle settings and intended track before starting. Presets and project changes can leave assumptions unchecked. Include a visible, known cue in a short test rather than relying only on a preset name.", "resolve-export-missing"),
-      q("Why are my captions missing inside Resolve as well as in the export?", "That is a broader visibility or timing problem. Check the track, cue range and position in the timeline first. Enabling burn-in alone cannot fix text that is already hidden, empty or outside the intended frame.", "resolve-invisible", "reported-problem"),
-      q("How do I avoid sending a caption file from an earlier cut?", "Tie its filename to the approved video revision and language. Verify a recent correction plus opening, middle and closing speech. A valid SRT can still belong to the wrong edit.", "delivery-team"),
-      q("Can I keep captions switchable by exporting a video with a subtitle track?", "Only when the selected output supports that track and the receiving player exposes it. Check the container and delivery requirements. A separate reviewed SRT may still be needed for an upload platform or editing handoff.", "mp4-toggle"),
-      q("What should I check after a subtitle export finally succeeds?", "Open the saved file and picture separately, confirm the selected language and test speech timing. Check whether the intended text is selectable or permanent. Export success is not proof that the correct presentation was delivered.", "resolve-export-offset"),
-    ],
-  },
-  {
     slug: "davinci-resolve-subtitle-track-style", title: "Track styles, exceptions and changing frames",
     verification: ["resolve-manual", "resolve20-animated", "aenural-editor"],
     items: [

@@ -88,6 +88,22 @@ function DaVinciResolveImportVisual() {
 }
 const daVinciResolveImport = batchDrafts.find(article => article.slug === "davinci-resolve-import-srt")!;
 
+// Blog 06 (rewritten Dec 29, 2026): same new-look hero visual, for turning
+// one exported SRT into VTT and TXT deliverables without re-rendering.
+function DaVinciResolveExportVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>SRT to VTT Converter</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>One SRT</span><span className={styles.articleVisualActive}>→</span><span>VTT + TXT</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Export SRT</li><li>Convert</li><li>Review</li><li>Deliver</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/srt-to-vtt">Open SRT to VTT Converter →</a>
+  </div>;
+}
+const daVinciResolveExport = batchDrafts.find(article => article.slug === "davinci-resolve-subtitle-export")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -99,6 +115,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
   "draft-capcut-auto-captions-review": { introduction: capCutCaptions.introduction, Body: function CapCutCaptionsBody() { return <EditorialDraftBody article={capCutCaptions} />; }, Visual: CapCutCaptionsVisual },
   "draft-choose-free-caption-software": { introduction: freeCaptionSoftware.introduction, Body: function FreeCaptionSoftwareBody() { return <EditorialDraftBody article={freeCaptionSoftware} />; }, Visual: FreeCaptionSoftwareVisual },
   "draft-davinci-resolve-import-srt": { introduction: daVinciResolveImport.introduction, Body: function DaVinciResolveImportBody() { return <EditorialDraftBody article={daVinciResolveImport} />; }, Visual: DaVinciResolveImportVisual },
+  "draft-davinci-resolve-subtitle-export": { introduction: daVinciResolveExport.introduction, Body: function DaVinciResolveExportBody() { return <EditorialDraftBody article={daVinciResolveExport} />; }, Visual: DaVinciResolveExportVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },

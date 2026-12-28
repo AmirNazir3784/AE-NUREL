@@ -192,40 +192,191 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
   ]
 },
 {
-  slug:"davinci-resolve-subtitle-export",title:"DaVinci Resolve Subtitle Export: Sidecar File or Burned-In Video?",seoTitle:"DaVinci Resolve Subtitle Export: Choose the Output",description:"Choose separate subtitles or permanent caption rendering, verify the selected track and test the actual file instead of relying on timeline visibility.",category:"Subtitle Tutorials",keyword:"DaVinci Resolve export subtitles",intent:"Select and verify subtitle delivery from a Resolve project",kind:"comparison",
-  introduction:"Before exporting subtitles from DaVinci Resolve, choose whether you need a separate SRT file or text permanently rendered into the video. Confirm the selected track and export settings, then open the outputs independently. Caption visibility in the editing timeline is not enough to establish what the rendered file contains.",
-  sections:[
-{
-  "id": "inspect-sidecar-aenural",
-  "title": "Inspect the real sidecar with AENural",
-  "blocks": [
+  "slug": "davinci-resolve-subtitle-export",
+  "title": "DaVinci Resolve Subtitle Export: Turn One SRT Into Multiple Deliverables",
+  "seoTitle": "DaVinci Resolve Subtitle Export: SRT, VTT & TXT",
+  "description": "Export an SRT from DaVinci Resolve, then use AENural's free converters to create WebVTT captions and readable TXT transcripts without re-rendering.",
+  "category": "Subtitle Tutorials",
+  "keyword": "DaVinci Resolve export subtitles",
+  "intent": "Export one SRT from DaVinci Resolve and convert it to VTT and TXT deliverables",
+  "kind": "tutorial",
+  "introduction": "Imagine delivering a finished tutorial to a client. They want subtitles for YouTube, captions for their website's video player and a plain-text transcript for their content team. All three requests come from the same approved video, yet each requires a different file.\n\nRather than reopening DaVinci Resolve for every request, export a reviewed SRT file once. With [AENural's SRT to VTT converter](/srt-to-vtt) and other free subtitle conversion tools, you can prepare the remaining deliverables directly in your browser without generating the captions again.",
+  "sections": [
     {
-      "type": "p",
-      "text": "Use a short delivery test to answer two separate questions: did Resolve export the intended subtitle file, and does that file still match the final video? A sidecar can be valid even while the picture remains correctly free of permanent captions."
-    },
-    {
-      "type": "steps",
-      "items": [
-        "In Resolve, select the reviewed timeline and intended subtitle track. Choose the separate-file export supported by your installed release when the receiver requests an SRT. Keep a clean master before producing a burned-in version.",
-        "Open [AENural’s Subtitle Editor](/srt-editor-online), select **Upload subtitle file** and choose that newly exported SRT. Compare the opening and closing words with the intended track.",
-        "Inspect **Start** and **End** at a known transition and a later line. Check those moments against the delivered video, including any in/out range that changed its time origin.",
-        "For a WebVTT receiver, convert the reviewed SRT through [SRT to VTT](/srt-to-vtt), choose **Download VTT**, then test the actual receiving player."
+      "id": "how-to-export-subtitles-as-an-srt-from-davinci-resolve",
+      "title": "How to export subtitles as an SRT from DaVinci Resolve",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before exporting, confirm that the caption track matches the final video. If you're still preparing the track, our [DaVinci Resolve SRT import guide](/blog/davinci-resolve-import-srt) covers the earlier stages."
+        },
+        {
+          "type": "p",
+          "text": "For a separate subtitle export, follow this workflow:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the **Deliver** page with the final timeline selected.",
+            "Choose your render settings and locate **Subtitle Settings** in the Video section.",
+            "Enable **Export Subtitle** and select **As a separate file**.",
+            "Choose SRT and confirm the required subtitle track.",
+            "Add the job to the render queue, render and locate the exported SRT alongside the video."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Menu labels can differ between releases. Blackmagic Design's [editor training guide](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-18-Editors-Guide.pdf#page=472) demonstrates these settings."
+        },
+        {
+          "type": "p",
+          "text": "Choose **Burn into video** for a separate video version if permanently visible text is required. Keep the clean version and the editable subtitle file as well."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "For example, an exported section may begin halfway through the full programme. Establish whether its subtitle times refer to that standalone section or the complete timeline. The correct choice depends on the matching media, not which filename was easiest to produce."
+      "id": "convert-your-srt-to-vtt-for-website-videos",
+      "title": "Convert your SRT to VTT for website videos",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A client may request a VTT file because their website uses a native HTML5 video player. [Blackmagic's current Edit page documentation](https://www.blackmagicdesign.com/products/davinciresolve/edit/) lists WebVTT among Resolve's subtitle export formats. But if you have already delivered an SRT, there's no need to reopen the project just to create another format."
+        },
+        {
+          "type": "p",
+          "text": "Open the AENural converter, upload the SRT and download the resulting VTT. It's free, requires no signup and accepts files up to 10 MB and 10,000 cues."
+        },
+        {
+          "type": "p",
+          "text": "Here's a simple example of the format conversion:"
+        },
+        {
+          "type": "table",
+          "title": "Convert your SRT to VTT for website videos",
+          "headers": [
+            "Detail",
+            "SRT",
+            "WebVTT"
+          ],
+          "rows": [
+            [
+              "File extension",
+              ".srt",
+              ".vtt"
+            ],
+            [
+              "Example timestamp",
+              "00:00:12,500",
+              "00:00:12.500"
+            ],
+            [
+              "Required header",
+              "None",
+              "WEBVTT"
+            ],
+            [
+              "Typical destination",
+              "Video editors and caption uploads",
+              "Website video players"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The timestamp still represents exactly the same moment. The converter preserves the caption wording and cue times while adapting the file structure."
+        },
+        {
+          "type": "p",
+          "text": "For a website implementation, [MDN's HTML track element documentation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track) explains how to attach WebVTT captions to a video."
+        }
+      ]
     },
     {
-      "type": "p",
-      "text": "If an individual correction is made in AENural, select **Download SRT** and reconcile that change in the project before the next export. An edited sidecar does not automatically update Resolve’s subtitle track."
+      "id": "turn-exported-subtitles-into-a-readable-transcript",
+      "title": "Turn exported subtitles into a readable transcript",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Your subtitle export can also become a useful writing resource. Perhaps the content team needs interview quotes, lesson notes or copy for a blog post."
+        },
+        {
+          "type": "p",
+          "text": "Use AENural's [SRT to TXT converter](/srt-to-txt) to extract the existing dialogue without carrying over timestamps or cue numbers. Choose one cue per line for easier proofreading, or paragraph text for a more continuous reading experience."
+        },
+        {
+          "type": "p",
+          "text": "Unlike a new video transcription, this process reuses the words already contained in your approved subtitles. Check the extracted transcript before publishing because conversion does not correct errors or identify missing speakers."
+        },
+        {
+          "type": "p",
+          "text": "Keep the original SRT, since a plain TXT file cannot serve as synchronized captions."
+        }
+      ]
+    },
+    {
+      "id": "what-if-a-client-sends-vtt-instead-of-srt",
+      "title": "What if a client sends VTT instead of SRT?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Sometimes a website team returns an updated WebVTT caption track, but your editing workflow requires SubRip. AENural's [VTT to SRT converter](/vtt-to-srt) can prepare the required format while preserving cue text and timing."
+        },
+        {
+          "type": "p",
+          "text": "WebVTT-specific styling and positioning information may be removed during conversion. Keep the original VTT if its display settings matter."
+        }
+      ]
+    },
+    {
+      "id": "deliver-the-right-file-for-each-destination",
+      "title": "Deliver the right file for each destination",
+      "blocks": [
+        {
+          "type": "table",
+          "title": "Deliver the right file for each destination",
+          "headers": [
+            "Client requirement",
+            "Suggested deliverable"
+          ],
+          "rows": [
+            [
+              "Selectable YouTube captions",
+              "SRT"
+            ],
+            [
+              "Embedded website video player",
+              "VTT"
+            ],
+            [
+              "Interview quotes or lesson notes",
+              "TXT"
+            ],
+            [
+              "Fixed caption design for social media",
+              "Video with burned-in subtitles"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "YouTube's [supported subtitle file requirements](https://support.google.com/youtube/answer/2734698) confirm that basic UTF-8 SRT files are accepted without styling markup. If you spot a last-minute spelling mistake, correct the master using our [online subtitle editor](/srt-editor-online), then regenerate the relevant conversion copies. For a burned-in video, update the Resolve project and render that version again."
+        }
+      ]
+    },
+    {
+      "id": "one-approved-subtitle-file-fewer-repeated-exports",
+      "title": "One approved subtitle file, fewer repeated exports",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Save a clearly named SRT master alongside the finished video. For example, use `lesson-02-v3-en.srt`, `lesson-02-v3-en.vtt` and `lesson-02-v3-en.txt` to identify the matching revision and language. Open each file before delivery."
+        },
+        {
+          "type": "p",
+          "text": "AENural's subtitle converters make it easier to reuse the work you have already completed. Start with the [free SRT to VTT converter](/srt-to-vtt) when you need website-ready captions, and keep your DaVinci Resolve project for changes that actually require editing or rendering the video."
+        }
+      ]
     }
-  ]
-},
-    {id:"choose-output",title:"Choose the output for the receiver",blocks:[table("Three delivery intentions",["Intention","Verify"],[["Clean video with selectable captions","The platform/player accepts the sidecar and the language label is correct."],["Video with permanent caption appearance","The rendered picture contains the text at the correct size and position."],["Both deliverables","The clean and captioned versions are named clearly and tested separately."]]),p("Blackmagic's [Edit-page documentation](https://www.blackmagicdesign.com/products/davinciresolve/edit) confirms subtitle rendering and separate TTML, SRT or VTT export options. Supported delivery features and labels should be checked in the manual for your installed release. Do not infer embedded-track support for every container from the existence of a sidecar export.")]},
-    {id:"render-checklist",title:"Check the delivery settings before queuing",blocks:[steps("Open the final timeline and inspect the intended subtitle track, language and last revision.","In the delivery workflow, review subtitle export settings explicitly rather than relying on a saved video preset.","Choose the supported separate-file or rendered-caption option required by the brief.","Export a short representative section and inspect it before rendering the full programme."),p("A representative section should contain a longer caption, a speaker transition and a shot where text could cover important information. Keep the clean video master so a later caption correction does not require reconstructing the picture edit.")]},
-    {id:"missing-caption-diagnosis",title:"Diagnose missing captions by the expected output",blocks:[{type:"decisions",items:[{label:"A separate SRT was exported",action:"Load it with the matching video",detail:"The video image may correctly remain clean; inspect the player track selection."},{label:"Permanent captions were requested",action:"Inspect the render settings",detail:"Check whether caption rendering was actually enabled for the selected track."},{label:"The wrong language appears",action:"Check the source track",detail:"Inspect both the chosen track and the contents of the saved file."}]},p("Do not burn captions simply to make a sidecar appear inside a player that has not loaded it. First establish whether the expected deliverable is a selectable track or text in the pixels.")]},
-    {id:"verify-output",title:"Verify text, timing and picture independently",blocks:[checklist("The sidecar has the intended language and complete cue range.","The clean output contains no unintended permanent captions.","The captioned output shows readable text without clipping.","Both outputs use the same approved video edit and timing origin."),p("Use [SRT to VTT](/srt-to-vtt) or [VTT to SRT](/vtt-to-srt) only when the receiver needs a different timed-text format. Conversion does not repair a render preset or recover styling already removed by a plain export.")]}
   ]
 },
 {
