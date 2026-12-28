@@ -138,12 +138,19 @@ export const blogPosts: readonly BlogPost[] = [{
   readMinutes: readMinutesForArticle(article),
 }))];
 
-// Unpublished Dec 22, 2026 (Faisal): Search Console reported 37 guides
-// as "Discovered - currently not indexed". First 7 republished Dec 28, 2026
-// after tool pages recrawl; remaining 30 stay in code as backup — remove a
-// slug from this set to republish that guide (page, listing, search and
-// sitemap all follow publishedPosts/readablePosts).
+// Unpublished Dec 22, 2026 (Faisal): Search Console reported these 37 guides
+// as "Discovered - currently not indexed". They stay in code as backup and
+// will be republished one per day after tool pages recrawl — remove a slug
+// from this set to republish that guide (page, listing, search and sitemap
+// all follow publishedPosts/readablePosts).
 export const UNPUBLISHED_BLOG_SLUGS: ReadonlySet<string> = new Set([
+  "after-effects-caption-text-animators",
+  "after-effects-subtitles-srt-workflow",
+  "capcut-auto-captions-review",
+  "choose-free-caption-software",
+  "davinci-resolve-import-srt",
+  "davinci-resolve-subtitle-export",
+  "davinci-resolve-subtitle-track-style",
   "export-srt-premiere-pro",
   "fix-garbled-subtitle-characters",
   "fix-overlapping-subtitles",
