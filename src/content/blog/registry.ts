@@ -138,13 +138,12 @@ export const blogPosts: readonly BlogPost[] = [{
   readMinutes: readMinutesForArticle(article),
 }))];
 
-// Unpublished Dec 22, 2026 (Faisal): Search Console reported these 37 guides
+// Unpublished Dec 22, 2026 (Faisal): Search Console reported these guides
 // as "Discovered - currently not indexed". They stay in code as backup and
 // will be republished one per day after tool pages recrawl — remove a slug
 // from this set to republish that guide (page, listing, search and sitemap
 // all follow publishedPosts/readablePosts).
 export const UNPUBLISHED_BLOG_SLUGS: ReadonlySet<string> = new Set([
-  "after-effects-caption-text-animators",
   "after-effects-subtitles-srt-workflow",
   "capcut-auto-captions-review",
   "choose-free-caption-software",

@@ -177,3 +177,18 @@
   .loadMore:is(:hover,:focus-visible) { background: #fff; border-color: #2563eb; color: #000; }
 }
 @media (prefers-reduced-motion: reduce) { .chip, .loadMore { transition: none; } }
+
+/* Blog 01 hero visual (Dec 28, 2026): new site look — dark navy #0a1020,
+   solid glowing outline, black feature pills, black/white action. */
+.articleVisual { background: #0a1020; color: #fff; border-radius: 20px; padding: 28px 24px; box-shadow: 0 0 0 1.5px rgba(37,99,235,.65), 0 0 28px -6px rgba(37,99,235,.55), 0 24px 60px -36px rgba(16,24,50,.5); display: grid; gap: 22px; justify-items: center; text-align: center; }
+.articleVisualTag { font-size: 11px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: #93c5fd; }
+.articleVisualCaptions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.articleVisualCaptions span { background: #000; color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 8px 14px; font-family: var(--font-heading); font-size: 17px; font-weight: 650; }
+.articleVisualCaptions .articleVisualActive { background: #2563eb; border-color: #2563eb; }
+.articleVisualSteps { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; list-style: none; padding: 0; margin: 0; font-size: 12px; color: rgba(255,255,255,.78); counter-reset: visual-step; }
+.articleVisualSteps li { display: grid; gap: 6px; justify-items: center; counter-increment: visual-step; }
+.articleVisualSteps li::before { content: "0" counter(visual-step); font-family: var(--font-code); font-size: 10px; color: #93c5fd; }
+.articleVisualAction { display: inline-flex; align-items: center; min-height: 46px; padding: 11px 22px; border: 1.5px solid #fff; border-radius: 999px; background: #fff; color: #0a1020; font-size: 14px; font-weight: 650; text-decoration: none; transition: background-color .34s cubic-bezier(.22,.61,.36,1), color .34s cubic-bezier(.22,.61,.36,1); }
+.articleVisualAction:is(:hover,:focus-visible) { background: #0a1020; color: #fff; }
+@media (max-width: 699px) { .articleVisual { margin-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { .articleVisualAction { transition: none; } }

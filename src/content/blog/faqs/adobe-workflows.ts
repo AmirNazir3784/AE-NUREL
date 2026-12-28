@@ -81,20 +81,4 @@ export const adobeWorkflowQuestions: ArticleQuestionSet[] = [
       q("Does changing an AE text layer also update the subtitle file I sent the client?", "No. Reconcile the correction in the SRT master explicitly and issue a clearly named revision. Otherwise the motion project and selectable captions can disagree while both appear to be the latest version.", "delivery-team"),
     ],
   },
-  {
-    slug: "after-effects-caption-text-animators", title: "AE word animation without unreadable captions",
-    verification: ["adobe-ae-text", "aenural-editor", "dcmp-captioning"],
-    items: [
-      q("How do I animate words instead of individual letters in a text animator?", "Use the [selector settings](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html), including **Based On: Words**, for your treatment. Test a simple text layer first. Character selection, word selection and the layer's overall transform can produce very different results.", "ae-animation-controls", "reported-problem"),
-      q("Why does the next word fade in when I wanted an instant change?", "Inspect selector smoothness, shape and keyframes rather than adding more effects immediately. Test the intended reveal on a short phrase, then compare it with the audio. Do not hide unreadable transitions behind a busy preset.", "ae-animation-controls"),
-      q("Can a range selector automatically match every spoken word from SRT timing?", "Not from phrase-level boundaries alone. The selector controls which text is affected; it does not establish the recording's word onsets. Obtain or measure word timings when the effect needs accurate spoken-word highlighting.", "ae-word-timing", "reported-problem"),
-      q("Do I need an expression just to switch text at known times?", "Not always. Source Text keyframes can switch the visible text at chosen points. Choose the simpler workflow that meets the brief, and keep its cue times checked against the recording rather than adding complexity unnecessarily.", "ae-animation-controls"),
-      q("How can I add a pop without rebuilding the caption animation?", "Test a Scale property within the intended animator/selector setup on a copy. Check that the words remain readable and do not overlap. A successful position reveal does not automatically mean a scale treatment will behave identically.", "ae-word-scale", "reported-problem"),
-      q("Why does a preset look good on one line but jump around on another?", "Line length, wrapping, anchors and selector ranges can change the result. Test the shortest and longest real captions. Build a small stress set before applying the effect across the composition.", "ae-animation-controls"),
-      q("Should the entire cue duration be used for the entrance effect?", "Leave enough stable time to read. If a cue is mostly moving, fading or scaling, its nominal duration can overstate its usefulness. Shorten the effect or reconsider segmentation rather than making readers chase the words.", "deaf-customization"),
-      q("Can I use the same word-reveal setup for right-to-left text?", "Test the actual script, paragraph direction, font and selector behavior. Do not approve it from an English sample. Ask a competent reader to check word order and readability in the rendered output.", "ae-word-scale"),
-      q("Why do viewers complain about animation even though it follows the voice?", "Synchronization is only one requirement. Rapid changes, moving positions and visual effects can compete with reading or the scene. Use restrained emphasis and test whether the sentence remains understandable without replaying it.", "deaf-feedback"),
-      q("What should I preserve before turning the captions into a reusable animation template?", "Keep the reviewed timed text, the editable composition and representative test cues. Document which properties the template expects. Check a correction and an unusually long line so future edits do not require rebuilding the treatment.", "ae-word-scale"),
-    ],
-  },
 ];

@@ -169,39 +169,144 @@ export const adobeWorkflowDrafts: EditorialDraft[] = [
   ]
 },
 {
-  slug:"after-effects-caption-text-animators",title:"After Effects Caption Animation: Use Text Animators Without Rushing the Words",seoTitle:"After Effects Caption Animation With Text Animators",description:"Plan word or line selection, readable holds and reusable text animation. Test short and long captions before copying a preset across a composition.",category:"Auto Captions",keyword:"After Effects caption animation",intent:"Create restrained motion for already timed caption text",kind:"tutorial",
-  introduction:"Animate video captions in After Effects only after their wording and timing are stable. Text animators and selectors can target words or lines, but the animation still needs a readable hold within each cue. Test the shortest and longest captions before reusing the treatment across the composition.",
-  sections:[
-{
-  "id": "test-word-selection",
-  "title": "Test word selection against a real caption interval",
-  "blocks": [
+  "slug": "after-effects-caption-text-animators",
+  "title": "After Effects Captions: Create Animated Text Faster With AENural",
+  "seoTitle": "After Effects Captions Made Easy With AENural Studio",
+  "description": "Create animated video captions with AENural's AI Caption Generator Studio. Generate word-timed subtitles, style them online or finish in After Effects.",
+  "category": "Auto Captions",
+  "keyword": "After Effects captions",
+  "intent": "Create animated captions faster with AENural, finishing in After Effects only when needed",
+  "kind": "tutorial",
+  "introduction": "You have finished editing a video in After Effects, the transitions look great, and the audio is ready. Then comes the part nobody looks forward to: typing every spoken sentence, creating text layers and matching each word to the audio.",
+  "sections": [
     {
-      "type": "p",
-      "text": "In Adobe’s text-animation model, the range selector’s **Start** and **End** control the selected range; **Based On** chooses how selection relates to the text. Inspect these properties before copying a preset. An effect aimed at characters does not necessarily become whole-word emphasis because the caption contains spaces."
-    },
-    {
-      "type": "p",
-      "text": "Use one reviewed sentence with a short display interval and duplicate its unanimated layer. Try your entrance on the working copy, then preview the entire cue at normal speed. Compare when the last word becomes readable with when its spoken phrase finishes. Adjust the entrance rather than extending the layer into the following speaker’s line."
-    },
-    {
-      "type": "steps",
-      "items": [
-        "Open your source SRT in [AENural’s Subtitle Editor](/srt-editor-online) using **Upload subtitle file**. Check the sentence and exact **Start**/**End** interval before timing the animation.",
-        "Preserve those text and timing decisions in a **Download SRT** master. Match the composition layer to that interval, including any deliberate composition offset.",
-        "Test the animator on another sentence with a different number of words. Check selector behavior, wrapping and the stable reading interval again before applying it widely."
+      "id": "why-use-an-ai-caption-generator",
+      "title": "Why use an AI caption generator before animating text?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "After Effects is excellent for custom text animation, but you don't have to build every caption manually. With [AENural's AI Caption Generator Studio](/auto-caption-generator), you can turn spoken dialogue into editable, word-timed captions, style them in your browser and export the result. If your video needs more advanced motion graphics, you can still use After Effects for the creative work."
+        },
+        {
+          "type": "p",
+          "text": "The biggest challenge with animated captions isn't always the animation itself. It's getting the words and timing right."
+        },
+        {
+          "type": "p",
+          "text": "Imagine editing a 45-second product demo. You might spend more time splitting sentences and adjusting keyframes than designing the actual video. AENural's Caption Studio handles the initial video transcription, giving you a starting point that you can review and refine."
+        },
+        {
+          "type": "p",
+          "text": "Instead of creating a new text layer for every phrase, you can generate auto captions, correct mistakes and choose how they appear as speech progresses. This is particularly useful for YouTube Shorts, Instagram Reels, TikTok videos and talking-head content."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "A phrase-level SRT gives the display boundary for a sentence, not exact starts for every word. If you need genuine spoken-word highlighting, measure those word positions separately; an evenly distributed reveal is a visual effect, not verified speech alignment."
+      "id": "create-animated-captions-in-caption-studio",
+      "title": "How to create animated captions in AENural Caption Studio",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You don't need an After Effects plugin to use the browser-based studio. Here's a simple workflow:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "**1. Upload your video** — Export your edited footage from After Effects without captions, or use an existing video. Open Caption Studio and upload a supported file, such as MP4, MOV or WebM.",
+            "**2. Generate and review the captions** — Let the AI transcribe video to text. Play the video alongside the generated captions and correct any misheard names, technical terms or punctuation. Check word timing where the speaker talks quickly or pauses unexpectedly.",
+            "**3. Customize your caption style** — Adjust the font, color, placement and animation to match the video. For a fast-paced Reel, try word-by-word emphasis. For a tutorial, keep the text more stable so viewers can concentrate on the explanation.",
+            "**4. Preview and export** — Watch the complete clip before exporting. Download a captioned video for social media if browser encoding is supported, or save an SRT or VTT subtitle file for a compatible editor or platform. Keep a clean copy of the original footage for future changes."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Check your design against both light and dark scenes. If you're making a vertical video, check the caption placement in the [AI Caption Generator Studio](/auto-caption-generator) preview so the text does not cover faces, product details and social media controls."
+        }
+      ]
+    },
+    {
+      "id": "when-to-use-after-effects-text-animators",
+      "title": "When should you use After Effects text animators?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Caption Studio is useful when you want styled subtitles without building a separate animation for each sentence. After Effects makes more sense when captions must interact with tracked objects, masks, custom effects or complex branded motion graphics."
+        },
+        {
+          "type": "p",
+          "text": "To combine both tools, generate and review your subtitles in AENural, export an SRT file, and use it as a timing reference when creating editable text layers in After Effects. A compatible import script may help with larger projects. Review the exported file in our [online subtitle editor](/srt-editor-online) before the handoff."
+        },
+        {
+          "type": "p",
+          "text": "Inside After Effects, select a text layer, add an Opacity animator and set its Range Selector to **Based On: Words**. Set the animator opacity to zero, then keyframe the selector's Start value from 0% to 100%, leaving End at 100%, to reveal the text. [Adobe's text animation documentation](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html) explains additional selector controls."
+        },
+        {
+          "type": "p",
+          "text": "Remember that a standard phrase-level SRT doesn't carry the studio's visual styling or necessarily preserve individual word timings. Check the audio and adjust your keyframes if precise synchronization matters."
+        }
+      ]
+    },
+    {
+      "id": "choose-the-right-caption-export",
+      "title": "Choose the right caption export",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Choose the right caption export",
+          "headers": [
+            "Export",
+            "Best for"
+          ],
+          "rows": [
+            [
+              "Captioned video",
+              "Social posts with permanently visible animated text"
+            ],
+            [
+              "SRT",
+              "Subtitle uploads, editing and timing reference"
+            ],
+            [
+              "VTT",
+              "Compatible web video players"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For later corrections, use our [online subtitle editor](/srt-editor-online). If you publish on YouTube, you can also follow its [official subtitle upload guide](https://support.google.com/youtube/answer/2734796?hl=en) to provide selectable captions alongside your video. Include meaningful sound cues as well as dialogue when preparing accessible subtitles, as recommended by the [W3C captioning guide](https://www.w3.org/WAI/media/av/captions/)."
+        }
+      ]
+    },
+    {
+      "id": "frequently-asked-questions",
+      "title": "Frequently asked questions",
+      "blocks": [
+        {
+          "type": "faq",
+          "items": [
+            {
+              "question": "Can I add captions without After Effects?",
+              "answer": "Yes. AENural's online subtitle generator lets you create and style captions directly in the browser. After Effects is optional when you only need a finished captioned video."
+            },
+            {
+              "question": "Can I edit AI-generated captions?",
+              "answer": "Yes. Review the generated text and timing before exporting. Automatic speech recognition is a helpful starting point, not a substitute for proofreading."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start-with-captions",
+      "title": "Start with captions, then get creative",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "You don't need to spend hours timing words just to make a good-looking video. Start with [AENural's free AI caption generator](/auto-caption-generator), settle on a readable style, and save After Effects for the animation work that genuinely needs it."
+        }
+      ]
     }
   ]
 },
-    {id:"start-with-timing",title:"Start with a timed text layer",blocks:[p("Use a text layer whose in/out points already match a reviewed caption interval. Keep a duplicate or an unanimated master before experimenting. A phrase-level caption does not provide word-level speech timing, so decide whether the motion is decorative or genuinely synchronized to individual words."),flow("A restrained motion sequence","Readable text and layout","Entrance","Stable hold","Exit before the next cue"),p("The goal is to help the reader follow the speech, not to demonstrate every animator property. For explanatory videos, preserving a stable text position can be more useful than continuous motion.")]},
-    {id:"selector-workflow",title:"Choose the selection unit deliberately",blocks:[steps("Select a representative text layer and add an animator for the property you intend to change, such as opacity or position.","Inspect the range selector and choose the appropriate selection basis for characters, words or lines.","Animate the selector or property values within the layer's display interval.","Preview the complete passage at real playback speed, then test a longer and a shorter text layer."),p("Adobe's [text animation reference](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html) documents range selectors, Units and Based On. Character and word selections behave differently when text length changes. A preset copied successfully is not necessarily timed appropriately for its new sentence.")]},
-    {id:"timing-budget",title:"Give the words a stable interval",blocks:[code("Illustrative design budget","A caption remains on screen for 3.0 seconds.\nA 0.2-second entrance and 0.2-second exit leave 2.6 seconds of stable display.\nA 1.2-second entrance and 1.2-second exit leave only 0.6 seconds."),p("These figures illustrate the trade-off, not a universal standard. Preview real text and the intended audience's reading conditions. If the cue itself is too dense, fix its segmentation or timing rather than expecting an animation preset to solve the problem."),table("Motion problem",["Symptom","Review"],[["Only the first few words animate correctly","Selection basis and the new text length."],["The last words appear too late","Entrance duration and the actual speech timing."],["Text jumps after a font change","Text bounds, alignment and anchor behavior."],["Caption overlaps a following line","Layer out-points and copied keyframe timing."]])]},
-    {id:"reuse-safely",title:"Reuse the design, then review every exception",blocks:[checklist("Short, long and multiline captions remain visible.","The stable hold is sufficient for the actual text.","Motion does not cover important picture details.","The exported render matches the preview and approved words."),p("Keep the subtitle master and layer revision together so later wording corrections do not break the timeline unnoticed. For source preparation, use the [Subtitle Editor](/srt-editor-online). For the handoff itself, the separate [After Effects subtitle workflow](/blog/after-effects-subtitles-srt-workflow) explains the file-to-layer checks.")]}
-  ]
-}
 ];

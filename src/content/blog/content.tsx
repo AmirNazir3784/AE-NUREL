@@ -4,6 +4,23 @@ import SubtitleSyncArticle, { articleIntroduction as subtitleSyncIntroduction } 
 import SubtitleFormatsArticle, { articleIntroduction as subtitleFormatsIntroduction } from "./srt-vs-vtt-subtitle-formats";
 import { batchDrafts } from "./batch-drafts";
 import { EditorialDraftBody } from "@/components/blog/editorial-draft";
+import styles from "@/components/blog/blog.module.css";
+
+// Blog 01 (rewritten Dec 28, 2026): hero visual in the new site look —
+// dark navy panel, glowing outline, caption pills, black/white action.
+function AfterEffectsCaptionsVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>AI Caption Generator Studio</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Create</span><span className={styles.articleVisualActive}>animated</span><span>captions</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload</li><li>Generate</li><li>Style</li><li>Export</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
+  </div>;
+}
+const afterEffectsCaptions = batchDrafts.find(article => article.slug === "after-effects-caption-text-animators")!;
 
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
@@ -11,6 +28,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
     introduction: article.introduction,
     Body: function DraftBody() { return <EditorialDraftBody article={article} />; },
   }])),
+  "draft-after-effects-caption-text-animators": { introduction: afterEffectsCaptions.introduction, Body: function AfterEffectsCaptionsBody() { return <EditorialDraftBody article={afterEffectsCaptions} />; }, Visual: AfterEffectsCaptionsVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },
