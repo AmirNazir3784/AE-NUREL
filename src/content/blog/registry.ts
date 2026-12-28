@@ -55,6 +55,20 @@ function readMinutesForArticle(article: (typeof batchDrafts)[number]): number {
   return Math.max(1, Math.round(words / 200));
 }
 
+// Blogs 01-07 were rewritten and republished Dec 28-29, 2026. Keep their
+// original Nov 12, 2026 published date; expose Dec 29 as the updated date
+// for the article byline, BlogPosting schema and sitemap lastModified.
+const REWRITTEN_BLOG_UPDATED_AT = "2026-12-29";
+const REWRITTEN_BLOG_SLUGS: ReadonlySet<string> = new Set([
+  "after-effects-caption-text-animators",
+  "after-effects-subtitles-srt-workflow",
+  "capcut-auto-captions-review",
+  "choose-free-caption-software",
+  "davinci-resolve-import-srt",
+  "davinci-resolve-subtitle-export",
+  "davinci-resolve-subtitle-track-style",
+]);
+
 export const blogPosts: readonly BlogPost[] = [{
   id: "audio-to-text-guide",
   slug: "convert-audio-to-text-online-free",
@@ -129,6 +143,7 @@ export const blogPosts: readonly BlogPost[] = [{
   category: article.category,
   status: blogReleaseDateForSlug(article.slug) ? "published" as const : "draft" as const,
   publishedAt: blogReleaseDateForSlug(article.slug),
+  updatedAt: REWRITTEN_BLOG_SLUGS.has(article.slug) ? REWRITTEN_BLOG_UPDATED_AT : undefined,
   author: { name: "AENural", type: "Organization" as const, url: "https://aenural.com/about" },
   sections: [
     ...article.sections.map(({ id, title }) => ({ id, title })),
