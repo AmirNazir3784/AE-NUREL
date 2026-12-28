@@ -141,40 +141,154 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
   ]
 },
 {
-  slug:"capcut-auto-captions-review",title:"CapCut Auto Captions: Generate a Draft, Then Review the Parts That Matter",seoTitle:"CapCut Auto Captions: Generation and Review",description:"Choose audio and language in CapCut, review generated words and timing, and test the export on your platform before styling a full project.",category:"Auto Captions",keyword:"CapCut auto captions",intent:"Generate and verify an automatic caption draft",kind:"tutorial",
-  introduction:"Generate CapCut auto captions from the intended audio and language, then review the words and timed segments before styling. Check feature access and export conditions on your current platform/account first. A video caption generator produces a draft. Check AI captions for names, missed words and segmentation; successful generation does not establish that the final download meets your needs.",
-  sections:[
-{
-  "id": "caption-sample-review",
-  "title": "Use a short meaning-and-export test",
-  "blocks": [
+  "slug": "capcut-auto-captions-review",
+  "title": "CapCut Auto Captions: A Free Gemini-Powered Alternative From AENural",
+  "seoTitle": "CapCut Auto Captions Alternative | AENural Gemini AI",
+  "description": "Looking for a CapCut auto captions alternative? Use AENural's Gemini-powered AI Caption Studio to generate, edit, style and export video subtitles.",
+  "category": "Auto Captions",
+  "keyword": "CapCut auto captions alternative",
+  "intent": "Use AENural Gemini Caption Studio as a CapCut auto captions alternative",
+  "kind": "comparison",
+  "introduction": "You're ready to post a Reel, but the automatic captions missed a sentence, spelled your name incorrectly or appeared at the wrong moment. Suddenly, finishing a short clip takes longer than editing the video itself.\n\nCapCut auto captions can be useful, but they're not your only option. [AENural's AI Caption Generator Studio](/auto-caption-generator) uses Google's Gemini AI to turn spoken dialogue into editable, word-timed captions. You can generate subtitles, customize their appearance and export them directly from your browser, even if you edit your videos in a different application.",
+  "sections": [
     {
-      "type": "p",
-      "text": "Before styling a full episode, choose a short section containing a speaker name, a number and one pause. These features expose useful review questions without turning a single clip into an accuracy benchmark. Save an editable project copy so a trial does not overwrite your only corrected track."
-    },
-    {
-      "type": "steps",
-      "items": [
-        "Generate the sample through CapCut’s **Auto Captions** workflow for your platform. Select the actual spoken language and source audio where those controls are offered.",
-        "Read the resulting blocks while listening to the same passage. Correct the name and number from the recording, not from a guess about the intended topic. Check that text does not continue over a cut into another speaker.",
-        "Open the export controls and test the deliverable you actually need. For a subtitle file, inspect **Caption Export** and the SRT option where available; a video download is a separate test.",
-        "If an SRT downloads, open it in [AENural’s Subtitle Editor](/srt-editor-online) using **Upload subtitle file**. Compare a deliberately corrected line and its **Start**/**End** fields with the CapCut timeline."
+      "id": "what-makes-aenural-s-gemini-powered-captions-different",
+      "title": "What makes AENural's Gemini-powered captions different?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "AENural combines video transcription, caption editing and visual styling in one workspace. The studio extracts the soundtrack from your video in the browser and sends the extracted audio to Gemini for transcription, rather than uploading the entire video picture."
+        },
+        {
+          "type": "p",
+          "text": "Google's [Gemini audio understanding documentation](https://ai.google.dev/gemini-api/docs/audio) explains how its AI can analyze audio and produce text responses."
+        },
+        {
+          "type": "p",
+          "text": "For creators, that means the studio works as a video transcript generator while keeping the recognized words connected to their timing. You get a working subtitle draft instead of having to type each line from scratch. You can also review the wording before deciding how the captions should look."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "When AENural is used for a later correction, save **Download SRT** and reconcile the revised text in the project before the final render. The applications do not share an automatic edit link."
+      "id": "how-to-generate-ai-captions-with-aenural-studio",
+      "title": "How to generate AI captions with AENural Studio",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "**1. Upload your finished video** — Open Caption Studio and select your video. Supported browser-decodable formats include MP4, MOV and WebM. You can work with files up to 500 MB and 30 minutes long."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For the smoothest subtitle workflow, use the final video cut so later edits don't shift the original caption timing."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "**2. Generate your captions with Gemini** — Start the caption generation. The studio uses Gemini to transcribe video to text and prepare timed captions. Listen to the recording while reviewing the generated transcript, especially where people speak quickly or background noise competes with dialogue.",
+            "**3. Edit and style the text** — Correct names, numbers, missed words and punctuation. Then choose a caption style and customize the font, color, placement and motion."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For TikTok, Instagram Reels or YouTube Shorts, try short word groups with a clear visual emphasis. Longer videos may benefit from simple, stable subtitle lines. Check the placement in the Caption Studio preview so captions stay away from faces and app controls."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "**4. Export the result** — Download a captioned MP4 or WebM if your browser supports video encoding, or export an SRT or VTT subtitle file for further editing. The free studio requires no account or purchase, and rendered video exports carry an AENural watermark."
+          ]
+        }
+      ]
     },
     {
-      "type": "p",
-      "text": "If your account blocks the required export, record that restriction early. A free-looking template or a successful generation preview does not establish that the final file is included. Choose a supported workflow before spending time animating every line."
+      "id": "capcut-auto-captions-vs-aenural-caption-studio",
+      "title": "CapCut auto captions vs. AENural Caption Studio",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Both tools help turn speech into on-screen text, but which fits your project better?"
+        },
+        {
+          "type": "table",
+          "caption": "CapCut auto captions vs. AENural Caption Studio",
+          "headers": [
+            "Feature",
+            "AENural Caption Studio",
+            "CapCut"
+          ],
+          "rows": [
+            [
+              "Main workflow",
+              "Browser-based caption generation and styling",
+              "Captions within a video-editing project"
+            ],
+            [
+              "Text and timing",
+              "Editable, word-timed captions",
+              "Automatic captions with editing controls"
+            ],
+            [
+              "Subtitle export",
+              "SRT and VTT",
+              "Available options vary by platform and version"
+            ],
+            [
+              "Finished video",
+              "Captioned MP4 or WebM, subject to browser support",
+              "Render through the video editor"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If you're already editing a complex timeline in CapCut, its built-in caption tools can be convenient. If your footage is finished and you mainly need an online subtitle generator, AENural offers a dedicated captioning workflow."
+        },
+        {
+          "type": "p",
+          "text": "Check [CapCut's official auto captions guide](https://www.capcut.com/help/how-to-recognise-subtitles) and its [caption export troubleshooting page](https://www.capcut.com/help/captions-fail-to-export) for current platform-specific options."
+        }
+      ]
+    },
+    {
+      "id": "don-t-skip-the-caption-review",
+      "title": "Don't skip the caption review",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Even a helpful video caption generator can misunderstand speech. Imagine a product tutorial where the speaker says, \"This does not require payment,\" but the generated caption leaves out \"not.\" One missing word completely changes the message."
+        },
+        {
+          "type": "p",
+          "text": "Replay uncertain phrases, check that captions follow speaker changes and watch the exported clip on a phone. If you notice an error after downloading the SRT file, our [online subtitle editor](/srt-editor-online) lets you correct the text and timestamps without regenerating everything."
+        }
+      ]
+    },
+    {
+      "id": "can-i-use-aenural-captions-in-capcut-or-after-effects",
+      "title": "Can I use AENural captions in CapCut or After Effects?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Yes. Export the reviewed SRT for a compatible editor. Before importing, you can check the file in our [online subtitle editor](/srt-editor-online)."
+        },
+        {
+          "type": "p",
+          "text": "For custom motion graphics, use the SRT as a timing reference or a compatible text-layer importer in After Effects. Our [After Effects caption animation guide](/blog/after-effects-caption-text-animators) explains how to animate the text."
+        }
+      ]
+    },
+    {
+      "id": "try-a-different-way-to-create-auto-captions",
+      "title": "Try a different way to create auto captions",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A clean, accurate caption track shouldn't require endless manual typing. Give [AENural's free AI caption generator](/auto-caption-generator) a short clip, review the Gemini-generated words, choose a style and export the format that suits your project. Start small and see how it fits your editing routine."
+        }
+      ]
     }
-  ]
-},
-    {id:"select-source",title:"Select the intended speech source",blocks:[p("Open the project containing the approved edit, then check which audio contains the conversation. Music, commentary and a muted microphone track can change what is available for recognition. Use a short representative section for the first test."),p("CapCut's [recognise-subtitles help](https://www.capcut.com/help/how-to-recognise-subtitles) documents the Auto Captions controls on Web, Desktop and Mobile. It describes selecting the audio source/language where offered and generating captions. The layout and available options vary by platform.")]},
-    {id:"generate-caption-draft",title:"Generate before applying a full design",blocks:[steps("Open Auto Captions from the relevant Captions/Text area in your installed version.","Select the spoken language and intended audio source where available.","Generate the captions and inspect the resulting timed blocks.","Correct meaning-changing words and check segmentation before applying a template to everything."),p("Do not assume a vendor's general 'free' landing-page wording applies to every account, region and export. Check the actual access prompt and output conditions before spending time designing a full episode. Avoid bypasses or unofficial project extractors as a substitute for a supported workflow.")]},
-    {id:"review-important-errors",title:"Review meaning before visual polish",blocks:[table("A practical review order",["Pass","Look for"],[["Meaning","Names, figures, dates, negations and technical vocabulary."],["Speakers","Incorrect attribution and overlapping speech."],["Timing","Words arriving too early, leaving too soon or crossing a cut."],["Layout","Awkward breaks, unreadable density and hidden picture information."]]),p("An attractive template can make a wrong transcript look finished. Keep an unstyled or simply styled version long enough to focus on the content. Replay uncertain phrases; do not correct them only by guessing what would make grammatical sense."),code("Illustrative correction note","Draft phrase: We do need approval.\nAudio check: verify whether the speaker said do or don't.\nDo not resolve this from context alone.")]},
-    {id:"test-delivery",title:"Test the actual export early",blocks:[checklist("The required video or subtitle file can be downloaded under the displayed conditions.","Words and timing in the export match the reviewed timeline.","Long captions remain readable at the final aspect ratio.","The editable project and reviewed text source are retained."),p("CapCut's [export troubleshooting help](https://www.capcut.com/help/captions-fail-to-export) separates caption export from video export and identifies caption-source restrictions. For an existing SRT, use the [import workflow](/blog/import-srt-capcut-desktop-web) instead of generating another transcript of already reviewed content.")]}
   ]
 },
 {

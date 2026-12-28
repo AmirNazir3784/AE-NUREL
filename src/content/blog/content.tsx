@@ -38,6 +38,23 @@ function AfterEffectsSubtitlesVisual() {
 }
 const afterEffectsSubtitles = batchDrafts.find(article => article.slug === "after-effects-subtitles-srt-workflow")!;
 
+
+// Blog 03 (rewritten Dec 28, 2026): same new-look hero visual, for the
+// Gemini-powered Caption Studio alternative to CapCut auto captions.
+function CapCutCaptionsVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>Gemini AI Caption Studio</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Auto</span><span className={styles.articleVisualActive}>captions</span><span>your way</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload</li><li>Generate</li><li>Style</li><li>Export</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
+  </div>;
+}
+const capCutCaptions = batchDrafts.find(article => article.slug === "capcut-auto-captions-review")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -46,6 +63,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
   }])),
   "draft-after-effects-caption-text-animators": { introduction: afterEffectsCaptions.introduction, Body: function AfterEffectsCaptionsBody() { return <EditorialDraftBody article={afterEffectsCaptions} />; }, Visual: AfterEffectsCaptionsVisual },
   "draft-after-effects-subtitles-srt-workflow": { introduction: afterEffectsSubtitles.introduction, Body: function AfterEffectsSubtitlesBody() { return <EditorialDraftBody article={afterEffectsSubtitles} />; }, Visual: AfterEffectsSubtitlesVisual },
+  "draft-capcut-auto-captions-review": { introduction: capCutCaptions.introduction, Body: function CapCutCaptionsBody() { return <EditorialDraftBody article={capCutCaptions} />; }, Visual: CapCutCaptionsVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },

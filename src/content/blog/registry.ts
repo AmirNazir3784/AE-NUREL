@@ -144,7 +144,6 @@ export const blogPosts: readonly BlogPost[] = [{
 // from this set to republish that guide (page, listing, search and sitemap
 // all follow publishedPosts/readablePosts).
 export const UNPUBLISHED_BLOG_SLUGS: ReadonlySet<string> = new Set([
-  "capcut-auto-captions-review",
   "choose-free-caption-software",
   "davinci-resolve-import-srt",
   "davinci-resolve-subtitle-export",

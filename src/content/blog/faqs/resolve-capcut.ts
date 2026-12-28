@@ -66,22 +66,6 @@ export const resolveCapcutQuestions: ArticleQuestionSet[] = [
     ],
   },
   {
-    slug: "capcut-auto-captions-review", title: "CapCut recognition, language and missing text",
-    verification: ["capcut-recognition", "capcut-export-help", "aenural-editor"],
-    items: [
-      q("Why does CapCut caption the start and end but skip the middle?", "Replay the affected audio and check the chosen speech source and language. Test a short copy of the missing section, ideally without unnecessary competing tracks. Do not assume clearly audible speech guarantees a complete automatic result.", "capcut-missing-middle", "reported-problem"),
-      q("The words are in the caption editor but cut off on screen. What should I check?", "Inspect the template, wrapping, text box and position with a long cue. Temporarily test a simple style to separate recognition from layout. Regenerating correct words will not necessarily fix text hidden by the design.", "capcut-hidden-words", "reported-problem"),
-      q("Why are Arabic captions in the wrong direction or language?", "Check the selected recognition language separately from the app's interface language, then inspect script direction and font in the result. Do not rely on a historical language-switching workaround as a guaranteed fix for today's version.", "capcut-arabic", "reported-problem"),
-      q("Can I fix one wrong name without generating the full clip again?", "Use the caption text-editing controls and check the saved result. Preserve your reviewed project before another generation. A second automatic pass can replace useful corrections with a new set of errors.", "transcript-names"),
-      q("Why do song lyrics come out as only a few words?", "Sung vocals mixed with music are a different recognition challenge from clear speech. Review against the authorized lyric source and audio. Do not treat a speech-caption feature as a guaranteed lyric transcription service.", "capcut-hidden-words"),
-      q("Should I remove background music before trying captions again?", "Test the speech source separately when you can do so without changing the intended timing. Keep the full mix and compare results. Treat this as a diagnostic trial, not a promise that every skipped passage is caused by music.", "capcut-missing-middle"),
-      q("Why did the caption text change to all caps after I applied a style?", "Inspect whether the design applies a casing transformation rather than changing the underlying recognized text. Correct punctuation and sentence structure deliberately; a case preset alone does not create a proofread transcript.", "capcut-casing"),
-      q("Can I make a missing spoken sentence into a new caption?", "Use the app's supported editing workflow or repair a usable subtitle export in [Subtitle Editor](/srt-editor-online). Enter only verified words and measured times. Do not stretch neighboring text to hide a missing passage.", "software-control"),
-      q("Will buying a subscription guarantee that every caption appears correctly?", "No. Feature access and output quality are separate questions. Check the exact current plan terms, then test recognition, editing and the required download with your representative clip before spending money or committing the full project.", "capcut-hidden-words"),
-      q("What should I review before choosing the animation template?", "Check names, numbers, missing words, speaker changes and cue timing first. Then test the style on short and long captions. Finish with the actual export so clipping or timing problems are not hidden by the preview.", "capcut-missing-middle"),
-    ],
-  },
-  {
     slug: "capcut-srt-export-missing", title: "CapCut subtitle downloads that are missing or incomplete",
     verification: ["capcut-export-help", "capcut-recognition", "aenural-editor", "aenural-text"],
     items: [
