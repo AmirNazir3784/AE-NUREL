@@ -113,20 +113,4 @@ export const captionCraftQuestions: ArticleQuestionSet[] = [
       q("Is making the font smaller a good fix for crowded mobile captions?", "It can make the words harder to read. Check framing, meaningful line breaks and timing first. Judge the actual exported video at a realistic phone size rather than approving tiny text on a large monitor.", "vertical-layout"),
     ],
   },
-  {
-    slug: "choose-free-caption-software", title: "What free caption tools actually let you finish",
-    verification: ["aenural-editor", "aenural-asr", "subtitle-edit-docs", "aegisub-overview"],
-    items: [
-      q("Why can I generate captions for free but not download them?", "Generation and export can have different plan restrictions. Before working on a full recording, test the exact SRT, VTT or video download you need. Read the current conditions rather than relying on an old comparison table.", "software-free", "reported-problem"),
-      q("Does a free SRT download mean the captioned video will have no watermark?", "No. Subtitle-file and rendered-video terms can differ. Check both outputs separately. A free text export does not establish the resolution, branding or account requirements of the video export.", "software-bilingual"),
-      q("Can I use an editor instead of a generator if my SRT is already correct?", "Yes. Start with the existing reviewed file and use tools suited to text or timing changes. Another recognition pass may add mistakes without solving the actual editing task.", "text-clean"),
-      q("How do I test a tool without spending hours correcting a full episode?", "Use a short authorized clip containing a name, number, pause and realistic background sound. Correct its captions and perform the intended export. Check the downloaded result before committing the whole recording.", "software-free"),
-      q("Which matters more: the template gallery or editable timing?", "For a repair job, the ability to correct words and cue times may matter more. For a styled video, test presentation as well. Choose by the task and required output rather than by the number of presets.", "software-control"),
-      q("Why do bilingual captions look fine in preview but fail in the export?", "Test fonts, mixed scripts, wrapping and timing in the actual downloaded file. Preview and export can use different rendering paths. Keep a difficult representative cue in your trial, not only a short English sentence.", "software-bilingual", "reported-problem"),
-      q("Can I add a missing sentence or change how long a cue stays visible?", "Check for real text, cue-addition and Start/End controls before choosing the tool. AENural's [Subtitle Editor](/srt-editor-online) supports those file-editing tasks; review each change against the recording before downloading.", "software-control", "reported-problem"),
-      q("Does a tool need to recognize speech to fix my subtitle timing?", "No. An editor can adjust an existing timed file without generating new words. Diagnose the timing pattern first so you choose a shift, section repair or other suitable adjustment rather than unnecessary transcription.", "text-sdh"),
-      q("Should I pick a tool because one reviewer says it is the most accurate?", "Use that as a lead, not a guarantee for your language and recording. Compare the trial against your source audio and note specific meaningful errors. One clip does not establish a universal accuracy ranking.", "pod-transcription"),
-      q("How do I evaluate a service before giving it a private client recording?", "Read its current privacy, retention and access terms, and obtain any needed authorization. Start with a non-sensitive fixture when testing. A free price or polished interface does not establish permission to share client material.", "fmt-premiere"),
-    ],
-  },
 ];

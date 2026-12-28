@@ -55,6 +55,23 @@ function CapCutCaptionsVisual() {
 }
 const capCutCaptions = batchDrafts.find(article => article.slug === "capcut-auto-captions-review")!;
 
+
+// Blog 04 (rewritten Dec 29, 2026): same new-look hero visual, for the
+// one-minute free caption software test in Caption Studio.
+function FreeCaptionSoftwareVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>Free Caption Software Test</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Test</span><span className={styles.articleVisualActive}>one-minute</span><span>clip</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload</li><li>Generate</li><li>Review</li><li>Export</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
+  </div>;
+}
+const freeCaptionSoftware = batchDrafts.find(article => article.slug === "choose-free-caption-software")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -64,6 +81,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
   "draft-after-effects-caption-text-animators": { introduction: afterEffectsCaptions.introduction, Body: function AfterEffectsCaptionsBody() { return <EditorialDraftBody article={afterEffectsCaptions} />; }, Visual: AfterEffectsCaptionsVisual },
   "draft-after-effects-subtitles-srt-workflow": { introduction: afterEffectsSubtitles.introduction, Body: function AfterEffectsSubtitlesBody() { return <EditorialDraftBody article={afterEffectsSubtitles} />; }, Visual: AfterEffectsSubtitlesVisual },
   "draft-capcut-auto-captions-review": { introduction: capCutCaptions.introduction, Body: function CapCutCaptionsBody() { return <EditorialDraftBody article={capCutCaptions} />; }, Visual: CapCutCaptionsVisual },
+  "draft-choose-free-caption-software": { introduction: freeCaptionSoftware.introduction, Body: function FreeCaptionSoftwareBody() { return <EditorialDraftBody article={freeCaptionSoftware} />; }, Visual: FreeCaptionSoftwareVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },
