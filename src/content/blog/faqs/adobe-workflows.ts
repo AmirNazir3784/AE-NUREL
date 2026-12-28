@@ -64,21 +64,5 @@ export const adobeWorkflowQuestions: ArticleQuestionSet[] = [
       q("How should I handle one spelling correction after the animation is approved?", "Correct the reviewed text master, then update and check the corresponding graphics. Track both changes explicitly. Editing an SRT in AENural does not reach into Premiere and replace the text inside existing graphic objects.", "premiere-export-missing"),
       q("Are rapid one-word captions always easier to follow?", "No. Some viewers find them distracting or difficult to read. Match the treatment to the audience and content, check the actual export, and retain an appropriate selectable or readable version when the delivery needs it.", "deaf-feedback"),
     ],
-  },
-  {
-    slug: "after-effects-subtitles-srt-workflow", title: "Getting reviewed captions into an AE composition",
-    verification: ["adobe-ae-text", "adobe-ae-formats", "aenural-editor"],
-    items: [
-      q("Why can't I import SRT into After Effects like ordinary footage?", "Do not assume it is a native editable-text import. Choose a documented text-layer handoff or an appropriately reviewed script workflow for your version. Keep the SRT outside the composition as the timed master.", "ae-import", "reported-problem"),
-      q("Can I bring Premiere captions into AE as editable text?", "A graphics handoff may be useful, but test the resulting layers, precomps and timing on a short sequence. Preserve the caption track and SRT first. An imported visual treatment is not automatically an interchangeable subtitle master.", "ae-handoff", "reported-problem"),
-      q("Is a transparent caption render the same as editable text layers?", "No. A rendered overlay carries pixels, not independently editable words. Choose it when the approved look matters more than editing each caption in AE, and preserve the text source for later corrections.", "ae-handoff"),
-      q("Should I run any SRT-import script someone links in a comment?", "No. Review its source, permissions, compatibility and license, and test in a disposable project. Keep backups. A community recommendation is a lead to investigate, not proof that a downloaded script is safe or correct.", "ae-import"),
-      q("The script worked for another frame rate. Can I trust my full project?", "Test your own composition and source timings, including noninteger frame rates where relevant. Compare early, middle and late cues. Another user's success with one file does not verify rounding or placement for your complete project.", "ae-import"),
-      q("Why did my captions arrive as many precomps instead of simple layers?", "That can be part of the chosen handoff's structure. Inspect how text, timing and styling are nested before changing it. Test whether your editing workflow can make a correction reliably without damaging the original caption master.", "ae-handoff", "reported-problem"),
-      q("Can AENural prepare the subtitle file before I use an AE script?", "Yes. Review supported SRT text and times in [Subtitle Editor](/srt-editor-online), then download the corrected source. This improves the handoff file; it does not install an AE importer or validate an unrelated script's behavior.", "ae-import"),
-      q("Why do I still need the original SRT after every cue becomes a text layer?", "The composition may be awkward to export back into a subtitle track. Keep the timed-text master for corrections, translations and selectable delivery. Motion layers and caption files serve different editing and publishing tasks.", "ae-handoff"),
-      q("What should I check before importing hundreds of captions?", "Use a short sample with a long line, accented name and gap. Compare layer in/out points with the source and preview the result. Establish that the handoff works before committing the full sequence.", "ae-import"),
-      q("Does changing an AE text layer also update the subtitle file I sent the client?", "No. Reconcile the correction in the SRT master explicitly and issue a clearly named revision. Otherwise the motion project and selectable captions can disagree while both appear to be the latest version.", "delivery-team"),
-    ],
-  },
+  }
 ];

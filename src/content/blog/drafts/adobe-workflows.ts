@@ -136,36 +136,155 @@ export const adobeWorkflowDrafts: EditorialDraft[] = [
   ]
 },
 {
-  slug:"after-effects-subtitles-srt-workflow",title:"Subtitles in After Effects: Plan the SRT-to-Text-Layer Handoff",seoTitle:"After Effects Subtitles: SRT and Text-Layer Workflow",description:"Choose a caption handoff for After Effects, preserve timed text and validate imported or manually created layers before styling long sequences.",category:"Subtitle Tutorials",keyword:"After Effects subtitles SRT",intent:"Plan reliable timed-text handoff into a motion composition",kind:"workflow",
-  introduction:"For subtitles in After Effects, decide whether you need editable animated text layers or a conventional caption deliverable. Keep a reviewed SRT file outside the composition. If a script or extension turns SRT into layers, verify its timing and text on a small sample before using it across a long sequence.",
-  sections:[
-{
-  "id": "manual-two-cue-handoff",
-  "title": "Prepare and check a small handoff with AENural",
-  "blocks": [
+  "slug": "after-effects-subtitles-srt-workflow",
+  "title": "How to Translate SRT Subtitles for After Effects Without Losing Timing",
+  "seoTitle": "Translate SRT Subtitles for After Effects | AENural",
+  "description": "Learn how to translate an SRT file with AENural, preserve subtitle timestamps and prepare editable text layers for multilingual After Effects videos.",
+  "category": "Subtitle Tutorials",
+  "keyword": "translate SRT subtitles After Effects",
+  "intent": "Translate SRT subtitles for After Effects without losing timing",
+  "kind": "workflow",
+  "introduction": "You've finished a video in After Effects, but your client now wants Spanish, Arabic and French versions. The animation is already approved, so rebuilding the subtitle timing for every language is the last thing you want to do. AENural's [online Subtitle Translator](/subtitle-translator-online-free) helps solve this problem. It translates your existing SRT file while keeping cue numbers and timestamps unchanged. You can then prepare translated text layers for After Effects or deliver separate subtitles, depending on the project.",
+  "sections": [
     {
-      "type": "steps",
-      "items": [
-        "Open [AENural’s Subtitle Editor](/srt-editor-online), select **Upload subtitle file** and load the SRT master. Correct **Subtitle text** and inspect **Start**/**End** before creating any composition layers.",
-        "Select **Download SRT** to save the reviewed revision. For a test, [download the original two-cue sample](/blog/srt-vs-vtt-subtitle-formats/sample.srt) and inspect its exact times.",
-        "For a short manual After Effects test, create one editable text layer for each sample sentence. At a matching zero origin, the first belongs from 1.250 to 3.750 seconds and the second from 4.000 to 6.500 seconds.",
-        "Compare both layer intervals and words with the SRT. If your composition begins at a different source point, account for that origin once before extending the handoff to more cues."
+      "id": "what-is-an-srt-file-and-why-does-it-matter",
+      "title": "What is an SRT file, and why does it matter?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "An SRT (SubRip Subtitle) file stores caption text with the start and end time of each line or group of lines. Unlike a video with embedded captions, it lets you correct or replace the text separately."
+        },
+        {
+          "type": "p",
+          "text": "For example, an SRT might contain this cue:"
+        },
+        {
+          "type": "code",
+          "label": "SRT example",
+          "text": "1\n00:00:01,250 --> 00:00:03,750\nWelcome to our tutorial."
+        },
+        {
+          "type": "p",
+          "text": "After translation into Spanish, the same cue could read:"
+        },
+        {
+          "type": "code",
+          "label": "SRT example",
+          "text": "1\n00:00:01,250 --> 00:00:03,750\nBienvenidos a nuestro tutorial."
+        },
+        {
+          "type": "p",
+          "text": "The text changes, but the timing remains identical. You can find more information about the format in the [Library of Congress SRT reference](https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml)."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "These sample intervals give you something concrete to check when evaluating an existing importer. A test should retain the silence between the two sentences and the gap before the first. An importer that puts every layer directly after the previous one would lose those pauses even if all words appeared."
+      "id": "how-to-translate-subtitles-with-aenural",
+      "title": "How to translate subtitles with AENural",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "**1. Prepare the original SRT file** — If you don't already have subtitles, use our [AI Caption Generator Studio](/auto-caption-generator) to transcribe video to text and download the captions as SRT. Review the video transcription first so that mistakes in the original dialogue don't carry over into every language.",
+            "**2. Upload your subtitles and select a language** — Open the Subtitle Translator, upload your SRT file and select the source and target languages. You can translate subtitles to English, Urdu, Spanish or one of 100 supported languages without creating an account. Upload limits are 10 MB and 3,000 cues.",
+            "**3. Generate the translated SRT** — Start the translation and wait for it to finish. AENural's SRT translator keeps the original cue numbers and timestamps while replacing the subtitle text. You can prepare multiple language versions from the same source file without resetting the timing for each one.",
+            "**4. Review and download** — Compare the translated text with the source before downloading. Pay attention to brand names, numbers, idioms and technical terms. Ask a fluent speaker to review important projects."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "If a line needs further correction, open the translated file in our [online subtitle editor](/srt-editor-online). Save each language with a clear filename, such as `tutorial.es.srt` or `tutorial.ur.srt`, so files don't get mixed up."
+        }
+      ]
     },
     {
-      "type": "p",
-      "text": "There is no AENural After Effects subtitle-import plugin promised here. Use your chosen documented handoff or a manageable manual method, retain the timed master and record which revision created the layers."
+      "id": "how-to-add-translated-srt-subtitles-in-after-effects",
+      "title": "How to add translated SRT subtitles in After Effects",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "After Effects offers detailed text styling, but a standard import doesn't automatically turn an SRT into editable animation layers. Check [Adobe's supported file formats](https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html) for your version."
+        },
+        {
+          "type": "p",
+          "text": "For short videos, you can create the translated text layers manually. For longer sequences, a trusted SRT import script or compatible extension may help."
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the composition that matches your source video.",
+            "Create a text layer for each translated cue, or use your chosen importer.",
+            "Align each layer's start and end with the SRT timestamps, accounting for the composition's time offset and frame rate.",
+            "Preview the first few captions, including any gaps between sentences."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Once timing is correct, apply your text animation. Our [After Effects caption animation guide](/blog/after-effects-caption-text-animators) explains how to build word-by-word reveals and other readable effects."
+        }
+      ]
+    },
+    {
+      "id": "watch-for-longer-translated-lines",
+      "title": "Watch for longer translated lines",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A perfectly synchronized translation can still be difficult to read. The same sentence may take more space in German than in English, while Arabic and Urdu require appropriate right-to-left text settings."
+        },
+        {
+          "type": "p",
+          "text": "Check font support, wrapping and reading speed in each language. Shorten wording where the meaning allows, rather than shrinking everything until it becomes unreadable."
+        },
+        {
+          "type": "p",
+          "text": "If every subtitle appears too early or late by the same amount, use the [SRT Timing Adjuster](/srt-timing-adjuster) to correct the offset before rebuilding layers."
+        }
+      ]
+    },
+    {
+      "id": "do-you-always-need-after-effects-for-translated-subtitles",
+      "title": "Do you always need After Effects for translated subtitles?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Not necessarily. If you're uploading a video to YouTube, you can keep one video and provide separate translated subtitle tracks using [YouTube's subtitle upload instructions](https://support.google.com/youtube/answer/2734796)."
+        },
+        {
+          "type": "p",
+          "text": "After Effects is more useful when the translated text must appear directly inside the design, such as in branded animations or social media clips."
+        }
+      ]
+    },
+    {
+      "id": "frequently-asked-questions",
+      "title": "Frequently asked questions",
+      "blocks": [
+        {
+          "type": "faq",
+          "items": [
+            {
+              "question": "Does translating an SRT file change its timestamps?",
+              "answer": "AENural's translator preserves the source timestamps. However, you should still check readability because translated sentences may be longer."
+            },
+            {
+              "question": "Can I reuse the same subtitles for different languages?",
+              "answer": "Yes. Keep one reviewed source file, then create a separate translated SRT for each language."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start-translating-without-rebuilding-your-timeline",
+      "title": "Start translating without rebuilding your timeline",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Already have accurately timed captions? There's no need to start over. Try [AENural's free Subtitle Translator](/subtitle-translator-online-free), review your translated files and spend your editing time on the creative work."
+        }
+      ]
     }
-  ]
-},
-    {id:"choose-the-handoff",title:"Choose the handoff for the job",blocks:[{type:"decisions",items:[{label:"A long video needs ordinary selectable captions",action:"Keep a caption-track workflow",detail:"Use an editor or player workflow designed for the required subtitle deliverable."},{label:"A short sequence needs custom animated text",action:"Build editable text layers",detail:"Preserve a separate timed-text master for correction and delivery."}]},p("Do not assume importing a file named .srt automatically creates a native caption track in every version of After Effects. Adobe's [supported-format reference](https://helpx.adobe.com/ca/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html) is the place to check current import support; a third-party panel can add behavior beyond the native application.")]},
-    {id:"check-an-importer",title:"Validate an importer with a short fixture",blocks:[steps("Prepare a reviewed SRT containing a short cue, a multiline cue and a later cue separated by silence.","Import using the documented script/extension workflow you have chosen, or create the layers manually for a short sequence.","Compare each layer's text and in/out points with the subtitle source.","Check quotation marks, non-Latin text, line breaks and the composition's time origin before scaling up."),code("Illustrative timing handoff","Subtitle cue: 00:00:05,250 --> 00:00:07,000\nExpected composition interval at the same zero origin: 5.250 → 7.000 seconds\nA composition offset must be accounted for exactly once."),p("Review permissions and source trust before installing any importer. Do not run an unknown script merely because it promises free captions, and do not use a paid extension as an assumed requirement of this workflow.")]},
-    {id:"style-the-layers",title:"Style a representative set of layers",blocks:[p("Adobe's [text animation guide](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html) documents text-layer animators and selectors. These operate on composition text; they do not independently verify the transcript or restore missing subtitle timings."),p("Test the longest line before applying a style everywhere. Check paragraph-box dimensions, alignment and changes caused by replacement fonts. A style that fits three words may clip a long translated sentence, even when every layer imported successfully."),note("Keep content and composition in sync","Record which subtitle revision created the layers. If wording changes later, reconcile both the SRT master and text-layer copy rather than assuming they remain linked.")]},
-    {id:"deliver-the-right-assets",title:"Deliver the right assets",blocks:[checklist("Layer timings match the final composition/audio origin.","The exported picture has no clipped or missing words.","Required fonts and project dependencies are accounted for.","A reviewed sidecar file is retained when the receiver needs selectable captions."),p("Use the [Subtitle Editor](/srt-editor-online) to correct the source timed text before import. A video render of animated words is useful, but it is not automatically an SRT or a selectable caption track for the receiving platform.")]}
   ]
 },
 {

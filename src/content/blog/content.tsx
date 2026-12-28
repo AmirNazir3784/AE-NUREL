@@ -22,6 +22,22 @@ function AfterEffectsCaptionsVisual() {
 }
 const afterEffectsCaptions = batchDrafts.find(article => article.slug === "after-effects-caption-text-animators")!;
 
+// Blog 02 (rewritten Dec 28, 2026): same new-look hero visual, for the
+// Subtitle Translator workflow — timing stays, language changes.
+function AfterEffectsSubtitlesVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>Subtitle Translator</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Welcome</span><span className={styles.articleVisualActive}>→</span><span>Bienvenidos</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload SRT</li><li>Translate</li><li>Review</li><li>Download</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/subtitle-translator-online-free">Open Subtitle Translator →</a>
+  </div>;
+}
+const afterEffectsSubtitles = batchDrafts.find(article => article.slug === "after-effects-subtitles-srt-workflow")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -29,6 +45,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
     Body: function DraftBody() { return <EditorialDraftBody article={article} />; },
   }])),
   "draft-after-effects-caption-text-animators": { introduction: afterEffectsCaptions.introduction, Body: function AfterEffectsCaptionsBody() { return <EditorialDraftBody article={afterEffectsCaptions} />; }, Visual: AfterEffectsCaptionsVisual },
+  "draft-after-effects-subtitles-srt-workflow": { introduction: afterEffectsSubtitles.introduction, Body: function AfterEffectsSubtitlesBody() { return <EditorialDraftBody article={afterEffectsSubtitles} />; }, Visual: AfterEffectsSubtitlesVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },
