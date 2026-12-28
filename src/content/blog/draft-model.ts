@@ -1,5 +1,6 @@
 export type DraftBlock =
   | { type: "p"; text: string }
+  | { type: "quote"; text: string }
   | { type: "steps" | "checklist"; items: string[] }
   | { type: "table"; caption: string; headers: string[]; rows: string[][] }
   | { type: "code"; label: string; text: string }

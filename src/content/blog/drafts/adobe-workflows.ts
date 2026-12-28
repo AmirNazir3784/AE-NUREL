@@ -135,297 +135,339 @@ export const adobeWorkflowDrafts: EditorialDraft[] = [
     {id:"two-output-review",title:"Review both deliverables",blocks:[checklist("The SRT master still exists and exports correctly.","Animation does not obscure or truncate a long caption.","Caption placement survives the final aspect ratio.","Rendered words and audio remain aligned in the exported video."),p("For text changes, edit the master and reconcile the graphics version deliberately. The [subtitle line-break guide](/blog/subtitle-line-breaks-readable-captions) for existing caption files can help with segmentation before animation. Keep the workflow understandable enough that one spelling correction does not require rebuilding the whole design.")]}
   ]
 },
-{
-  "slug": "after-effects-subtitles-srt-workflow",
-  "title": "How to Translate SRT Subtitles for After Effects Without Losing Timing",
-  "seoTitle": "Translate SRT Subtitles for After Effects | AENural",
-  "description": "Learn how to translate an SRT file with AENural, preserve subtitle timestamps and prepare editable text layers for multilingual After Effects videos.",
-  "category": "Subtitle Tutorials",
-  "keyword": "translate SRT subtitles After Effects",
-  "intent": "Translate SRT subtitles for After Effects without losing timing",
-  "kind": "workflow",
-  "introduction": "You've finished a video in After Effects, but your client now wants Spanish, Arabic and French versions. The animation is already approved, so rebuilding the subtitle timing for every language is the last thing you want to do. AENural's [online Subtitle Translator](/subtitle-translator-online-free) helps solve this problem. It translates your existing SRT file while keeping cue numbers and timestamps unchanged. You can then prepare translated text layers for After Effects or deliver separate subtitles, depending on the project.",
-  "sections": [
-    {
-      "id": "what-is-an-srt-file-and-why-does-it-matter",
-      "title": "What is an SRT file, and why does it matter?",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "An SRT (SubRip Subtitle) file stores caption text with the start and end time of each line or group of lines. Unlike a video with embedded captions, it lets you correct or replace the text separately."
-        },
-        {
-          "type": "p",
-          "text": "For example, an SRT might contain this cue:"
-        },
-        {
-          "type": "code",
-          "label": "SRT example",
-          "text": "1\n00:00:01,250 --> 00:00:03,750\nWelcome to our tutorial."
-        },
-        {
-          "type": "p",
-          "text": "After translation into Spanish, the same cue could read:"
-        },
-        {
-          "type": "code",
-          "label": "SRT example",
-          "text": "1\n00:00:01,250 --> 00:00:03,750\nBienvenidos a nuestro tutorial."
-        },
-        {
-          "type": "p",
-          "text": "The text changes, but the timing remains identical. You can find more information about the format in the [Library of Congress SRT reference](https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml)."
-        }
-      ]
-    },
-    {
-      "id": "how-to-translate-subtitles-with-aenural",
-      "title": "How to translate subtitles with AENural",
-      "blocks": [
-        {
-          "type": "steps",
-          "items": [
-            "**1. Prepare the original SRT file** — If you don't already have subtitles, use our [AI Caption Generator Studio](/auto-caption-generator) to transcribe video to text and download the captions as SRT. Review the video transcription first so that mistakes in the original dialogue don't carry over into every language.",
-            "**2. Upload your subtitles and select a language** — Open the Subtitle Translator, upload your SRT file and select the source and target languages. You can translate subtitles to English, Urdu, Spanish or one of 100 supported languages without creating an account. Upload limits are 10 MB and 3,000 cues.",
-            "**3. Generate the translated SRT** — Start the translation and wait for it to finish. AENural's SRT translator keeps the original cue numbers and timestamps while replacing the subtitle text. You can prepare multiple language versions from the same source file without resetting the timing for each one.",
-            "**4. Review and download** — Compare the translated text with the source before downloading. Pay attention to brand names, numbers, idioms and technical terms. Ask a fluent speaker to review important projects."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "If a line needs further correction, open the translated file in our [online subtitle editor](/srt-editor-online). Save each language with a clear filename, such as `tutorial.es.srt` or `tutorial.ur.srt`, so files don't get mixed up."
-        }
-      ]
-    },
-    {
-      "id": "how-to-add-translated-srt-subtitles-in-after-effects",
-      "title": "How to add translated SRT subtitles in After Effects",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "After Effects offers detailed text styling, but a standard import doesn't automatically turn an SRT into editable animation layers. Check [Adobe's supported file formats](https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html) for your version."
-        },
-        {
-          "type": "p",
-          "text": "For short videos, you can create the translated text layers manually. For longer sequences, a trusted SRT import script or compatible extension may help."
-        },
-        {
-          "type": "steps",
-          "items": [
-            "Open the composition that matches your source video.",
-            "Create a text layer for each translated cue, or use your chosen importer.",
-            "Align each layer's start and end with the SRT timestamps, accounting for the composition's time offset and frame rate.",
-            "Preview the first few captions, including any gaps between sentences."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "Once timing is correct, apply your text animation. Our [After Effects caption animation guide](/blog/after-effects-caption-text-animators) explains how to build word-by-word reveals and other readable effects."
-        }
-      ]
-    },
-    {
-      "id": "watch-for-longer-translated-lines",
-      "title": "Watch for longer translated lines",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "A perfectly synchronized translation can still be difficult to read. The same sentence may take more space in German than in English, while Arabic and Urdu require appropriate right-to-left text settings."
-        },
-        {
-          "type": "p",
-          "text": "Check font support, wrapping and reading speed in each language. Shorten wording where the meaning allows, rather than shrinking everything until it becomes unreadable."
-        },
-        {
-          "type": "p",
-          "text": "If every subtitle appears too early or late by the same amount, use the [SRT Timing Adjuster](/srt-timing-adjuster) to correct the offset before rebuilding layers."
-        }
-      ]
-    },
-    {
-      "id": "do-you-always-need-after-effects-for-translated-subtitles",
-      "title": "Do you always need After Effects for translated subtitles?",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "Not necessarily. If you're uploading a video to YouTube, you can keep one video and provide separate translated subtitle tracks using [YouTube's subtitle upload instructions](https://support.google.com/youtube/answer/2734796)."
-        },
-        {
-          "type": "p",
-          "text": "After Effects is more useful when the translated text must appear directly inside the design, such as in branded animations or social media clips."
-        }
-      ]
-    },
-    {
-      "id": "frequently-asked-questions",
-      "title": "Frequently asked questions",
-      "blocks": [
-        {
-          "type": "faq",
-          "items": [
-            {
-              "question": "Does translating an SRT file change its timestamps?",
-              "answer": "AENural's translator preserves the source timestamps. However, you should still check readability because translated sentences may be longer."
-            },
-            {
-              "question": "Can I reuse the same subtitles for different languages?",
-              "answer": "Yes. Keep one reviewed source file, then create a separate translated SRT for each language."
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "start-translating-without-rebuilding-your-timeline",
-      "title": "Start translating without rebuilding your timeline",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "Already have accurately timed captions? There's no need to start over. Try [AENural's free Subtitle Translator](/subtitle-translator-online-free), review your translated files and spend your editing time on the creative work."
-        }
-      ]
-    }
-  ]
-},
-{
-  "slug": "after-effects-caption-text-animators",
-  "title": "After Effects Captions: Create Animated Text Faster With AENural",
-  "seoTitle": "After Effects Captions Made Easy With AENural Studio",
-  "description": "Create animated video captions with AENural's AI Caption Generator Studio. Generate word-timed subtitles, style them online or finish in After Effects.",
-  "category": "Auto Captions",
-  "keyword": "After Effects captions",
-  "intent": "Create animated captions faster with AENural, finishing in After Effects only when needed",
-  "kind": "tutorial",
-  "introduction": "You have finished editing a video in After Effects, the transitions look great, and the audio is ready. Then comes the part nobody looks forward to: typing every spoken sentence, creating text layers and matching each word to the audio.",
-  "sections": [
-    {
-      "id": "why-use-an-ai-caption-generator",
-      "title": "Why use an AI caption generator before animating text?",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "After Effects is excellent for custom text animation, but you don't have to build every caption manually. With [AENural's AI Caption Generator Studio](/auto-caption-generator), you can turn spoken dialogue into editable, word-timed captions, style them in your browser and export the result. If your video needs more advanced motion graphics, you can still use After Effects for the creative work."
-        },
-        {
-          "type": "p",
-          "text": "The biggest challenge with animated captions isn't always the animation itself. It's getting the words and timing right."
-        },
-        {
-          "type": "p",
-          "text": "Imagine editing a 45-second product demo. You might spend more time splitting sentences and adjusting keyframes than designing the actual video. AENural's Caption Studio handles the initial video transcription, giving you a starting point that you can review and refine."
-        },
-        {
-          "type": "p",
-          "text": "Instead of creating a new text layer for every phrase, you can generate auto captions, correct mistakes and choose how they appear as speech progresses. This is particularly useful for YouTube Shorts, Instagram Reels, TikTok videos and talking-head content."
-        }
-      ]
-    },
-    {
-      "id": "create-animated-captions-in-caption-studio",
-      "title": "How to create animated captions in AENural Caption Studio",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "You don't need an After Effects plugin to use the browser-based studio. Here's a simple workflow:"
-        },
-        {
-          "type": "steps",
-          "items": [
-            "**1. Upload your video** — Export your edited footage from After Effects without captions, or use an existing video. Open Caption Studio and upload a supported file, such as MP4, MOV or WebM.",
-            "**2. Generate and review the captions** — Let the AI transcribe video to text. Play the video alongside the generated captions and correct any misheard names, technical terms or punctuation. Check word timing where the speaker talks quickly or pauses unexpectedly.",
-            "**3. Customize your caption style** — Adjust the font, color, placement and animation to match the video. For a fast-paced Reel, try word-by-word emphasis. For a tutorial, keep the text more stable so viewers can concentrate on the explanation.",
-            "**4. Preview and export** — Watch the complete clip before exporting. Download a captioned video for social media if browser encoding is supported, or save an SRT or VTT subtitle file for a compatible editor or platform. Keep a clean copy of the original footage for future changes."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "Check your design against both light and dark scenes. If you're making a vertical video, check the caption placement in the [AI Caption Generator Studio](/auto-caption-generator) preview so the text does not cover faces, product details and social media controls."
-        }
-      ]
-    },
-    {
-      "id": "when-to-use-after-effects-text-animators",
-      "title": "When should you use After Effects text animators?",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "Caption Studio is useful when you want styled subtitles without building a separate animation for each sentence. After Effects makes more sense when captions must interact with tracked objects, masks, custom effects or complex branded motion graphics."
-        },
-        {
-          "type": "p",
-          "text": "To combine both tools, generate and review your subtitles in AENural, export an SRT file, and use it as a timing reference when creating editable text layers in After Effects. A compatible import script may help with larger projects. Review the exported file in our [online subtitle editor](/srt-editor-online) before the handoff."
-        },
-        {
-          "type": "p",
-          "text": "Inside After Effects, select a text layer, add an Opacity animator and set its Range Selector to **Based On: Words**. Set the animator opacity to zero, then keyframe the selector's Start value from 0% to 100%, leaving End at 100%, to reveal the text. [Adobe's text animation documentation](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html) explains additional selector controls."
-        },
-        {
-          "type": "p",
-          "text": "Remember that a standard phrase-level SRT doesn't carry the studio's visual styling or necessarily preserve individual word timings. Check the audio and adjust your keyframes if precise synchronization matters."
-        }
-      ]
-    },
-    {
-      "id": "choose-the-right-caption-export",
-      "title": "Choose the right caption export",
-      "blocks": [
-        {
-          "type": "table",
-          "caption": "Choose the right caption export",
-          "headers": [
-            "Export",
-            "Best for"
-          ],
-          "rows": [
-            [
-              "Captioned video",
-              "Social posts with permanently visible animated text"
-            ],
-            [
-              "SRT",
-              "Subtitle uploads, editing and timing reference"
-            ],
-            [
-              "VTT",
-              "Compatible web video players"
+  {
+    "slug": "after-effects-subtitles-srt-workflow",
+    "title": "How to Translate SRT Subtitles for After Effects Without Losing Timing",
+    "seoTitle": "Translate SRT Subtitles for After Effects | AENural",
+    "description": "Learn how to translate an SRT file with AENural, preserve subtitle timestamps and prepare editable text layers for multilingual After Effects videos.",
+    "category": "Subtitle Tutorials",
+    "keyword": "translate SRT subtitles After Effects",
+    "intent": "Translate SRT subtitles for After Effects without losing timing",
+    "kind": "workflow",
+    "introduction": "You've finished a video in After Effects, but your client now wants Spanish, Arabic and French versions. The animation is already approved, so rebuilding the subtitle timing for every language is the last thing you want to do.\n\nAENural's [online Subtitle Translator](/subtitle-translator-online-free) helps solve this problem. It translates your existing SRT file while keeping cue numbers and timestamps unchanged. You can then prepare translated text layers for After Effects or deliver separate subtitles, depending on the project.",
+    "sections": [
+      {
+        "id": "what-is-an-srt-file-and-why-does-it-matter",
+        "title": "What is an SRT file, and why does it matter?",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "An SRT (SubRip Subtitle) file stores caption text with the start and end time of each line or group of lines. Unlike a video with embedded captions, it lets you correct or replace the text separately."
+          },
+          {
+            "type": "p",
+            "text": "For example, an SRT might contain this cue:"
+          },
+          {
+            "type": "code",
+            "label": "",
+            "text": "1\n00:00:01,250 --> 00:00:03,750\nWelcome to our tutorial."
+          },
+          {
+            "type": "p",
+            "text": "After translation into Spanish, the same cue could read:"
+          },
+          {
+            "type": "code",
+            "label": "",
+            "text": "1\n00:00:01,250 --> 00:00:03,750\nBienvenidos a nuestro tutorial."
+          },
+          {
+            "type": "p",
+            "text": "The text changes, but the timing remains identical. You can find more information about the format in the [Library of Congress SRT reference](https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml)."
+          }
+        ]
+      },
+      {
+        "id": "how-to-translate-subtitles-with-aenural",
+        "title": "How to translate subtitles with AENural",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "**1. Prepare the original SRT file**"
+          },
+          {
+            "type": "p",
+            "text": "If you don't already have subtitles, use our [AI Caption Generator Studio](/auto-caption-generator) to transcribe video to text and download the captions as SRT. Review the video transcription first so that mistakes in the original dialogue don't carry over into every language."
+          },
+          {
+            "type": "p",
+            "text": "**2. Upload your subtitles and select a language**"
+          },
+          {
+            "type": "p",
+            "text": "Open the Subtitle Translator, upload your SRT file and select the source and target languages. You can translate subtitles to English, Urdu, Spanish or one of 100 supported languages without creating an account. Upload limits are 10 MB and 3,000 cues."
+          },
+          {
+            "type": "p",
+            "text": "**3. Generate the translated SRT**"
+          },
+          {
+            "type": "p",
+            "text": "Start the translation and wait for it to finish. AENural's SRT translator keeps the original cue numbers and timestamps while replacing the subtitle text. You can prepare multiple language versions from the same source file without resetting the timing for each one."
+          },
+          {
+            "type": "p",
+            "text": "**4. Review and download**"
+          },
+          {
+            "type": "p",
+            "text": "Compare the translated text with the source before downloading. Pay attention to brand names, numbers, idioms and technical terms. Ask a fluent speaker to review important projects."
+          },
+          {
+            "type": "p",
+            "text": "If a line needs further correction, open the translated file in our [online subtitle editor](/srt-editor-online). Save each language with a clear filename, such as `tutorial.es.srt` or `tutorial.ur.srt`, so files don't get mixed up."
+          }
+        ]
+      },
+      {
+        "id": "how-to-add-translated-srt-subtitles-in-after-effects",
+        "title": "How to add translated SRT subtitles in After Effects",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "After Effects offers detailed text styling, but a standard import doesn't automatically turn an SRT into editable animation layers. Check [Adobe's supported file formats](https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html) for your version."
+          },
+          {
+            "type": "p",
+            "text": "For short videos, you can create the translated text layers manually. For longer sequences, a trusted SRT import script or compatible extension may help."
+          },
+          {
+            "type": "steps",
+            "items": [
+              "Open the composition that matches your source video.",
+              "Create a text layer for each translated cue, or use your chosen importer.",
+              "Align each layer's start and end with the SRT timestamps, accounting for the composition's time offset and frame rate.",
+              "Preview the first few captions, including any gaps between sentences."
             ]
-          ]
-        },
-        {
-          "type": "p",
-          "text": "For later corrections, use our [online subtitle editor](/srt-editor-online). If you publish on YouTube, you can also follow its [official subtitle upload guide](https://support.google.com/youtube/answer/2734796?hl=en) to provide selectable captions alongside your video. Include meaningful sound cues as well as dialogue when preparing accessible subtitles, as recommended by the [W3C captioning guide](https://www.w3.org/WAI/media/av/captions/)."
-        }
-      ]
-    },
-    {
-      "id": "frequently-asked-questions",
-      "title": "Frequently asked questions",
-      "blocks": [
-        {
-          "type": "faq",
-          "items": [
-            {
-              "question": "Can I add captions without After Effects?",
-              "answer": "Yes. AENural's online subtitle generator lets you create and style captions directly in the browser. After Effects is optional when you only need a finished captioned video."
-            },
-            {
-              "question": "Can I edit AI-generated captions?",
-              "answer": "Yes. Review the generated text and timing before exporting. Automatic speech recognition is a helpful starting point, not a substitute for proofreading."
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "start-with-captions",
-      "title": "Start with captions, then get creative",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "You don't need to spend hours timing words just to make a good-looking video. Start with [AENural's free AI caption generator](/auto-caption-generator), settle on a readable style, and save After Effects for the animation work that genuinely needs it."
-        }
-      ]
-    }
-  ]
-},
+          },
+          {
+            "type": "p",
+            "text": "Once timing is correct, apply your text animation. Our [After Effects caption animation guide](/blog/after-effects-caption-text-animators) explains how to build word-by-word reveals and other readable effects."
+          }
+        ]
+      },
+      {
+        "id": "watch-for-longer-translated-lines",
+        "title": "Watch for longer translated lines",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "A perfectly synchronized translation can still be difficult to read. The same sentence may take more space in German than in English, while Arabic and Urdu require appropriate right-to-left text settings."
+          },
+          {
+            "type": "p",
+            "text": "Check font support, wrapping and reading speed in each language. Shorten wording where the meaning allows, rather than shrinking everything until it becomes unreadable."
+          },
+          {
+            "type": "p",
+            "text": "If every subtitle appears too early or late by the same amount, use the [SRT Timing Adjuster](/srt-timing-adjuster) to correct the offset before rebuilding layers."
+          }
+        ]
+      },
+      {
+        "id": "do-you-always-need-after-effects-for-translated-subtitles",
+        "title": "Do you always need After Effects for translated subtitles?",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Not necessarily. If you're uploading a video to YouTube, you can keep one video and provide separate translated subtitle tracks using [YouTube's subtitle upload instructions](https://support.google.com/youtube/answer/2734796)."
+          },
+          {
+            "type": "p",
+            "text": "After Effects is more useful when the translated text must appear directly inside the design, such as in branded animations or social media clips."
+          }
+        ]
+      },
+      {
+        "id": "frequently-asked-questions",
+        "title": "Frequently asked questions",
+        "blocks": [
+          {
+            "type": "faq",
+            "items": [
+              {
+                "question": "Does translating an SRT file change its timestamps?",
+                "answer": "AENural's translator preserves the source timestamps. However, you should still check readability because translated sentences may be longer."
+              },
+              {
+                "question": "Can I reuse the same subtitles for different languages?",
+                "answer": "Yes. Keep one reviewed source file, then create a separate translated SRT for each language."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "start-translating-without-rebuilding-your-timeline",
+        "title": "Start translating without rebuilding your timeline",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Already have accurately timed captions? There's no need to start over. Try [AENural's free Subtitle Translator](/subtitle-translator-online-free), review your translated files and spend your editing time on the creative work."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "after-effects-caption-text-animators",
+    "title": "After Effects Captions: Create Animated Text Faster With AENural",
+    "seoTitle": "After Effects Captions Made Easy With AENural Studio",
+    "description": "Create animated video captions with AENural's AI Caption Generator Studio. Generate word-timed subtitles, style them online or finish in After Effects.",
+    "category": "Auto Captions",
+    "keyword": "After Effects captions",
+    "intent": "Create animated captions faster with AENural, finishing in After Effects only when needed",
+    "kind": "tutorial",
+    "introduction": "You have finished editing a video in After Effects, the transitions look great, and the audio is ready. Then comes the part nobody looks forward to: typing every spoken sentence, creating text layers and matching each word to the audio.\n\nAfter Effects is excellent for custom text animation, but you don't have to build every caption manually. With [AENural's AI Caption Generator Studio](/auto-caption-generator), you can turn spoken dialogue into editable, word-timed captions, style them in your browser and export the result. If your video needs more advanced motion graphics, you can still use After Effects for the creative work.",
+    "sections": [
+      {
+        "id": "why-use-an-ai-caption-generator",
+        "title": "Why use an AI caption generator before animating text?",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "The biggest challenge with animated captions isn't always the animation itself. It's getting the words and timing right."
+          },
+          {
+            "type": "p",
+            "text": "Imagine editing a 45-second product demo. You might spend more time splitting sentences and adjusting keyframes than designing the actual video. AENural's Caption Studio handles the initial video transcription, giving you a starting point that you can review and refine."
+          },
+          {
+            "type": "p",
+            "text": "Instead of creating a new text layer for every phrase, you can generate auto captions, correct mistakes and choose how they appear as speech progresses. This is particularly useful for YouTube Shorts, Instagram Reels, TikTok videos and talking-head content."
+          }
+        ]
+      },
+      {
+        "id": "create-animated-captions-in-caption-studio",
+        "title": "How to create animated captions in AENural Caption Studio",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You don't need an After Effects plugin to use the browser-based studio. Here's a simple workflow:"
+          },
+          {
+            "type": "p",
+            "text": "**1. Upload your video**"
+          },
+          {
+            "type": "p",
+            "text": "Export your edited footage from After Effects without captions, or use an existing video. Open Caption Studio and upload a supported file, such as MP4, MOV or WebM."
+          },
+          {
+            "type": "p",
+            "text": "**2. Generate and review the captions**"
+          },
+          {
+            "type": "p",
+            "text": "Let the AI transcribe video to text. Play the video alongside the generated captions and correct any misheard names, technical terms or punctuation. Check word timing where the speaker talks quickly or pauses unexpectedly."
+          },
+          {
+            "type": "p",
+            "text": "**3. Customize your caption style**"
+          },
+          {
+            "type": "p",
+            "text": "Adjust the font, color, placement and animation to match the video. For a fast-paced Reel, try word-by-word emphasis. For a tutorial, keep the text more stable so viewers can concentrate on the explanation."
+          },
+          {
+            "type": "p",
+            "text": "Check your design against both light and dark scenes. If you're making a vertical video, our [caption placement guide](/blog/vertical-video-caption-placement) explains how to avoid covering faces, product details and social media controls."
+          },
+          {
+            "type": "p",
+            "text": "**4. Preview and export**"
+          },
+          {
+            "type": "p",
+            "text": "Watch the complete clip before exporting. Download a captioned video for social media if browser encoding is supported, or save an SRT or VTT subtitle file for a compatible editor or platform. Keep a clean copy of the original footage for future changes."
+          }
+        ]
+      },
+      {
+        "id": "when-to-use-after-effects-text-animators",
+        "title": "When should you use After Effects text animators?",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Caption Studio is useful when you want styled subtitles without building a separate animation for each sentence. After Effects makes more sense when captions must interact with tracked objects, masks, custom effects or complex branded motion graphics."
+          },
+          {
+            "type": "p",
+            "text": "To combine both tools, generate and review your subtitles in AENural, export an SRT file, and use it as a timing reference when creating editable text layers in After Effects. A compatible import script may help with larger projects. Follow our [After Effects subtitle workflow guide](/blog/after-effects-subtitles-srt-workflow) for a more detailed handoff."
+          },
+          {
+            "type": "p",
+            "text": "Inside After Effects, select a text layer, add an Opacity animator and set its Range Selector to **Based On: Words**. Set the animator opacity to zero, then keyframe the selector's Start value from 0% to 100%, leaving End at 100%, to reveal the text. [Adobe's text animation documentation](https://helpx.adobe.com/after-effects/desktop/animating-text/text-animation/animating-text.html) explains additional selector controls."
+          },
+          {
+            "type": "p",
+            "text": "Remember that a standard phrase-level SRT doesn't carry the studio's visual styling or necessarily preserve individual word timings. Check the audio and adjust your keyframes if precise synchronization matters."
+          }
+        ]
+      },
+      {
+        "id": "choose-the-right-caption-export",
+        "title": "Choose the right caption export",
+        "blocks": [
+          {
+            "type": "table",
+            "caption": "",
+            "headers": [
+              "Export",
+              "Best for"
+            ],
+            "rows": [
+              [
+                "Captioned video",
+                "Social posts with permanently visible animated text"
+              ],
+              [
+                "SRT",
+                "Subtitle uploads, editing and timing reference"
+              ],
+              [
+                "VTT",
+                "Compatible web video players"
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "For later corrections, use our [online subtitle editor](/srt-editor-online). If you publish on YouTube, you can also follow its [official subtitle upload guide](https://support.google.com/youtube/answer/2734796?hl=en) to provide selectable captions alongside your video. Include meaningful sound cues as well as dialogue when preparing accessible subtitles, as recommended by the [W3C captioning guide](https://www.w3.org/WAI/media/av/captions/)."
+          }
+        ]
+      },
+      {
+        "id": "frequently-asked-questions",
+        "title": "Frequently asked questions",
+        "blocks": [
+          {
+            "type": "faq",
+            "items": [
+              {
+                "question": "Can I add captions without After Effects?",
+                "answer": "Yes. AENural's online subtitle generator lets you create and style captions directly in the browser. After Effects is optional when you only need a finished captioned video."
+              },
+              {
+                "question": "Can I edit AI-generated captions?",
+                "answer": "Yes. Review the generated text and timing before exporting. Automatic speech recognition is a helpful starting point, not a substitute for proofreading."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "start-with-captions",
+        "title": "Start with captions, then get creative",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "You don't need to spend hours timing words just to make a good-looking video. Start with [AENural's free AI caption generator](/auto-caption-generator), settle on a readable style, and save After Effects for the animation work that genuinely needs it."
+          }
+        ]
+      }
+    ]
+  },
 ];

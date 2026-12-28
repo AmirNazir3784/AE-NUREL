@@ -10,6 +10,7 @@
 .illustration figcaption { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 16px 4px 4px; }
 .article code { font-family: var(--font-code); font-size: .86em; overflow-wrap: anywhere; }
 .article h3 { margin: 28px 0 14px; }
+.quote { margin: 28px 0; padding: 4px 0 4px 24px; border-left: 3px solid var(--accent); white-space: pre-line; }
 .article summary h3 { margin: 0; }
 .steps { counter-reset: instruction; list-style: none; padding: 0; margin: 30px 0; }
 .steps li { position: relative; padding: 0 0 26px 52px; counter-increment: instruction; }

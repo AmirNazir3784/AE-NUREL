@@ -79,166 +79,166 @@ export const captionCraftDrafts: EditorialDraft[] = [
     {id:"delivery-check",title:"Make a separate portrait review pass",blocks:[checklist("No caption covers information needed to understand the demonstration.","The longest block fits at the smallest intended playback size.","Titles, interface overlays and captions do not compete for the same space.","Caption timing and words still match after the portrait edit."),p("Check the final encoded export too. Preserve the full-frame master so a later layout change does not require starting the edit again.")]}
   ]
 },
-{
-  "slug": "choose-free-caption-software",
-  "title": "How to Choose Free Caption Software: The One-Minute Clip Test",
-  "seoTitle": "How to Choose Free Caption Software | AENural",
-  "description": "Compare free caption software using a one-minute video sample. Test accuracy, styling, privacy and exports with AENural's Gemini-powered Caption Studio.",
-  "category": "Auto Captions",
-  "keyword": "free caption software",
-  "intent": "Choose free caption software with a one-minute clip test",
-  "kind": "comparison",
-  "introduction": "Finding free caption software is easy. Finding a tool that actually saves editing time is another story. Some generators produce text quickly, but correcting the words, adjusting the layout and downloading a usable file can take longer than expected.\n\nBefore committing to a tool, try it with a one-minute video from your own workflow. [AENural's AI Caption Generator Studio](/auto-caption-generator), powered by Google Gemini, is a useful place to start. It lets you create, edit and style timed captions in your browser without paying for a subscription.\n\nHere's what to look for during that trial.",
-  "sections": [
-    {
-      "id": "1-measure-the-time-spent-correcting-captions",
-      "title": "1. Measure the time spent correcting captions",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "Free video transcription is only useful if the results can be corrected efficiently. Instead of comparing advertised accuracy percentages, choose a 60-second clip containing a long sentence, a brand name, a number and some background noise."
-        },
-        {
-          "type": "p",
-          "text": "Generate the subtitles and note how long it takes to reach a version you're comfortable publishing. With AENural, Gemini handles the speech recognition, while you can review and adjust the resulting word-timed text."
-        },
-        {
-          "type": "p",
-          "text": "Imagine you produce 12 clips each week. If a caption maker saves you five minutes per clip, that's an hour of editing time back every week. It's an illustrative calculation, not a guaranteed performance figure, but a useful way to judge the value of your own test."
-        }
-      ]
-    },
-    {
-      "id": "2-check-whether-the-software-fits-your-content",
-      "title": "2. Check whether the software fits your content",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "Not every video needs animated words. A product demonstration, a university lecture and a short comedy clip have different captioning needs."
-        },
-        {
-          "type": "p",
-          "text": "AENural's studio gives you control over typeface, text color, placement and motion. It also offers silence and filler-word cleanup if you need to tighten a talking-head clip. Preview any cuts before exporting, because a natural pause may be part of the story."
-        },
-        {
-          "type": "p",
-          "text": "For accessible videos, check whether your closed captioning software lets you add relevant sound descriptions and identify speakers. The [W3C accessibility guidance](https://www.w3.org/WAI/media/av/captions/) explains why captions need to communicate meaningful audio information, not just dialogue."
-        }
-      ]
-    },
-    {
-      "id": "3-understand-what-s-actually-free",
-      "title": "3. Understand what's actually free",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "A free AI caption generator should explain its limits before you spend time editing. AENural offers its transcription, styling and advanced caption controls without a purchase or account requirement."
-        },
-        {
-          "type": "p",
-          "text": "The studio accepts supported media files within its 500 MB and 30-minute limits. Browser-rendered captioned videos include an AENural watermark. You can also download SRT and VTT subtitle files, which are separate timed-text deliverables."
-        },
-        {
-          "type": "p",
-          "text": "If the free option doesn't fit your client's branding requirements, check the subtitle-file workflow before deciding whether to continue."
-        }
-      ]
-    },
-    {
-      "id": "4-test-the-output-your-audience-needs",
-      "title": "4. Test the output your audience needs",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "An attractive preview is not the final deliverable. Download a file and open it independently to see whether it works for your publishing destination."
-        },
-        {
-          "type": "table",
-          "caption": "What to export for your project",
-          "headers": [
-            "Your project",
-            "What to export"
-          ],
-          "rows": [
-            [
-              "Instagram Reel or TikTok",
-              "Captioned MP4 or WebM, where browser encoding is supported"
+  {
+    "slug": "choose-free-caption-software",
+    "title": "How to Choose Free Caption Software: The One-Minute Clip Test",
+    "seoTitle": "How to Choose Free Caption Software | AENural",
+    "description": "Compare free caption software using a one-minute video sample. Test accuracy, styling, privacy and exports with AENural's Gemini-powered Caption Studio.",
+    "category": "Auto Captions",
+    "keyword": "free caption software",
+    "intent": "Choose free caption software with a one-minute clip test",
+    "kind": "comparison",
+    "introduction": "Finding free caption software is easy. Finding a tool that actually saves editing time is another story. Some generators produce text quickly, but correcting the words, adjusting the layout and downloading a usable file can take longer than expected.\n\nBefore committing to a tool, try it with a one-minute video from your own workflow. [AENural's AI Caption Generator Studio](/auto-caption-generator), powered by Google Gemini, is a useful place to start. It lets you create, edit and style timed captions in your browser without paying for a subscription.\n\nHere's what to look for during that trial.",
+    "sections": [
+      {
+        "id": "1-measure-the-time-spent-correcting-captions",
+        "title": "1. Measure the time spent correcting captions",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Free video transcription is only useful if the results can be corrected efficiently. Instead of comparing advertised accuracy percentages, choose a 60-second clip containing a long sentence, a brand name, a number and some background noise."
+          },
+          {
+            "type": "p",
+            "text": "Generate the subtitles and note how long it takes to reach a version you're comfortable publishing. With AENural, Gemini handles the speech recognition, while you can review and adjust the resulting word-timed text."
+          },
+          {
+            "type": "p",
+            "text": "Imagine you produce 12 clips each week. If a caption maker saves you five minutes per clip, that's an hour of editing time back every week. It's an illustrative calculation, not a guaranteed performance figure, but a useful way to judge the value of your own test."
+          }
+        ]
+      },
+      {
+        "id": "2-check-whether-the-software-fits-your-content",
+        "title": "2. Check whether the software fits your content",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Not every video needs animated words. A product demonstration, a university lecture and a short comedy clip have different captioning needs."
+          },
+          {
+            "type": "p",
+            "text": "AENural's studio gives you control over typeface, text color, placement and motion. It also offers silence and filler-word cleanup if you need to tighten a talking-head clip. Preview any cuts before exporting, because a natural pause may be part of the story."
+          },
+          {
+            "type": "p",
+            "text": "For accessible videos, check whether your closed captioning software lets you add relevant sound descriptions and identify speakers. The [W3C accessibility guidance](https://www.w3.org/WAI/media/av/captions/) explains why captions need to communicate meaningful audio information, not just dialogue."
+          }
+        ]
+      },
+      {
+        "id": "3-understand-what-s-actually-free",
+        "title": "3. Understand what's actually free",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "A free AI caption generator should explain its limits before you spend time editing. AENural offers its transcription, styling and advanced caption controls without a purchase or account requirement."
+          },
+          {
+            "type": "p",
+            "text": "The studio accepts supported media files within its 500 MB and 30-minute limits. Browser-rendered captioned videos include an AENural watermark. You can also download SRT and VTT subtitle files, which are separate timed-text deliverables."
+          },
+          {
+            "type": "p",
+            "text": "If the free option doesn't fit your client's branding requirements, check the subtitle-file workflow before deciding whether to continue."
+          }
+        ]
+      },
+      {
+        "id": "4-test-the-output-your-audience-needs",
+        "title": "4. Test the output your audience needs",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "An attractive preview is not the final deliverable. Download a file and open it independently to see whether it works for your publishing destination."
+          },
+          {
+            "type": "table",
+            "caption": "",
+            "headers": [
+              "Your project",
+              "What to export"
             ],
-            [
-              "YouTube video",
-              "SRT file for selectable subtitles"
-            ],
-            [
-              "Website video player",
-              "VTT for a compatible player"
-            ],
-            [
-              "Client editing handoff",
-              "Reviewed SRT or VTT, plus the matching video"
+            "rows": [
+              [
+                "Instagram Reel or TikTok",
+                "Captioned MP4 or WebM, where browser encoding is supported"
+              ],
+              [
+                "YouTube video",
+                "SRT file for selectable subtitles"
+              ],
+              [
+                "Website video player",
+                "VTT for a compatible player"
+              ],
+              [
+                "Client editing handoff",
+                "Reviewed SRT or VTT, plus the matching video"
+              ]
             ]
-          ]
-        },
-        {
-          "type": "p",
-          "text": "YouTube's [supported caption formats](https://support.google.com/youtube/answer/2734698) explain which subtitle files the platform accepts. Our [SRT to VTT converter](/srt-to-vtt) can help you prepare a selectable subtitle file for a compatible player."
-        }
-      ]
-    },
-    {
-      "id": "5-find-out-how-the-tool-handles-your-footage",
-      "title": "5. Find out how the tool handles your footage",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "An online video caption generator may process your media differently from an installed editing application."
-        },
-        {
-          "type": "p",
-          "text": "AENural extracts audio in your browser and sends that audio to Gemini for transcription, while the video picture stays on your device. Before processing confidential client recordings, review the [AENural privacy policy](/privacy) and make sure you have permission to share the audio."
-        },
-        {
-          "type": "p",
-          "text": "For your first trial, use a non-sensitive recording. An inexpensive workflow should still respect your client's confidentiality requirements."
-        }
-      ]
-    },
-    {
-      "id": "do-you-need-software-for-generating-captions-or-editing-them",
-      "title": "Do you need software for generating captions or editing them?",
-      "blocks": [
-        {
-          "type": "p",
-          "text": "If your main goal is to transcribe video to text and create new subtitles, Caption Studio is designed for that job. If you already have a timed subtitle file, another transcription pass may be unnecessary."
-        },
-        {
-          "type": "p",
-          "text": "For quick browser-based corrections, try AENural's [SRT editor](/srt-editor-online). An established open-source application such as [Subtitle Edit](https://subtitleedit.github.io/subtitleedit/) is another option for detailed subtitle editing."
-        }
-      ]
-    },
-    {
-      "id": "your-caption-software-decision-checklist",
-      "title": "Your caption software decision checklist",
-      "blocks": [
-        {
-          "type": "checklist",
-          "items": [
-            "Can you correct words and adjust timing easily?",
-            "Are your chosen style and language readable on the actual video?",
-            "Can you export the required file without unexpected charges?",
-            "Are the watermark, file limits and data handling suitable for your project?"
-          ]
-        },
-        {
-          "type": "p",
-          "text": "A tool doesn't need every feature to be the right choice. It needs to deliver what you publish, with a reasonable amount of effort."
-        },
-        {
-          "type": "p",
-          "text": "Try the same one-minute clip in [AENural's free caption generator](/auto-caption-generator) and make the decision based on your actual editing experience, not a list of promises."
-        }
-      ]
-    }
-  ]
-}
+          },
+          {
+            "type": "p",
+            "text": "YouTube's [supported caption formats](https://support.google.com/youtube/answer/2734698) explain which subtitle files the platform accepts. Our [open and closed captions guide](/blog/open-closed-captions-subtitles-difference) can also help you decide between permanent and selectable text."
+          }
+        ]
+      },
+      {
+        "id": "5-find-out-how-the-tool-handles-your-footage",
+        "title": "5. Find out how the tool handles your footage",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "An online video caption generator may process your media differently from an installed editing application."
+          },
+          {
+            "type": "p",
+            "text": "AENural extracts audio in your browser and sends that audio to Gemini for transcription, while the video picture stays on your device. Before processing confidential client recordings, review the [AENural privacy policy](/privacy) and make sure you have permission to share the audio."
+          },
+          {
+            "type": "p",
+            "text": "For your first trial, use a non-sensitive recording. An inexpensive workflow should still respect your client's confidentiality requirements."
+          }
+        ]
+      },
+      {
+        "id": "do-you-need-software-for-generating-captions-or-editing-them",
+        "title": "Do you need software for generating captions or editing them?",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "If your main goal is to transcribe video to text and create new subtitles, Caption Studio is designed for that job. If you already have a timed subtitle file, another transcription pass may be unnecessary."
+          },
+          {
+            "type": "p",
+            "text": "For quick browser-based corrections, try AENural's [SRT editor](/srt-editor-online). An established open-source application such as [Subtitle Edit](https://subtitleedit.github.io/subtitleedit/) is another option for detailed subtitle editing."
+          }
+        ]
+      },
+      {
+        "id": "your-caption-software-decision-checklist",
+        "title": "Your caption software decision checklist",
+        "blocks": [
+          {
+            "type": "checklist",
+            "items": [
+              "Can you correct words and adjust timing easily?",
+              "Are your chosen style and language readable on the actual video?",
+              "Can you export the required file without unexpected charges?",
+              "Are the watermark, file limits and data handling suitable for your project?"
+            ]
+          },
+          {
+            "type": "p",
+            "text": "A tool doesn't need every feature to be the right choice. It needs to deliver what you publish, with a reasonable amount of effort."
+          },
+          {
+            "type": "p",
+            "text": "Try the same one-minute clip in [AENural's free caption generator](/auto-caption-generator) and make the decision based on your actual editing experience, not a list of promises."
+          }
+        ]
+      }
+    ]
+  }
 ];

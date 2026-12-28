@@ -12,11 +12,25 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Blogs 01-07 were rewritten from supplied MD files (Dec 28-29, 2026):
+// their supplied SEO title is the exact tab title, with no added suffix.
+const EXACT_SEO_TITLE_SLUGS = new Set([
+  "after-effects-caption-text-animators",
+  "after-effects-subtitles-srt-workflow",
+  "capcut-auto-captions-review",
+  "choose-free-caption-software",
+  "davinci-resolve-import-srt",
+  "davinci-resolve-subtitle-export",
+  "davinci-resolve-subtitle-track-style",
+]);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = postForSlug(slug);
   if (!post || !articleContent[post.id]) notFound();
-  const base = pageMetadata(post.title, post.description, `/blog/${post.slug}`);
+  const base = EXACT_SEO_TITLE_SLUGS.has(post.slug)
+    ? pageMetadata(post.seoTitle, post.description, `/blog/${post.slug}`, { absoluteTitle: true })
+    : pageMetadata(post.title, post.description, `/blog/${post.slug}`);
   return {
     ...base,
     robots: { index: post.status === "published", follow: post.status === "published" },
@@ -31,7 +45,7 @@ export default async function BlogArticlePage({ params }: Props) {
   const content = articleContent[post.id];
   if (!content) notFound();
   const { Body, Visual } = content;
-  const base = pageMetadata(post.seoTitle, post.description, `/blog/${post.slug}`);
+  const base = pageMetadata(post.seoTitle, post.description, `/blog/${post.slug}`, { absoluteTitle: true });
   const url = String(base.alternates!.canonical);
   const origin = new URL(url).origin;
   const schema = post.status === "published" ? {
