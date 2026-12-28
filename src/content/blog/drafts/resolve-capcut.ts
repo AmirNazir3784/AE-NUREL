@@ -22,7 +22,7 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
         },
         {
           "type": "table",
-          "title": "Find out why your subtitles are out of sync",
+          "caption": "Find out why your subtitles are out of sync",
           "headers": [
             "What happens in Resolve",
             "Likely timing problem",
@@ -66,7 +66,7 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
         },
         {
           "type": "table",
-          "title": "Fix gradual subtitle drift with AENural",
+          "caption": "Fix gradual subtitle drift with AENural",
           "headers": [
             "Checkpoint",
             "Original subtitle time",
@@ -252,7 +252,7 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
         },
         {
           "type": "table",
-          "title": "Convert your SRT to VTT for website videos",
+          "caption": "Convert your SRT to VTT for website videos",
           "headers": [
             "Detail",
             "SRT",
@@ -333,7 +333,7 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
       "blocks": [
         {
           "type": "table",
-          "title": "Deliver the right file for each destination",
+          "caption": "Deliver the right file for each destination",
           "headers": [
             "Client requirement",
             "Suggested deliverable"
