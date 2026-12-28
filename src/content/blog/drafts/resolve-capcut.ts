@@ -2,35 +2,193 @@ import { type EditorialDraft, p, steps, checklist, table, code, note } from "../
 
 export const resolveCapcutDrafts: EditorialDraft[] = [
 {
-  slug:"davinci-resolve-import-srt",title:"DaVinci Resolve SRT Import: Check the Timeline Before Styling",seoTitle:"DaVinci Resolve SRT Import and Timeline Checks",description:"Bring reviewed subtitles into Resolve, compare their time origin with the final timeline and keep caption creation separate from automatic transcription.",category:"Subtitle Tutorials",keyword:"DaVinci Resolve import SRT",intent:"Import existing captions without unnecessary speech recognition",kind:"tutorial",
-  introduction:"To import an existing SRT file, use DaVinci Resolve's subtitle import workflow and inspect the subtitle track against the final timeline. You do not need a new transcription pass just to import reviewed timed text. Check the timeline origin, matching edit and language before adjusting its appearance.",
-  sections:[
-{
-  "id": "check-import-source-aenural",
-  "title": "Check the file before blaming the Resolve timeline",
-  "blocks": [
+  "slug": "davinci-resolve-import-srt",
+  "title": "How to Import SRT in DaVinci Resolve and Fix Subtitle Timing",
+  "seoTitle": "DaVinci Resolve SRT Import: Fix Subtitle Timing First",
+  "description": "Fix out-of-sync subtitles with AENural's free Subtitle Sync Fixer and SRT Timing Adjuster before importing captions into your DaVinci Resolve timeline.",
+  "category": "Subtitle Tutorials",
+  "keyword": "DaVinci Resolve import SRT",
+  "intent": "Fix subtitle timing and import SRT into DaVinci Resolve",
+  "kind": "tutorial",
+  "introduction": "Have you ever imported subtitles into DaVinci Resolve, checked the opening scene and thought everything was fine, only to discover that the captions were several seconds out of sync by the ending?\n\nThis is a frustrating problem, especially when a client has already approved the wording. The good news is that you may not need to redo the video transcription or drag hundreds of subtitle blocks individually.\n\nAENural's [Subtitle Sync Fixer](/subtitle-sync-fixer) helps correct gradual timing drift in an existing SRT file before you import it into Resolve. For constant subtitle delays, a simpler timing adjustment is usually enough.",
+  "sections": [
     {
-      "type": "steps",
-      "items": [
-        "Open [AENural’s Subtitle Editor](/srt-editor-online), select **Upload subtitle file** and load the exact SRT you intend to import. Check its first line, **Start** and **End** against the source recording.",
-        "Correct any verified text mistake in **Subtitle text**, then use **Download SRT** to create a reviewed working copy. Preserve the supplied file separately.",
-        "Import that copy into the intended Resolve timeline through the subtitle workflow. Compare the first spoken line before applying track styling, then check middle and final passages."
+      "id": "find-out-why-your-subtitles-are-out-of-sync",
+      "title": "Find out why your subtitles are out of sync",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Before changing timestamps, compare three clear spoken lines: one near the beginning, another in the middle and one near the end of the final video."
+        },
+        {
+          "type": "table",
+          "title": "Find out why your subtitles are out of sync",
+          "headers": [
+            "What happens in Resolve",
+            "Likely timing problem",
+            "Recommended fix"
+          ],
+          "rows": [
+            [
+              "Every caption appears two seconds early",
+              "Constant offset",
+              "Shift the whole SRT file"
+            ],
+            [
+              "Captions become increasingly late",
+              "Gradual drift",
+              "Use two-point subtitle synchronization"
+            ],
+            [
+              "Captions suddenly jump after a scene change",
+              "Different edit or a missing section",
+              "Correct the affected cues individually"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "This distinction matters. Moving all captions by two seconds might fix the opening of a drifting subtitle track while making later sections worse."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "If you need to isolate a file problem, [download the two-cue SRT sample](/blog/srt-vs-vtt-subtitle-formats/sample.srt) and import it in a disposable timeline. Its first cue begins at 1.250 seconds; the last ends at 6.500. It contains invented text, so it is an import fixture rather than captions matching your video."
+      "id": "fix-gradual-subtitle-drift-with-aenural",
+      "title": "Fix gradual subtitle drift with AENural",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Suppose an external subtitle file was prepared for your interview, but the timing gradually falls out of alignment with the final footage."
+        },
+        {
+          "type": "p",
+          "text": "Here is an illustrative example of captions arriving progressively too early:"
+        },
+        {
+          "type": "table",
+          "title": "Fix gradual subtitle drift with AENural",
+          "headers": [
+            "Checkpoint",
+            "Original subtitle time",
+            "Correct video time"
+          ],
+          "rows": [
+            [
+              "Opening",
+              "00:00:15,000",
+              "00:00:16,000"
+            ],
+            [
+              "Middle",
+              "00:05:15,000",
+              "00:05:18,000"
+            ],
+            [
+              "Ending",
+              "00:10:15,000",
+              "00:10:20,000"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The required correction grows from one second to five seconds. Instead of applying one fixed shift, use AENural's free sync tool (no signup required):"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Upload your SRT or VTT file to Subtitle Sync Fixer.",
+            "Enter the original and correct video times for an early cue under **Early reference**.",
+            "Add the corresponding times for a late cue under **Late reference**.",
+            "Select **Fix sync**, review the preview and download the corrected subtitle file."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The tool recalculates cue timing using both references while preserving the subtitle wording. Replay the middle section as well, since matching the endpoints doesn't prove that every caption is synchronized. For irregular timing drift, [Subtitle Edit's point-sync documentation](https://subtitleedit.github.io/subtitleedit/features/point-sync.html) explains when additional synchronization points may help."
+        }
+      ]
     },
     {
-      "type": "p",
-      "text": "If the sample loads but your file does not, inspect the file’s structure or supported encoding. If both load but your dialogue is offset, compare the timeline placement and source cut instead. Do not change the source timestamps and move the imported item by the same offset; that applies the correction twice. Record which adjustment you chose so later imports use the same origin."
+      "id": "adjust-srt-file-timing-for-a-constant-delay",
+      "title": "Adjust SRT file timing for a constant delay",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "If your captions are always early or late by the same amount, use the [SRT Timing Adjuster](/srt-timing-adjuster) instead."
+        },
+        {
+          "type": "p",
+          "text": "For example, you added a three-second introductory logo to an approved video, but the subtitle file still follows the original cut. Move the captions three seconds later and save the adjusted SRT."
+        },
+        {
+          "type": "p",
+          "text": "If only one section changed, repair the individual timestamps and text in our [online subtitle editor](/srt-editor-online). Avoid stretching an entire caption track to fix an isolated edit. Our [subtitle synchronization guide](/blog/fix-subtitles-out-of-sync) explains how to diagnose more complicated timing problems."
+        }
+      ]
+    },
+    {
+      "id": "how-to-add-captions-in-davinci-resolve-from-an-srt-file",
+      "title": "How to add captions in DaVinci Resolve from an SRT file",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Once the corrected subtitles are ready, bring them into your project:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open the Edit page and select the correct timeline.",
+            "Use the subtitle import command, such as **File > Import > Subtitle** where available in your version, and choose the corrected SRT.",
+            "Place the imported subtitle media on a subtitle track, aligning its first cue with the corresponding moment in the video.",
+            "Check the opening, middle and ending before applying track-wide styling.",
+            "Adjust font, size and position using the Inspector."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Blackmagic Design's [official Edit page overview](https://www.blackmagicdesign.com/products/davinciresolve/edit/) confirms SRT import, subtitle track editing and styling support. Its [Resolve editor's training guide](https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-18-Editors-Guide.pdf#page=465) also demonstrates the subtitle import workflow."
+        }
+      ]
+    },
+    {
+      "id": "be-careful-with-the-timeline-start-timecode",
+      "title": "Be careful with the timeline start timecode",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A Resolve timeline might begin at 01:00:00:00 rather than zero. An SRT cue timed twelve seconds from the start of the video should still appear twelve seconds into the matching timeline."
+        },
+        {
+          "type": "p",
+          "text": "When entering correction references in AENural, use elapsed time from the video start. Don't add the timeline's start-time offset to your SRT and then apply that same offset again when placing the subtitle track."
+        }
+      ]
+    },
+    {
+      "id": "do-you-need-auto-captions-in-resolve-to-import-subtitles",
+      "title": "Do you need auto captions in Resolve to import subtitles?",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "No new speech recognition is needed when you already have a reviewed SRT. If you don't have one, create it with [AENural's AI Caption Generator Studio](/auto-caption-generator) before importing."
+        }
+      ]
+    },
+    {
+      "id": "make-your-subtitle-handoff-smoother",
+      "title": "Make your subtitle handoff smoother",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Keep the original file, the corrected SRT and the matching video revision together. When working across editing applications, synchronized subtitles are far easier to reuse than manually repaired timeline blocks."
+        },
+        {
+          "type": "p",
+          "text": "Start with [AENural's Subtitle Sync Fixer](/subtitle-sync-fixer) and choose the correction that matches your timing problem before returning to Resolve."
+        }
+      ]
     }
-  ]
-},
-    {id:"existing-captions",title:"Start from the reviewed subtitle file",blocks:[p("Keep the original SRT and identify the video version it belongs to. A file timed against a separately exported clip can require a different placement from a file timed against the complete programme. Confirm that distinction before changing every cue."),p("Blackmagic's current [Edit-page overview](https://www.blackmagicdesign.com/products/davinciresolve/edit) documents subtitle import, timeline editing and track styles. Automatic speech recognition is a separate feature; do not confuse importing a file with generating its words from audio.")]},
-    {id:"import-check",title:"Import, place and compare",blocks:[steps("Open the intended Resolve project and timeline, preserving a backup before broad changes.","Use the subtitle import command for the SRT and place the resulting subtitle media on the intended timeline.","Select the subtitle track and inspect the first identifiable line against speech.","Compare a middle and final line before deciding whether a placement shift or section-specific correction is needed."),code("Illustrative timeline-origin check","A clip-relative cue starts 3 seconds after the clip begins.\nThe clip is placed 90 seconds into the programme.\nExpected programme position for the cue: 93 seconds."),p("Do not apply an offset twice, once to the file and again when placing it. If the beginning matches but a later section does not, compare the edit rather than repeatedly dragging the whole track.")]},
-    {id:"style-after-timing",title:"Review appearance after timing is stable",blocks:[p("Use the Inspector's subtitle/track controls for the selected subtitle content in your installed version. Check font availability, line wrapping and position on representative long cues. A plain SRT import should not be expected to reproduce another application's animation or full design."),table("Useful checks after import",["Check","Why it matters"],[["Text versus audio","The file may be valid but belong to another cut."],["Timeline origin","A clip-relative file and a full-programme file have different placement needs."],["Track/language","Multiple tracks can make the wrong captions look like an import failure."],["Long lines","A replacement font or aspect ratio can change wrapping."]])]},
-    {id:"keep-delivery-separate",title:"Verify the eventual export separately",blocks:[p("Seeing captions in the timeline is not proof that the delivery preset will include them in the desired way. Decide whether the receiver needs a separate subtitle file or permanent text in the picture, then test an exported sample."),checklist("The imported language and revision are correct.","Speech checks align at the beginning, middle and end.","The intended track is selected.","The final video and/or sidecar are opened independently."),p("For file repairs before import, use the [Subtitle Editor](/srt-editor-online). For broader timing patterns, use the existing [synchronization guide](/blog/fix-subtitles-out-of-sync). Native app menu details should be checked against the installed Resolve manual before a production handoff.")]}
   ]
 },
 {

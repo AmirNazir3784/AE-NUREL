@@ -2,22 +2,6 @@ import { q, type ArticleQuestionSet } from "./model.ts";
 
 export const resolveCapcutQuestions: ArticleQuestionSet[] = [
   {
-    slug: "davinci-resolve-import-srt", title: "Resolve subtitle import and timeline alignment",
-    verification: ["resolve-manual", "aenural-editor", "aenural-sync"],
-    items: [
-      q("Why does my imported SRT appear at the playhead instead of the expected time?", "Inspect the import/placement workflow and the timeline's start timecode. Compare the first cue with its real position in the matching video. Do not assume a file timed from zero has the same origin as your sequence.", "resolve-timecode", "reported-problem"),
-      q("Insert subtitles using timecode appears to do nothing. What should I inspect?", "Check that the cue times fall within the intended timeline range and that the file has valid structure. Test a short known-good sample and confirm your Resolve version. Preserve the project before changing its time origin.", "resolve-timecode", "reported-problem"),
-      q("Am I importing a subtitle track or replacing source transcription?", "Those are different targets. Use the subtitle workflow when you need timed text on the timeline. A transcript-window or source-clip operation may affect a different object, so confirm what changed before continuing.", "resolve-transcription-target", "reported-problem"),
-      q("Do I need Studio's speech recognition to import reviewed SRT captions?", "An existing timed subtitle file is a different input from generating captions from speech. Follow the supported subtitle import workflow for your installed version. Do not buy a recognition feature simply to repeat an already completed transcription.", "resolve-manual-captions"),
-      q("The subtitle track exists but I cannot see any words. Is import broken?", "Check track display, cue timing, visibility and text position before rebuilding it. Seek inside a known cue and compare with a simple sample. A hidden or out-of-range caption is different from an empty or rejected file.", "resolve-invisible"),
-      q("Why does an SRT timed for a short clip not align in my full programme?", "The short clip and programme may use different time origins. Account for where that clip begins in the sequence, and avoid applying the offset twice. Check another recognizable line before approving the placement.", "resolve-timecode"),
-      q("Can a director's trimmed SRT automatically make all my video edit decisions?", "Do not assume a subtitle import is a full media-edit interchange. It contains cue text and timing, not every relationship needed to reconstruct a project. Verify any paper-edit workflow separately on a disposable sequence.", "resolve-timecode"),
-      q("Why did translated SRT text change the wrong transcript in my project?", "Confirm whether the command targeted source transcription, timeline transcription or a subtitle track. Keep language-specific project copies and check a distinctive translated phrase. Do not overwrite the only source-language master while investigating.", "resolve-transcription-target", "reported-problem"),
-      q("What can I repair in AENural before the Resolve import?", "Use [Subtitle Editor](/srt-editor-online) to inspect supported text, Start/End values and issues. Save a corrected SRT with a new revision name, then verify its opening cue and known correction in Resolve.", "resolve-timecode"),
-      q("Should I change every cue because Resolve's timeline begins at one hour?", "First establish how the intended import/export workflow treats that origin. Measure the difference against the recording, preserve the source and test one copy. A blanket shift without that check can add a second offset.", "resolve-export-offset"),
-    ],
-  },
-  {
     slug: "davinci-resolve-subtitle-export", title: "Resolve captions missing from the final output",
     verification: ["resolve-manual", "handbrake-subtitles", "aenural-editor"],
     items: [

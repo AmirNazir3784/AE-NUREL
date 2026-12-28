@@ -72,6 +72,22 @@ function FreeCaptionSoftwareVisual() {
 }
 const freeCaptionSoftware = batchDrafts.find(article => article.slug === "choose-free-caption-software")!;
 
+// Blog 05 (rewritten Dec 29, 2026): same new-look hero visual, for fixing
+// subtitle drift before importing the SRT into DaVinci Resolve.
+function DaVinciResolveImportVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>Subtitle Sync Fixer</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Fix</span><span className={styles.articleVisualActive}>subtitle drift</span><span>first</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload SRT</li><li>Set references</li><li>Fix sync</li><li>Import</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/subtitle-sync-fixer">Open Subtitle Sync Fixer →</a>
+  </div>;
+}
+const daVinciResolveImport = batchDrafts.find(article => article.slug === "davinci-resolve-import-srt")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -82,6 +98,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
   "draft-after-effects-subtitles-srt-workflow": { introduction: afterEffectsSubtitles.introduction, Body: function AfterEffectsSubtitlesBody() { return <EditorialDraftBody article={afterEffectsSubtitles} />; }, Visual: AfterEffectsSubtitlesVisual },
   "draft-capcut-auto-captions-review": { introduction: capCutCaptions.introduction, Body: function CapCutCaptionsBody() { return <EditorialDraftBody article={capCutCaptions} />; }, Visual: CapCutCaptionsVisual },
   "draft-choose-free-caption-software": { introduction: freeCaptionSoftware.introduction, Body: function FreeCaptionSoftwareBody() { return <EditorialDraftBody article={freeCaptionSoftware} />; }, Visual: FreeCaptionSoftwareVisual },
+  "draft-davinci-resolve-import-srt": { introduction: daVinciResolveImport.introduction, Body: function DaVinciResolveImportBody() { return <EditorialDraftBody article={daVinciResolveImport} />; }, Visual: DaVinciResolveImportVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },
