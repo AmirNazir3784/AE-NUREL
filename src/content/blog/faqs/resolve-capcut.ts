@@ -2,22 +2,6 @@ import { q, type ArticleQuestionSet } from "./model.ts";
 
 export const resolveCapcutQuestions: ArticleQuestionSet[] = [
   {
-    slug: "davinci-resolve-subtitle-track-style", title: "Track styles, exceptions and changing frames",
-    verification: ["resolve-manual", "resolve20-animated", "aenural-editor"],
-    items: [
-      q("Why did changing one subtitle's font change all the others?", "Check whether you edited the track style rather than an individual caption override. Use the track for the default appearance and apply exceptions deliberately. Test one cue before making a broad change across the project.", "resolve-style-global", "reported-problem"),
-      q("How do I make one caption different without rebuilding the whole track?", "Use the supported per-caption customization controls for your release and check which properties they actually override. Preserve the default style. Not every background or effect setting necessarily has the same per-cue controls.", "resolve-style-global"),
-      q("Why is the background setting available on the track but not the individual caption?", "Some properties have different scopes in a given Resolve version. Check its manual instead of assuming every track property can be overridden on a cue. Test an alternative arrangement on a copy before restructuring the subtitles.", "resolve-style-global", "reported-problem"),
-      q("Should I use a subtitle track or create a Text+ title for every line?", "Use the subtitle workflow for a consistent editable caption master. Choose graphics where the design genuinely needs them. Keep the timed text separately so appearance experiments do not leave you without a usable subtitle deliverable.", "resolve-manual-captions", "reported-problem"),
-      q("Can newer Resolve versions animate subtitle tracks?", "[Resolve 20 introduced Studio-only AI Animated Subtitles](https://documents.blackmagicdesign.com/SupportNotes/DaVinci_Resolve_20_New_Features_Guide.pdf) using templates applied to a subtitle track header. That is separate from an ordinary static track style. Check the version and feature you have before following an older workflow.", "resolve-animation20"),
-      q("Why does my caption style stop fitting after a portrait crop?", "The available frame width and subject position changed. Recheck wrapping, size and placement in the final aspect ratio. A style that worked in landscape is not automatically a readable portrait layout.", "vertical-fcpx"),
-      q("Will the SRT export carry the approved background box and animation?", "No reliable basic-SRT handoff should be assumed to carry that design. Keep the Resolve project and a visual reference or required rendered output. Review the SRT independently as text and timing.", "resolve-style-global"),
-      q("How do I choose a useful style test instead of checking only the first cue?", "Include the longest real line, an accented name, a bright background and a shot with lower-thirds. Check readability and collisions in playback. A short opening sentence rarely exposes the whole track's layout problems.", "delivery-team"),
-      q("Should I make one global font change after correcting exceptions?", "Recheck those exceptions afterward. Font widths and metrics affect wrapping and position. Keep a small record of intentionally customized cues so a track-wide update does not silently undo or crowd their approved presentation.", "resolve-style-global"),
-      q("Can AENural preserve my Resolve design while fixing a spelling mistake?", "AENural can edit supported SRT/VTT words and timing, not the Resolve project style itself. Update the text master, then reconcile the correction in Resolve and inspect the styled output before delivery.", "resolve-style-global"),
-    ],
-  },
-  {
     slug: "import-srt-capcut-desktop-web", title: "CapCut subtitle imports across platforms",
     verification: ["capcut-import-help", "aenural-editor"],
     items: [

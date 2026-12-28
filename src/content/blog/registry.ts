@@ -144,7 +144,6 @@ export const blogPosts: readonly BlogPost[] = [{
 // from this set to republish that guide (page, listing, search and sitemap
 // all follow publishedPosts/readablePosts).
 export const UNPUBLISHED_BLOG_SLUGS: ReadonlySet<string> = new Set([
-  "davinci-resolve-subtitle-track-style",
   "export-srt-premiere-pro",
   "fix-garbled-subtitle-characters",
   "fix-overlapping-subtitles",
@@ -192,7 +191,21 @@ export function postForSlug(slug: string, posts: readonly BlogPost[] = blogPosts
   return readablePosts(posts).find(post => post.slug === slug);
 }
 
+// Rewritten blogs 01-07 (Dec 28-29, 2026): each article ends with exactly
+// three relevant links to the other rewritten guides (Faisal's order).
+const REWRITTEN_RELATED_SLUGS: Record<string, readonly string[]> = {
+  "after-effects-caption-text-animators": ["after-effects-subtitles-srt-workflow", "capcut-auto-captions-review", "choose-free-caption-software"],
+  "after-effects-subtitles-srt-workflow": ["after-effects-caption-text-animators", "davinci-resolve-import-srt", "davinci-resolve-subtitle-export"],
+  "capcut-auto-captions-review": ["choose-free-caption-software", "after-effects-caption-text-animators", "davinci-resolve-subtitle-track-style"],
+  "choose-free-caption-software": ["capcut-auto-captions-review", "after-effects-caption-text-animators", "after-effects-subtitles-srt-workflow"],
+  "davinci-resolve-import-srt": ["davinci-resolve-subtitle-export", "davinci-resolve-subtitle-track-style", "after-effects-subtitles-srt-workflow"],
+  "davinci-resolve-subtitle-export": ["davinci-resolve-import-srt", "davinci-resolve-subtitle-track-style", "after-effects-subtitles-srt-workflow"],
+  "davinci-resolve-subtitle-track-style": ["davinci-resolve-import-srt", "davinci-resolve-subtitle-export", "after-effects-caption-text-animators"],
+};
+
 export function relatedPosts(post: BlogPost) {
+  const rewritten = REWRITTEN_RELATED_SLUGS[post.slug];
+  if (rewritten) return rewritten.map(slug => publishedPosts().find(candidate => candidate.slug === slug)).filter((candidate): candidate is BlogPost => Boolean(candidate));
   const candidates = publishedPosts().filter(candidate => candidate.id !== post.id && (post.relatedIds.includes(candidate.id) || candidate.category === post.category));
   return candidates.sort((a, b) => {
     const score = (candidate: BlogPost) => post.relatedIds.includes(candidate.id) ? 2 : candidate.category === post.category ? 1 : 0;

@@ -380,40 +380,178 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
   ]
 },
 {
-  slug:"davinci-resolve-subtitle-track-style",title:"DaVinci Resolve Subtitle Track Styles: Keep a Consistent Look Without Hiding Exceptions",seoTitle:"DaVinci Resolve Subtitle Track Style Review",description:"Plan a reusable subtitle look, distinguish track defaults from individual exceptions and check long lines, fonts and aspect-ratio changes.",category:"Auto Captions",keyword:"DaVinci Resolve subtitle style",intent:"Apply consistent subtitle styling while reviewing exceptions",kind:"workflow",
-  introduction:"Use a consistent subtitle track style in DaVinci Resolve for the default appearance, then review cues that need exceptions. For readable video captions, start with clear text and a typical long line. Font changes, wrapping and aspect-ratio changes can affect placement even when the subtitle words and timings are unchanged.",
-  sections:[
-{
-  "id": "style-test-worked-pass",
-  "title": "Run a text-first style test before the global pass",
-  "blocks": [
+  "slug": "davinci-resolve-subtitle-track-style",
+  "title": "DaVinci Resolve Subtitle Styles: Make Your Captions Easier to Read",
+  "seoTitle": "DaVinci Resolve Subtitle Styles for Readable Captions",
+  "description": "Make DaVinci Resolve subtitles easier to read. Use AENural's free Subtitle Editor to fix line breaks, check reading speed and prepare captions for styling.",
+  "category": "Auto Captions",
+  "keyword": "DaVinci Resolve subtitle styles",
+  "intent": "Make DaVinci Resolve subtitles easier to read by fixing wording, line breaks and reading speed before styling",
+  "kind": "workflow",
+  "introduction": "You've found a font you love, picked the perfect caption position and applied the same style across your DaVinci Resolve timeline. Then one long sentence appears, wraps onto three lines and covers part of your shot.\n\nThe obvious solution is to reduce the font size. But what if the problem is the subtitle text itself?\n\nBefore changing your entire DaVinci Resolve subtitle track style, try [AENural's free online Subtitle Editor](/srt-editor-online). It gives you a separate space to refine your captions, check reading speed and correct awkward line breaks without spending your editing session adjusting individual text boxes.",
+  "sections": [
     {
-      "type": "p",
-      "text": "Create a small review set containing the real longest cue, a verified name with accents and a shot containing important lower-third graphics. Keep a plain timed-text master so appearance experiments do not become the only copy of the dialogue."
-    },
-    {
-      "type": "steps",
-      "items": [
-        "Export the reviewed subtitle file and open it in [AENural’s Subtitle Editor](/srt-editor-online) using **Upload subtitle file**. Check the long cue’s **Subtitle text**, line breaks and reading-speed indicator.",
-        "If a line break needs adjustment, change it without changing the words. Use **Download SRT** to retain the corrected master and deliberately reconcile the change in Resolve.",
-        "In Resolve, select the subtitle content and inspect the Inspector controls for the track style in your installed release. Apply the intended default, then replay the review set at the final aspect ratio.",
-        "Inspect any cue whose appearance does not follow the new default. Establish whether it has a deliberate individual override before resetting it or applying another global change."
+      "id": "why-good-subtitle-design-starts-with-the-words",
+      "title": "Why good subtitle design starts with the words",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Imagine watching a cooking tutorial on your phone. A subtitle disappears while you're still reading it. Even beautiful typography won't solve that problem."
+        },
+        {
+          "type": "p",
+          "text": "This is particularly common with video captions created using an AI caption generator. The transcript may be accurate, but its sentences still need to be arranged for comfortable reading."
+        },
+        {
+          "type": "p",
+          "text": "Check three things before styling:"
+        },
+        {
+          "type": "checklist",
+          "items": [
+            "**Long captions:** Text that occupies too much of the frame.",
+            "**Awkward breaks:** Words that belong together but appear on separate lines.",
+            "**Fast captions:** Too much information displayed for too little time."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Fixing these issues first allows you to keep a larger, more legible font throughout your project instead of shrinking every subtitle to accommodate a few difficult sentences."
+        }
       ]
     },
     {
-      "type": "p",
-      "text": "Imagine a caption that wraps to three lines after a font substitution. A shorter name elsewhere may still look perfect. Fix the actual stress case rather than assuming the style failed everywhere. Check whether the required font is available and whether the caption box or frame dimensions changed."
+      "id": "how-to-improve-subtitle-readability-with-aenural",
+      "title": "How to improve subtitle readability with AENural",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Open the [Subtitle Editor](/srt-editor-online) and upload an SRT file or VTT file. Edit individual captions, correct timestamps and use find and replace for repeated spelling errors. Undo and redo are also available."
+        },
+        {
+          "type": "p",
+          "text": "To fix a difficult caption:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Identify a crowded caption using its text and reading-speed indicator.",
+            "Move the line break to a logical phrase boundary where necessary.",
+            "Listen to the corresponding audio in Resolve before adjusting the cue's start or end time.",
+            "If a sentence needs splitting, create shorter cues aligned with the speech.",
+            "Download the corrected SRT and keep it as a separate revision."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "For example, consider this original line break:"
+        },
+        {
+          "type": "caption-example",
+          "label": "Line-break comparison",
+          "variants": [
+            {
+              "label": "Original",
+              "text": "Please send the revised file to the editing team."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "A more natural arrangement would be:"
+        },
+        {
+          "type": "caption-example",
+          "label": "Line-break comparison",
+          "variants": [
+            {
+              "label": "Original",
+              "text": "Please send the revised file to the editing team."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": "The wording and timing remain unchanged, but the second version is easier to follow because it keeps the phrase together. This approach follows the [DCMP captioning guidance on logical line division](https://dcmp.org/learn/captioningkey/597DCMP)."
+        }
+      ]
     },
     {
-      "type": "p",
-      "text": "Finally, compare a short rendered test with the SRT deliverable. The picture can preserve the designed font and placement while plain SRT carries only the supported text and timing. Keep both assets when both roles are required."
+      "id": "check-reading-speed-before-choosing-a-font-size",
+      "title": "Check reading speed before choosing a font size",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Characters per second (CPS) measures how quickly someone needs to read a subtitle. A caption containing 64 characters displayed for two seconds has a reading speed of 32 CPS."
+        },
+        {
+          "type": "p",
+          "text": "For comparison, [Netflix's English (USA) timed-text guidelines](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide) specify up to 20 CPS for adult programming. That is a delivery-specific benchmark, not a universal rule."
+        },
+        {
+          "type": "p",
+          "text": "AENural displays reading-speed information beside individual cues, helping you identify which captions deserve closer attention. Simply adding a line break will not reduce the amount of text viewers must read. If the timing allows, give the sentence more screen time or divide it into appropriately timed cues."
+        },
+        {
+          "type": "p",
+          "text": "Use the reading-speed indicator in [AENural's Subtitle Editor](/srt-editor-online) to spot dense cues without introducing synchronization problems."
+        }
+      ]
+    },
+    {
+      "id": "apply-a-consistent-subtitle-track-style-in-davinci-resolve",
+      "title": "Apply a consistent subtitle track style in DaVinci Resolve",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Once the wording and timing are ready, bring the revised subtitles into your project. If you're unfamiliar with the process, follow our [DaVinci Resolve SRT import guide](/blog/davinci-resolve-import-srt)."
+        },
+        {
+          "type": "p",
+          "text": "On the Edit page, select your subtitle track and open the Inspector. As described in [Blackmagic Design's official Edit page overview](https://www.blackmagicdesign.com/products/davinciresolve/edit), the track controls allow you to customize typography, size, color and placement."
+        },
+        {
+          "type": "p",
+          "text": "Start with a medium-weight sans-serif font and enough contrast to remain readable on bright and dark shots. If one cue still looks different, check its individual style before changing the whole track. Reserve overrides for genuine exceptions, such as avoiding a lower-third graphic."
+        },
+        {
+          "type": "p",
+          "text": "AENural edits the subtitle content and timing; Resolve remains responsible for its visual appearance."
+        }
+      ]
+    },
+    {
+      "id": "adapt-the-same-captions-for-vertical-and-horizontal-video",
+      "title": "Adapt the same captions for vertical and horizontal video",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A caption that fits a widescreen YouTube tutorial might become crowded in a vertical Reel or Short. Before reducing the font, revisit the line breaks and check the caption position against the new frame."
+        },
+        {
+          "type": "p",
+          "text": "Check the caption position in the [Caption Studio preview](/auto-caption-generator) so the text avoids faces, key actions and interface overlays."
+        },
+        {
+          "type": "p",
+          "text": "Keep a clean timed-text master for both versions. Standard SRT files do not reliably preserve custom fonts, backgrounds or animations."
+        }
+      ]
+    },
+    {
+      "id": "make-readability-your-first-styling-decision",
+      "title": "Make readability your first styling decision",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Whether you generate auto captions or write them manually, prioritize comfortable reading."
+        },
+        {
+          "type": "p",
+          "text": "Fix wording, timing and line breaks with AENural's Subtitle Editor, then let Resolve handle the design. Your captions should feel like a natural part of the video, not another task your audience has to complete."
+        }
+      ]
     }
-  ]
-},
-    {id:"define-style",title:"Define the default before correcting exceptions",blocks:[p("Choose the intended delivery size and viewing conditions. Establish font, size, foreground, backing/outline treatment and position on a copy of the project. Test against both bright and dark shots so the style is not tuned to only one background."),p("Blackmagic documents Inspector-based track styling in its [Edit-page overview](https://www.blackmagicdesign.com/products/davinciresolve/edit). Use the installed version's controls to identify track defaults versus individual cue overrides; a local exception can otherwise make a later track-wide change appear inconsistent.")]},
-    {id:"representative-cues",title:"Build a small stress-test selection",blocks:[table("A useful style stress test",["Cue","What it reveals"],[["The longest reviewed sentence","Wrapping, width and reading load."],["A name or technical expression","Whether the font and line break preserve meaning."],["A shot with a lower-third title","Whether caption placement obscures useful information."],["A cue in the translated language","Different text length and character coverage."]]),p("Use actual text from the project. A generic three-word placeholder cannot establish whether the longest sentence or a non-Latin name will fit. Keep the test selection short enough to revisit after any style change.")]},
-    {id:"style-pass",title:"Make one track pass, then an exception pass",blocks:[steps("Apply the intended default style to the subtitle track using the documented controls in your release.","Replay the stress-test selection at the actual export aspect ratio.","Review exceptions only where content or composition genuinely needs a different treatment.","Record intentional exceptions so they are not accidentally removed during a later global restyle."),p("For an illustrative interview, a bottom caption might work until a product demonstration introduces a lower-third name card. Review that shot deliberately instead of moving every caption upward and hiding the presenter's face elsewhere."),note("Subtitle style is not text animation","A consistent subtitle-track look and a Text+/motion-graphics treatment are different production choices. Keep an editable subtitle master when making a graphics version.")]},
-    {id:"check-export",title:"Check the exported appearance",blocks:[checklist("Required fonts are available in the rendering environment.","Long lines and special characters remain intact.","Intentional cue-level differences survive as expected.","The delivery format actually carries the appearance you need."),p("A basic sidecar export can lose design details even when the picture preview looks correct. Use the [SRT/ASS conversion guide](/blog/srt-ass-conversion-styling-loss) to understand why timed text and rich styling are different handoff concerns.")]}
   ]
 },
 {

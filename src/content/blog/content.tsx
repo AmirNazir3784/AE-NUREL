@@ -104,6 +104,22 @@ function DaVinciResolveExportVisual() {
 }
 const daVinciResolveExport = batchDrafts.find(article => article.slug === "davinci-resolve-subtitle-export")!;
 
+// Blog 07 (rewritten Dec 29, 2026): same new-look hero visual, for fixing
+// line breaks and reading speed before styling subtitles in Resolve.
+function DaVinciResolveStyleVisual() {
+  return <div className={styles.articleVisual}>
+    <span className={styles.articleVisualTag}>Subtitle Editor</span>
+    <div className={styles.articleVisualCaptions} aria-hidden="true">
+      <span>Readable</span><span className={styles.articleVisualActive}>subtitle</span><span>styles</span>
+    </div>
+    <ol className={styles.articleVisualSteps}>
+      <li>Upload SRT</li><li>Fix breaks</li><li>Check speed</li><li>Style</li>
+    </ol>
+    <a className={styles.articleVisualAction} href="/srt-editor-online">Open Subtitle Editor →</a>
+  </div>;
+}
+const daVinciResolveStyle = batchDrafts.find(article => article.slug === "davinci-resolve-subtitle-track-style")!;
+
 // Register each reviewed local content module once; routes and layouts stay shared.
 export const articleContent: Readonly<Record<string, { introduction: string; Body: ComponentType; Visual?: ComponentType }>> = {
   ...Object.fromEntries(batchDrafts.map(article => [`draft-${article.slug}`, {
@@ -116,6 +132,7 @@ export const articleContent: Readonly<Record<string, { introduction: string; Bod
   "draft-choose-free-caption-software": { introduction: freeCaptionSoftware.introduction, Body: function FreeCaptionSoftwareBody() { return <EditorialDraftBody article={freeCaptionSoftware} />; }, Visual: FreeCaptionSoftwareVisual },
   "draft-davinci-resolve-import-srt": { introduction: daVinciResolveImport.introduction, Body: function DaVinciResolveImportBody() { return <EditorialDraftBody article={daVinciResolveImport} />; }, Visual: DaVinciResolveImportVisual },
   "draft-davinci-resolve-subtitle-export": { introduction: daVinciResolveExport.introduction, Body: function DaVinciResolveExportBody() { return <EditorialDraftBody article={daVinciResolveExport} />; }, Visual: DaVinciResolveExportVisual },
+  "draft-davinci-resolve-subtitle-track-style": { introduction: daVinciResolveStyle.introduction, Body: function DaVinciResolveStyleBody() { return <EditorialDraftBody article={daVinciResolveStyle} />; }, Visual: DaVinciResolveStyleVisual },
   "audio-to-text-guide": { introduction: articleIntroduction, Body: AudioToTextArticle, Visual: AudioWorkflowVisual },
   "subtitle-sync-guide": { introduction: subtitleSyncIntroduction, Body: SubtitleSyncArticle },
   "subtitle-formats-guide": { introduction: subtitleFormatsIntroduction, Body: SubtitleFormatsArticle },
