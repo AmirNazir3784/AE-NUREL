@@ -141,9 +141,9 @@ function ToolsMarquee(){
  return <section className={`${styles.section} ${styles.marqueeSection}`} aria-label="All AENural tools"><div className={styles.wrap}><div className={styles.marqueePanel}>
   <div className={styles.marqueeHead}><span className={styles.marqueePill}>ALL TOOLS</span><h2>Every AENural tool, ready for your next edit</h2><p>Captions, subtitles, video, audio and image tools — free in your browser.</p></div>
   <div className={styles.marqueeViewport} ref={viewportRef} onClickCapture={onClickCapture} onDragStart={e=>e.preventDefault()}><div className={styles.marqueeTrack} ref={trackRef}>
-   {[0,1].map(copy=><div key={copy} className={styles.marqueeGroup} aria-hidden={copy===1||undefined}>
-    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={copy?-1:undefined} draggable={false}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeTag} aria-hidden="true">★ {marqueeTags[t.href]}</span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
-   </div>)}
+   {[0,1].map(copy=>{const duplicate=copy===1; return <div key={copy} className={styles.marqueeGroup} aria-hidden={duplicate?true:undefined}>
+    {marqueeTools.map(t=><Link key={copy+t.href} className={styles.marqueeCard} href={t.href} tabIndex={duplicate?-1:undefined} draggable={false}><span className={styles.marqueeIcon}><MenuToolTile href={t.href}/></span><span className={styles.marqueeTag} aria-hidden="true">★ {marqueeTags[t.href]}</span><span className={styles.marqueeCat}>{t.cat}</span><strong>{t.title}</strong><span className={styles.marqueeArrow} aria-hidden="true">Open Tool →</span></Link>)}
+   </div>;})}
   </div></div>
  </div></div></section>;
 }
