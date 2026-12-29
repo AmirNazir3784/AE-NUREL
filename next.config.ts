@@ -13,6 +13,22 @@ const nextConfig: NextConfig = {
   experimental: { turbopackFileSystemCacheForDev: process.platform !== "win32" || process.env.AENURAL_DEV_DISK_CACHE === "1" },
   // Separate opt-in loopback QA instance; ordinary development/production stay unchanged.
   ...(process.env.NODE_ENV === "development" && process.env.AENURAL_HYBRID_QA === "1" ? { distDir: ".next-hybrid-dev" } : {}),
+  // Canonical host: www permanently redirects to the apex domain. Next
+  // preserves the matched path and passes the query string through, so
+  // www.aenural.com/tools?x=1 lands on aenural.com/tools?x=1. This only
+  // fires when the www Host header reaches Next; if Hostinger's CDN ever
+  // normalizes the host before the app, the same redirect must also be
+  // set at the Hostinger domain level.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.aenural.com" }],
+        destination: "https://aenural.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Product videos change rarely: let browsers keep them for 30 days and the CDN for a year,
   // instead of re-downloading ~3 MB per video on repeat visits.
   async headers() {
