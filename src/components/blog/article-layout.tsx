@@ -4,10 +4,45 @@ import { relatedPosts, type BlogCategory, type BlogPost } from "@/content/blog/r
 import { Inline } from "./editorial-draft";
 import styles from "./blog.module.css";
 
-// Listing photos live in public/blog/. One unique photo per guide,
-// named after the guide's slug so each card shows its own image.
+// Listing images live in public/blog/. Most are named after the guide's
+// slug; replaced images use descriptive SEO filenames and alt text.
+const BLOG_IMAGE_OVERRIDES: Record<string, { src: string; alt: string }> = {
+  "choose-free-caption-software": {
+    src: "/blog/free-caption-software-comparison-workspace.svg",
+    alt: "Free caption software comparison workspace with two caption editors",
+  },
+  "import-srt-capcut-desktop-web": {
+    src: "/blog/import-srt-file-capcut-desktop-web-editor.svg",
+    alt: "Import an SRT subtitle file into the CapCut desktop and web editor",
+  },
+  "podcast-captions-multiple-speakers": {
+    src: "/blog/podcast-captions-multiple-speakers-microphones.svg",
+    alt: "Podcast captions for multiple speakers shown with three microphones",
+  },
+  "premiere-caption-styles-vs-animation": {
+    src: "/blog/premiere-pro-caption-styles-animation-timeline.svg",
+    alt: "Premiere Pro caption styles and animation options above an editing timeline",
+  },
+  "premiere-pro-transcript-to-captions": {
+    src: "/blog/premiere-pro-transcript-to-captions-workspace.svg",
+    alt: "Premiere Pro transcript converting into timed captions in an editing workspace",
+  },
+  "subtitle-line-breaks-readable-captions": {
+    src: "/blog/readable-subtitle-line-breaks-tv-screen.svg",
+    alt: "Readable subtitle line breaks displayed clearly on a TV screen",
+  },
+  "translated-subtitles-too-long": {
+    src: "/blog/shorten-translated-subtitles-editor-workspace.svg",
+    alt: "Shortening long translated subtitles in a subtitle editor workspace",
+  },
+};
+
 export function blogImageForSlug(slug: string): string {
-  return `/blog/${slug}.svg`;
+  return BLOG_IMAGE_OVERRIDES[slug]?.src ?? `/blog/${slug}.svg`;
+}
+
+export function blogImageAltForSlug(slug: string): string {
+  return BLOG_IMAGE_OVERRIDES[slug]?.alt ?? "";
 }
 
 const CATEGORY_TAG_CLASS: Record<BlogCategory, string> = {
@@ -60,8 +95,8 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
 export function PostCard({ post, headingLevel = 2 }: { post: BlogPost; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return <article className={styles.card}>
-    <div className={styles.cardPhoto} aria-hidden="true">
-      <img src={blogImageForSlug(post.slug)} alt="" width={960} height={600} loading="lazy" decoding="async" />
+    <div className={styles.cardPhoto}>
+      <img src={blogImageForSlug(post.slug)} alt={blogImageAltForSlug(post.slug)} width={960} height={600} loading="lazy" decoding="async" />
     </div>
     <div className={styles.cardBody}>
       <span className={`${styles.tag} ${styles[CATEGORY_TAG_CLASS[post.category]]}`}>{post.category}{post.status === "draft" ? " · Local draft" : ""}</span>
