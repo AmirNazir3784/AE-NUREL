@@ -48,7 +48,7 @@ function HomeVideoModal({ selection, onDismiss }: { selection: Selection; onDism
     };
   }, [selection]);
 
-  return <dialog ref={dialog} className="aen-video-dialog" aria-labelledby="home-video-title"
+  return <dialog ref={dialog} className="aen-video-dialog" data-nosnippet aria-labelledby="home-video-title"
     onCancel={event => { event.preventDefault(); onDismiss(); }}
     onClose={() => { if (!dialog.current?.open) onDismiss(); }}
     onPointerDown={event => { backdrop.current = event.target === event.currentTarget && outside(event.currentTarget, event.clientX, event.clientY); }}

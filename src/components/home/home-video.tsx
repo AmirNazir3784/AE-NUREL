@@ -36,7 +36,7 @@ export function HomeVideo({ src, poster, label, hero = false }: HomeVideoProps) 
     };
   }, [media.expanded]);
 
-  return <figure className={`${hero ? "aen-preview" : "aen-feature-visual"} aen-video-frame`} aria-label={label}>
+  return <figure className={`${hero ? "aen-preview" : "aen-feature-visual"} aen-video-frame`} data-nosnippet aria-label={label}>
     <div className="aen-screen aen-video-screen">
       <video style={{ pointerEvents: "none" }} ref={video} data-home-preview src={src} poster={poster} playsInline muted loop preload="none" aria-hidden="true" onError={() => setFailed(true)} />
     </div>
