@@ -73,6 +73,7 @@
 .faqAnswer { transform: translateY(-6px); transition: transform .38s cubic-bezier(.4,0,.2,1); }
 .faqAnswerWrapOpen .faqAnswer { transform: translateY(0); }
 .faqAnswer p { font-size: 15.5px; line-height: 1.65; padding: 0 4px; margin: 0 0 22px; max-width: 68ch; }
+@media (max-width: 640px) { .faq { padding: 6px 18px; border-radius: 18px; } }
 @media (prefers-reduced-motion: reduce) { .faqAnswerWrap, .faqAnswerWrapOpen, .faqAnswer, .faqQuestion::after { transition: none; } }
 .nextStep { padding: 32px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface); }
 .nextStep h2 { margin: 14px 0 18px; }

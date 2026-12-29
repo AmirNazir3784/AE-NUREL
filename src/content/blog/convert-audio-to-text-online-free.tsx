@@ -1,4 +1,5 @@
 import styles from "@/components/blog/blog.module.css";
+import { FaqAccordion } from "@/components/blog/faq-accordion";
 
 export const articleIntroduction = "A free audio to text converter online turns interviews, lectures, and voice notes into editable text. Upload a supported audio recording, run transcription, review the result, and download it. This guide covers practical steps, file formats, free limits, and common mistakes.";
 
@@ -51,13 +52,13 @@ export default function AudioToTextArticle() {
 
     <section id="frequently-asked-questions" className={styles.section}>
       <h2>Frequently Asked Questions</h2>
-      <div className={styles.faq}>
-        <details><summary><h3>Can I convert MP3 audio to text online for free?</h3></summary><p>Yes. Some services transcribe MP3 files at no charge, although usage limits vary.</p></details>
-        <details><summary><h3>Can I transcribe audio without registering?</h3></summary><p>Yes, some tools allow guest transcription. Check their download restrictions first.</p></details>
-        <details><summary><h3>Can I convert iPhone voice recordings into text?</h3></summary><p>Yes. Export Voice Memos as M4A and choose a compatible transcription tool.</p></details>
-        <details><summary><h3>Is free audio transcription unlimited?</h3></summary><p>Not necessarily. Free plans often restrict minutes, uploads, or file sizes.</p></details>
-        <details><summary><h3>Why does my transcript contain mistakes?</h3></summary><p>Noise, overlapping voices, names, or incorrect language detection can cause errors. Review the original recording.</p></details>
-      </div>
+      <FaqAccordion items={[
+          { question: "Can I convert MP3 audio to text online for free?", answer: <p>Yes. Some services transcribe MP3 files at no charge, although usage limits vary.</p> },
+          { question: "Can I transcribe audio without registering?", answer: <p>Yes, some tools allow guest transcription. Check their download restrictions first.</p> },
+          { question: "Can I convert iPhone voice recordings into text?", answer: <p>Yes. Export Voice Memos as M4A and choose a compatible transcription tool.</p> },
+          { question: "Is free audio transcription unlimited?", answer: <p>Not necessarily. Free plans often restrict minutes, uploads, or file sizes.</p> },
+          { question: "Why does my transcript contain mistakes?", answer: <p>Noise, overlapping voices, names, or incorrect language detection can cause errors. Review the original recording.</p> },
+        ]} />
     </section>
 
     <section id="start-transcribing" className={`${styles.section} ${styles.nextStep}`}>

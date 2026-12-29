@@ -1,4 +1,5 @@
 import shared from "@/components/blog/blog.module.css";
+import { FaqAccordion } from "@/components/blog/faq-accordion";
 import styles from "./subtitle-sync-article.module.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -109,11 +110,11 @@ export default function SubtitleSyncArticle() {
 
     <section id="subtitle-sync-questions" className={shared.section}>
       <h2>Subtitle sync questions</h2>
-      <div className={shared.faq}>
-        <details><summary><h3>Why do I keep changing the subtitle delay?</h3></summary><p>If the required delay grows as the video continues, a fixed shift is not enough. Measure separated cues and test a two-point correction. If the delay jumps after one scene, inspect that section instead. The pattern identifies an appropriate next step, not a guaranteed cause.</p></details>
-        <details><summary><h3>Can I fix timing without transcribing again?</h3></summary><p>Yes, when the dialogue text already matches your video. A shift or two-point correction changes timestamps while retaining the words. Missing dialogue, rearranged scenes or inaccurate text still need editing. Keep a backup and check the corrected file against the final video.</p></details>
-        <details><summary><h3>Why does the corrected file look wrong in my player?</h3></summary><p>Check that the player loaded the new file and has no extra delay applied. Then compare the same cue in another player. An old track, a playback setting or an incorrect timing correction can each produce a mismatch; changing the timestamps again before checking these can compound the error.</p></details>
-      </div>
+      <FaqAccordion items={[
+          { question: "Why do I keep changing the subtitle delay?", answer: <p>If the required delay grows as the video continues, a fixed shift is not enough. Measure separated cues and test a two-point correction. If the delay jumps after one scene, inspect that section instead. The pattern identifies an appropriate next step, not a guaranteed cause.</p> },
+          { question: "Can I fix timing without transcribing again?", answer: <p>Yes, when the dialogue text already matches your video. A shift or two-point correction changes timestamps while retaining the words. Missing dialogue, rearranged scenes or inaccurate text still need editing. Keep a backup and check the corrected file against the final video.</p> },
+          { question: "Why does the corrected file look wrong in my player?", answer: <p>Check that the player loaded the new file and has no extra delay applied. Then compare the same cue in another player. An old track, a playback setting or an incorrect timing correction can each produce a mismatch; changing the timestamps again before checking these can compound the error.</p> },
+        ]} />
     </section>
   </div>;
 }
