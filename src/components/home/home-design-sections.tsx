@@ -42,9 +42,16 @@ function ToolsMarquee(){
   const viewport=viewportRef.current, track=trackRef.current;
   if(!viewport||!track) return;
   const group=track.children[0] as HTMLElement|undefined;
+  const duplicateGroup=track.children[1] as HTMLElement|undefined;
   if(!group) return;
+  // Loop distance is the exact distance between the two copies, not a
+  // guessed group width: if the copies ever sit closer than one full
+  // set, wrapping by group width would overlay duplicate cards on the
+  // first set (overlapping text/buttons). offsetLeft is layout px in
+  // the same space as the translate3d offset.
+  const measureLoop=()=>duplicateGroup?Math.max(1,duplicateGroup.offsetLeft-group.offsetLeft):Math.max(1,group.offsetWidth);
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  let loop=group.offsetWidth||1;
+  let loop=measureLoop();
   // Offset always kept in [-loop, 0): increasing = cards move left-to-right,
   // wrapping by one full set is invisible because the set is duplicated.
   let offset=-loop;
@@ -67,8 +74,8 @@ function ToolsMarquee(){
    }
    raf=requestAnimationFrame(frame);
   };
-  const measure=()=>{ const next=group.offsetWidth; if(next>0&&next!==loop){ offset=wrap(offset*(next/loop)); loop=next; offset=wrap(offset); apply(); } };
-  const ro=new ResizeObserver(measure); ro.observe(group);
+  const measure=()=>{ const next=measureLoop(); if(next>0&&next!==loop){ offset=wrap(offset*(next/loop)); loop=next; offset=wrap(offset); apply(); } };
+  const ro=new ResizeObserver(measure); ro.observe(group); if(duplicateGroup) ro.observe(duplicateGroup); ro.observe(track);
   const onDown=(e:PointerEvent)=>{
    if(e.pointerType==="mouse"&&e.button!==0) return;
    dragging=true; moved=0; startX=lastX=e.clientX; startOffset=offset;

@@ -1114,6 +1114,15 @@
 .marqueeViewport[data-dragging="true"] { cursor: grabbing; }
 .marqueeViewport[data-dragging="true"] .marqueeCard { transition: none; }
 .marqueeTrack { animation: none; will-change: transform; }
+/* Overlap guard (29 Dec 2026): the two copies must never shrink into
+   each other. Without flex:none the groups are shrinkable flex items;
+   if the track is ever constrained (zoom/breakpoint/global rule), the
+   duplicate copy compresses over the first set and card text/buttons
+   overlap. Pin track and groups to their full content width and keep
+   the old CSS keyframe loop fully off (JS translate3d drives it). */
+.marqueeTrack { display: flex; flex: none; width: max-content; min-width: max-content; animation: none; }
+.marqueeGroup { display: flex; flex: 0 0 auto; width: max-content; min-width: max-content; }
+.marqueeCard { flex-shrink: 0; }
 .marqueeCard { -webkit-user-drag: none; }
 @media (prefers-reduced-motion: reduce) {
   /* No auto movement (handled in JS); drag still works, so keep the
