@@ -7,7 +7,7 @@ import styles from "./blog.module.css";
 // Listing photos live in public/blog/. One unique photo per guide,
 // named after the guide's slug so each card shows its own image.
 export function blogImageForSlug(slug: string): string {
-  return `/blog/${slug}.jpg`;
+  return `/blog/${slug}.svg`;
 }
 
 const CATEGORY_TAG_CLASS: Record<BlogCategory, string> = {
@@ -61,7 +61,7 @@ export function PostCard({ post, headingLevel = 2 }: { post: BlogPost; headingLe
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return <article className={styles.card}>
     <div className={styles.cardPhoto} aria-hidden="true">
-      <img src={blogImageForSlug(post.slug)} alt="" width={1200} height={750} loading="lazy" decoding="async" />
+      <img src={blogImageForSlug(post.slug)} alt="" width={960} height={600} loading="lazy" decoding="async" />
     </div>
     <div className={styles.cardBody}>
       <span className={`${styles.tag} ${styles[CATEGORY_TAG_CLASS[post.category]]}`}>{post.category}{post.status === "draft" ? " · Local draft" : ""}</span>
