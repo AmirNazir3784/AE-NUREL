@@ -69,7 +69,7 @@ export const finalWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"podcast-transcript-to-show-notes",title:"Turn a Podcast Transcript Into Show Notes Without Inventing Claims",seoTitle:"Podcast Transcript to Show Notes: A Review Process",description:"Create traceable episode summaries, chapters and resource links from a reviewed transcript. Verify names, quotes, timestamps and every promised resource.",category:"Audio Transcription",keyword:"podcast transcript to show notes",intent:"Prepare accurate editorial notes from episode text",kind:"workflow",
-  introduction:"Use a reviewed podcast transcript as evidence for show notes, then verify the summary, chapter times and resource links against the episode. Show notes are a selective editorial guide, not a verbatim record. Do not invent a takeaway, quote, guest credential or promised download just because it would make the episode easier to promote.",
+  introduction:"Use a reviewed [podcast transcript](/podcast-to-captions) as evidence for show notes, then verify the summary, chapter times and resource links against the episode. Show notes are a selective editorial guide, not a verbatim record. Do not invent a takeaway, quote, guest credential or promised download just because it would make the episode easier to promote.",
   sections:[
 {
   "id": "prepare-reading-copy-aenural",
@@ -102,7 +102,7 @@ export const finalWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"choose-subtitle-translator",title:"SRT Translator Problems: Check Meaning, Timing and Export",seoTitle:"SRT Translator Problems: Text, Timing and Export Checks",description:"Check a translated SRT for changed meaning, missing cues, broken timing and export problems. Use AENural to inspect text and timing after language review.",category:"Subtitle Tutorials",keyword:"SRT translator problems",intent:"Identify whether a translated subtitle failure concerns meaning, structure or delivery",kind:"troubleshooting",
-  introduction:"If an SRT translation changes a name, drops a cue or loses timing, compare the downloaded file with the reviewed source before fixing anything. Test a subtitle translator on a short difficult sample. Check meaning, cue count, timestamps and readability separately; an SRT translator can preserve structure while mistranslating speech.",
+  introduction:"If an SRT translation changes a name, drops a cue or loses timing, compare the downloaded file with the reviewed source before fixing anything. Test a [subtitle translator](/subtitle-translator-online-free) on a short difficult sample. Check meaning, cue count, timestamps and readability separately; an SRT translator can preserve structure while mistranslating speech.",
   sections:[
 {
   "id": "inspect-translation-aenural",
@@ -205,7 +205,7 @@ export const finalWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"compress-captioned-video-readable-text",title:"Compress Captioned Video Without Losing Readable Text or Subtitle Files",seoTitle:"Compress Captioned Video: Keep Text Readable",description:"Check rendered caption edges, audio, timing and separate subtitle delivery when reducing file size. Use a controlled sample instead of promising lossless compression.",category:"Video & Audio Conversion",keyword:"compress captioned video",intent:"Reduce delivery size while reviewing caption quality and tracks",kind:"workflow",
-  introduction:"When compressing captioned video, read the captions in the compressed video and keep any separate subtitle files alongside the media. Permanent captions are part of the picture and can become blurry after scaling or compression. Selectable subtitle tracks are separate data and may not be preserved by every conversion workflow.",
+  introduction:"When [compressing captioned video](/video-compressor), read the captions in the compressed video and keep any separate subtitle files alongside the media. Permanent captions are part of the picture and can become blurry after scaling or compression. Selectable subtitle tracks are separate data and may not be preserved by every conversion workflow.",
   sections:[
 {
   "id": "compress-with-aenural",

@@ -741,7 +741,7 @@ export const resolveCapcutDrafts: EditorialDraft[] = [
   },
 {
   slug:"capcut-srt-export-missing",title:"CapCut SRT Export Missing? Check Caption Type, Platform and Export Mode",seoTitle:"CapCut SRT Export Missing: A Diagnostic Guide",description:"Distinguish automatic captions from ordinary text, check caption export settings and preserve a timed master when CapCut's export options differ.",category:"Subtitle Tutorials",keyword:"CapCut export SRT missing",intent:"Diagnose inability to export a timed caption file",kind:"troubleshooting",
-  introduction:"If you cannot export an SRT file from CapCut, check whether the text was created as recognized captions, whether you selected caption export instead of only video export, and what your current platform/account supports. Do not rename a TXT file or assume ordinary text layers can be exported as a timed subtitle track.",
+  introduction:"If you cannot export an [SRT file](/srt-editor-online) from CapCut, check whether the text was created as recognized captions, whether you selected caption export instead of only video export, and what your current platform/account supports. Do not rename a TXT file or assume ordinary text layers can be exported as a timed subtitle track.",
   sections:[
 {
   "id": "validate-capcut-fallback",

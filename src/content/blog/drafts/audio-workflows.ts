@@ -3,7 +3,7 @@ import { type EditorialDraft, p, steps, checklist, table, code, note } from "../
 export const audioWorkflowDrafts: EditorialDraft[] = [
 {
   slug:"clean-up-ai-transcript",title:"How to Clean Up an AI Transcript Without Changing What Was Said",seoTitle:"Clean Up an AI Transcript Without Changing Meaning",description:"Review names, numbers, speaker changes and uncertainty in an automatic transcript. Separate verbatim corrections from edited reading copies.",category:"Audio Transcription",keyword:"clean up AI transcript",intent:"Proofread a draft transcript faithfully",kind:"workflow",
-  introduction:"An AI audio-to-text converter produces a draft. Clean up that transcript by checking it against the recording, prioritizing names, numbers, negations and speaker changes. Decide whether the deliverable is verbatim or edited before removing fillers. Keep uncertainty visible rather than replacing unclear speech with a confident guess.",
+  introduction:"An AI [audio-to-text converter](/free-audio-to-text-converter-online) produces a draft. Clean up that transcript by checking it against the recording, prioritizing names, numbers, negations and speaker changes. Decide whether the deliverable is verbatim or edited before removing fillers. Keep uncertainty visible rather than replacing unclear speech with a confident guess.",
   sections:[
 {
   "id": "review-in-aenural",
@@ -36,7 +36,7 @@ export const audioWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"wav-vs-mp3-transcription",title:"WAV vs MP3 for Transcription: What Actually Changes?",seoTitle:"WAV vs MP3 for Transcription: Choose an Input",description:"Compare source quality, file size and re-encoding before transcription. Understand why turning an MP3 into WAV does not restore discarded audio detail.",category:"Audio Transcription",keyword:"WAV vs MP3 transcription",intent:"Choose an audio export for speech recognition",kind:"comparison",
-  introduction:"Use a clear supported recording for transcription, preserving an uncompressed PCM WAV master when you have one. MP3 can be a practical smaller input, but converting an existing MP3 to WAV does not restore information lost earlier. Format choice is one part of audio quality, not a guarantee of transcript accuracy.",
+  introduction:"Use a clear supported recording for [transcription](/free-audio-to-text-converter-online), preserving an uncompressed PCM WAV master when you have one. MP3 can be a practical smaller input, but converting an existing MP3 to WAV does not restore information lost earlier. Format choice is one part of audio quality, not a guarantee of transcript accuracy.",
   sections:[
 {
   "id": "aenural-format-comparison",
@@ -73,7 +73,7 @@ export const audioWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"transcribe-noisy-audio-accurately",title:"Noisy Audio Transcription: Improve the Input Without Inventing the Words",seoTitle:"Noisy Audio Transcription: A Careful Workflow",description:"Choose a better recording, test gentle cleanup and review uncertain speech. Avoid overprocessing audio or treating guessed transcript text as fact.",category:"Audio Transcription",keyword:"transcribe noisy audio",intent:"Prepare and review difficult speech recordings",kind:"troubleshooting",
-  introduction:"For noisy audio transcription, start with the clearest available recording, test any cleanup on a copy, and review uncertain words against the original. Noise reduction can help some steady background sounds, but aggressive processing can damage speech. Even when an online audio-to-text converter produces a fluent sentence, check unclear words against the recording. Mark unintelligible speech rather than inventing a likely answer.",
+  introduction:"For noisy audio transcription, start with the clearest available recording, test any cleanup on a copy, and review uncertain words against the original. Noise reduction can help some steady background sounds, but aggressive processing can damage speech. Even when an online [audio-to-text converter](/free-audio-to-text-converter-online) produces a fluent sentence, check unclear words against the recording. Mark unintelligible speech rather than inventing a likely answer.",
   sections:[
 {
   "id": "compare-noisy-drafts",
@@ -142,7 +142,7 @@ export const audioWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"m4a-voice-recording-transcription-import",title:"M4A Voice Recording Won't Transcribe? Check the File Before Converting",seoTitle:"M4A Transcription Import Problems: What to Check",description:"Prepare a real voice-recording export, confirm playback and supported codecs, and convert a copy only when necessary. Renaming M4A does not make an MP3.",category:"Audio Transcription",keyword:"M4A transcription not working",intent:"Troubleshoot saved phone recording import",kind:"troubleshooting",
-  introduction:"If an audio-to-text converter rejects your M4A voice recording, confirm that you exported the actual audio file, that it plays completely, and that the receiving tool supports its codec and size. Renaming .m4a to .mp3 does not convert it. Make a supported export copy only after identifying the restriction.",
+  introduction:"If an [audio-to-text converter](/free-audio-to-text-converter-online) rejects your M4A voice recording, confirm that you exported the actual audio file, that it plays completely, and that the receiving tool supports its codec and size. Renaming .m4a to .mp3 does not convert it. Make a supported export copy only after identifying the restriction.",
   sections:[
 {
   "id": "try-m4a-aenural",

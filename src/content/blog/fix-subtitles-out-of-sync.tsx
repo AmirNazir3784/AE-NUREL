@@ -3,7 +3,7 @@ import styles from "./subtitle-sync-article.module.css";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-export const articleIntroduction = "To fix subtitles that are out of sync, compare a clear line near the beginning, middle and end of your video. Shift every cue if the error stays constant. Use two reference points if it grows steadily. If timing suddenly jumps after an edit, correct that section instead of stretching the whole file.";
+export const articleIntroduction = "To [fix subtitles that are out of sync](/subtitle-sync-fixer), compare a clear line near the beginning, middle and end of your video. Shift every cue if the error stays constant. Use two reference points if it grows steadily. If timing suddenly jumps after an edit, correct that section instead of stretching the whole file.";
 
 function GuideScreenshot({file,width,height,alt,markers,children}:{file:string;width:number;height:number;alt:string;markers:readonly [number,number,number][];children:ReactNode}) {
   return <figure className={styles.screenshot}>

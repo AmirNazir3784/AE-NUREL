@@ -206,9 +206,27 @@ export function postForSlug(slug: string, posts: readonly BlogPost[] = blogPosts
   return readablePosts(posts).find(post => post.slug === slug);
 }
 
-// Rewritten blogs 01-07 (Dec 28-29, 2026): each article ends with exactly
-// three relevant links to the other rewritten guides (Faisal's order).
-const REWRITTEN_RELATED_SLUGS: Record<string, readonly string[]> = {
+// Every published guide ends with exactly three relevant published guides.
+// Rewritten blogs 01-07 keep Faisal's Dec 28-29, 2026 related choices; the
+// older guides use curated cross-category links instead of the first three
+// same-category posts, so Video & Audio Conversion guides are not left with
+// only one related card.
+const RELATED_SLUGS: Record<string, readonly string[]> = {
+  "convert-audio-to-text-online-free": ["clean-up-ai-transcript", "m4a-voice-recording-transcription-import", "transcribe-noisy-audio-accurately"],
+  "fix-subtitles-out-of-sync": ["davinci-resolve-import-srt", "subtitle-line-breaks-readable-captions", "fix-invalid-srt-file"],
+  "fix-invalid-srt-file": ["sbv-to-srt-youtube-caption-files", "subtitle-line-breaks-readable-captions", "capcut-srt-export-missing"],
+  "sbv-to-srt-youtube-caption-files": ["fix-invalid-srt-file", "youtube-translated-subtitle-tracks", "davinci-resolve-subtitle-export"],
+  "subtitle-line-breaks-readable-captions": ["davinci-resolve-subtitle-track-style", "fix-invalid-srt-file", "capcut-auto-captions-review"],
+  "clean-up-ai-transcript": ["convert-audio-to-text-online-free", "podcast-transcript-to-show-notes", "transcribe-noisy-audio-accurately"],
+  "wav-vs-mp3-transcription": ["m4a-voice-recording-transcription-import", "transcribe-noisy-audio-accurately", "convert-audio-to-text-online-free"],
+  "transcribe-noisy-audio-accurately": ["wav-vs-mp3-transcription", "clean-up-ai-transcript", "convert-audio-to-text-online-free"],
+  "m4a-voice-recording-transcription-import": ["wav-vs-mp3-transcription", "convert-audio-to-text-online-free", "clean-up-ai-transcript"],
+  "extract-audio-video-mp3-wav": ["compress-captioned-video-readable-text", "convert-audio-to-text-online-free", "podcast-transcript-to-show-notes"],
+  "capcut-srt-export-missing": ["capcut-auto-captions-review", "fix-invalid-srt-file", "davinci-resolve-subtitle-export"],
+  "youtube-translated-subtitle-tracks": ["choose-subtitle-translator", "after-effects-subtitles-srt-workflow", "sbv-to-srt-youtube-caption-files"],
+  "podcast-transcript-to-show-notes": ["clean-up-ai-transcript", "convert-audio-to-text-online-free", "extract-audio-video-mp3-wav"],
+  "choose-subtitle-translator": ["youtube-translated-subtitle-tracks", "after-effects-subtitles-srt-workflow", "subtitle-line-breaks-readable-captions"],
+  "compress-captioned-video-readable-text": ["extract-audio-video-mp3-wav", "davinci-resolve-subtitle-export", "capcut-auto-captions-review"],
   "after-effects-caption-text-animators": ["after-effects-subtitles-srt-workflow", "capcut-auto-captions-review", "choose-free-caption-software"],
   "after-effects-subtitles-srt-workflow": ["after-effects-caption-text-animators", "davinci-resolve-import-srt", "davinci-resolve-subtitle-export"],
   "capcut-auto-captions-review": ["choose-free-caption-software", "after-effects-caption-text-animators", "davinci-resolve-subtitle-track-style"],
@@ -219,8 +237,8 @@ const REWRITTEN_RELATED_SLUGS: Record<string, readonly string[]> = {
 };
 
 export function relatedPosts(post: BlogPost) {
-  const rewritten = REWRITTEN_RELATED_SLUGS[post.slug];
-  if (rewritten) return rewritten.map(slug => publishedPosts().find(candidate => candidate.slug === slug)).filter((candidate): candidate is BlogPost => Boolean(candidate));
+  const curated = RELATED_SLUGS[post.slug];
+  if (curated) return curated.map(slug => publishedPosts().find(candidate => candidate.slug === slug)).filter((candidate): candidate is BlogPost => Boolean(candidate));
   const candidates = publishedPosts().filter(candidate => candidate.id !== post.id && (post.relatedIds.includes(candidate.id) || candidate.category === post.category));
   return candidates.sort((a, b) => {
     const score = (candidate: BlogPost) => post.relatedIds.includes(candidate.id) ? 2 : candidate.category === post.category ? 1 : 0;

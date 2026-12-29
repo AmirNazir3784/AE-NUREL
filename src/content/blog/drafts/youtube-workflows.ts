@@ -102,7 +102,7 @@ export const youtubeWorkflowDrafts: EditorialDraft[] = [
 },
 {
   slug:"youtube-translated-subtitle-tracks",title:"YouTube Translated Subtitles: Keep Source Captions and Language Tracks in Sync",seoTitle:"YouTube Translated Subtitles: A Review Workflow",description:"Plan reviewed translations, label languages accurately and recheck target text after source edits. Separate subtitles, translated metadata and dubbing.",category:"Subtitle Tutorials",keyword:"YouTube translated subtitles",intent:"Maintain reviewed language subtitle tracks for owned videos",kind:"workflow",
-  introduction:"Start YouTube subtitle translation from a reviewed source-caption file, then prepare and check each target-language track separately. Keep the source revision, language label and timing reference explicit. When you translate captions, review the timed text separately from translated titles/descriptions and dubbed audio; these are different deliverables.",
+  introduction:"Start YouTube subtitle translation from a reviewed source-caption file, then prepare and check each target-language track separately. Keep the source revision, language label and timing reference explicit. When you [translate captions](/subtitle-translator-online-free), review the timed text separately from translated titles/descriptions and dubbed audio; these are different deliverables.",
   sections:[
 {
   "id": "target-track-aenural",
