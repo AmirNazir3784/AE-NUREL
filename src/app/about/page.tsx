@@ -22,9 +22,6 @@ export default function AboutPage() {
   return (
     <main id="main-content" className={styles.page}>
       <div className={styles.column}>
-        <nav className={styles.breadcrumb} aria-label="Breadcrumb">
-          <Link href="/">Home</Link><span aria-hidden="true">›</span><span aria-current="page">About</span>
-        </nav>
         <h1>About AENural</h1>
         <p className={styles.identity}>AENural makes captions, subtitles and transcripts for video. It was founded by Amir Nazir and is developed by Pentium Solutions, a Pakistani software company.</p>
         <div className={styles.founder}>

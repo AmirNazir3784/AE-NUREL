@@ -62,7 +62,6 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
   const contents = <ol>{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>;
   return <main id="main-content" className={styles.page}>
     <div className={styles.wrap}>
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link>{" "}<span aria-hidden="true">/</span>{" "}<Link href="/blog">Blog</Link>{" "}<span aria-hidden="true">/</span>{" "}<span aria-current="page">{post.title}</span></nav>
       {post.status === "draft" && <p className={styles.draftNotice}>Local draft · Not published</p>}
       <article aria-labelledby="article-title">
         <header className={`${styles.hero} ${!visual ? styles.textHero : ""}`}>
