@@ -49,7 +49,7 @@ function ToolsMarquee(){
   // set, wrapping by group width would overlay duplicate cards on the
   // first set (overlapping text/buttons). offsetLeft is layout px in
   // the same space as the translate3d offset.
-  const measureLoop=()=>duplicateGroup?Math.max(1,duplicateGroup.offsetLeft-group.offsetLeft):Math.max(1,group.offsetWidth);
+  const measureLoop=()=>{const a=group.getBoundingClientRect();if(!duplicateGroup)return Math.max(1,a.width);const b=duplicateGroup.getBoundingClientRect();return Math.max(1,b.left-a.left);};
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   let loop=measureLoop();
   // Offset always kept in [-loop, 0): increasing = cards move left-to-right,
@@ -121,6 +121,8 @@ function ToolsMarquee(){
   const onFocusIn=()=>{ if(!suppressFocus) focusPaused=true; };
   const onFocusOut=()=>{ focusPaused=false; suppressFocus=false; };
   apply();
+  requestAnimationFrame(measure);
+  if(document.fonts?.ready)document.fonts.ready.then(()=>measure()).catch(()=>{});
   raf=requestAnimationFrame(frame);
   viewport.addEventListener("pointerdown",onDown);
   viewport.addEventListener("pointermove",onMove);
