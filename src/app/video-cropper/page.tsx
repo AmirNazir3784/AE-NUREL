@@ -14,7 +14,7 @@ import { content } from "./content-data";
 // keeps title="Video Cropper" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("Video Cropper Online Free MP4 MOV WebM TikTok 9:16 1:1 4:5", "Video Cropper online free: crop MP4, MOV and WebM to 9:16, 1:1 or 4:5, with sound and without watermark.", "/video-cropper", { absoluteTitle: true });
+export const metadata = pageMetadata("Video Cropper Online Free MP4 MOV WebM TikTok 9:16 1:1 4:5 | AENural", "Video Cropper online free: crop MP4, MOV and WebM to 9:16, 1:1 or 4:5, with sound and without watermark.", "/video-cropper", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="SRT to SBV Converter" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("SRT to SBV converter for YouTube captions and subtitle files", "SRT to SBV converter for SubRip subtitles and YouTube captions, with subtitle timing and line breaks.", "/srt-to-sbv", { absoluteTitle: true });
+export const metadata = pageMetadata("SRT to SBV converter for YouTube captions and subtitle files | AENural", "SRT to SBV converter for SubRip subtitles and YouTube captions, with subtitle timing and line breaks.", "/srt-to-sbv", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

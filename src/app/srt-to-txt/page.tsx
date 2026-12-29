@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="SRT to TXT Converter" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("SRT to TXT converter online free subtitle text file download", "SRT to TXT converter online free: convert subtitles to text, remove timestamps, download a transcript.", "/srt-to-txt", { absoluteTitle: true });
+export const metadata = pageMetadata("SRT to TXT converter online free subtitle text file download | AENural", "SRT to TXT converter online free: convert subtitles to text, remove timestamps, download a transcript.", "/srt-to-txt", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="Compress MP4" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("Compress MP4 Online Free", "Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings.", "/compress-mp4", { absoluteTitle: true });
+export const metadata = pageMetadata("Compress MP4 Online Free | AENural", "Compress MP4 online free with quality controls, a file size target, H.264 output and sound settings.", "/compress-mp4", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

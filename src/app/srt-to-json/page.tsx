@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="SRT to JSON Converter" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("SRT to JSON Converter", "SRT to JSON Converter online for developers: subtitle cues, JSON array, milliseconds, copy and download.", "/srt-to-json", { absoluteTitle: true });
+export const metadata = pageMetadata("SRT to JSON Converter | AENural", "SRT to JSON Converter online for developers: subtitle cues, JSON array, milliseconds, copy and download.", "/srt-to-json", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

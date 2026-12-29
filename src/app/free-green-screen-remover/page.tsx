@@ -14,7 +14,7 @@ import { content } from "./content-data";
 // keeps title="Free Green Screen Remover" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("Free Green Screen Remover Online for Video Backgrounds", "Free green screen remover online for video background removal, chroma key and transparent PNG export.", "/free-green-screen-remover", { absoluteTitle: true });
+export const metadata = pageMetadata("Free Green Screen Remover Online for Video Backgrounds | AENural", "Free green screen remover online for video background removal, chroma key and transparent PNG export.", "/free-green-screen-remover", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

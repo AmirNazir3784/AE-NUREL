@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="AI Eye Contact" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("AI Eye Contact Correction Tool for Video, MP4 and WebM Export", "AI eye contact correction for video. Compare original frames, adjust gaze strength, export MP4 or WebM.", "/ai-eye-contact", { absoluteTitle: true });
+export const metadata = pageMetadata("AI Eye Contact Correction Tool for Video, MP4 and WebM Export | AENural", "AI eye contact correction for video. Compare original frames, adjust gaze strength, export MP4 or WebM.", "/ai-eye-contact", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

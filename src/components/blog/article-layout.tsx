@@ -27,7 +27,7 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
   const contents = <ol>{post.sections.map(section => <li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}</ol>;
   return <main id="main-content" className={styles.page}>
     <div className={styles.wrap}>
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href="/blog">Blog</Link><span aria-hidden="true">/</span><span aria-current="page">{post.title}</span></nav>
+      <nav aria-label="Breadcrumb" className={styles.breadcrumb}><Link href="/">Home</Link>{" "}<span aria-hidden="true">/</span>{" "}<Link href="/blog">Blog</Link>{" "}<span aria-hidden="true">/</span>{" "}<span aria-current="page">{post.title}</span></nav>
       {post.status === "draft" && <p className={styles.draftNotice}>Local draft · Not published</p>}
       <article aria-labelledby="article-title">
         <header className={`${styles.hero} ${!visual ? styles.textHero : ""}`}>
@@ -36,8 +36,8 @@ export function ArticleLayout({ post, introduction, visual, children }: { post: 
             <h1 id="article-title">{post.title}</h1>
             {introduction.split(/\n{2,}/).map((paragraph, index) => <p key={index} className={styles.lede}><Inline text={paragraph} /></p>)}
             {(post.author || post.publishedAt) && <div className={styles.meta}>
-              {post.author && <span>{post.author.url ? <a href={post.author.url}>{post.author.name}</a> : post.author.name}</span>}
-              {post.publishedAt && <time dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))}</time>}
+              {post.author && <span>{post.author.url ? <a href={post.author.url}>{post.author.name}</a> : post.author.name}</span>}{" "}
+              {post.publishedAt && <time dateTime={post.publishedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.publishedAt))}</time>}{" "}
               {post.updatedAt && <span>Updated <time dateTime={post.updatedAt}>{new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(post.updatedAt))}</time></span>}
             </div>}
           </div>

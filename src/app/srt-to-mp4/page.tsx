@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="SRT to MP4 Converter" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("SRT to MP4 converter online silent caption video generator", "SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues.", "/srt-to-mp4", { absoluteTitle: true });
+export const metadata = pageMetadata("SRT to MP4 converter online silent caption video generator | AENural", "SRT to MP4 converter online for a silent caption video, black or white background and up to 500 subtitle cues.", "/srt-to-mp4", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

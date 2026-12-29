@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="Lyrics to Captions" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("Lyrics to Captions Generator, Song to SRT and VTT | MP3 WAV", "Lyrics to captions generator for song to SRT or VTT, MP3 to subtitles, timed lyrics and lyric video captions.", "/lyrics-to-captions", { absoluteTitle: true });
+export const metadata = pageMetadata("Lyrics to Captions Generator, Song to SRT and VTT | MP3 WAV | AENural", "Lyrics to captions generator for song to SRT or VTT, MP3 to subtitles, timed lyrics and lyric video captions.", "/lyrics-to-captions", { absoluteTitle: true });
 
 export const dynamic = "force-dynamic";
 

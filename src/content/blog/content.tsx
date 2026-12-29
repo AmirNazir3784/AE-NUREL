@@ -12,10 +12,10 @@ function AfterEffectsCaptionsVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>AI Caption Generator Studio</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Create</span><span className={styles.articleVisualActive}>animated</span><span>captions</span>
+      <span>Create</span>{" "}<span className={styles.articleVisualActive}>animated</span>{" "}<span>captions</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload</li><li>Generate</li><li>Style</li><li>Export</li>
+      <li>Upload</li>{" "}<li>Generate</li><li>Style</li>{" "}<li>Export</li>
     </ol>
     <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
   </div>;
@@ -28,10 +28,10 @@ function AfterEffectsSubtitlesVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>Subtitle Translator</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Welcome</span><span className={styles.articleVisualActive}>→</span><span>Bienvenidos</span>
+      <span>Welcome</span>{" "}<span className={styles.articleVisualActive}>→</span>{" "}<span>Bienvenidos</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload SRT</li><li>Translate</li><li>Review</li><li>Download</li>
+      <li>Upload SRT</li>{" "}<li>Translate</li><li>Review</li>{" "}<li>Download</li>
     </ol>
     <a className={styles.articleVisualAction} href="/subtitle-translator-online-free">Open Subtitle Translator →</a>
   </div>;
@@ -45,10 +45,10 @@ function CapCutCaptionsVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>Gemini AI Caption Studio</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Auto</span><span className={styles.articleVisualActive}>captions</span><span>your way</span>
+      <span>Auto</span>{" "}<span className={styles.articleVisualActive}>captions</span>{" "}<span>your way</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload</li><li>Generate</li><li>Style</li><li>Export</li>
+      <li>Upload</li>{" "}<li>Generate</li><li>Style</li>{" "}<li>Export</li>
     </ol>
     <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
   </div>;
@@ -62,10 +62,10 @@ function FreeCaptionSoftwareVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>Free Caption Software Test</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Test</span><span className={styles.articleVisualActive}>one-minute</span><span>clip</span>
+      <span>Test</span>{" "}<span className={styles.articleVisualActive}>one-minute</span>{" "}<span>clip</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload</li><li>Generate</li><li>Review</li><li>Export</li>
+      <li>Upload</li>{" "}<li>Generate</li><li>Review</li>{" "}<li>Export</li>
     </ol>
     <a className={styles.articleVisualAction} href="/auto-caption-generator">Open Caption Studio →</a>
   </div>;
@@ -78,10 +78,10 @@ function DaVinciResolveImportVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>Subtitle Sync Fixer</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Fix</span><span className={styles.articleVisualActive}>subtitle drift</span><span>first</span>
+      <span>Fix</span>{" "}<span className={styles.articleVisualActive}>subtitle drift</span>{" "}<span>first</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload SRT</li><li>Set references</li><li>Fix sync</li><li>Import</li>
+      <li>Upload SRT</li>{" "}<li>Set references</li><li>Fix sync</li>{" "}<li>Import</li>
     </ol>
     <a className={styles.articleVisualAction} href="/subtitle-sync-fixer">Open Subtitle Sync Fixer →</a>
   </div>;
@@ -94,10 +94,10 @@ function DaVinciResolveExportVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>SRT to VTT Converter</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>One SRT</span><span className={styles.articleVisualActive}>→</span><span>VTT + TXT</span>
+      <span>One SRT</span>{" "}<span className={styles.articleVisualActive}>→</span>{" "}<span>VTT + TXT</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Export SRT</li><li>Convert</li><li>Review</li><li>Deliver</li>
+      <li>Export SRT</li>{" "}<li>Convert</li><li>Review</li>{" "}<li>Deliver</li>
     </ol>
     <a className={styles.articleVisualAction} href="/srt-to-vtt">Open SRT to VTT Converter →</a>
   </div>;
@@ -110,10 +110,10 @@ function DaVinciResolveStyleVisual() {
   return <div className={styles.articleVisual}>
     <span className={styles.articleVisualTag}>Subtitle Editor</span>
     <div className={styles.articleVisualCaptions} aria-hidden="true">
-      <span>Readable</span><span className={styles.articleVisualActive}>subtitle</span><span>styles</span>
+      <span>Readable</span>{" "}<span className={styles.articleVisualActive}>subtitle</span>{" "}<span>styles</span>
     </div>
     <ol className={styles.articleVisualSteps}>
-      <li>Upload SRT</li><li>Fix breaks</li><li>Check speed</li><li>Style</li>
+      <li>Upload SRT</li>{" "}<li>Fix breaks</li><li>Check speed</li>{" "}<li>Style</li>
     </ol>
     <a className={styles.articleVisualAction} href="/srt-editor-online">Open Subtitle Editor →</a>
   </div>;

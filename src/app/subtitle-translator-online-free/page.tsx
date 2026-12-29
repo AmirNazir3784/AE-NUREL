@@ -6,7 +6,7 @@ import { tools } from "@/lib/tools";
 import { relevantRoutes } from "@/lib/discovery";
 import { pageMetadata } from "@/lib/site-metadata";
 import { content } from "./content-data";
-export const metadata = pageMetadata("SRT Translator Online — Translate Subtitles, Keep Timings",
+export const metadata = pageMetadata("SRT Translator Online — Translate Subtitles, Keep Timings | AENural",
   "Translate an SRT subtitle file into 100 languages online for free. Cue numbers and timestamps stay exactly the same, translated accurately with Gemini AI.",
   "/subtitle-translator-online-free", { absoluteTitle: true });
 

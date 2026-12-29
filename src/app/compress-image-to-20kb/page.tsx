@@ -17,7 +17,7 @@ import styles from "@/features/image-compressor/compress-20kb-page.module.css";
 // the sections below the tool use the shared designed system. Moved
 // to /compress-image-to-20kb (Faisal, Dec 11, 2026): no /tools prefix,
 // no redirect, the old address 404s.
-export const metadata = pageMetadata("Compress image to 20KB online free for photo and signature", "Compress image to 20KB online for photo and signature uploads. JPG, PNG, JPEG, free tool, file size.", "/compress-image-to-20kb", { absoluteTitle: true });
+export const metadata = pageMetadata("Compress image to 20KB online free for photo and signature | AENural", "Compress image to 20KB online for photo and signature uploads. JPG, PNG, JPEG, free tool, file size.", "/compress-image-to-20kb", { absoluteTitle: true });
 
 export default function Page() {
   const related = (relevantRoutes["/compress-image-to-20kb"] ?? []).map(href => tools.find(tool => tool.href === href)!);

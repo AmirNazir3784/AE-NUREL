@@ -14,7 +14,7 @@ import { content } from "./content-data";
 // keeps title="Reduce Video File Size" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("Reduce Video File Size Online | Video Compressor MP4", "Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original.", "/reduce-video-file-size", { absoluteTitle: true });
+export const metadata = pageMetadata("Reduce Video File Size Online | Video Compressor MP4 | AENural", "Reduce video file size online with MP4 or WebM quality controls. Preview the result and keep your original.", "/reduce-video-file-size", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

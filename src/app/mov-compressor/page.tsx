@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="MOV Compressor" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("MOV compressor: Compress MOV to MP4, reduce file size", "MOV compressor: Compress QuickTime MOV files to MP4, reduce file size for iPhone video and keep sound.", "/mov-compressor", { absoluteTitle: true });
+export const metadata = pageMetadata("MOV compressor: Compress MOV to MP4, reduce file size | AENural", "MOV compressor: Compress QuickTime MOV files to MP4, reduce file size for iPhone video and keep sound.", "/mov-compressor", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

@@ -14,7 +14,7 @@ import { content } from "./content-data";
 // keeps title="Subtitle Overlap Fixer" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("subtitle overlap fixer online for SRT and VTT timing correction", "subtitle overlap fixer online checks SRT and VTT timing conflicts and previews repairs before download.", "/subtitle-overlap-fixer", { absoluteTitle: true });
+export const metadata = pageMetadata("subtitle overlap fixer online for SRT and VTT timing correction | AENural", "subtitle overlap fixer online checks SRT and VTT timing conflicts and previews repairs before download.", "/subtitle-overlap-fixer", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (

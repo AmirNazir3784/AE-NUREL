@@ -15,7 +15,7 @@ import { content } from "./content-data";
 // keeps title="VTT to SRT Converter" so the tools-registry lookup (JSON-LD)
 // still matches; the hero gets the explicit kicker. The tool box is
 // widened to 960px, same as the SRT Editor / Timing Adjuster redesigns.
-export const metadata = pageMetadata("VTT to SRT converter online, free for YouTube and Premiere Pro", "VTT to SRT converter online free: convert a WebVTT file for YouTube and Premiere Pro, then download.", "/vtt-to-srt", { absoluteTitle: true });
+export const metadata = pageMetadata("VTT to SRT converter online, free for YouTube and Premiere Pro | AENural", "VTT to SRT converter online free: convert a WebVTT file for YouTube and Premiere Pro, then download.", "/vtt-to-srt", { absoluteTitle: true });
 
 export default function ToolPage() {
   return (
